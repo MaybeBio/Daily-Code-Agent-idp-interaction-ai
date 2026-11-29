@@ -1,0 +1,70 @@
+[
+  {
+    "full_name": "google-deepmind/formal-conjectures",
+    "who": [
+      "EulersMules",
+      "github-actions",
+      "jeanibarz"
+    ],
+    "event": "mixed",
+    "stars": 1426,
+    "language": "Lean",
+    "description": "A collection of formalized statements of conjectures in Lean.",
+    "url": "https://github.com/google-deepmind/formal-conjectures"
+  },
+  {
+    "full_name": "google-deepmind/meltingpot",
+    "who": [
+      "sylvesterkaczmarek"
+    ],
+    "event": "mixed",
+    "stars": 915,
+    "language": "Python",
+    "description": "A suite of test scenarios for multi-agent reinforcement learning.",
+    "url": "https://github.com/google-deepmind/meltingpot"
+  },
+  {
+    "full_name": "google-deepmind/kfac-jax",
+    "who": [
+      "Benz-Poobua"
+    ],
+    "event": "star",
+    "stars": 336,
+    "language": "Python",
+    "description": "Second Order Optimization and Curvature Estimation with K-FAC in JAX.",
+    "url": "https://github.com/google-deepmind/kfac-jax"
+  },
+  {
+    "full_name": "idptools/finches",
+    "who": [
+      "Ray2578"
+    ],
+    "event": "mixed",
+    "stars": 53,
+    "language": "Jupyter Notebook",
+    "description": "FINCHES (First-principle Interactions via CHEmical Specificity) - Python package for predicting chemically-specific molecular interactions for IDRs",
+    "url": "https://github.com/idptools/finches"
+  },
+  {
+    "full_name": "google-deepmind/hope",
+    "who": [
+      "Benz-Poobua"
+    ],
+    "event": "star",
+    "stars": 30,
+    "language": "Python",
+    "description": "Hilbert Operator for Progressive Encoding (HOPE), and Dispersed Elastic Fine-Tuning (DEFT).",
+    "url": "https://github.com/google-deepmind/hope"
+  },
+  {
+    "full_name": "tyang816/tyang816.github.io",
+    "who": [
+      "tyang816"
+    ],
+    "event": "push",
+    "stars": 3,
+    "language": "HTML",
+    "description": "Homepage",
+    "url": "https://github.com/tyang816/tyang816.github.io"
+  }
+]

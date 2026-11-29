@@ -1,0 +1,17 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-11-29 09:49:48 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-11-29 09:49:48 | 🔀 EulersMules opened PR in google-deepmind/formal-conjectures
+2026-11-29 09:47:17 | 🐛 jeanibarz opened issue in google-deepmind/formal-conjectures: 'ModuleDocstringLinter output is nondeterministic under async elaboration (wrong position, duplicate warnings)'
+2026-11-29 09:47:13 | ⭐️ Benz-Poobua starred google-deepmind/hope
+2026-11-29 09:46:23 | 🔀 sylvesterkaczmarek opened PR in google-deepmind/meltingpot
+2026-11-29 09:46:20 | 🐛 sylvesterkaczmarek opened issue in google-deepmind/meltingpot: 'Cooperative Mining beam readiness is incorrect for zero and negative cooldowns'
+2026-11-29 09:46:17 | 🔀 sylvesterkaczmarek opened PR in google-deepmind/meltingpot
+2026-11-29 09:46:14 | 🐛 sylvesterkaczmarek opened issue in google-deepmind/meltingpot: 'Grid Land accepts molecule counts that expand into unbalanced reaction lists'
+2026-11-29 09:45:38 | ⭐️ Benz-Poobua starred google-deepmind/kfac-jax
+2026-11-29 09:37:44 | 🔀 sylvesterkaczmarek opened PR in google-deepmind/meltingpot
+2026-11-29 09:37:41 | 🐛 sylvesterkaczmarek opened issue in google-deepmind/meltingpot: 'Boat Race Crown retains rowing history and cached overlay across episode resets'
+2026-11-29 09:37:37 | 🔀 sylvesterkaczmarek opened PR in google-deepmind/meltingpot
+2026-11-29 09:37:34 | 🐛 sylvesterkaczmarek opened issue in google-deepmind/meltingpot: 'Allelopathic Harvest coloring beams consume their shared cooldown on the firing frame'
+2026-11-28 14:25:01 | 🚀 tyang816 pushed to tyang816/tyang816.github.io
+    - [62be55f] (expanded) Add a VenusREM-Harness project page and use paper figures for VenusRAR and VenusFactory2.
