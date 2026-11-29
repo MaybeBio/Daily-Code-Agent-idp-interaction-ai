@@ -1,0 +1,9 @@
+Test data:
+  - Ten example sequences in test_seq_str.npy
+  - Corresponding ten feature vectors in aligned/test_ztilde.npy
+
+Alignment matrices (used in main text of submitted manuscript):
+  aligned/A.npy
+
+Trained models (MLP, d = 10):
+  bestm/

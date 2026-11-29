@@ -42,6 +42,7 @@ Training objective: task-specific **asymmetric focal loss** (γ⁺ = 0; γ⁻ = 
 | Training (early stopping, seeds, thresholds) | `scripts/train.py` |
 | Metrics / checkpoint evaluation | `scripts/evaluate.py` |
 | Protein-level paired bootstrap test | `scripts/bootstrap_test.py` |
+| Table-level multiple-comparison correction (Benjamini–Hochberg) | `scripts/adjust_pvalues.py` |
 | ProtT5 embedding extraction | `scripts/extract_embeddings.py` |
 | Inference from FASTA | `scripts/predict.py` |
 
@@ -56,7 +57,7 @@ Training objective: task-specific **asymmetric focal loss** (γ⁺ = 0; γ⁻ = 
 
 ---
 
-## Installation
+## ⚙️ Installation
 
 ```bash
 conda env create -f environment.yaml
@@ -129,11 +130,32 @@ Metrics (AUPR, F1max, AUROC, Precision, Recall, MCC) are micro-averaged over all
 ## Statistical significance
 
 ```bash
-python scripts/bootstrap_test.py --pred_a checkpoints/DP81/seed42/test_predictions.pkl \
-    --pred_b <second_best_method>.pkl --n_iter 1000
+python scripts/bootstrap_test.py --pred_a checkpoints/DP81/seed*/test_predictions.pkl \
+    --pred_b <competitor>/seed*/test_predictions.pkl --n_iter 1000 \
+    --out results/DP81_vs_<competitor>.json
 ```
-Proteins are resampled with replacement (paired between methods), residues are pooled, and
-micro-averaged metrics are compared; `*` marks p < 0.05.
+Pass the prediction files of all 10 seeds of each method (a single file for single-run methods such
+as web servers). In every iteration, proteins are resampled with replacement and the same resampled
+set is applied to every seed of both methods; residues are pooled, micro-averaged metrics are
+computed per seed and averaged over the seeds of each method, and the difference of the
+seed-averaged metrics is tested. The script reports the 95% bootstrap confidence interval of the
+difference and a two-sided, unadjusted p-value.
+
+A table contains many such tests, so the p-values of each table are corrected together with the
+Benjamini–Hochberg procedure. Run the bootstrap against every competitor of the table, then:
+
+```bash
+python scripts/adjust_pvalues.py \
+    --group DP81 results/DP81_vs_*.json \
+    --group DP93 results/DP93_vs_*.json \
+    --group DP94 results/DP94_vs_*.json \
+    --tasks protein rna dna --out results/table2_bh.json
+```
+Each `--group` is one block of the table (here a benchmark) with the JSON files of FlexBind against
+each competitor. For every (group, task, metric) cell, FlexBind is compared with the strongest
+competitor of that cell; all cells of the call form one family, and `*` marks cells in which FlexBind
+is better with an adjusted p < 0.05. Use `--tasks` / `--metrics` to keep only the cells shown in the
+table (e.g. `--metrics AUPR F1max AUROC Recall` for the ablation tables).
 
 ## Inference
 

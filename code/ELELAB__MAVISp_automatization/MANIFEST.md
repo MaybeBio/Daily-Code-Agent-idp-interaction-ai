@@ -1,28 +1,28 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/ELELAB/MAVISp_automatization
-- 快照日期: 2026-11-15
-- 快照 commit: [`920f9bccd58a`](https://github.com/ELELAB/MAVISp_automatization/commit/920f9bccd58aaac892173f01bb4fa08a1299627c)
+- 快照日期: 2026-11-29
+- 快照 commit: [`601afc6584f9`](https://github.com/ELELAB/MAVISp_automatization/commit/601afc6584f93eb2af864a602ce9cbf7880c2baa)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (362 个文件, 1.2 MB)
+## 保留 (371 个文件, 1.2 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 147 | 878.5 KB |
-| 构建/配置 | 58 | 138.1 KB |
-| README | 156 | 134.3 KB |
+| 源码 | 151 | 910.2 KB |
+| 构建/配置 | 59 | 144.5 KB |
+| README | 160 | 138.9 KB |
 | 文档 | 1 | 34.3 KB |
 
-按后缀: `.py` 106 (859.9 KB)、`.txt` 147 (109.4 KB)、`Snakefile` 5 (88.5 KB)、`.yaml` 44 (40.7 KB)、`无后缀` 1 (34.3 KB)、`.md` 9 (24.9 KB)、`.sh` 41 (18.5 KB)、`snakefile` 1 (8.0 KB)、`.ini` 8 (914 B)
+按后缀: `.py` 110 (891.7 KB)、`.txt` 151 (112.5 KB)、`Snakefile` 5 (92.9 KB)、`.yaml` 45 (42.7 KB)、`无后缀` 1 (34.3 KB)、`.md` 9 (26.4 KB)、`.sh` 41 (18.5 KB)、`snakefile` 1 (8.0 KB)、`.ini` 8 (914 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (2637 个文件, 129.9 MB)
+## 省略 (2677 个文件, 131.0 MB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 2637 | 129.9 MB |
+| 后缀不在白名单 | 2677 | 131.0 MB |
 
 体积最大的省略文件:
 

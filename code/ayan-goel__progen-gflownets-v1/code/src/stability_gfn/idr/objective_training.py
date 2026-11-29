@@ -170,7 +170,16 @@ def _supervised_weights(rows, prompt_count, config):
 
 
 def objective_update(
-    policies, heads, normalizer, optimizers, rows, config, settings, step
+    policies,
+    heads,
+    normalizer,
+    optimizers,
+    rows,
+    config,
+    settings,
+    step,
+    *,
+    trajectory_function=trajectory_terms,
 ):
     """Update both adapted policies on one shared scored batch.
 
@@ -181,6 +190,9 @@ def objective_update(
     Each policy graph is backpropagated separately. Both gradient sets are checked
     and clipped before either optimizer steps, so neither policy changes the
     other arm's examples or loss during this update.
+
+    A new task may supply its own causal context/likelihood function. The default
+    preserves the historical charge experiment's trajectory calculation exactly.
     """
     if not rows or settings["microbatch_size"] <= 0 or step < 1:
         raise ValueError("Need nonempty rows, positive microbatch size and step")
@@ -212,7 +224,7 @@ def objective_update(
                 features, logits, reference_features, reference_logits = (
                     policy.forward_with_reference(sequences)
                 )
-                _, log_prior, _ = trajectory_terms(
+                _, log_prior, _ = trajectory_function(
                     reference_features,
                     reference_logits,
                     None,
@@ -228,7 +240,7 @@ def objective_update(
                 log_prior = torch.tensor(
                     [row["log_prior"] for row in batch], device=policy.device
                 )
-            log_q, _, _ = trajectory_terms(
+            log_q, _, _ = trajectory_function(
                 features, logits, heads[arm], batch, config, prompt_count
             )
             if arm == "gfn":

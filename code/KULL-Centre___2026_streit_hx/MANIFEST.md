@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/KULL-Centre/_2026_streit_hx
-- 快照日期: 2026-10-28
-- 快照 commit: [`10729c9cf834`](https://github.com/KULL-Centre/_2026_streit_hx/commit/10729c9cf834fcfa78756b7b898af36fc3ddc6bd)
+- 快照日期: 2026-11-29
+- 快照 commit: [`3c37a279daf3`](https://github.com/KULL-Centre/_2026_streit_hx/commit/3c37a279daf38ec92b4785db69d030e4b47e66bc)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (632 个文件, 365.8 MB)

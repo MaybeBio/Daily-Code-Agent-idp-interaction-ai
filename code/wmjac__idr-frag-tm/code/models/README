@@ -1,0 +1,11 @@
+### Verify set up (using examples in trained_models/):
+
+python3 eval_model.py --module-name fe_predictor_tf_linc_meanz # MLP model
+python3 eval_model.py --module-name fe_predictor_tf_pw_size1   # PW model
+
+See the README files in the trained_models/ subdirectories, which contain the
+trained MLP and PW models used in the submitted manuscript.
+
+The module eval_model.py provides all methods required to perform calculations
+with the thermodynamic metric space.
+

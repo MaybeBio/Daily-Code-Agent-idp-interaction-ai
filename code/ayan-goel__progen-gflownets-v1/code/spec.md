@@ -1,15 +1,28 @@
 # Property-guided IDR generation with ProGen2 and GFlowNets
 
-**Scope: 19 November 2026. The goal remains GFlowNet-based IDR property generation.
+**Scope: 24 November 2026. The goal remains GFlowNet-based IDR property generation.
 The [ninefold success-bonus comparison](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/idr_success_bonus_2026-11-19.md#completed-results--19-november-2026)
 is complete across three paired repeats. GFN joint success is 38.87% versus
 44.43% for weighted supervision; excluding exact training copies gives 38.87%
 versus 38.83%. Distinct successful noncopy yield nearly ties (1,194 versus 1,193).
 GFN retains more predicted disorder and overall uniqueness, but all three repeats
 fail the substantial-advantage screen. Keep the 1,600-update budget and matched
-supervised baseline; no new GPU experiment is selected. The method
+supervised baseline. The
+[activation-scorer audit](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/activation_scorer_audit_2026-11-19.md),
+now completed by the user, supports a bounded functional-generation pilot with
+moderate scorer signal and explicit validity limits. The method
 still adapts a copied final ProGen block and GFN head against the fixed original
 prior; biological function and general property control remain unestablished.**
+The current activation plan fixes **high predicted transcriptional activation
+strength** as the property, with **PADDLE-noSS for the training reward** and
+**the quantitative ADhunter ensemble withheld for primary final evaluation**.
+PADDLE scores are development diagnostics, not the headline result.
+TADA/MADRIGAL activation-domain classification or consensus is only
+supplementary and cannot replace the strength endpoint or reward.
+This supersedes the 20 November PADDLE-final-only rule. The
+[computational study plan](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/activation_generation_2026-11-24.md)
+owns the implemented roles, fixed numerical contract and user-run comparison. No wet-lab study is planned;
+predictor agreement does not establish biological function.
 The project now investigates IDP/IDR property guidance. Stability experiments remain
 completed groundwork. Their [historical specification](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/stability_spec_2026-11-10.md)
 and [results](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/status.md) preserve their original definitions; they are not
@@ -25,9 +38,9 @@ The user's current methodological goal is a substantial, reproducible advantage
 over matched fine-tuning in successful IDR generation, with useful distinct
 candidates and quality retained. Improvement over plain ProGen alone is insufficient.
 The [19 November research assessment](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/literature/IDR_GFN_IMPROVEMENT_2026-11-19.md)
-motivates stronger acceptance preference while recognizing the remaining learning
-gap. Its selected intervention is defined below; the dated protocol owns seeds,
-budgets and the prospective decision rule. Real execution remains user-run.
+motivated the completed stronger-acceptance experiment. Its negative comparison
+remains evidence; beating supervision on charge is not a prerequisite for a
+biological task. Real execution remains user-run.
 
 The completed [objective-comparison protocol](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/idr_objective_2026-11-18.md)
 trained GFN and reward-weighted supervised policies from the same initialization,
@@ -37,8 +50,9 @@ only the terminal property factor, normalized within prompt; this baseline fits
 the weighted shared proposal, not the exact GFN target. Report fresh property
 success, diversity, copies and cost without claiming independent-pipeline
 efficiency. Charge acceptance remains fixed; the completed follow-up strengthened only
-the reward for joint passes, equally for both methods. Other properties and
-external-method implementations are deferred. The protocol owns numerical choices.
+the reward for joint passes, equally for both methods. Functional generation and
+external-method implementations require their own protocol. The current scorer
+audit below does not change those completed training choices.
 
 The first proposed object is an isolated, fixed-length IDR sequence. This does not
 establish behavior when that region is inserted into a full protein. ProGen2 remains
@@ -52,7 +66,64 @@ The
 [pivot decision](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/decisions.md#2026-11-12--pivot-from-stability-to-idpidr-property-guidance)
 explains why we are leaving stability as the active biological task.
 
-## Proposed first property
+## Current step: computational activation-guided generation
+
+The [activation-generation study](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/activation_generation_2026-11-24.md#completed-results--24-november-2026)
+completed with no GFN advantage on withheld activation strength. GFN improves
+predicted disorder, but trails matched supervision in all three repeats. Saved-data
+diagnosis separates imperfect target fitting from the activation/disorder tradeoff; no
+new run is selected. The completed study used the following scientific contract,
+retaining the final-block/head method and immutable original ProGen prior.
+Generate 53-residue tails after the fixed IDR prefixes and score the tail alone.
+Remove the charge target and initialize fresh heads for both objectives.
+Use PADDLE for the fixed bounded activation-strength preference and inherited
+disorder-fraction penalty. Calibrate only its median/IQR from the shared original-
+ProGen training pool before fitting. Disorder eligibility remains fixed; its
+training penalty is soft and does not guarantee every output is eligible. Do not change the biological target or
+reward scorer between training, evaluation and baseline comparisons.
+
+The working comparison is ordinary TB versus reward-weighted supervised learning,
+with equal adaptable capacity, initialization, shared training information and
+1,600 updates across three paired seeds. Include plain ProGen as a reference and
+costed generation plus selection as a practical baseline. The completed evaluation
+covers predicted activity/disorder, distinct noncopy yield, diversity, reference
+similarity and compute/scorer cost. The [protocol](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/activation_generation_2026-11-24.md)
+and [configuration](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/configs/activation-generation.json) fix all reward scales, RNG
+streams and budgets. Head context now uses only position and prompt identity,
+removing charge features. Real generation, fitting and scoring were user-run.
+The primary result is preserved; subsequent analyses using these inspected
+ADhunter outcomes are development evidence.
+
+Report the raw ADhunter score distribution/mean as the primary strength measures.
+Only add threshold-based activity yield with a separately justified, frozen cutoff.
+Separately report joint disorder/high-activity yield when defined and other quality
+metrics. Freeze the evaluator checkpoint, scoring rules, generators and raw outputs
+before final evaluation. Never use ADhunter feedback for training, reward calibration,
+model selection or candidate filtering. Selection baselines use PADDLE only and
+are scored by ADhunter after their candidates are fixed. Report tools separately;
+shared training data and errors prevent treating agreement as independent biological
+confirmation. ADhunter's Hummel exposure prevents a held-out accuracy claim on that
+library, not evaluation of new generated sequences. If these outcomes later guide
+changes, label them development evidence.
+
+ADhunter's role is motivated by its published quantitative task. The adapter pins
+its 20-head ensemble and ESM2 representation, checks files before training and
+loads models only for final scoring after every repeat is frozen. Local external
+accuracy is not established by metadata or synthetic integration checks. Hummel must not be used as its held-out accuracy or cutoff-calibration
+set. This removes same-model primary evaluation, not all shared predictor errors
+or the distinction between predicted and experimentally measured activity.
+
+The completed [PADDLE audit](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/activation_scorer_audit_2026-11-19.md)
+found moderate measured-data signal and modest pooled selection gains over
+composition. The completed [TADA audit](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/tada_suitability_2026-11-20.md)
+found useful selection signal but no clear equal-parent improvement over composition.
+Retain TADA as an optional activation-domain annotation, not a quantitative strength
+test or alternative reward in this study. The [tool review](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/literature/ACTIVATION_TOOL_REVIEW_2026-11-20.md)
+records model ancestry, native lengths, data exposure and preprocessing limits.
+Hummel is an already-inspected, PADDLE-selected yeast-assay library; no homology-clean
+biological holdout or experimental confirmation of generated IDRs is established.
+
+## Completed first property: charge
 
 Use a local charge profile, calculated directly from the completed sequence under
 explicit residue-charge and window conventions. Control charged-residue content;
@@ -116,7 +187,7 @@ termination must be explicit and shared across methods. If support changes, repo
 it; do not compare gains against mismatched priors or silently condition on a
 post-generation filter.
 
-### Current reward contract: success_bonus_v1
+### Retained charge reward contract: success_bonus_v1
 
 The selected experiment uses
 

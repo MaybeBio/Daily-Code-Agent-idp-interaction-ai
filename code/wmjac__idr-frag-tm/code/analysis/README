@@ -1,0 +1,52 @@
+### Construction of the thermodynamic metric space:
+
+This directory provides all code required to compute the thermodynamic metric
+and transform the trained models to this coordinate system.
+
+# Step 1: Transform the latent space of each model according to the K_target.
+
+python3 transform_latent_mixture_distribution.py \
+	--model-path=${MODEL_PATH} \
+	--module-name=${MODULE_NAME} \
+	--sequence-input-path=${SEQ_PATH} \
+	--A-output-path=A_unaligned.npy \
+	--ztilde-output-path=ztilde_unaligned.npy \
+	--Dirichlet-A=${A_TOTAL}
+
+  MODEL_PATH  : path to trained models (e.g., those provided in
+                ../trained_models)
+  MODULE_NAME : name of model architecture (e.g., fe_predictor_tf_linc_meanz,
+                fe_predictor_tf_pw_size1)
+  SEQ_PATH    : path to complete sequence data (e.g.,
+                ../sequence_data/HPseq_str.npy)
+  A_TOTAL     : Dirichlet distribution concentration parameter (e.g., 0.365,
+                the value used in the main text of the submitted manuscript)
+
+# Step 2: Align the transformed latent space of each model:
+
+python3 align_latent_uncentered_pca.py \
+	--input-A-path=A_unaligned.npy \
+	--input-ztilde-path=ztilde_unaligned.npy \
+	--output-txt-pre=samples-pre.dat  \
+	--output-txt-post=samples-post.dat \
+	--output-A-aligned=A_aligned.npy \
+	--output-ztilde-aligned=ztilde_aligned.npy
+
+# Step 3: Plot the transformed and aligned metric space:
+
+python3 plot_latent_space_distribution.py \
+	--ztilde=ztilde_aligned.npy \
+	--voxel-size=0.25
+	
+For pairwise models, use flag --dim-pairs
+
+# Step 4: Plot the metric space convergence:
+
+python3 compare_aligned_latent.py \
+	${PATHS_TO_MODELS}/ztilde_aligned.npy \
+	--out-main=alignment-comparison-d-max.dat
+
+  PATHS_TO_MODELS : provide two or more directories containing
+  		    ztilde_aligned.npy in order to calculate the distance(s)
+		    between metric spaces
+

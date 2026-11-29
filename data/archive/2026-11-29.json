@@ -1,0 +1,446 @@
+[
+  {
+    "full_name": "COSBlab/bAIes-IDP-OpenMM",
+    "score": 9,
+    "one_liner": "该仓库实现bAIes方法，利用AlphaFold等AI结构预测器生成IDP的原子分辨率系综，并通过OpenMM进行分子动力学模拟，直接面向无序蛋白构象系综建模，与IDP分子互作机制建模高度相关。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "reused"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "ku-milab/FlexBind",
+    "score": 9,
+    "one_liner": "FlexBind 是一个仅基于序列的深度学习框架，联合预测 IDR 及蛋白/RNA/DNA 结合残基，直接面向无序蛋白参与的多种分子互作机制建模，方法先进且代码完整。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "ok"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "shonyeajin/FlexBind",
+    "score": 9,
+    "one_liner": "FlexBind 是一个仅基于序列的深度学习框架，联合预测 IDR 及蛋白/RNA/DNA 结合残基，直接面向无序蛋白参与的多种分子互作机制建模，方法先进且代码完整。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "ok"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "VasilyAkulovSBP/Coupled-folding-and-binding-OneOPES",
+    "score": 9,
+    "one_liner": "该仓库提供IDP区域耦合折叠与结合的MD模拟输入文件和分析脚本，直接面向无序蛋白互作机制建模，方法为增强采样物理模拟。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "submitted"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "frederikespersen/calvados-slim",
+    "score": 9,
+    "one_liner": "该仓库是硕士论文配套代码，用CALVADOS粗粒化模拟和Gō势校准无序蛋白中SLiM与折叠结构域的互作结合自由能，并训练模型预测，直接面向IDP/IDR参与的分子互作机制建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "submitted"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "flyark/AFM-LIS",
+    "score": 8,
+    "one_liner": "该仓库提供从AlphaFold等结构预测输出中计算局部互作评分（LIS/iLIS）的工具，专门用于识别涉及SLiMs或IDR的瞬时和柔性蛋白互作，直接面向IDP/IDR参与的PPI机制建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "ok",
+      "codewiki": "not_indexed",
+      "zread": "submitted"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "gitesei/MEM-CALVADOS",
+    "score": 8,
+    "one_liner": "MEM-CALVADOS 是面向膜界面柔性蛋白（含 IDR）的粗粒化模拟工具，基于 CALVADOS 模型实现物理模拟，直接支持无序蛋白在膜界面的分子互作建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "reused"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "MiHiR-Kr-007/IDP-Spot-Finder",
+    "score": 8,
+    "one_liner": "该仓库实现了一个基于空间图论和拓扑分析的IDP分子动力学轨迹分析流水线，用于识别无序蛋白中稳定的相互作用枢纽，直接面向IDP分子互作机制建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "submitted"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "wmjac/idr-frag-tm",
+    "score": 8,
+    "one_liner": "该仓库提供基于神经网络的IDR片段混合物热力学度量模型，直接面向无序蛋白相分离与多组分相行为预测，属于IDP/IDR分子互作机制建模的可直接使用工具。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "submitted"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "ayan-goel/progen-gflownets-v1",
+    "score": 8,
+    "one_liner": "该仓库用GFlowNet引导ProGen2生成具有指定性质（如电荷、预测无序性、激活强度）的固有无序区域（IDR）序列，核心面向IDR生成与性质优化，虽非直接互作预测，但为IDR功能相关分子互作研究提供序列生成工具，方法上结合AI生成模型与强化学习，对象和方法匹配度高，领域上偏向序列性质而非直接互作机制，故给8分。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "ok"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "md-mushfiqur-rahim123-official/darkmatter-proteome-",
+    "score": 8,
+    "one_liner": "该仓库实现了一个面向IDP液-液相分离的半经验计算引擎，基于电荷模式与Flory-Huggins物理模型预测相边界和Csat，虽聚焦LLPS子场景，但核心对象为IDP且提供可复用的互作相关物理建模代码。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "submitted"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "idptools/afrc",
+    "score": 7,
+    "one_liner": "AFRC 是一个面向 IDP/IDR 的序列特异性聚合物参考模型，提供尺寸分布、距离图、接触图和 3D 构象系综，虽不直接预测分子互作，但为无序蛋白互作建模提供关键参考系和可迁移的物理模拟工具。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "submitted"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "sefayilmaz-bio/fazkondensat",
+    "score": 7,
+    "one_liner": "FazKondensat 是一个面向 IDP 的 LLPS/凝聚体分析与模拟的浏览器工具，计算电荷模式、sticker-spacer 语法并模拟相分离，但聚焦相分离而非直接建模 IDP 参与的分子互作机制。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "submitted"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "Yuyutsu01/HSV-CNS-Interactome",
+    "score": 7,
+    "one_liner": "该仓库是一个针对HSV-1神经毒力蛋白通过IDR/SLiM介导宿主CNS互作的计算分析流程，核心面向IDP/IDR参与的分子互作机制，但方法以序列分析和网络扰动为主，缺乏AI或物理模拟建模，深度有限。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "submitted"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "AimerGDiaz/ProteinStructure",
+    "score": 7,
+    "one_liner": "该仓库提供CaMV P6蛋白（含IDR）与dsRNA/TOR复合物的AlphaFold3/Protenix结构预测模型及无序预测分析代码，聚焦IDP参与分子互作的机制建模，但对象为特定病毒蛋白且方法偏结构预测而非通用互作工具。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "submitted"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "Don-Juli/ar-ntd-drug-discovery",
+    "score": 7,
+    "one_liner": "该仓库是针对雄激素受体N端无序区域（AR-NTD/IDR）的药物发现流程，通过无序/MoRF预测和构象系综生成来筛选候选分子，虽聚焦药物筛选而非直接互作机制建模，但面向IDR并包含可迁移的构象建模方法。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "angellicodigo/condensate_ml",
+    "score": 7,
+    "one_liner": "基于JAX的可微分布朗动力学模拟库，面向Rubisco与EPYC1无序蛋白的液-液相分离凝聚体建模，核心是IDP参与的分子互作物理模拟，但未涉及AI方法。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "armotezakker/condensate-graph",
+    "score": 7,
+    "one_liner": "该仓库分析蛋白-RNA凝聚体的粗粒化模拟轨迹，构建链级接触网络并量化RNA桥接与渗透，虽聚焦相分离场景，但为无序蛋白-RNA互作网络分析提供了可迁移的物理模拟后处理工具。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "JuliaMolSim/Molly.jl",
+    "score": 6,
+    "one_liner": "Molly.jl 是一个纯 Julia 的分子动力学模拟包，支持可微模拟和多种力场，可用于无序蛋白的 MD 模拟，但未专门聚焦 IDP/IDR 分子互作机制建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "reused",
+      "codewiki": "not_indexed",
+      "zread": "reused"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "AspirinCode/awesome-AI4MolConformation-MD",
+    "score": 6,
+    "one_liner": "这是一个AI4分子构象与分子动力学方法的综述/资源列表仓库，涵盖IDP构象采样与互作相关方法，但缺乏实质代码实现，对象与互作机制深度有限。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "ELELAB/MAVISp_automatization",
+    "score": 6,
+    "one_liner": "该仓库是MAVISp癌症突变注释的Snakemake自动化流程，包含IDP专用规则，但核心是突变效应预测而非无序蛋白互作机制建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "anonymousAAK/FoldCopilot",
+    "score": 6,
+    "one_liner": "FoldCopilot 是一个面向蛋白质结构预测的置信度解释与多模型比较工具，虽涉及 IDR 与 DisProt/MobiDB 交叉验证，但核心是结构预测质量评估而非无序蛋白互作机制建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "gabriel921/md-labsimulation-cg-m3",
+    "score": 6,
+    "one_liner": "该仓库提供Aβ42（一种无序蛋白）的Martini 3粗粒化MD模拟工作流，虽聚焦单蛋白构象而非直接分子互作，但方法可迁移至IDP互作建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "KULL-Centre/_2026_streit_hx",
+    "score": 6,
+    "one_liner": "该仓库提供氢交换实验数据与构象系综精修代码，面向IDP和折叠蛋白的系综建模，但核心是实验数据整合而非无序蛋白分子互作机制建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "BoHuangLab/CELL-FM",
+    "score": 6,
+    "one_liner": "CELL-FM 是一个从蛋白序列生成细胞荧光图像的生成模型，其 CondenSeq 应用直接面向无序肽的相分离/凝聚体表型预测，属于 IDP 相关互作场景，但核心是图像生成而非互作机制建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "rushikadev/IDRWalker",
+    "score": 6,
+    "one_liner": "该仓库是IDRWalker工具在无序蛋白Spe-18上的应用与随机游走模拟研究，面向IDR结构生成但未聚焦分子互作机制建模，方法为随机游走与能量最小化，与课题部分相关。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "C20180602/ESMFold2web",
+    "score": 6,
+    "one_liner": "ESMFold2 是一个基于 ESM 的蛋白质结构预测模型，支持蛋白-DNA/RNA/小分子复合物建模，但未明确面向 IDP/IDR 或无序介导的互作机制，其互作建模能力可迁移参考。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "Chirudeva-Reddy/disco",
+    "score": 6,
+    "one_liner": "TF-DISCO 是一个转录因子无序性、模式与功能注释的整合数据库及 Streamlit 前端，面向 IDP/IDR 注释但非互作机制建模工具。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "Dishajain280/plant-ppi-screening",
+    "score": 6,
+    "one_liner": "该仓库是一个植物蛋白-蛋白互作筛选流程，利用AlphaFold结构预测进行候选互作对排序，虽非直接面向IDP/IDR，但明确处理无序区域对置信度的影响，互作机制建模思路可迁移。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "EtienneReboul/NanoPulldown",
+    "score": 6,
+    "one_liner": "该仓库是一个基于ESMFold2的蛋白互作筛选流水线，虽面向蛋白-蛋白互作且包含无序区域注释，但核心是折叠预测而非IDP/IDR互作机制建模，方法可迁移但对象匹配度中等。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "ok"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "brandon-meza/brandon-meza",
+    "score": 6,
+    "one_liner": "该仓库是个人项目索引，其中 PolyPhaseMD 面向 IDP 相分离模拟，pepml 做肽反应性建模，与无序蛋白互作机制建模部分相关，但整体为资源列表且非直接工具。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "CHB-Bohrer/chromatin-studio",
+    "score": 6,
+    "one_liner": "这是一个染色质与多价蛋白组装的可视化模拟器，虽涉及IDR链表示和蛋白-染色质互作，但核心面向染色质结构而非IDP/IDR介导的分子互作机制建模，方法上以粗粒化模拟为主。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "kumarlab-compomics/LLPS_Predict",
+    "score": 6,
+    "one_liner": "该仓库提供基于序列和结构信息的集成模型预测LLPS倾向及驱动区域，虽聚焦相分离子场景，但涉及无序蛋白互作相关预测，方法可迁移。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "ok"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "BioKT/Skills-BIOKT",
+    "score": 5,
+    "one_liner": "该仓库是计算生物化学实验室的 Claude Code 技能集，提供 GROMACS/PLUMED 等分子模拟工作流，虽涉及 IDP 和结合折叠，但非面向 IDP 分子互作机制建模的专用工具。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "karagol-taner/truncation-structural-grammar",
+    "score": 5,
+    "one_liner": "该仓库分析人类同源二聚体截短异构体的结构语法，使用AlphaFold预测和界面指标，涉及无序蛋白但非核心，互作机制建模可迁移。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "KULL-Centre/_2026_Mahendran_suppression_amyloid",
+    "score": 5,
+    "one_liner": "该仓库分析人类IDR中相分离倾向与LARKS片段比例的关系，提供数据和分析代码，但主要聚焦相分离而非直接建模无序蛋白分子互作机制。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  },
+  {
+    "full_name": "ZainaAH-223/graphlet-protein-structure",
+    "score": 5,
+    "one_liner": "该仓库用图元特征比较残基接触网络结构相似性，并扩展分析AlphaFold模型中无序区域的接触网络拓扑，涉及IDR但非直接面向分子互作机制建模。",
+    "copy_ok": true,
+    "wikis": {
+      "deepwiki": "not_indexed",
+      "codewiki": "not_indexed",
+      "zread": "not_indexed"
+    },
+    "copy": "code"
+  }
+]

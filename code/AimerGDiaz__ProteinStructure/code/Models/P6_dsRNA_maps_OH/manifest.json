@@ -1,0 +1,109 @@
+{
+  "script_sha256": "35137918aa394436b99ccf5a0ab2d58d8ee199fe3720b3c0806a5951caf1c5ce",
+  "python_version": "3.11.18 (main, Oct 26 2026, 11:35:17) [GCC 15.3.0]",
+  "tool_paths": {
+    "pdb2pqr": "/nobackup/proj/disk/naiss2023-23-555/personal/conda_envs/vps34-electrostatics/bin/pdb2pqr",
+    "apbs": "/nobackup/proj/disk/naiss2023-23-555/personal/conda_envs/vps34-electrostatics/bin/apbs"
+  },
+  "input": "/nobackup/proj/disk/naiss2023-23-555/personal/Protenix/P6_dimer_dsRNA/P6_dimer_dsRNA/seed_95890/predictions/P6_dimer_dsRNA_seed_95890_sample_0.cif",
+  "input_sha256": "ad73bbb4aaaac7b1cc21c8bcb0c5e397c357512578c58af7ad3afe58a1f6a159",
+  "model_index": 0,
+  "selection": {
+    "protein_chains": [
+      "A",
+      "B"
+    ],
+    "rna_chains": [
+      "C",
+      "D"
+    ],
+    "original_to_output_chain_ids": {
+      "A": "A",
+      "B": "B",
+      "C": "C",
+      "D": "D"
+    },
+    "excluded_chains": [],
+    "rna_5prime_treatment": "hydroxyl",
+    "rna_terminal_changes": [
+      {
+        "chain": "C",
+        "residue": 1,
+        "action": "converted_to_5prime_hydroxyl",
+        "atoms": [
+          "OP3",
+          "P",
+          "OP1",
+          "OP2"
+        ]
+      },
+      {
+        "chain": "D",
+        "residue": 1,
+        "action": "converted_to_5prime_hydroxyl",
+        "atoms": [
+          "OP3",
+          "P",
+          "OP1",
+          "OP2"
+        ]
+      }
+    ]
+  },
+  "settings": {
+    "cif": "../Protenix/P6_dimer_dsRNA/P6_dimer_dsRNA/seed_95890/predictions/P6_dimer_dsRNA_seed_95890_sample_0.cif",
+    "output": "P6_dsRNA_maps_OH",
+    "list_chains": false,
+    "check_inputs": false,
+    "protein_chains": null,
+    "rna_chains": null,
+    "protein_pqr": null,
+    "rna_5prime": "hydroxyl",
+    "rna_pqr": null,
+    "model_index": 0,
+    "ph": 7.0,
+    "salt": 0.15,
+    "spacing": 1.0,
+    "padding": 12.0,
+    "max_grid_points": 100000000,
+    "whole_complex": false,
+    "prepare_only": false,
+    "gzip": true
+  },
+  "protein_charge_e": 16.00000000000009,
+  "rna_charge_e": -58.000000000000064,
+  "grid": {
+    "counts": [
+      129,
+      129,
+      193
+    ],
+    "fine": [
+      128.0,
+      128.0,
+      192.0
+    ],
+    "coarse": [
+      176.0,
+      176.0,
+      240.0
+    ],
+    "center": [
+      6.774000000000001,
+      -5.448499999999999,
+      2.8474999999999966
+    ]
+  },
+  "maps": {
+    "protein": "protein_potential.dx.gz",
+    "rna": "rna_potential.dx.gz"
+  },
+  "potential_units": "kBT/e",
+  "force_field": "AMBER for newly generated PQRs; supplied PQR parameters are used unchanged",
+  "reused_pqr": {},
+  "protein_protonation": "PROPKA on the protein component without RNA",
+  "rna_protonation": "Standard AMBER RNA states; PROPKA not applied to RNA",
+  "method": "Separate source-only LPBE calculations; optional whole-complex solve with both prepared components",
+  "note": "Prepared heavy atoms must remain present and unmoved; explicitly requested 5-prime phosphate removal is recorded in selection. Original input CIF is unchanged. No binding energies or residue heatmaps calculated.",
+  "status": "complete"
+}

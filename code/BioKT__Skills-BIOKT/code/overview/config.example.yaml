@@ -1,0 +1,86 @@
+# overview — example configuration (fictional values).
+#
+# Copy to ~/.claude/overview/config.yaml and edit. Never commit your real
+# config: it describes your machines and calendars. The skill looks for, in
+# order: $OVERVIEW_CONFIG, ~/.claude/overview/config.yaml.
+
+# Where snapshots (*.md), weekly plans (plans/), fronts.md and briefs
+# (briefs/) are written.
+logs_dir: ~/overview-logs
+
+# Files that mark a directory as a project and hold its status.
+status_files: [CHECKPOINT.md, TODO.md]       # read
+marker_files: [CLAUDE.md, AGENTS.md]         # make a project visible; not read
+
+# Process names to watch on every host (matched against `ps` command lines,
+# extended regex).
+process_regex: "gmx|pmemd|namd|lmp"
+
+# Directories never searched and never read (shell globs; $HOME allowed).
+exclude_scan: ["$HOME/scratch/*"]
+exclude_read: []        # e.g. private sub-folders of single-directory projects
+
+# Machines. `name` must be an SSH alias (`ssh <name>` works non-interactively
+# with key auth); use `local: true` for the machine you run the skill on.
+hosts:
+  - {name: laptop,   local: true, root: ~/Projects, depth: 3, slurm: false}
+  - {name: server1,  root: ~/Projects, depth: 3, slurm: false}
+  - {name: cluster1, root: ~/Projects, depth: 3, slurm: true}
+
+# Single directories that are one project each (not scanned recursively).
+extra_projects:
+  - {name: Admin, path: ~/Documents/Admin, depth: 1, host: laptop}
+
+# Words that raise a project's priority score when found in its status files.
+priority_keywords: [deadline, urgent, submit, review, conference, grant]
+
+# brief mode
+brief:
+  style: fair            # fair | iclr
+  byline: ""            # optional brand/lab name shown on the title and footer
+  window_days: 60        # default progress window
+  pages: [2, 5]
+
+# plan mode (weekly planner). Omit this whole section to disable `plan`.
+plan:
+  timezone: Europe/London
+  working_window: {start: "08:30", end: "18:30"}   # Mon-Fri
+  load_hours: {normal_max: 18, heavy_max: 26}      # above heavy_max: overloaded
+  cap_active_fronts: 4
+  min_deep_block_min: 90
+  deadline_horizon_days: 21
+  dormant_after_days: 21
+  max_blocks_per_front: 2
+  agent_launch_min: 10
+  max_agent_threads: 2
+  teaching_gets_deep_blocks: false
+  exam_lookback_days: 14
+  long_lab_run: {days: 3, hours: 3}
+  uncommitted_target_pct: 20
+  tag: "[overview-plan {week}]"      # put in every event the skill creates
+  # Calendar connector: the skill uses whatever MCP calendar tools your
+  # session offers (list_events, create_event, update_event, delete_event).
+  calendars:
+    # role: load = counts as work load; constraint = busy time only, titles
+    # never shown; write: true = where the skill may create its own events.
+    - {name: Work,     id: you@example.org,            role: load, write: true}
+    - {name: Teaching, id: teaching@group.example.org, role: load, teaching: true}
+    - {name: Personal, id: personal@group.example.org, role: constraint}
+  template:        # day, start, end, type (deep|slack|review|fixed|batch), note
+    - {day: Mon, start: "10:00", end: "13:00", type: deep}
+    - {day: Tue, start: "09:00", end: "11:00", type: deep}
+    - {day: Wed, start: "10:00", end: "13:00", type: deep}
+    - {day: Wed, start: "15:00", end: "17:00", type: slack, note: Hold}
+    - {day: Thu, start: "09:00", end: "13:00", type: deep}
+    - {day: Fri, start: "09:00", end: "12:00", type: fixed, note: "1:1s"}
+    - {day: Fri, start: "12:00", end: "13:00", type: review, note: Weekly review}
+  event_classes:   # first match wins; case-insensitive regex on the title
+    - {class: exam,          regex: "exam"}
+    - {class: teaching,      regex: "lecture|tutorial|lab session", calendar: Teaching}
+    - {class: 1:1,           regex: "^1:1|^Meeting "}
+    - {class: group meeting, regex: "group meeting"}
+    - {class: seminar,       regex: "seminar|talk|colloquium"}
+    - {class: external,      regex: "committee|board|panel"}
+  lab_session_regex: "lab session|practical"
+  holidays:
+    - {date: "2026-12-25", name: Christmas Day}

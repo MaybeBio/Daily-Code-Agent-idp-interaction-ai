@@ -1,0 +1,62 @@
+Academic and Noncommercial Research Software License
+
+Copyright (c) 2026 The Trustees of Princeton University. All rights reserved.
+
+1. Permitted use
+
+The Trustees of Princeton University ("Princeton") grant academic institutions
+and nonprofit research institutions, and their faculty, staff, and students
+acting in their institutional roles, a nonexclusive, royalty-free license under
+Princeton's copyrights to use, reproduce, modify, and redistribute the software
+covered by this license (the "Software"), in source or binary form, solely for
+teaching and noncommercial research, subject to the terms below. Permitted
+research includes academic research conducted for or funded by an industry
+sponsor.
+
+2. Uses requiring a separate license
+
+A for-profit entity must obtain a separate written license from Princeton to
+use the Software, including for its own internal research, testing, or
+evaluation. Commercial uses outside the scope of Section 1, including use of
+the Software to develop or provide a commercial product or service, also
+require a separate written license from Princeton. These terms apply to the
+Software in both original and modified form.
+
+3. Redistribution and endorsement
+
+Redistributions of source code, with or without modification, must retain the
+copyright notice and the full text of this license.
+
+Redistributions in binary form, with or without modification, must reproduce
+the copyright notice and the full text of this license in the documentation
+or other materials provided with the distribution.
+
+Each recipient receives the Software subject to this license. A redistributor
+may not grant broader rights to Princeton's code than Princeton grants here.
+
+Neither the name of Princeton University nor the names of its contributors
+may be used to endorse or promote products derived from the Software without
+specific prior written permission from the party whose name would be used.
+
+4. Patent rights
+
+NO EXPRESS OR IMPLIED LICENSE TO ANY PARTY'S PATENT RIGHTS IS GRANTED BY
+THIS LICENSE.
+
+5. Disclaimer of warranty and limitation of liability
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES, LOSS OF USE, DATA, OR PROFITS, OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+For commercial licensing or permission for other uses outside this license,
+contact Princeton University's Office of Technology Licensing & New Ventures
+at https://patents.princeton.edu/.

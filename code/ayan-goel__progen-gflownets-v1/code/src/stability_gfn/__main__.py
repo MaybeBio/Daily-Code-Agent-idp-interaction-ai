@@ -396,8 +396,46 @@ def main():
     )
     success_bonus_eval.add_argument("--run", required=True)
     success_bonus_eval.add_argument("--output", required=True)
+    activation = commands.add_parser(
+        "activation-study",
+        help="Train matched activation GFN/SFT and run withheld final evaluation",
+    )
+    activation.add_argument("--config", default="configs/activation-generation.json")
+    activation.add_argument("--output")
+    activation.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+    activation.add_argument("--check-only", action="store_true")
+    activation_eval = commands.add_parser(
+        "evaluate-activation", help="Evaluate already frozen activation-study outputs"
+    )
+    activation_eval.add_argument("--run", required=True)
+    activation_eval.add_argument("--output", required=True)
+    activation_eval.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     args = parser.parse_args()
-    if args.command == "idr-success-bonus":
+    if args.command == "activation-study":
+        if args.check_only:
+            from .activation.generation_data import preflight
+
+            settings = json.loads(project_path(args.config).read_text())
+            print(json.dumps(preflight(settings), indent=2))
+        else:
+            from .activation.generation_cli import run_study
+
+            if args.output is None:
+                parser.error("activation-study requires --output unless --check-only")
+            print(
+                run_study(
+                    project_path(args.config), project_path(args.output), args.device
+                )
+            )
+    elif args.command == "evaluate-activation":
+        from .activation.generation_cli import evaluate_run as evaluate_activation_run
+
+        print(
+            evaluate_activation_run(
+                project_path(args.run), project_path(args.output), args.device
+            )
+        )
+    elif args.command == "idr-success-bonus":
         from .idr.success_bonus_data import success_bonus_preflight
         from .idr.success_bonus_experiment import run_success_bonus
 

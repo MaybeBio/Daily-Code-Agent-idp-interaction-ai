@@ -1,0 +1,62 @@
+### Training the models:
+
+Each data split is given as three .npy files, one row per mixture of n
+species:
+
+  seq      .npy : (N, n) array of amino-acid sequences (strings)
+  conc     .npy : (N, n) array of concentrations (chain/nm^3)
+  pressure .npy : (N,) array of osmotic pressures (kT/nm^3)
+
+All sequences must have the same length (<= 50); a mixture with fewer than n
+species can be padded with any sequence at c = 0. Both models are trained on
+MSE(P / c_tot), so every mixture must have c_tot > 0. A small example (500
+training and 100 validation mixtures) is provided in ../sample_training_data/.
+
+The models in ../trained_models/ were trained with 5-fold cross-validation, one
+model per fold. Constructing the thermodynamic metric space (Steps 1-4 in
+../analysis/README) requires an ensemble of exactly 5 models, e.g., one per
+cross-validation fold, as the alignment step (align_latent_uncentered_pca.py)
+expects 5.
+
+# MLP model (d = 10 in the main text):
+
+python3 train_mlp.py \
+	--train-seq=../sample_training_data/train_seq.npy \
+	--train-conc=../sample_training_data/train_conc.npy \
+	--train-pressure=../sample_training_data/train_pressure.npy \
+	--val-seq=../sample_training_data/val_seq.npy \
+	--val-conc=../sample_training_data/val_conc.npy \
+	--val-pressure=../sample_training_data/val_pressure.npy \
+	--out=${MODEL_PATH}/bestm/model.pth
+
+  MODEL_PATH : directory of the trained ensemble; each run writes one
+  	       checkpoint, and all checkpoints in ${MODEL_PATH}/bestm/ (one or
+  	       more, e.g., trained with different --seed or data splits) are
+  	       evaluated together with
+  	       python3 ../models/eval_model.py \
+  		   --module-name fe_predictor_tf_linc_meanz \
+  		   --model-path=${MODEL_PATH}
+
+# PW model (d = 5 in the main text):
+
+python3 train_pw.py \
+	--train-seq=../sample_training_data/train_seq.npy \
+	--train-conc=../sample_training_data/train_conc.npy \
+	--train-pressure=../sample_training_data/train_pressure.npy \
+	--val-seq=../sample_training_data/val_seq.npy \
+	--val-conc=../sample_training_data/val_conc.npy \
+	--val-pressure=../sample_training_data/val_pressure.npy \
+	--out-dir=${MODEL_PATH}/zd5_model
+
+  MODEL_PATH : directory of the trained ensemble; each run writes one
+  	       directory (name must start with zd<d>_) containing
+  	       best_val_param_int.pth and best_val_param_nonint.pth, and all
+  	       such directories in ${MODEL_PATH} (one or more) are evaluated
+  	       together with
+  	       python3 ../models/eval_model.py \
+  		   --module-name fe_predictor_tf_pw_size1 \
+  		   --model-path=${MODEL_PATH}
+
+Run python3 train_mlp.py --help or python3 train_pw.py --help for all
+hyperparameters. The defaults are the values of the models in ../trained_models/
+(one of the PW models used --lr-nonint=0.01).

@@ -31,8 +31,13 @@ test proteins, label definitions and metric computation (`scripts/evaluate.py`).
    ```
    Thresholds are the F1-maximising thresholds on the validation set (for re-trained methods), or
    the method's default operating point when no validation predictions are available.
-4. Significance against the second-best method:
+4. Significance: run the bootstrap of FlexBind against every baseline (all seeds of each method;
+   one file for a single-run method), then correct the p-values of each table together
+   (Benjamini–Hochberg). The second-best method of every cell is selected automatically:
 
    ```bash
-   python scripts/bootstrap_test.py --pred_a <flexbind.pkl> --pred_b <baseline.pkl> --n_iter 1000
+   python scripts/bootstrap_test.py --pred_a <flexbind>/seed*/test_predictions.pkl \
+       --pred_b <baseline>/seed*/test_predictions.pkl --n_iter 1000 --out results/DP81_vs_<baseline>.json
+   python scripts/adjust_pvalues.py --group DP81 results/DP81_vs_*.json \
+       --group DP93 results/DP93_vs_*.json --group DP94 results/DP94_vs_*.json --tasks protein rna dna
    ```

@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/gitesei/MEM-CALVADOS
-- 快照日期: 2026-11-15
-- 快照 commit: [`ed93ea20075e`](https://github.com/gitesei/MEM-CALVADOS/commit/ed93ea20075ee70f6d7cc8ac4afbe20644a14742)
+- 快照日期: 2026-11-29
+- 快照 commit: [`48247de4d24a`](https://github.com/gitesei/MEM-CALVADOS/commit/48247de4d24a66e60e56e1c34b24600e69bfb13b)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (87 个文件, 318.8 KB)
+## 保留 (87 个文件, 318.9 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
 | 源码 | 45 | 263.2 KB |
 | 文档 | 11 | 35.9 KB |
-| README | 17 | 13.2 KB |
+| README | 17 | 13.3 KB |
 | 构建/配置 | 14 | 6.5 KB |
 
-按后缀: `.py` 43 (257.4 KB)、`无后缀` 1 (34.3 KB)、`.md` 17 (13.2 KB)、`.ipynb` 2 (5.9 KB)、`.yaml` 10 (3.8 KB)、`setup.py` 1 (1.7 KB)、`.rst` 10 (1.5 KB)、`Makefile` 1 (634 B)、`.ini` 1 (265 B)、`.txt` 1 (130 B)
+按后缀: `.py` 43 (257.4 KB)、`无后缀` 1 (34.3 KB)、`.md` 17 (13.3 KB)、`.ipynb` 2 (5.9 KB)、`.yaml` 10 (3.8 KB)、`setup.py` 1 (1.7 KB)、`.rst` 10 (1.5 KB)、`Makefile` 1 (634 B)、`.ini` 1 (265 B)、`.txt` 1 (130 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

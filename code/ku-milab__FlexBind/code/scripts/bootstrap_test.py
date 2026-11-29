@@ -1,19 +1,33 @@
 """Protein-level paired bootstrap significance test (Section "Experimental Settings").
 
-In each of N (=1000) iterations, test proteins are sampled with replacement (same sample for both
-methods → paired), residues of the sampled proteins are pooled, and micro-averaged metrics are
-computed for both methods. The one-sided p-value is the fraction of iterations in which method A
-(FlexBind) does NOT outperform method B:  p = #{metric_A - metric_B <= 0} / N.
-Threshold-dependent metrics (Precision, Recall, MCC) use each method's own pre-specified threshold.
+Every method is represented by all of its runs: the 10 training seeds of a re-trained model, or a
+single run for web-server / pretrained methods. In each of N (=1000) iterations, test proteins are
+sampled with replacement and the SAME resampled protein set is applied to every seed of both
+methods (paired). Residues of the sampled proteins are pooled, micro-averaged metrics are computed
+for each seed, and the metrics are averaged over the seeds of each method (a single-run method
+contributes one value). The test statistic is the difference of the seed-averaged metrics,
+    d = mean_seeds(metric_A) - mean_seeds(metric_B).
+Reported per metric: the observed difference, the 95% percentile bootstrap confidence interval of
+d, and the two-sided p-value p = min(1, 2 * min(P(d <= 0), P(d >= 0))); * marks p < alpha.
+These p-values are unadjusted. A table contains many such tests, so the significance marks of the
+tables are obtained by correcting the p-values of each table together (Benjamini-Hochberg): save the
+results with --out and pass the JSON files of a table to scripts/adjust_pvalues.py.
+Threshold-dependent metrics (Precision, Recall, MCC) use each run's own pre-specified threshold
+(the F1-maximising threshold on the validation set); F1max is recomputed on every resample.
+
+The trained models are kept fixed, so the test quantifies the uncertainty due to the composition
+of the test set, not the uncertainty due to new training seeds.
 
 Prediction files are pickles in the format written by scripts/train.py / scripts/evaluate.py:
     {"tasks": [...], "proteins": {id: {"prob": (L, T), "label": (L, T)}}, "thresholds": {task: thr}}
 Baselines (web servers, other tools) must be converted to this format; tasks a baseline does not
 predict can be filled with NaN probabilities and are skipped.
 
-Example:
-    python scripts/bootstrap_test.py --pred_a checkpoints/DP81/seed42/test_predictions.pkl \
-        --pred_b baselines/DP81/DisoFLAG.pkl --out results/DP81_vs_DisoFLAG.json
+Example (all 10 seeds of both methods; pass one file for a single-run method):
+    python scripts/bootstrap_test.py \
+        --pred_a checkpoints/DP81/seed*/test_predictions.pkl \
+        --pred_b baselines/DP81/DisoFLAG/seed*/test_predictions.pkl \
+        --out results/DP81_vs_DisoFLAG.json
 """
 import argparse
 import json
@@ -52,59 +66,94 @@ def _per_protein(preds, task, ids):
     return ys, ps
 
 
-def paired_bootstrap(pred_a, pred_b, task, n_iter=1000, seed=0):
-    ids = sorted(set(pred_a["proteins"]) & set(pred_b["proteins"]))
-    ya, pa = _per_protein(pred_a, task, ids)
-    yb, pb = _per_protein(pred_b, task, ids)
-    if any(np.isnan(x).any() for x in pb) or any(np.isnan(x).any() for x in pa):
-        return None
-    for a, b in zip(ya, yb):
-        if not np.array_equal(a, b):
-            raise ValueError(f"Label mismatch between prediction files for task {task}")
-    ta, tb = pred_a["thresholds"][task], pred_b["thresholds"][task]
+def _seed_mean(y, probs, thresholds, idx=None):
+    """Seed-averaged metrics of one method on the proteins `idx` (all proteins if None).
 
-    cat = lambda xs, idx: np.concatenate([xs[i] for i in idx])  # noqa: E731
-    all_idx = np.arange(len(ids))
-    obs_a = _metrics(cat(ya, all_idx), cat(pa, all_idx), ta)
-    obs_b = _metrics(cat(yb, all_idx), cat(pb, all_idx), tb)
+    A metric is NaN if it is undefined for any seed, so that every seed always contributes.
+    """
+    cat = (lambda xs: np.concatenate(xs)) if idx is None else (lambda xs: np.concatenate([xs[i] for i in idx]))
+    yy = cat(y)
+    runs = [_metrics(yy, cat(p), t) for p, t in zip(probs, thresholds)]
+    return {m: float(np.mean([r[m] for r in runs])) for m in METRIC_NAMES}
+
+
+def paired_bootstrap(preds_a, preds_b, task, n_iter=1000, seed=0, ci=95.0):
+    """preds_a / preds_b: lists of prediction dicts (one per seed; a single element for single-run methods)."""
+    runs = list(preds_a) + list(preds_b)
+    ids = sorted(set.intersection(*[set(r["proteins"]) for r in runs]))
+    if not ids:
+        raise ValueError("No protein is shared by all prediction files")
+    per_run = [_per_protein(r, task, ids) for r in runs]
+    if any(np.isnan(x).any() for _, ps in per_run for x in ps):
+        return None
+    y = per_run[0][0]
+    for ys, _ in per_run[1:]:
+        for a, b in zip(y, ys):
+            if not np.array_equal(a, b):
+                raise ValueError(f"Label mismatch between prediction files for task {task}")
+    na = len(preds_a)
+    pa = [ps for _, ps in per_run[:na]]
+    pb = [ps for _, ps in per_run[na:]]
+    ta = [r["thresholds"][task] for r in preds_a]
+    tb = [r["thresholds"][task] for r in preds_b]
+
+    obs_a = _seed_mean(y, pa, ta)
+    obs_b = _seed_mean(y, pb, tb)
 
     rng = np.random.RandomState(seed)
-    worse = {m: 0 for m in METRIC_NAMES}
-    valid = {m: 0 for m in METRIC_NAMES}
+    diffs = {m: [] for m in METRIC_NAMES}
     for _ in range(n_iter):
-        idx = rng.randint(0, len(ids), size=len(ids))
-        y = cat(ya, idx)
-        ma = _metrics(y, cat(pa, idx), ta)
-        mb = _metrics(y, cat(pb, idx), tb)
+        idx = rng.randint(0, len(ids), size=len(ids))   # same resampled proteins for every seed of both methods
+        ma = _seed_mean(y, pa, ta, idx)
+        mb = _seed_mean(y, pb, tb, idx)
         for m in METRIC_NAMES:
-            if np.isfinite(ma[m]) and np.isfinite(mb[m]):
-                valid[m] += 1
-                worse[m] += int(ma[m] - mb[m] <= 0)
-    return {m: {"A": obs_a[m], "B": obs_b[m], "diff": obs_a[m] - obs_b[m],
-                "p_value": worse[m] / valid[m] if valid[m] else np.nan,
-                "n_valid_iter": valid[m]} for m in METRIC_NAMES}
+            d = ma[m] - mb[m]
+            if np.isfinite(d):
+                diffs[m].append(d)
+
+    lo_q, hi_q = (100.0 - ci) / 2.0, 100.0 - (100.0 - ci) / 2.0
+    out = {}
+    for m in METRIC_NAMES:
+        d = np.asarray(diffs[m], dtype=np.float64)
+        if len(d):
+            lo, hi = np.percentile(d, [lo_q, hi_q])
+            p = min(1.0, 2.0 * min(float(np.mean(d <= 0)), float(np.mean(d >= 0))))
+        else:
+            lo = hi = p = np.nan
+        out[m] = {"A": obs_a[m], "B": obs_b[m], "diff": obs_a[m] - obs_b[m],
+                  "ci_low": float(lo), "ci_high": float(hi), "p_value": float(p),
+                  "n_valid_iter": int(len(d)), "n_seeds_A": na, "n_seeds_B": len(preds_b)}
+    return out
+
+
+def _load(paths):
+    preds = []
+    for path in paths:
+        with open(path, "rb") as f:
+            preds.append(pickle.load(f))
+    return preds
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--pred_a", required=True, help="FlexBind predictions (.pkl)")
-    p.add_argument("--pred_b", required=True, help="second-best method / configuration (.pkl)")
+    p.add_argument("--pred_a", required=True, nargs="+",
+                   help="FlexBind predictions (.pkl), one file per seed")
+    p.add_argument("--pred_b", required=True, nargs="+",
+                   help="second-best method / configuration (.pkl), one file per seed (one file if single-run)")
     p.add_argument("--n_iter", type=int, default=1000)
     p.add_argument("--alpha", type=float, default=0.05)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out", default=None)
     args = p.parse_args()
 
-    with open(args.pred_a, "rb") as f:
-        A = pickle.load(f)
-    with open(args.pred_b, "rb") as f:
-        B = pickle.load(f)
+    A, B = _load(args.pred_a), _load(args.pred_b)
+    print(f"A: {len(A)} run(s)   B: {len(B)} run(s)   iterations: {args.n_iter}")
 
     report = {}
-    for task in A["tasks"]:
-        if task not in B["tasks"]:
+    for task in A[0]["tasks"]:
+        if any(task not in r["tasks"] for r in A + B):
             continue
-        res = paired_bootstrap(A, B, task, args.n_iter, args.seed)
+        res = paired_bootstrap(A, B, task, args.n_iter, args.seed, ci=100.0 * (1.0 - args.alpha))
         if res is None:
             print(f"[{task}] skipped (missing predictions)")
             continue
@@ -112,7 +161,9 @@ def main():
         print(f"[{task}]")
         for m, r in res.items():
             star = "*" if np.isfinite(r["p_value"]) and r["p_value"] < args.alpha else ""
-            print(f"  {m:<10} A={r['A']:.4f}  B={r['B']:.4f}  diff={r['diff']:+.4f}  p={r['p_value']:.4f} {star}")
+            print(f"  {m:<10} A={r['A']:.4f}  B={r['B']:.4f}  diff={r['diff']:+.4f}  "
+                  f"CI=[{r['ci_low']:+.4f}, {r['ci_high']:+.4f}]  p={r['p_value']:.4f} {star}")
+    print("p-values are unadjusted; correct them per table with scripts/adjust_pvalues.py")
     if args.out:
         with open(args.out, "w") as f:
             json.dump(report, f, indent=2)

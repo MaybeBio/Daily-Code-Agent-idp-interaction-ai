@@ -1,19 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/kumarlab-compomics/LLPS_Predict
-- 快照日期: 2026-11-22
-- 快照 commit: [`3cc27a4f0112`](https://github.com/kumarlab-compomics/LLPS_Predict/commit/3cc27a4f0112abbb3f3d971fa0d470145286c74c)
+- 快照日期: 2026-11-29
+- 快照 commit: [`7cbe8033282f`](https://github.com/kumarlab-compomics/LLPS_Predict/commit/7cbe8033282fbf128929e21fa955e995f1a80674)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (108 个文件, 368.0 KB)
+## 保留 (111 个文件, 396.9 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 72 | 313.6 KB |
+| 源码 | 74 | 331.4 KB |
 | 构建/配置 | 35 | 50.9 KB |
-| README | 1 | 3.5 KB |
+| 文档 | 1 | 11.1 KB |
+| README | 1 | 3.6 KB |
 
-按后缀: `.ipynb` 1 (162.4 KB)、`.py` 36 (120.4 KB)、`.yml` 34 (50.6 KB)、`.sh` 35 (30.9 KB)、`.md` 1 (3.5 KB)、`.txt` 1 (238 B)
+按后缀: `.ipynb` 1 (171.3 KB)、`.py` 38 (129.2 KB)、`.yml` 34 (50.6 KB)、`.sh` 35 (30.9 KB)、`无后缀` 1 (11.1 KB)、`.md` 1 (3.6 KB)、`.txt` 1 (238 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

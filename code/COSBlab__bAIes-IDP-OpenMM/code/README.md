@@ -28,8 +28,10 @@ conda activate baies
 
 ### 2. Install OpenMM and dependencies
 
+#### OpenMM and Python libraries
+
 ```bash
-conda install -c conda-forge openmm=8.3 cuda-version=13
+conda install -c conda-forge numpy openmm=8.3 cuda-version=12.6 matplotlib lmfit scipy mdanalysis
 ```
 
 The `cuda-version` pin selects the CUDA build of OpenMM. Set it to a CUDA version that is supported by both your GPU driver and your OpenMM release (check with `nvidia-smi`). On a machine without a GPU, omit it to get the CPU build.
@@ -40,4 +42,19 @@ To check that OpenMM sees your hardware:
 python -m openmm.testInstallation
 ```
 
-### 3. Run bAIes.
+To use `cif2pdb.py`:
+
+```bash
+pip install biopython
+```
+
+An example environment can be found in `baies.yml`. Instead of running all the above, you may directly install this environment with the command below. First check that your NVIDIA driver supports the CUDA version pinned in the file (the "CUDA Version" shown by nvidia-smi must be higher or equal to the pinned one). If it doesn't, update your driver or change the CUDA pin in the file. Run in the terminal:
+
+```bash
+conda env create -f baies.yml
+```
+
+#### GROMACS
+
+GROMACS can be downloaded and installed from [here](https://manual.gromacs.org/current/download.html)
+

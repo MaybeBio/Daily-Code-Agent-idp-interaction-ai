@@ -1,0 +1,1498 @@
+[
+  {
+    "full_name": "jonatas/pg_bio",
+    "url": "https://github.com/jonatas/pg_bio",
+    "language": "Rust",
+    "stars": 3,
+    "description": "pg_bio: The PostgreSQL Bioinformatics OS",
+    "pushed_at": "2026-11-28T22:22:12Z"
+  },
+  {
+    "full_name": "LX8/tupa-epistemic-verifier",
+    "url": "https://github.com/LX8/tupa-epistemic-verifier",
+    "language": "Rust",
+    "stars": 0,
+    "description": "Tupã Epistemic Verifier: Zero-dependency local-first Rust/WebAssembly verification engine (LogSumExp proper scoring, Vovk/CTW context-tree coding, Doyle non-monotonic JTMS & SHA-256 provenance, GPL-3.0-or-later)",
+    "pushed_at": "2026-11-28T21:31:26Z"
+  },
+  {
+    "full_name": "mash1urrahman/01-Research-Portfolio",
+    "url": "https://github.com/mash1urrahman/01-Research-Portfolio",
+    "language": "",
+    "stars": 0,
+    "description": "Research projects, computational analyses, literature reviews and scientific contributions.",
+    "pushed_at": "2026-11-28T20:27:58Z"
+  },
+  {
+    "full_name": "Beliavsky/Fortran-code-on-GitHub",
+    "url": "https://github.com/Beliavsky/Fortran-code-on-GitHub",
+    "language": "",
+    "stars": 391,
+    "description": "Directory of Fortran codes on GitHub, arranged by topic",
+    "pushed_at": "2026-11-28T18:41:41Z"
+  },
+  {
+    "full_name": "dreamcclure/autoantigen-atlas",
+    "url": "https://github.com/dreamcclure/autoantigen-atlas",
+    "language": "HTML",
+    "stars": 0,
+    "description": "AI agent that identifies lupus autoantigens from free biomedical databases (UniProt, AlphaFold, Europe PMC) with citations + 3D structure. Blind eval: 0.96 recall, 1.00 precision/specificity.",
+    "pushed_at": "2026-11-28T16:05:47Z"
+  },
+  {
+    "full_name": "AspirinCode/awesome-AI4MolConformation-MD",
+    "url": "https://github.com/AspirinCode/awesome-AI4MolConformation-MD",
+    "language": "",
+    "stars": 310,
+    "description": "List of molecules (small molecules, RNA, peptide, protein, enzymes, antibody,  and PPIs)  conformations and molecular dynamics (force fields) using generative artificial intelligence and deep learning",
+    "pushed_at": "2026-11-28T12:47:18Z"
+  },
+  {
+    "full_name": "ArsikProgrammer/Darkcancer",
+    "url": "https://github.com/ArsikProgrammer/Darkcancer",
+    "language": "Python",
+    "stars": 0,
+    "description": "Does the tobacco mutational signature SBS4 change where mutations land in predicted disordered protein regions? Equivalence analysis of 373 lung tumours (SCLC + LUAD).",
+    "pushed_at": "2026-11-28T09:46:53Z"
+  },
+  {
+    "full_name": "enhansome/ultimate-enhansome",
+    "url": "https://github.com/enhansome/ultimate-enhansome",
+    "language": "",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-28T09:42:07Z"
+  },
+  {
+    "full_name": "ai4s-research/awesome-ai-for-science",
+    "url": "https://github.com/ai4s-research/awesome-ai-for-science",
+    "language": "",
+    "stars": 2125,
+    "description": "A curated list of awesome AI tools, libraries, papers, datasets, and frameworks that accelerate scientific discovery — from physics and chemistry to biology, materials, and beyond.",
+    "pushed_at": "2026-11-28T08:32:42Z"
+  },
+  {
+    "full_name": "chunqing403/protein-design-radar",
+    "url": "https://github.com/chunqing403/protein-design-radar",
+    "language": "HTML",
+    "stars": 1,
+    "description": "",
+    "pushed_at": "2026-11-28T08:00:06Z"
+  },
+  {
+    "full_name": "enhansome/enhansome-ai-for-science",
+    "url": "https://github.com/enhansome/enhansome-ai-for-science",
+    "language": "",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-28T07:31:27Z"
+  },
+  {
+    "full_name": "exopoiesis/arxiv-radar-chemistry",
+    "url": "https://github.com/exopoiesis/arxiv-radar-chemistry",
+    "language": "Python",
+    "stars": 3,
+    "description": "Daily-curated chemistry-relevant papers from arXiv with abstracts, canonical tags, and generated Pages views.",
+    "pushed_at": "2026-11-28T06:36:40Z"
+  },
+  {
+    "full_name": "anonymousAAK/FoldCopilot",
+    "url": "https://github.com/anonymousAAK/FoldCopilot",
+    "language": "Python",
+    "stars": 2,
+    "description": "",
+    "pushed_at": "2026-11-27T19:04:05Z"
+  },
+  {
+    "full_name": "41ison/proteOmni",
+    "url": "https://github.com/41ison/proteOmni",
+    "language": "R",
+    "stars": 1,
+    "description": "proteOmni is an extensible modular shiny-based dashboard for DDA, DIA and de novo visual QC, diagnostics and statistics of proteomics results",
+    "pushed_at": "2026-11-27T18:10:27Z"
+  },
+  {
+    "full_name": "longevity-genie/materialized-enhancements",
+    "url": "https://github.com/longevity-genie/materialized-enhancements",
+    "language": "Python",
+    "stars": 1,
+    "description": "A project for 『 The New Human 』ART+TECH Festival [2026] ",
+    "pushed_at": "2026-11-27T17:34:54Z"
+  },
+  {
+    "full_name": "COSBlab/bAIes-IDP-OpenMM",
+    "url": "https://github.com/COSBlab/bAIes-IDP-OpenMM",
+    "language": "Python",
+    "stars": 1,
+    "description": "OpenMM implementation of bAIes",
+    "pushed_at": "2026-11-27T14:22:20Z"
+  },
+  {
+    "full_name": "aliquome/aliquome.github.io",
+    "url": "https://github.com/aliquome/aliquome.github.io",
+    "language": "JavaScript",
+    "stars": 0,
+    "description": "Every release of 83 bioinformatics databases with direct download links and code, 519 AI-ready biology datasets, benchmark leaderboards and new papers. Rebuilt every two days.",
+    "pushed_at": "2026-11-27T12:50:18Z"
+  },
+  {
+    "full_name": "BioKT/Skills-BIOKT",
+    "url": "https://github.com/BioKT/Skills-BIOKT",
+    "language": "Python",
+    "stars": 1,
+    "description": "",
+    "pushed_at": "2026-11-26T23:39:31Z"
+  },
+  {
+    "full_name": "sefayilmaz-bio/fazkondensat",
+    "url": "https://github.com/sefayilmaz-bio/fazkondensat",
+    "language": "JavaScript",
+    "stars": 0,
+    "description": "Interactive IDP liquid-liquid phase separation (LLPS), Das-Pappu kappa/SCD diagram & droplet biophysics lab",
+    "pushed_at": "2026-11-26T19:33:27Z"
+  },
+  {
+    "full_name": "CultureBotAI/proteintraitsmech",
+    "url": "https://github.com/CultureBotAI/proteintraitsmech",
+    "language": "Python",
+    "stars": 1,
+    "description": "ProteinTraits",
+    "pushed_at": "2026-11-26T15:03:20Z"
+  },
+  {
+    "full_name": "Yuyutsu01/HSV-CNS-Interactome",
+    "url": "https://github.com/Yuyutsu01/HSV-CNS-Interactome",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-26T13:54:06Z"
+  },
+  {
+    "full_name": "BioComputingUP/idpo",
+    "url": "https://github.com/BioComputingUP/idpo",
+    "language": "Makefile",
+    "stars": 7,
+    "description": "The Intrinsically Disordered Proteins Ontology, a standardized vocabulary for intrinsically disordered proteins",
+    "pushed_at": "2026-11-26T13:04:59Z"
+  },
+  {
+    "full_name": "MiHiR-Kr-007/IDP-Spot-Finder",
+    "url": "https://github.com/MiHiR-Kr-007/IDP-Spot-Finder",
+    "language": "Python",
+    "stars": 1,
+    "description": "A computational pipeline for mathematically isolating topologically stable interaction hubs within Intrinsically Disordered Proteins (IDPs). It leverages spatial graph theory,  clustering to analyze massive Molecular Dynamics simulations.",
+    "pushed_at": "2026-11-26T13:03:52Z"
+  },
+  {
+    "full_name": "gabriel921/md-labsimulation-cg-m3",
+    "url": "https://github.com/gabriel921/md-labsimulation-cg-m3",
+    "language": "Shell",
+    "stars": 0,
+    "description": "A complete workflow for setting up, running, and analyzing CG (M3) molecular dynamics (MD) simulations of biomolecular systems.",
+    "pushed_at": "2026-11-26T10:45:15Z"
+  },
+  {
+    "full_name": "karagol-taner/truncation-structural-grammar",
+    "url": "https://github.com/karagol-taner/truncation-structural-grammar",
+    "language": "Python",
+    "stars": 1,
+    "description": "",
+    "pushed_at": "2026-11-26T10:24:47Z"
+  },
+  {
+    "full_name": "gitesei/MEM-CALVADOS",
+    "url": "https://github.com/gitesei/MEM-CALVADOS",
+    "language": "Python",
+    "stars": 4,
+    "description": "",
+    "pushed_at": "2026-11-26T09:45:54Z"
+  },
+  {
+    "full_name": "Vincentqyw/cv-arxiv-daily",
+    "url": "https://github.com/Vincentqyw/cv-arxiv-daily",
+    "language": "Python",
+    "stars": 1520,
+    "description": "🎓Automatically Update CV Papers Daily using Github Actions",
+    "pushed_at": "2026-11-26T06:32:16Z"
+  },
+  {
+    "full_name": "wmjac/idr-frag-tm",
+    "url": "https://github.com/wmjac/idr-frag-tm",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-26T03:52:11Z"
+  },
+  {
+    "full_name": "ph-an/as-idr-isoforms",
+    "url": "https://github.com/ph-an/as-idr-isoforms",
+    "language": "Python",
+    "stars": 0,
+    "description": "Data analysis code and figure reproduction for the AS IDR Preprint | https://doi.org/10.64898/2026.11.23.768762",
+    "pushed_at": "2026-11-25T21:14:50Z"
+  },
+  {
+    "full_name": "mahesh27dx/mahesh27dx.github.io",
+    "url": "https://github.com/mahesh27dx/mahesh27dx.github.io",
+    "language": "HTML",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-25T13:09:31Z"
+  },
+  {
+    "full_name": "EmilyWallner/awesome-ai-for-science",
+    "url": "https://github.com/EmilyWallner/awesome-ai-for-science",
+    "language": "",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-25T12:00:22Z"
+  },
+  {
+    "full_name": "ku-milab/FlexBind",
+    "url": "https://github.com/ku-milab/FlexBind",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-25T08:21:45Z"
+  },
+  {
+    "full_name": "shonyeajin/FlexBind",
+    "url": "https://github.com/shonyeajin/FlexBind",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-25T07:54:19Z"
+  },
+  {
+    "full_name": "ayan-goel/progen-gflownets-v1",
+    "url": "https://github.com/ayan-goel/progen-gflownets-v1",
+    "language": "Python",
+    "stars": 0,
+    "description": "Teaching a small guidance model that steers frozen ProGen2 toward stable protein variants, using stability measurements from Mega-scale.",
+    "pushed_at": "2026-11-25T01:51:06Z"
+  },
+  {
+    "full_name": "MaybeBio/PDB-MD-Suite",
+    "url": "https://github.com/MaybeBio/PDB-MD-Suite",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-25T01:41:06Z"
+  },
+  {
+    "full_name": "KULL-Centre/_2026_streit_hx",
+    "url": "https://github.com/KULL-Centre/_2026_streit_hx",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-24T21:12:12Z"
+  },
+  {
+    "full_name": "samcho/Project-2-PHY320620-Fall2026",
+    "url": "https://github.com/samcho/Project-2-PHY320620-Fall2026",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-24T18:48:07Z"
+  },
+  {
+    "full_name": "KULL-Centre/_2026_Mahendran_suppression_amyloid",
+    "url": "https://github.com/KULL-Centre/_2026_Mahendran_suppression_amyloid",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-24T10:17:00Z"
+  },
+  {
+    "full_name": "bioc/SpliceImpactR",
+    "url": "https://github.com/bioc/SpliceImpactR",
+    "language": "R",
+    "stars": 0,
+    "description": "This is a read-only mirror of the git repos at https://bioconductor.org",
+    "pushed_at": "2026-11-24T09:25:23Z"
+  },
+  {
+    "full_name": "bioc/idpr",
+    "url": "https://github.com/bioc/idpr",
+    "language": "R",
+    "stars": 0,
+    "description": "This is a read-only mirror of the git repos at https://bioconductor.org",
+    "pushed_at": "2026-11-24T07:25:22Z"
+  },
+  {
+    "full_name": "idptools/afrc",
+    "url": "https://github.com/idptools/afrc",
+    "language": "Python",
+    "stars": 3,
+    "description": "Implementation of our reference polymer model for an unfolded protein as an ideal chain",
+    "pushed_at": "2026-11-24T03:42:43Z"
+  },
+  {
+    "full_name": "WangLabTHU/PhaseSep",
+    "url": "https://github.com/WangLabTHU/PhaseSep",
+    "language": "Python",
+    "stars": 0,
+    "description": "Coordinated Cis–Trans Engineering Enables Tight Control of Tetracycline-Inducible Gene Expression",
+    "pushed_at": "2026-11-24T02:28:18Z"
+  },
+  {
+    "full_name": "BoHuangLab/CELL-FM",
+    "url": "https://github.com/BoHuangLab/CELL-FM",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-23T23:25:23Z"
+  },
+  {
+    "full_name": "aradhya-yeah/DDX3X-Protein-Structure-Analaysis",
+    "url": "https://github.com/aradhya-yeah/DDX3X-Protein-Structure-Analaysis",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-23T20:28:35Z"
+  },
+  {
+    "full_name": "Shechterlab/PTM_Pipeline",
+    "url": "https://github.com/Shechterlab/PTM_Pipeline",
+    "language": "Python",
+    "stars": 0,
+    "description": "PTM analysis for Methylarginine Review Paper",
+    "pushed_at": "2026-11-23T19:29:45Z"
+  },
+  {
+    "full_name": "VasilyAkulovSBP/Coupled-folding-and-binding-OneOPES",
+    "url": "https://github.com/VasilyAkulovSBP/Coupled-folding-and-binding-OneOPES",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "This repository contains PLUMED input files and scripts for molecular dynamics simulations of the coupled folding and binding of FCP1term on the surface of RAP74, using the OneOPES enhanced sampling framework.",
+    "pushed_at": "2026-11-23T18:48:42Z"
+  },
+  {
+    "full_name": "AimerGDiaz/ProteinStructure",
+    "url": "https://github.com/AimerGDiaz/ProteinStructure",
+    "language": "Monkey C",
+    "stars": 0,
+    "description": "Reproducible structural-analysis workflows for CaMV P6 complexes predicted with AlphaFold 3 and Protenix, including scripts for extracting PAE, PDE, pLDDT and contact-probability metrics and generating per-residue interface plots.",
+    "pushed_at": "2026-11-23T12:29:40Z"
+  },
+  {
+    "full_name": "smaniches/alphafold-sovereign-mcp",
+    "url": "https://github.com/smaniches/alphafold-sovereign-mcp",
+    "language": "Python",
+    "stars": 4,
+    "description": "BioMed MCP over AlphaFold DB + 8 public sources, with SQLite knowledge graph, offline mode, and explicit clinical-use limits.",
+    "pushed_at": "2026-11-23T09:20:38Z"
+  },
+  {
+    "full_name": "blubio/luciferaseSAE",
+    "url": "https://github.com/blubio/luciferaseSAE",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "Do protein language models encode biochemical function, or phylogenetic ancestry? A convergent-evolution test of ESM-2 and InterPLM SAE features on beetle luciferases — with the full audit trail, including the claims that did not survive it.",
+    "pushed_at": "2026-11-23T07:58:23Z"
+  },
+  {
+    "full_name": "md-mushfiqur-rahim123-official/darkmatter-proteome-",
+    "url": "https://github.com/md-mushfiqur-rahim123-official/darkmatter-proteome-",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-23T08:43:05Z"
+  },
+  {
+    "full_name": "Don-Juli/ar-ntd-drug-discovery",
+    "url": "https://github.com/Don-Juli/ar-ntd-drug-discovery",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "Ensemble-aware, volatility-filtered 5-phase drug discovery pipeline targeting the Androgen Receptor N-Terminal Domain (AR-NTD)",
+    "pushed_at": "2026-11-22T22:44:03Z"
+  },
+  {
+    "full_name": "usama488/alphafold",
+    "url": "https://github.com/usama488/alphafold",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-22T18:37:50Z"
+  },
+  {
+    "full_name": "ZainaAH-223/graphlet-protein-structure",
+    "url": "https://github.com/ZainaAH-223/graphlet-protein-structure",
+    "language": "Python",
+    "stars": 0,
+    "description": "Alignment-free protein structure comparison using graphlets of residue contact networks (CBIO7205, MBZUAI)",
+    "pushed_at": "2026-11-22T07:59:52Z"
+  },
+  {
+    "full_name": "rushikadev/IDRWalker",
+    "url": "https://github.com/rushikadev/IDRWalker",
+    "language": "MATLAB",
+    "stars": 0,
+    "description": "A detailed study of the paper - IDRWalker: A Random Walk based Modeling Tool for Disordered Regions in Proteins. Specifically exploring the Monte Carlo Method used to study the random walk of the protein main chain construction of Spe-18 protein in C. elegans.",
+    "pushed_at": "2026-11-22T00:07:32Z"
+  },
+  {
+    "full_name": "hyperorganism/viability",
+    "url": "https://github.com/hyperorganism/viability",
+    "language": "",
+    "stars": 0,
+    "description": "Viability: Hyperorganism research collection",
+    "pushed_at": "2026-11-28T15:30:13Z"
+  },
+  {
+    "full_name": "Mkhurana3/Mkhurana3",
+    "url": "https://github.com/Mkhurana3/Mkhurana3",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-28T08:23:55Z"
+  },
+  {
+    "full_name": "LeTanPhuc-01/LeTanPhuc-01",
+    "url": "https://github.com/LeTanPhuc-01/LeTanPhuc-01",
+    "language": "",
+    "stars": 0,
+    "description": "Config files for my GitHub profile.",
+    "pushed_at": "2026-11-28T05:57:22Z"
+  },
+  {
+    "full_name": "dessygil/dessygil",
+    "url": "https://github.com/dessygil/dessygil",
+    "language": "",
+    "stars": 0,
+    "description": "Config files for my GitHub profile.",
+    "pushed_at": "2026-11-28T03:00:39Z"
+  },
+  {
+    "full_name": "spacenship/newDailyArxiv",
+    "url": "https://github.com/spacenship/newDailyArxiv",
+    "language": "Python",
+    "stars": 0,
+    "description": "daily paper from Arxiv",
+    "pushed_at": "2026-11-28T00:10:44Z"
+  },
+  {
+    "full_name": "tripplab/mastercap",
+    "url": "https://github.com/tripplab/mastercap",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-27T21:24:24Z"
+  },
+  {
+    "full_name": "genmnz/jean-by-project-melad",
+    "url": "https://github.com/genmnz/jean-by-project-melad",
+    "language": "Python",
+    "stars": 2,
+    "description": "Jean by Project Melad \"PM\": the bioinformatics & biotech suite as a remote MCP server. 326 tools to design, simulate, analyze and verify experiments from any AI assistant: cloning, primers, CRISPR, sequencing, qPCR, genomics, phylogenetics, proteomics, chemistry.",
+    "pushed_at": "2026-11-27T19:18:47Z"
+  },
+  {
+    "full_name": "JuliaMolSim/Molly.jl",
+    "url": "https://github.com/JuliaMolSim/Molly.jl",
+    "language": "Julia",
+    "stars": 503,
+    "description": "Molecular simulation in Julia",
+    "pushed_at": "2026-11-27T16:56:15Z"
+  },
+  {
+    "full_name": "talgalper/NetIntegRank",
+    "url": "https://github.com/talgalper/NetIntegRank",
+    "language": "R",
+    "stars": 1,
+    "description": "",
+    "pushed_at": "2026-11-26T10:54:07Z"
+  },
+  {
+    "full_name": "lauricella/openmm-lbm",
+    "url": "https://github.com/lauricella/openmm-lbm",
+    "language": "C++",
+    "stars": 1,
+    "description": "OpenMM plugin coupling molecular dynamics to a thread-safe lattice Boltzmann fluid (D3Q19, regularized collision, Guo forcing) for coarse-grained simulations with hydrodynamics. Particles exchange friction and thermal noise with the fluid. Native OpenMM plugin with Reference, CUDA, OpenCL and HIP platforms.",
+    "pushed_at": "2026-11-25T11:34:55Z"
+  },
+  {
+    "full_name": "mrljm37-tech/A-mega-genetic-codon-based-Alphafold-project-on-human-Glut1-general-disease-region-study-exclusive",
+    "url": "https://github.com/mrljm37-tech/A-mega-genetic-codon-based-Alphafold-project-on-human-Glut1-general-disease-region-study-exclusive",
+    "language": "",
+    "stars": 0,
+    "description": "ALL disease sites in the protein of human glut1 mapped with protein residue codon gene responsible.Disordered dna analysis,str development,further protein  visualisations,alphafold str of disordered protein region chain visualisations multiple protein visualisations of glut1 protein dna multiple protein homologies. Plcontact mrljm37@gmail.com",
+    "pushed_at": "2026-11-24T06:52:13Z"
+  },
+  {
+    "full_name": "ELELAB/MAVISp_automatization",
+    "url": "https://github.com/ELELAB/MAVISp_automatization",
+    "language": "PostScript",
+    "stars": 4,
+    "description": "Repository for the main MAVISp data processing pipeline",
+    "pushed_at": "2026-11-27T16:44:03Z"
+  },
+  {
+    "full_name": "enhansome/enhansome-computational-biology",
+    "url": "https://github.com/enhansome/enhansome-computational-biology",
+    "language": "",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-28T16:10:00Z"
+  },
+  {
+    "full_name": "kibumpark-chem/alphafold3-from-fasta",
+    "url": "https://github.com/kibumpark-chem/alphafold3-from-fasta",
+    "language": "Python",
+    "stars": 0,
+    "description": "This repository contains a pipeline for running AlphaFold predictions on a set of FASTA files. It is designed for wet-lab researchers who may be unfamiliar with HPC environments or SLURM. The pipeline was built and tested on Harvard FASRC, but is intended to serve as a template that can be adapted to other clusters with minimal changes.",
+    "pushed_at": "2026-11-28T00:55:20Z"
+  },
+  {
+    "full_name": "mrthnkzlrmk865-cmd/Quantum-Schrodinger-PINN",
+    "url": "https://github.com/mrthnkzlrmk865-cmd/Quantum-Schrodinger-PINN",
+    "language": "HTML",
+    "stars": 1,
+    "description": "Solving 2D Time-Dependent Schrödinger Equation using Physics-Informed Neural Networks (PINNs) with interactive 3D Plotly visualizations.",
+    "pushed_at": "2026-11-27T05:33:35Z"
+  },
+  {
+    "full_name": "mrljm37-tech/HI-END-BIOINFORMATICS-GLUT-1-THESIS-PROJECT-CONTINUATION-PART-III",
+    "url": "https://github.com/mrljm37-tech/HI-END-BIOINFORMATICS-GLUT-1-THESIS-PROJECT-CONTINUATION-PART-III",
+    "language": "",
+    "stars": 0,
+    "description": "cgp islands of the disordered dna of glut1,hydropathy graph and genpept graphs of glut1 and glut1 disordered region available.",
+    "pushed_at": "2026-11-25T06:49:13Z"
+  },
+  {
+    "full_name": "mrljm37-tech/HI-END-BIOINFORMATICS-GLUT-1-THESIS-PROJECT-CONTINUATION-PART-II",
+    "url": "https://github.com/mrljm37-tech/HI-END-BIOINFORMATICS-GLUT-1-THESIS-PROJECT-CONTINUATION-PART-II",
+    "language": "",
+    "stars": 0,
+    "description": " alphafold legends  multiple pictures of ligand with labels, disease hotspot motifs interprosite scan of glut1 whole disordered region pfam genpept of disordered region exclusive molecular biology sequence alignments data glut1  disordered ligand with labels   ",
+    "pushed_at": "2026-11-25T06:47:28Z"
+  },
+  {
+    "full_name": "mrljm37-tech/Alpha-fold-cum-glut1-thesis-continuation-",
+    "url": "https://github.com/mrljm37-tech/Alpha-fold-cum-glut1-thesis-continuation-",
+    "language": "",
+    "stars": 0,
+    "description": "ABOUT 91 findings together of (general glut1,two glut1 homologies, glut1 disordered dna,alphafold protein structure of glut1 two models of disordered region of protein)-RIS RGB,PPM,SUNRASTER,POSTSCRIPT,PICT,VECTOR PS,MOL SCRIPT,KINEMAGE,POV RAY3,VRML,RAMACHANDRAN PLOT,RASTER 3D,RAS SCRIPT OF THE ABOVE MENTIONED. ",
+    "pushed_at": "2026-11-25T06:28:21Z"
+  },
+  {
+    "full_name": "inoue0426/awesome-computational-biology",
+    "url": "https://github.com/inoue0426/awesome-computational-biology",
+    "language": "Python",
+    "stars": 162,
+    "description": "Awesome list of computational biology.",
+    "pushed_at": "2026-11-23T03:08:32Z"
+  },
+  {
+    "full_name": "jialiangsun873-pixel/EnvtolDB",
+    "url": "https://github.com/jialiangsun873-pixel/EnvtolDB",
+    "language": "HTML",
+    "stars": 1,
+    "description": "",
+    "pushed_at": "2026-11-28T11:31:02Z"
+  },
+  {
+    "full_name": "VoltLabs-Research/structure-identification",
+    "url": "https://github.com/VoltLabs-Research/structure-identification",
+    "language": "C++",
+    "stars": 0,
+    "description": "Algorithms for crystal structure identification in atomistic simulations. Classifies atoms by local structural environment to detect BCC, FCC, HCP, diamond cubic, and other crystal structures. Distinguishes crystalline atoms from defects, surfaces, and disordered regions",
+    "pushed_at": "2026-11-27T21:16:47Z"
+  },
+  {
+    "full_name": "C20180602/ESMFold2web",
+    "url": "https://github.com/C20180602/ESMFold2web",
+    "language": "Python",
+    "stars": 0,
+    "description": "将ESMFold2部署在服务器，支持fasta提交批量任务，支持多卡并行任务，支持Fold-CP长序列预测。平均单卡显存占用约为12G左右。",
+    "pushed_at": "2026-11-25T10:39:31Z"
+  },
+  {
+    "full_name": "flyark/AFM-LIS",
+    "url": "https://github.com/flyark/AFM-LIS",
+    "language": "Jupyter Notebook",
+    "stars": 92,
+    "description": "Local Interaction Score (LIS) for structure prediction analysis",
+    "pushed_at": "2026-11-24T21:35:08Z"
+  },
+  {
+    "full_name": "Chirudeva-Reddy/disco",
+    "url": "https://github.com/Chirudeva-Reddy/disco",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-24T15:04:14Z"
+  },
+  {
+    "full_name": "Dishajain280/plant-ppi-screening",
+    "url": "https://github.com/Dishajain280/plant-ppi-screening",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-24T00:54:16Z"
+  },
+  {
+    "full_name": "reettapirtti/comparative-genomics-project",
+    "url": "https://github.com/reettapirtti/comparative-genomics-project",
+    "language": "R",
+    "stars": 0,
+    "description": "Independent comparative genomics analysis of CBF gene clusters in oat, developed as part of my Master's thesis: \"Structural Evolution and Subgenome-Specific Divergence of CBF Gene Clusters in Wild and Cultivated Oat\". I developed bioinformatics workflows and performed statistical analyses of genomic datasets using RStudio.",
+    "pushed_at": "2026-11-23T19:09:37Z"
+  },
+  {
+    "full_name": "damouzo/alternative-splicing-nextflow",
+    "url": "https://github.com/damouzo/alternative-splicing-nextflow",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-23T17:18:36Z"
+  },
+  {
+    "full_name": "frederikespersen/calvados-slim",
+    "url": "https://github.com/frederikespersen/calvados-slim",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-23T09:31:21Z"
+  },
+  {
+    "full_name": "syntheticgio/AIBioSkills",
+    "url": "https://github.com/syntheticgio/AIBioSkills",
+    "language": "Python",
+    "stars": 3,
+    "description": "A collection of MCP tools, Claude Code skills, and agents to help automate and expand bioinformatics research.",
+    "pushed_at": "2026-11-22T18:04:15Z"
+  },
+  {
+    "full_name": "EtienneReboul/NanoPulldown",
+    "url": "https://github.com/EtienneReboul/NanoPulldown",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-22T12:40:04Z"
+  },
+  {
+    "full_name": "zhaisilong/awesome-peptide",
+    "url": "https://github.com/zhaisilong/awesome-peptide",
+    "language": "Python",
+    "stars": 56,
+    "description": "List of papers about Peptide research using Deep Learning",
+    "pushed_at": "2026-11-25T12:06:41Z"
+  },
+  {
+    "full_name": "exopoiesis/arxiv-radar-electrochemistry",
+    "url": "https://github.com/exopoiesis/arxiv-radar-electrochemistry",
+    "language": "Python",
+    "stars": 0,
+    "description": "Daily-curated electrochemistry-relevant papers from arXiv with abstracts, canonical tags, and generated Pages views. ",
+    "pushed_at": "2026-11-28T08:44:08Z"
+  },
+  {
+    "full_name": "b-noemi/An-Integer-Programming-Framework-for-Inferring-Biomolecular-Condensate-Formation-",
+    "url": "https://github.com/b-noemi/An-Integer-Programming-Framework-for-Inferring-Biomolecular-Condensate-Formation-",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-28T06:02:53Z"
+  },
+  {
+    "full_name": "AI-in-Transportation-Lab/awesome-mechanistic-interpretability",
+    "url": "https://github.com/AI-in-Transportation-Lab/awesome-mechanistic-interpretability",
+    "language": "JavaScript",
+    "stars": 180,
+    "description": "A carefully curated collection of high-quality libraries, projects, tutorials, research papers, and other essential resources focused on Mechanistic Interpretability, a growing subfield in machine learning interpretability research that aims to reverse-engineer neural networks into understandable computational components.",
+    "pushed_at": "2026-11-28T05:56:10Z"
+  },
+  {
+    "full_name": "exopoiesis/arxiv-radar-polymer",
+    "url": "https://github.com/exopoiesis/arxiv-radar-polymer",
+    "language": "Python",
+    "stars": 0,
+    "description": "Daily-curated polymer-relevant papers from arXiv with abstracts, canonical tags, and generated Pages views.",
+    "pushed_at": "2026-11-28T05:43:41Z"
+  },
+  {
+    "full_name": "armotezakker/armotezakker",
+    "url": "https://github.com/armotezakker/armotezakker",
+    "language": "",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-25T20:34:48Z"
+  },
+  {
+    "full_name": "YuzeHao2023/daily-arxiv-ai4polymer",
+    "url": "https://github.com/YuzeHao2023/daily-arxiv-ai4polymer",
+    "language": "Python",
+    "stars": 5,
+    "description": "🎓Automatically Update AI4Polymer Papers Daily using Github Actions",
+    "pushed_at": "2026-11-23T19:54:55Z"
+  },
+  {
+    "full_name": "zhanxw/Literature",
+    "url": "https://github.com/zhanxw/Literature",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-23T19:02:32Z"
+  },
+  {
+    "full_name": "FlickerPrint/FlickerPrint",
+    "url": "https://github.com/FlickerPrint/FlickerPrint",
+    "language": "Python",
+    "stars": 5,
+    "description": "",
+    "pushed_at": "2026-11-22T11:53:58Z"
+  },
+  {
+    "full_name": "RoyDibs/portfolio",
+    "url": "https://github.com/RoyDibs/portfolio",
+    "language": "HTML",
+    "stars": 0,
+    "description": "Interactive scientific-ML portfolio — live PDE simulations, neural operators, control. https://roydibs.github.io/portfolio",
+    "pushed_at": "2026-11-28T23:38:57Z"
+  },
+  {
+    "full_name": "AaronValverdee/visualcheme",
+    "url": "https://github.com/AaronValverdee/visualcheme",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-28T21:53:09Z"
+  },
+  {
+    "full_name": "roboclockai/roboclock",
+    "url": "https://github.com/roboclockai/roboclock",
+    "language": "Python",
+    "stars": 16,
+    "description": "RoboClock: A unified benchmark for time-aware robotic intelligence.",
+    "pushed_at": "2026-11-28T21:30:30Z"
+  },
+  {
+    "full_name": "Team-Ada-83-TLALOC/Ada-83-TLALOC-compiler",
+    "url": "https://github.com/Team-Ada-83-TLALOC/Ada-83-TLALOC-compiler",
+    "language": "Ada",
+    "stars": 13,
+    "description": "The TLALOC pure Ada 83 compiler written in Ada 83 auto hosted backend independent",
+    "pushed_at": "2026-11-28T20:23:22Z"
+  },
+  {
+    "full_name": "joshuaswarren/omarchy-cluster",
+    "url": "https://github.com/joshuaswarren/omarchy-cluster",
+    "language": "Python",
+    "stars": 27,
+    "description": "Run one local MLX model across Apple Silicon Macs on macOS and on Omarchy Linux, served as one OpenAI-compatible endpoint",
+    "pushed_at": "2026-11-28T19:44:36Z"
+  },
+  {
+    "full_name": "nibzard/awesome-agentic-patterns",
+    "url": "https://github.com/nibzard/awesome-agentic-patterns",
+    "language": "HTML",
+    "stars": 5095,
+    "description": "A curated catalogue of awesome agentic AI patterns",
+    "pushed_at": "2026-11-28T19:43:36Z"
+  },
+  {
+    "full_name": "Trozovka/pocketmobalert-free",
+    "url": "https://github.com/Trozovka/pocketmobalert-free",
+    "language": "Kotlin",
+    "stars": 0,
+    "description": "PocketMOBAlert Free: man-overboard alarm using the crew's own phones over Bluetooth. No hardware, no internet. Not a replacement for a PLB.",
+    "pushed_at": "2026-11-28T19:42:57Z"
+  },
+  {
+    "full_name": "jkzero87/jira-rag",
+    "url": "https://github.com/jkzero87/jira-rag",
+    "language": "Python",
+    "stars": 0,
+    "description": "On-prem RAG over 59k Apache Spark JIRA issues: Postgres + pgvector, LLM query parser, bge-reranker, local 27B generation with verified citations on one 16 GB GPU. recall@10 0.55 → 0.78, 0 invented citations.",
+    "pushed_at": "2026-11-28T18:30:13Z"
+  },
+  {
+    "full_name": "MetopRBr/metop-constellation",
+    "url": "https://github.com/MetopRBr/metop-constellation",
+    "language": "HTML",
+    "stars": 0,
+    "description": "Update Metop phases from EUMETSAT TLEs",
+    "pushed_at": "2026-11-28T17:57:58Z"
+  },
+  {
+    "full_name": "hyperorganism/active-matter",
+    "url": "https://github.com/hyperorganism/active-matter",
+    "language": "",
+    "stars": 0,
+    "description": "Active Matter: Hyperorganism research collection",
+    "pushed_at": "2026-11-28T15:29:42Z"
+  },
+  {
+    "full_name": "yoonalimsuwan/REAL-FOLD-ONE",
+    "url": "https://github.com/yoonalimsuwan/REAL-FOLD-ONE",
+    "language": "Python",
+    "stars": 1,
+    "description": "SUPPORT FOR PROTEIN (Multimer) , DNA , DNA Origami , RNA  , LIGANDS AND HTS (and their complexes) / All Elements (Inorganic materials) , (Alloys) , (Crystals) / Full-atom With Langevin MD , CH 3D With ThinFilm 3D , PFC 3D  : 6th-Order & Higher Operators / to EDA , QEDA Application Together STANDARD ONE for Qubit Architectures",
+    "pushed_at": "2026-11-28T12:59:52Z"
+  },
+  {
+    "full_name": "guozhihuan01-hash/embodied-nav-papers",
+    "url": "https://github.com/guozhihuan01-hash/embodied-nav-papers",
+    "language": "Python",
+    "stars": 2,
+    "description": "Auto-updated list of embodied navigation papers from arXiv (2024–Now)",
+    "pushed_at": "2026-11-28T12:46:33Z"
+  },
+  {
+    "full_name": "PAIR-code/canon-clerk",
+    "url": "https://github.com/PAIR-code/canon-clerk",
+    "language": "Rust",
+    "stars": 1,
+    "description": "Semantic linter, standard rulepack catalog, and open specification for project canons.",
+    "pushed_at": "2026-11-28T11:53:34Z"
+  },
+  {
+    "full_name": "asrvsn/ovpsolver",
+    "url": "https://github.com/asrvsn/ovpsolver",
+    "language": "Python",
+    "stars": 0,
+    "description": "A discontinuous Galerkin finite-element solver for phase-field systems governed by an Onsager variational principle",
+    "pushed_at": "2026-11-28T09:08:23Z"
+  },
+  {
+    "full_name": "supersovaa/diagonal-progress-planning",
+    "url": "https://github.com/supersovaa/diagonal-progress-planning",
+    "language": "",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-28T08:58:42Z"
+  },
+  {
+    "full_name": "RaneCCC/personal-website",
+    "url": "https://github.com/RaneCCC/personal-website",
+    "language": "HTML",
+    "stars": 0,
+    "description": "Jingkun Jiang — computational materials, adaptive scientific computing, and parallel solvers",
+    "pushed_at": "2026-11-28T08:21:12Z"
+  },
+  {
+    "full_name": "maximilianDeveloper/cephalo",
+    "url": "https://github.com/maximilianDeveloper/cephalo",
+    "language": "Python",
+    "stars": 0,
+    "description": "A multi-agent system for scientific writing. Enforces source fidelity, plagiarism-safe paraphrasing, and consistent formatting adapted to your institution's citation rules.",
+    "pushed_at": "2026-11-28T07:59:31Z"
+  },
+  {
+    "full_name": "f20220970-debug/india-formulation-compliance-lab",
+    "url": "https://github.com/f20220970-debug/india-formulation-compliance-lab",
+    "language": "Python",
+    "stars": 0,
+    "description": "Formula checker built on IS 4707 and the EU Annexes: what is illegal vs what is merely badly formulated",
+    "pushed_at": "2026-11-28T06:03:35Z"
+  },
+  {
+    "full_name": "polyidoit/Arxiv-TQFT",
+    "url": "https://github.com/polyidoit/Arxiv-TQFT",
+    "language": "Python",
+    "stars": 6,
+    "description": "Arxiv prepring on TQFT, topological order and generalized symmetry. [The original version is modified from the source code by Vincentqyw]",
+    "pushed_at": "2026-11-28T05:41:34Z"
+  },
+  {
+    "full_name": "KhasziaAja/KhasziaAja",
+    "url": "https://github.com/KhasziaAja/KhasziaAja",
+    "language": "",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-28T04:33:19Z"
+  },
+  {
+    "full_name": "brandon-meza/brandon-meza",
+    "url": "https://github.com/brandon-meza/brandon-meza",
+    "language": "",
+    "stars": 0,
+    "description": "Profile",
+    "pushed_at": "2026-11-28T03:48:33Z"
+  },
+  {
+    "full_name": "Risho11/NIPS-pipeline",
+    "url": "https://github.com/Risho11/NIPS-pipeline",
+    "language": "HTML",
+    "stars": 1,
+    "description": "The central holder of all updates to the pipeline.",
+    "pushed_at": "2026-11-27T22:44:36Z"
+  },
+  {
+    "full_name": "Yuvasee/samocode",
+    "url": "https://github.com/Yuvasee/samocode",
+    "language": "Python",
+    "stars": 12,
+    "description": "",
+    "pushed_at": "2026-11-27T20:48:21Z"
+  },
+  {
+    "full_name": "fermga/TNFR-Python-Engine",
+    "url": "https://github.com/fermga/TNFR-Python-Engine",
+    "language": "Python",
+    "stars": 2,
+    "description": "Python research framework for coherent patterns on graph-coupled networks: nodal dynamics, structural operators, diagnostics and scoped mathematical studies.",
+    "pushed_at": "2026-11-27T19:45:14Z"
+  },
+  {
+    "full_name": "CHB-Bohrer/chromatin-studio",
+    "url": "https://github.com/CHB-Bohrer/chromatin-studio",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-27T19:01:46Z"
+  },
+  {
+    "full_name": "Ayka11/reality_engine",
+    "url": "https://github.com/Ayka11/reality_engine",
+    "language": "TypeScript",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-27T16:09:21Z"
+  },
+  {
+    "full_name": "hyperpolymath/boinc-boinc",
+    "url": "https://github.com/hyperpolymath/boinc-boinc",
+    "language": "Rust",
+    "stars": 3,
+    "description": "Oblibeny BOINC Platform for distributed computing projects",
+    "pushed_at": "2026-11-28T19:50:10Z"
+  },
+  {
+    "full_name": "jekymin8232/vitalguardai-com",
+    "url": "https://github.com/jekymin8232/vitalguardai-com",
+    "language": "HTML",
+    "stars": 0,
+    "description": "offline, security, single-file, zero-egress",
+    "pushed_at": "2026-11-27T12:14:44Z"
+  },
+  {
+    "full_name": "MichaelWernerPhysics/PHASE",
+    "url": "https://github.com/MichaelWernerPhysics/PHASE",
+    "language": "Python",
+    "stars": 0,
+    "description": "PHASE Repository",
+    "pushed_at": "2026-11-27T11:47:42Z"
+  },
+  {
+    "full_name": "PKKeerati/PhaseTransfornation_Hydrogenstorage",
+    "url": "https://github.com/PKKeerati/PhaseTransfornation_Hydrogenstorage",
+    "language": "HTML",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-27T11:05:18Z"
+  },
+  {
+    "full_name": "alberttrullols/BoseGases1D",
+    "url": "https://github.com/alberttrullols/BoseGases1D",
+    "language": "Julia",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-27T10:40:02Z"
+  },
+  {
+    "full_name": "ecsszilard/sc-jahn-teller-d4h-symmetry",
+    "url": "https://github.com/ecsszilard/sc-jahn-teller-d4h-symmetry",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-27T10:27:02Z"
+  },
+  {
+    "full_name": "kumarlab-compomics/LLPS_Predict",
+    "url": "https://github.com/kumarlab-compomics/LLPS_Predict",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "Protein sequence and structure model to predict liquid-liquid phase separation (LLPS)",
+    "pushed_at": "2026-11-27T09:49:27Z"
+  },
+  {
+    "full_name": "tsuntungngaing-jtn/paper2simu",
+    "url": "https://github.com/tsuntungngaing-jtn/paper2simu",
+    "language": "Python",
+    "stars": 1,
+    "description": "MCP-only COMSOL automation skill (adapted from Comsol-Automatic-wwj)",
+    "pushed_at": "2026-11-27T15:05:38Z"
+  },
+  {
+    "full_name": "mbaffour/killcurveplot",
+    "url": "https://github.com/mbaffour/killcurveplot",
+    "language": "R",
+    "stars": 0,
+    "description": "Plotting lysis curves",
+    "pushed_at": "2026-11-27T03:32:49Z"
+  },
+  {
+    "full_name": "nathanconnell/GPTeamup",
+    "url": "https://github.com/nathanconnell/GPTeamup",
+    "language": "HTML",
+    "stars": 0,
+    "description": "A shared repository for my projects with ChatGPT.",
+    "pushed_at": "2026-11-27T00:29:26Z"
+  },
+  {
+    "full_name": "elejeune11/boxgraph-lepidoptera",
+    "url": "https://github.com/elejeune11/boxgraph-lepidoptera",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-26T22:16:19Z"
+  },
+  {
+    "full_name": "Ferorti/mlosmetadb",
+    "url": "https://github.com/Ferorti/mlosmetadb",
+    "language": "Python",
+    "stars": 0,
+    "description": "MembraneLess Organelles Associated Proteins Meta Database",
+    "pushed_at": "2026-11-26T20:00:55Z"
+  },
+  {
+    "full_name": "markhassellsmith/ManpLab",
+    "url": "https://github.com/markhassellsmith/ManpLab",
+    "language": "C++",
+    "stars": 2,
+    "description": "Modern fractal browser with 328 fractals, side bar with formulas and history, in 41 categories (see README for list), using a WinUI3 interface, deep zoom (10^-20), exportable bookmarks and navigation history (back/forward).  Light, Dark and Ocean themes available.  V1.6.0 released 2026-07-15 with win64 compiled set.",
+    "pushed_at": "2026-11-26T16:48:48Z"
+  },
+  {
+    "full_name": "tfatykhov/awesome-agent-memory",
+    "url": "https://github.com/tfatykhov/awesome-agent-memory",
+    "language": "",
+    "stars": 26,
+    "description": "Curated research on memory systems for LLM agents",
+    "pushed_at": "2026-11-26T15:04:50Z"
+  },
+  {
+    "full_name": "ourdao/ourdao-frontend",
+    "url": "https://github.com/ourdao/ourdao-frontend",
+    "language": "TypeScript",
+    "stars": 0,
+    "description": "OurDAO frontend — Next.js web app for the OurDAO lending DAO on Stellar Soroban.",
+    "pushed_at": "2026-11-26T14:50:32Z"
+  },
+  {
+    "full_name": "okasha-ahmed-phys/pinns-deepxde",
+    "url": "https://github.com/okasha-ahmed-phys/pinns-deepxde",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "Physics-informed neural networks with DeepXDE: Allen–Cahn, nonlinear Schrödinger, Black–Scholes and an integro-differential equation.",
+    "pushed_at": "2026-11-26T13:43:37Z"
+  },
+  {
+    "full_name": "ivnmoreno/docpipe-maestro",
+    "url": "https://github.com/ivnmoreno/docpipe-maestro",
+    "language": "Python",
+    "stars": 0,
+    "description": "A minimal, provider-agnostic, structure-aware RAG pipeline library and CLI.",
+    "pushed_at": "2026-11-26T10:33:57Z"
+  },
+  {
+    "full_name": "hhchoi1022/7DT_calculator",
+    "url": "https://github.com/hhchoi1022/7DT_calculator",
+    "language": "Python",
+    "stars": 2,
+    "description": "7DT observation calculator: visibility, exposure time / SNR, overhead, 7DS tile matcher and observation-mode builder (Streamlit)",
+    "pushed_at": "2026-11-26T07:26:14Z"
+  },
+  {
+    "full_name": "reifam-dev/daily-python-practice",
+    "url": "https://github.com/reifam-dev/daily-python-practice",
+    "language": "Python",
+    "stars": 0,
+    "description": "Daily Python coding practice (PyCharm) — quizzes, full apps, error fixing",
+    "pushed_at": "2026-11-26T06:16:34Z"
+  },
+  {
+    "full_name": "irsyadinexus/UCIE_SIMPLIFIED",
+    "url": "https://github.com/irsyadinexus/UCIE_SIMPLIFIED",
+    "language": "SystemVerilog",
+    "stars": 0,
+    "description": "Synthesizable SystemVerilog UCIe 1.0 endpoint with reduced capability for proof of concept",
+    "pushed_at": "2026-11-26T03:54:10Z"
+  },
+  {
+    "full_name": "matplo/spinodal-fluid",
+    "url": "https://github.com/matplo/spinodal-fluid",
+    "language": "C++",
+    "stars": 1,
+    "description": "Relativistic fluid dynamics with a first-order phase transition and finite-range term: spinodal amplification of baryon-density fluctuations (Kokkos, CPU/GPU)",
+    "pushed_at": "2026-11-26T03:04:55Z"
+  },
+  {
+    "full_name": "sjoonkwon0531/Phys-chem2",
+    "url": "https://github.com/sjoonkwon0531/Phys-chem2",
+    "language": "JavaScript",
+    "stars": 0,
+    "description": "Undergraduate level Phys-chem2 course materials",
+    "pushed_at": "2026-11-25T23:11:08Z"
+  },
+  {
+    "full_name": "kmetaxas/provemewrong",
+    "url": "https://github.com/kmetaxas/provemewrong",
+    "language": "Go",
+    "stars": 0,
+    "description": "Record datasets of connectivity tests to be analyzed",
+    "pushed_at": "2026-11-25T18:28:23Z"
+  },
+  {
+    "full_name": "simulationstation/CertiField",
+    "url": "https://github.com/simulationstation/CertiField",
+    "language": "Python",
+    "stars": 0,
+    "description": "Certified optimality gaps for variational problems in Wolfram Language: rigorous lower bounds over every admissible field, certified energies of candidates, re-verifiable in your own kernel.",
+    "pushed_at": "2026-11-25T18:04:57Z"
+  },
+  {
+    "full_name": "trbremm/moire-cells",
+    "url": "https://github.com/trbremm/moire-cells",
+    "language": "JavaScript",
+    "stars": 0,
+    "description": "A visual web toy exploring applications of moiré patterns interference to simulate complex behavior in pseudo-cells",
+    "pushed_at": "2026-11-25T15:41:27Z"
+  },
+  {
+    "full_name": "brunosalezze/location_pca",
+    "url": "https://github.com/brunosalezze/location_pca",
+    "language": "C",
+    "stars": 0,
+    "description": "Implementation of the Progressive Covering Algorithm (PCA) for the Traffic Counting Location Problem (TCLP)",
+    "pushed_at": "2026-11-25T14:20:03Z"
+  },
+  {
+    "full_name": "kabe89/BioLabCalc",
+    "url": "https://github.com/kabe89/BioLabCalc",
+    "language": "Python",
+    "stars": 1,
+    "description": "A repo designed to help scientists do calculations and keep notes",
+    "pushed_at": "2026-11-25T12:48:27Z"
+  },
+  {
+    "full_name": "vincenzopioaltieri/study-harness",
+    "url": "https://github.com/vincenzopioaltieri/study-harness",
+    "language": "Python",
+    "stars": 2,
+    "description": "",
+    "pushed_at": "2026-11-25T10:17:57Z"
+  },
+  {
+    "full_name": "ceceppa/mano",
+    "url": "https://github.com/ceceppa/mano",
+    "language": "Python",
+    "stars": 13,
+    "description": "",
+    "pushed_at": "2026-11-25T09:13:55Z"
+  },
+  {
+    "full_name": "Binyao111/Binyao111",
+    "url": "https://github.com/Binyao111/Binyao111",
+    "language": "",
+    "stars": 0,
+    "description": "Binyao Guo's GitHub profile",
+    "pushed_at": "2026-11-25T05:29:14Z"
+  },
+  {
+    "full_name": "26yashu/OPV-PredictNet",
+    "url": "https://github.com/26yashu/OPV-PredictNet",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-25T03:12:55Z"
+  },
+  {
+    "full_name": "Soulmate-Halo/heterogeneous-gpu-pd-lab",
+    "url": "https://github.com/Soulmate-Halo/heterogeneous-gpu-pd-lab",
+    "language": "C++",
+    "stars": 1365,
+    "description": "使用稠密算力卡对稀疏大显存主机进行加速，主机包括 AI Max+ 395、M3 512G、DGX Spark 等。",
+    "pushed_at": "2026-11-25T02:58:57Z"
+  },
+  {
+    "full_name": "ChiyodaMomo01/FORGE",
+    "url": "https://github.com/ChiyodaMomo01/FORGE",
+    "language": "Python",
+    "stars": 1,
+    "description": "",
+    "pushed_at": "2026-11-25T02:27:54Z"
+  },
+  {
+    "full_name": "ArmanMoussavi1/computational-materials-onboarding",
+    "url": "https://github.com/ArmanMoussavi1/computational-materials-onboarding",
+    "language": "Python",
+    "stars": 2,
+    "description": "",
+    "pushed_at": "2026-11-24T20:25:55Z"
+  },
+  {
+    "full_name": "miguelrg14/ECS_Engine",
+    "url": "https://github.com/miguelrg14/ECS_Engine",
+    "language": "C++",
+    "stars": 0,
+    "description": "A small game engine from scratch in C++20 and OpenGL 3.3: sparse-set ECS, priority-based task kernel, native scripts, typed event bus, AABB collisions, ImGui debug tools, playable demo and 51 unit tests. Windows x64 / Visual Studio 2026.",
+    "pushed_at": "2026-11-24T19:14:12Z"
+  },
+  {
+    "full_name": "NadiaYvette/penelope",
+    "url": "https://github.com/NadiaYvette/penelope",
+    "language": "Haskell",
+    "stars": 1,
+    "description": "Penelope — Polycategorical effect system for Haskell",
+    "pushed_at": "2026-11-24T18:23:56Z"
+  },
+  {
+    "full_name": "RizzWan-Codes/FuelGuard",
+    "url": "https://github.com/RizzWan-Codes/FuelGuard",
+    "language": "JavaScript",
+    "stars": 0,
+    "description": "FuelGuard is a non-destructive fuel-quality monitoring system designed to identify potential ethanol–water phase separation in petrol using electrical and optical sensing. Built with ESP8266 and IoT technology, it aims to make fuel-quality monitoring more accessible to everyday vehicle owners.",
+    "pushed_at": "2026-11-24T16:26:23Z"
+  },
+  {
+    "full_name": "Arihant-57/PGC-L3-Synchronization-Mechanisms",
+    "url": "https://github.com/Arihant-57/PGC-L3-Synchronization-Mechanisms",
+    "language": "C",
+    "stars": 0,
+    "description": "Experiment 3: Synchronization Mechanisms in Parallel Programs — OpenMP and Pthreads evaluation of race conditions, critical sections, atomic directives, locks, barriers, and semaphores with verified multi-thread benchmarks",
+    "pushed_at": "2026-11-24T07:47:52Z"
+  },
+  {
+    "full_name": "zeleny-ondrej/STNN-Weekly-Arxiv",
+    "url": "https://github.com/zeleny-ondrej/STNN-Weekly-Arxiv",
+    "language": "Python",
+    "stars": 20,
+    "description": "Scraping repository of the most relevant topics with regards to Spatio-Temporal Neural Networks available in the arXiv archive. The repository and workflow is based on https://github.com/SpikingChen/SNN-Daily-Arxiv.",
+    "pushed_at": "2026-11-24T05:41:01Z"
+  },
+  {
+    "full_name": "angellicodigo/condensate_ml",
+    "url": "https://github.com/angellicodigo/condensate_ml",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-24T05:28:19Z"
+  },
+  {
+    "full_name": "nxtkim-1/labspotter-demo",
+    "url": "https://github.com/nxtkim-1/labspotter-demo",
+    "language": "HTML",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-24T04:02:40Z"
+  },
+  {
+    "full_name": "nxtkim-1/labspotter-public",
+    "url": "https://github.com/nxtkim-1/labspotter-public",
+    "language": "Python",
+    "stars": 0,
+    "description": "LabSpotter, powered by Meta video features and optional transcription and recaps. Keep a timestamped observation log, pause and continue.",
+    "pushed_at": "2026-11-24T04:01:45Z"
+  },
+  {
+    "full_name": "SeoulTechPSE/laplace-fourier-operators",
+    "url": "https://github.com/SeoulTechPSE/laplace-fourier-operators",
+    "language": "Python",
+    "stars": 6,
+    "description": "Laplace-Fourier Operators",
+    "pushed_at": "2026-11-24T02:58:47Z"
+  },
+  {
+    "full_name": "nexusai-kevin/thermo-physics",
+    "url": "https://github.com/nexusai-kevin/thermo-physics",
+    "language": "HTML",
+    "stars": 0,
+    "description": "Reference implementations and reproducibility benchmark suite for thermodynamic computing (EBMs, Factor Graphs, Block Gibbs, and Denoising Thermodynamic Models)",
+    "pushed_at": "2026-11-24T02:53:34Z"
+  },
+  {
+    "full_name": "fair2wise/FAIR2WISE",
+    "url": "https://github.com/fair2wise/FAIR2WISE",
+    "language": "HTML",
+    "stars": 2,
+    "description": "Developing an AI-augmented knowledge graph system to transform scientific data into \"smart data\" by connecting experimental results, publications, and theoretical frameworks. By leveraging Large Language Models (LLMs), we will accelerate the development of domain-specific ontologies that can adapt to emerging scientific fields.",
+    "pushed_at": "2026-11-26T20:10:31Z"
+  },
+  {
+    "full_name": "YuzeHao2023/daily-arxiv-ai4cheme",
+    "url": "https://github.com/YuzeHao2023/daily-arxiv-ai4cheme",
+    "language": "Python",
+    "stars": 14,
+    "description": "🎓Automatically Update AI4Chemical-Engineering Papers Daily using Github Actions",
+    "pushed_at": "2026-11-23T19:59:12Z"
+  },
+  {
+    "full_name": "YuzeHao2023/daily-arxiv-ai4bio",
+    "url": "https://github.com/YuzeHao2023/daily-arxiv-ai4bio",
+    "language": "Python",
+    "stars": 20,
+    "description": "🎓Automatically Update AI4Bio Papers Daily using Github Actions",
+    "pushed_at": "2026-11-23T19:57:56Z"
+  },
+  {
+    "full_name": "YuzeHao2023/daily-arxiv-ai4chem",
+    "url": "https://github.com/YuzeHao2023/daily-arxiv-ai4chem",
+    "language": "Python",
+    "stars": 32,
+    "description": "🎓Automatically Update AI4Chem Papers Daily using Github Actions",
+    "pushed_at": "2026-11-23T19:52:52Z"
+  },
+  {
+    "full_name": "YuzeHao2023/daily-arxiv-ai4math",
+    "url": "https://github.com/YuzeHao2023/daily-arxiv-ai4math",
+    "language": "Python",
+    "stars": 15,
+    "description": "🎓Automatically Update AI4math Papers Daily using Github Actions",
+    "pushed_at": "2026-11-23T19:46:10Z"
+  },
+  {
+    "full_name": "YuzeHao2023/daily-arxiv-ai4physics",
+    "url": "https://github.com/YuzeHao2023/daily-arxiv-ai4physics",
+    "language": "Python",
+    "stars": 16,
+    "description": "🎓Automatically Update AI4Physics Papers Daily using Github Actions",
+    "pushed_at": "2026-11-23T19:33:21Z"
+  },
+  {
+    "full_name": "2411415626/cv-arxiv-daily",
+    "url": "https://github.com/2411415626/cv-arxiv-daily",
+    "language": "Python",
+    "stars": 0,
+    "description": "CV Papers Daily & most popular ai",
+    "pushed_at": "2026-11-23T19:32:04Z"
+  },
+  {
+    "full_name": "Devadn11206/SciAgent_PBL",
+    "url": "https://github.com/Devadn11206/SciAgent_PBL",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-23T17:45:39Z"
+  },
+  {
+    "full_name": "nnennandukwe/threadloop",
+    "url": "https://github.com/nnennandukwe/threadloop",
+    "language": "TypeScript",
+    "stars": 3,
+    "description": "ThreadLoop is a local-first CLI that models an AI-assisted software-delivery task as a governed lifecycle graph.",
+    "pushed_at": "2026-11-23T17:24:47Z"
+  },
+  {
+    "full_name": "Liamir/autodiff-control",
+    "url": "https://github.com/Liamir/autodiff-control",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-23T15:06:23Z"
+  },
+  {
+    "full_name": "GNegroLab/LC-Phase-separation",
+    "url": "https://github.com/GNegroLab/LC-Phase-separation",
+    "language": "",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-23T12:17:31Z"
+  },
+  {
+    "full_name": "joepetrassem/mech-cpm",
+    "url": "https://github.com/joepetrassem/mech-cpm",
+    "language": "MATLAB",
+    "stars": 0,
+    "description": "Coupled chemo-mechanical phase-change model for ensemble of particles in an electrode",
+    "pushed_at": "2026-11-23T11:57:41Z"
+  },
+  {
+    "full_name": "elcoosp/sourcier",
+    "url": "https://github.com/elcoosp/sourcier",
+    "language": "MDX",
+    "stars": 0,
+    "description": "A memory-efficient source file mapping and position tracking library for Rust. Build faster LSPs, linters, and compilers with compact file IDs and zero-bloat span tracking. 🗺️⚡",
+    "pushed_at": "2026-11-28T01:20:25Z"
+  },
+  {
+    "full_name": "chechoutanh/Skycore",
+    "url": "https://github.com/chechoutanh/Skycore",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-23T04:40:38Z"
+  },
+  {
+    "full_name": "Zhaolab-GitHub/ZHMolPhaseRNA",
+    "url": "https://github.com/Zhaolab-GitHub/ZHMolPhaseRNA",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-23T01:38:49Z"
+  },
+  {
+    "full_name": "pawan29kk-eng/battery-physics-book-code",
+    "url": "https://github.com/pawan29kk-eng/battery-physics-book-code",
+    "language": "Python",
+    "stars": 0,
+    "description": "Companion code for the book Battery Physics & Electrochemical Modelling (2nd ed.): from-scratch DFN/SPM solvers and figure scripts",
+    "pushed_at": "2026-11-22T23:06:44Z"
+  },
+  {
+    "full_name": "zidan0x266/JuhePoly",
+    "url": "https://github.com/zidan0x266/JuhePoly",
+    "language": "C++",
+    "stars": 1,
+    "description": "A simulation toolkit for polymerization, from kinetic and lattice Monte Carlo to reactive coarse-grained molecular dynamics.",
+    "pushed_at": "2026-11-22T21:44:07Z"
+  },
+  {
+    "full_name": "stboy123/dipeptide-calculator",
+    "url": "https://github.com/stboy123/dipeptide-calculator",
+    "language": "Python",
+    "stars": 1,
+    "description": "",
+    "pushed_at": "2026-11-22T20:51:42Z"
+  },
+  {
+    "full_name": "elmeftouhi/ui-expense-wiki",
+    "url": "https://github.com/elmeftouhi/ui-expense-wiki",
+    "language": "TypeScript",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-22T17:50:00Z"
+  },
+  {
+    "full_name": "dougalien/Reaction",
+    "url": "https://github.com/dougalien/Reaction",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-11-25T17:54:53Z"
+  },
+  {
+    "full_name": "attila-lendvai/maru",
+    "url": "https://github.com/attila-lendvai/maru",
+    "language": "Common Lisp",
+    "stars": 229,
+    "description": "Maru - a tiny self-hosting lisp dialect",
+    "pushed_at": "2026-11-22T10:11:26Z"
+  },
+  {
+    "full_name": "JunchengZhong/Field2Law-Bench",
+    "url": "https://github.com/JunchengZhong/Field2Law-Bench",
+    "language": "Python",
+    "stars": 1,
+    "description": "Field2Law: Benchmarking PDE Discovery from Expert Workflows to Autonomous Agents. Public observations, physical context, and modeling tasks.",
+    "pushed_at": "2026-11-22T05:42:56Z"
+  },
+  {
+    "full_name": "armotezakker/condensate-graph",
+    "url": "https://github.com/armotezakker/condensate-graph",
+    "language": "Python",
+    "stars": 0,
+    "description": "Protein-RNA condensate networks from coarse-grained trajectories: bridging, periodic percolation, hubs, small-world",
+    "pushed_at": "2026-11-26T10:33:55Z"
+  },
+  {
+    "full_name": "zwicker-group/emulsim",
+    "url": "https://github.com/zwicker-group/emulsim",
+    "language": "Python",
+    "stars": 1,
+    "description": "Python framework for simulating physical systems consisting of multiple, interacting droplets.",
+    "pushed_at": "2026-11-27T13:49:30Z"
+  }
+]

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FazKondensat — IDP LLPS &amp; Sticker–Spacer Condensate Studio</title>
+  <meta name="description" content="Interactive computational biophysics studio for Intrinsically Disordered Protein (IDP) Liquid-Liquid Phase Separation (LLPS), Das-Pappu kappa/SCD charge patterning, and sticker-and-spacer condensates." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Instrument Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="36" height="36" rx="10" fill="#13111C" />
+              <circle cx="14.5" cy="18.5" r="8" fill="url(#g1)" />
+              <circle cx="24" cy="13.5" r="5" fill="url(#g2)" opacity="0.92" />
+              <circle cx="25.5" cy="24.5" r="2.6" fill="#38BDF8" opacity="0.9" />
+              <circle cx="12" cy="15.5" r="2.1" fill="#EDE9FE" opacity="0.5" />
+              <defs>
+                <radialGradient id="g1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(12 16) rotate(45) scale(12)">
+                  <stop stop-color="#C4B5FD" />
+                  <stop offset="0.6" stop-color="#7C3AED" />
+                  <stop offset="1" stop-color="#4C1D95" />
+                </radialGradient>
+                <radialGradient id="g2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(22 12) rotate(45) scale(8)">
+                  <stop stop-color="#7DD3FC" />
+                  <stop offset="1" stop-color="#5B21B6" />
+                </radialGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 id="app-title">FazKondensat</h1>
+            <p id="app-subtitle">IDP Sıvı–Sıvı Faz Ayrımı &amp; Sticker–Spacer Kondensat Stüdyosu</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="preset-picker">
+            <label id="preset-label" for="preset-select">Protein Seçimi</label>
+            <select id="preset-select" class="select-input"></select>
+          </div>
+
+          <button id="btn-custom-seq" type="button" class="btn btn-secondary">
+            <svg class="btn-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 3.25V12.75M3.25 8H12.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <span>Özel Dizi (FASTA)</span>
+          </button>
+
+          <div class="export-dropdown">
+            <button id="btn-export" type="button" class="btn btn-secondary" aria-haspopup="true" aria-expanded="false">
+              <svg class="btn-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 2.5V10.2M8 10.2L4.8 7M8 10.2L11.2 7M2.75 12.75H13.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Dışa Aktar</span>
+            </button>
+            <div id="export-menu" class="dropdown-menu" role="menu" hidden>
+              <button id="export-fasta" type="button" role="menuitem">FASTA Dizisi (.fasta)</button>
+              <button id="export-csv" type="button" role="menuitem">Kalıntı Profili (.csv)</button>
+              <button id="export-json" type="button" role="menuitem">Biyofizik Raporu (.json)</button>
+            </div>
+          </div>
+
+          <button id="btn-lang" type="button" class="btn btn-lang" aria-label="Dili İngilizce yap">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- Context & Live Phase Status Banner -->
+      <section class="context-banner card" aria-live="polite">
+        <div class="context-left">
+          <div class="context-meta">
+            <h2 id="banner-name">—</h2>
+            <span id="banner-origin" class="meta-chip mono">—</span>
+            <span id="banner-length" class="meta-chip mono">120 aa</span>
+            <span id="banner-mut-badge" class="meta-chip mut-chip">Yabanıl Tip (Orijinal)</span>
+          </div>
+          <p id="banner-desc" class="context-desc">—</p>
+        </div>
+        <div class="context-right">
+          <div id="banner-state-pill" class="state-pill state-llps">Sıvı Kondensat / LLPS</div>
+          <p id="banner-state-desc" class="state-sub">—</p>
+        </div>
+      </section>
+
+      <!-- 4 Crisp KPI Instrument Cards -->
+      <section class="kpi-grid" aria-label="Biophysical KPIs">
+        <article class="card kpi-card">
+          <div class="kpi-top">
+            <span id="kpi-csat-title" class="kpi-label">Doygunluk Derişimi (c_sat)</span>
+            <span id="kpi-csat-badge" class="kpi-badge badge-violet">LLPS</span>
+          </div>
+          <div class="kpi-value-row">
+            <span id="kpi-csat-val" class="kpi-value mono">—</span>
+            <span id="kpi-csat-delta" class="kpi-delta mono"></span>
+          </div>
+          <div id="kpi-csat-sub" class="kpi-sub mono">—</div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-top">
+            <span id="kpi-charge-title" class="kpi-label">Yük Ayrışması (κ &amp; SCD)</span>
+            <span id="kpi-charge-badge" class="kpi-badge badge-neutral mono">SCD</span>
+          </div>
+          <div class="kpi-value-row">
+            <span id="kpi-charge-val" class="kpi-value mono">—</span>
+            <span id="kpi-charge-delta" class="kpi-delta mono"></span>
+          </div>
+          <div id="kpi-charge-sub" class="kpi-sub mono">—</div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-top">
+            <span id="kpi-sticker-title" class="kpi-label">Sticker Valansı (Y/F/W &amp; R)</span>
+            <span id="kpi-sticker-badge" class="kpi-badge badge-violet mono">Y/F/W</span>
+          </div>
+          <div class="kpi-value-row">
+            <span id="kpi-sticker-val" class="kpi-value mono">—</span>
+            <span id="kpi-sticker-delta" class="kpi-delta mono"></span>
+          </div>
+          <div id="kpi-sticker-sub" class="kpi-sub mono">—</div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-top">
+            <span id="kpi-region-title" class="kpi-label">Das–Pappu Bölgesi &amp; Olgunlaşma</span>
+            <span id="kpi-region-badge" class="kpi-badge badge-neutral mono">R1</span>
+          </div>
+          <div class="kpi-value-row">
+            <span id="kpi-region-val" class="kpi-value">—</span>
+            <span id="kpi-region-delta" class="kpi-delta mono"></span>
+          </div>
+          <div id="kpi-region-sub" class="kpi-sub mono">—</div>
+        </article>
+      </section>
+
+      <!-- Main Studio Split: Dark Microscopy Stage + Solution Controls & Engineering -->
+      <section class="studio-grid">
+        <!-- Live Fluorescence Microscopy Stage -->
+        <article class="card stage-card">
+          <div class="card-header">
+            <div>
+              <h3 id="stage-title">Canlı Floresans Mikroskopi Kondensat Odası</h3>
+              <p id="stage-subtitle" class="card-sub">—</p>
+            </div>
+            <div class="stage-actions">
+              <button id="btn-play-pause" type="button" class="btn btn-sm btn-secondary">Duraklat</button>
+              <button id="btn-renucleate" type="button" class="btn btn-sm btn-secondary">Yeniden Dağıt</button>
+            </div>
+          </div>
+
+          <div class="microscopy-wrap">
+            <canvas id="droplet-canvas" aria-label="Interactive condensate phase separation simulation"></canvas>
+            <div id="stage-hover-pill" class="stage-hover-pill" hidden></div>
+          </div>
+
+          <div class="telemetry-bar">
+            <div class="tele-item">
+              <span id="hud-droplets-label" class="tele-label">Damlacık</span>
+              <span id="hud-droplets-val" class="tele-val mono">0</span>
+            </div>
+            <div class="tele-item">
+              <span id="hud-enrichment-label" class="tele-label">Yoğun Faz</span>
+              <span id="hud-enrichment-val" class="tele-val mono">1.0×</span>
+            </div>
+            <div class="tele-item">
+              <span id="hud-radius-label" class="tele-label">Ort. Yarıçap</span>
+              <span id="hud-radius-val" class="tele-val mono">0.0 µm</span>
+            </div>
+            <div class="tele-item">
+              <span id="hud-frap-label" class="tele-label">FRAP Geri Kazanım</span>
+              <span id="hud-frap-val" class="tele-val mono">99%</span>
+            </div>
+          </div>
+          <p id="stage-hint" class="stage-hint">—</p>
+        </article>
+
+        <!-- Environment Sliders & One-Click Biochemical Engineering -->
+        <aside class="card controls-card">
+          <div class="control-block">
+            <h3 id="env-title" class="panel-heading">Çözelti Ortamı &amp; Termodinamik</h3>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label id="label-conc" for="slider-conc">Protein Derişimi (c)</label>
+                <span id="val-conc" class="slider-readout mono">25 µM</span>
+              </div>
+              <input id="slider-conc" type="range" min="1" max="100" step="1" value="25" />
+              <div class="slider-scale mono"><span>1 µM</span><span>50 µM</span><span>100 µM</span></div>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label id="label-salt" for="slider-salt">Tuz Derişimi [NaCl]</label>
+                <span id="val-salt" class="slider-readout mono">150 mM</span>
+              </div>
+              <input id="slider-salt" type="range" min="25" max="500" step="5" value="150" />
+              <div class="slider-scale mono"><span>25 mM</span><span id="debye-note" class="debye-chip">λ_D = 0.78 nm</span><span>500 mM</span></div>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label id="label-temp" for="slider-temp">Sıcaklık (T)</label>
+                <span id="val-temp" class="slider-readout mono">25 °C</span>
+              </div>
+              <input id="slider-temp" type="range" min="10" max="55" step="1" value="25" />
+              <div class="slider-scale mono"><span>10 °C</span><span>37 °C</span><span>55 °C</span></div>
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="control-block">
+            <h3 id="eng-title" class="panel-heading">Tek Tıkla Biyokimyasal Mühendislik</h3>
+            <div class="eng-grid">
+              <button id="btn-phospho" type="button" class="eng-btn eng-phospho">
+                <span class="eng-tag mono">PTM</span>
+                <span class="eng-text">Fosfomimetik (S/T → E)</span>
+              </button>
+              <button id="btn-rtok" type="button" class="eng-btn eng-rtok">
+                <span class="eng-tag mono">π+</span>
+                <span class="eng-text">R → K Değişimi</span>
+              </button>
+              <button id="btn-ablate" type="button" class="eng-btn eng-ablate">
+                <span class="eng-tag mono">π–π</span>
+                <span class="eng-text">Sticker Azalt (Y/F → S)</span>
+              </button>
+              <button id="btn-reset" type="button" class="eng-btn eng-reset">
+                <span class="eng-tag mono">WT</span>
+                <span class="eng-text">Orijinale Dön</span>
+              </button>
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="control-block">
+            <h3 id="forces-title" class="panel-heading">Faz Ayrımı İtici Kuvvet Ayrışımı</h3>
+            <div id="forces-bars" class="forces-list"></div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Synchronized 2-Panel Analytical Canvas -->
+      <section class="card diagram-card">
+        <div class="card-header">
+          <div>
+            <h3 id="diag-title">Das–Pappu Faz Diyagramı &amp; Dizi Yük/Sticker Profili</h3>
+            <p id="diag-subtitle" class="card-sub">—</p>
+          </div>
+        </div>
+        <div class="diagram-wrap">
+          <canvas id="diagram-canvas" aria-label="Das-Pappu phase diagram and sequence charge-sticker profile"></canvas>
+        </div>
+      </section>
+
+      <!-- Interactive Residue Strip & Point Mutator -->
+      <section class="card sequence-card">
+        <div class="card-header">
+          <div>
+            <h3 id="seq-title">Etkileşimli Kalıntı Şeridi &amp; Nokta Mutatör</h3>
+            <p id="seq-subtitle" class="card-sub">—</p>
+          </div>
+        </div>
+
+        <div id="mutator-bar" class="mutator-bar">
+          <div class="mutator-info">
+            <span id="mut-selected-label" class="mut-selected mono">—</span>
+            <span id="mut-role-badge" class="mut-role-chip">—</span>
+          </div>
+          <div class="mutator-controls">
+            <span id="mut-prompt" class="mut-prompt">Hedef amino aside tıkla:</span>
+            <div id="mut-buttons" class="mut-btn-group"></div>
+            <button id="btn-revert-pos" type="button" class="btn btn-xs btn-secondary" hidden>Bu konumu geri al</button>
+          </div>
+        </div>
+
+        <div id="seq-legend" class="seq-legend"></div>
+        <div id="residue-strip" class="residue-strip" role="listbox" aria-label="Amino acid sequence residues"></div>
+      </section>
+
+      <!-- Scientific Methodology & Literature References -->
+      <section class="card method-card">
+        <h3 id="method-title" class="section-heading">Bilimsel Metodoloji &amp; Literatür Referansları</h3>
+        <div class="method-grid">
+          <div class="method-item">
+            <h4 id="method1-title">—</h4>
+            <p id="method1-body">—</p>
+          </div>
+          <div class="method-item">
+            <h4 id="method2-title">—</h4>
+            <p id="method2-body">—</p>
+          </div>
+          <div class="method-item">
+            <h4 id="method3-title">—</h4>
+            <p id="method3-body">—</p>
+          </div>
+        </div>
+
+        <div class="refs-box">
+          <h4 id="refs-heading">Temel Referanslar</h4>
+          <ol class="refs-list">
+            <li>Das, R. K., &amp; Pappu, R. V. (2013). Conformations of intrinsically disordered proteins are influenced by linear sequence distributions of oppositely charged residues. <em>Proc. Natl. Acad. Sci. USA (PNAS)</em>, 110(33), 13392–13397.</li>
+            <li>Sawle, L., &amp; Ghosh, K. (2015). A theoretical method to compute sequence dependent configurational properties in charged polymers and proteins. <em>J. Chem. Phys.</em>, 143(8), 085101.</li>
+            <li>Nott, T. J., Petsalaki, E., Farber, P., et al. (2015). Phase transition of a disordered nuage protein generates environmentally responsive membraneless organelles. <em>Molecular Cell</em>, 57(5), 936–947.</li>
+            <li>Monahan, Z., Ryan, V. H., Janke, A. M., et al. (2017). Phosphorylation of the FUS low-complexity domain disrupts phase separation, aggregation, and toxicity. <em>EMBO J.</em>, 36(20), 2951–2967.</li>
+            <li>Wang, J., Choi, J.-M., Holehouse, A. S., et al. (2018). A molecular grammar governing the driving forces for phase separation of prion-like RNA binding proteins. <em>Cell</em>, 174(3), 688–699.</li>
+            <li>Wegmann, S., Eftekharzadeh, B., Tepper, K., et al. (2018). Tau protein liquid–liquid phase separation can initiate tau aggregation. <em>EMBO J.</em>, 37(7), e98049.</li>
+            <li>Martin, E. W., Holehouse, A. S., Peran, I., et al. (2020). Valence and patterning of aromatic residues determine the phase behavior of prion-like domains. <em>Science</em>, 367(6478), 694–699.</li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span id="footer-note">FazKondensat · Sıfır bağımlılıklı hesaplamalı biyofizik aracı</span>
+      <a href="https://github.com/sefayilmaz-bio/fazkondensat" target="_blank" rel="noopener noreferrer" class="footer-link mono">github.com/sefayilmaz-bio/fazkondensat</a>
+    </footer>
+  </div>
+
+  <!-- Custom FASTA Sequence Modal -->
+  <div id="custom-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title">Özel IDP Amino Asit Dizisi Girin</h3>
+        <button id="btn-modal-close" type="button" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <p id="modal-desc" class="modal-desc">—</p>
+
+      <div class="form-field">
+        <label id="modal-name-label" for="input-seq-name">Dizi Adı (isteğe bağlı)</label>
+        <input id="input-seq-name" type="text" class="text-input" maxlength="80" />
+      </div>
+
+      <div class="form-field">
+        <label id="modal-seq-label" for="input-seq-text">Amino Asit Dizisi veya FASTA</label>
+        <textarea id="input-seq-text" class="textarea-input mono" rows="6" spellcheck="false"></textarea>
+        <div id="modal-seq-status" class="modal-status mono"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-modal-cancel" type="button" class="btn btn-secondary">İptal</button>
+        <button id="btn-modal-apply" type="button" class="btn btn-primary">Diziyi Analiz Et</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-el" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -26,6 +26,7 @@ Simulations are run primarily with GROMACS and AMBER, analysed with MDtraj, and 
 | `plumed-metad` | Metadynamics setup and analysis with PLUMED: well-tempered metadynamics, free energy surfaces with sum_hills, reweighting, block error analysis, convergence assessment |
 | `plumed-remd` | Replica simulations with PLUMED: umbrella sampling with replica exchange, bias-exchange metadynamics, parallel-tempering metadynamics, trajectory demuxing and WHAM analysis |
 | `council` | Panel of independent fresh-context reviewers (funder-panel, domain-expert, feasibility and call-compliance personas; referee/editor personas for manuscripts; or question-fit, sampling, compute-budget and pre-mortem personas for simulation campaign plans) plus a separate synthesizer, for our own proposals, papers and plans |
+| `overview` | Master project dashboard for multi-machine research: aggregates CHECKPOINT/TODO/JOBS from all your hosts into a prioritized digest; `analyze` (trends from saved snapshots), `plan` (weekly plan from your calendar with a cap on active fronts), `brief` (2–5 page executive PDF per project). Machines, paths and calendars live in a personal `~/.claude/overview/config.yaml` (see `overview/config.example.yaml`); companions: `checkpoint`, `todo`, `jobs`, `bitacora` |
 
 ## Installation
 
@@ -43,6 +44,17 @@ To update on any machine:
 git pull && bash install.sh
 ```
 
+### Setting up `overview`
+
+`overview` reads your machines, project roots and calendars from a personal config file that is **not** part of this repository:
+
+```bash
+mkdir -p ~/.claude/overview
+cp overview/config.example.yaml ~/.claude/overview/config.yaml   # then edit
+```
+
+or run `/overview init` and answer the questions. It needs SSH key access to the listed hosts. The `plan` mode additionally needs a calendar connector; `brief` needs `pandoc` and a LaTeX engine (`xelatex`).
+
 ## Usage
 
 Invoke a skill from any Claude Code session:
@@ -58,6 +70,9 @@ Invoke a skill from any Claude Code session:
 /plumed-metad
 /plumed-remd
 /council proposal file:main.tex call:call.pdf
+/overview init
+/overview
+/overview brief MyProject
 /council manuscript file:paper/main.tex
 /council plan file:PLAN.md
 ```

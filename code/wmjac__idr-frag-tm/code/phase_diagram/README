@@ -1,0 +1,58 @@
+### Phase diagrams:
+
+Binary and ternary phase diagrams are constructed from the free-energy density
+predicted by an ensemble of trained models, using the convex-hull
+(common-tangent) construction. The three steps are shared by binary and
+ternary mixtures; the number of components is set by the number of sequences
+given in Step 1.
+Concentrations are in chain/nm^3 and free-energy densities in kT/nm^3.
+
+# Step 1: Evaluate the free-energy density on a concentration grid:
+
+python3 compute_fe.py \
+	--module-name=${MODULE_NAME} \
+	--model-path=${MODEL_PATH} \
+	--seqs ${SEQ_1} ${SEQ_2} [${SEQ_3}] \
+	--out=fe.npz
+
+  MODULE_NAME : name of model architecture (e.g., fe_predictor_tf_linc_meanz,
+                fe_predictor_tf_pw_size1)
+  MODEL_PATH  : path to trained models (e.g.,
+                ../trained_models/fe_predictor_tf_linc_meanz); the free energy
+                is computed by every model of the ensemble
+  SEQ_i       : amino-acid sequences of equal length (2 for a binary, 3 for a
+                ternary mixture)
+
+  The grid covers c_1 + ... + c_n <= 0.25 with spacing --cstep (default 0.005
+  for binary and 0.0005 for ternary mixtures, the values used in the submitted
+  manuscript). fe.npz holds the grid (concs), the free-energy density of each
+  model (fe_models) and their ensemble mean (fe_mean).
+
+# Step 2: Construct the lower convex hull of the free-energy density:
+
+python3 convex_hull.py fe.npz --out=hull.npz
+
+  hull.npz holds the grid points (c, F), the vertex indices (simplices) and
+  planes (equations) of the lower-hull facets, and the z-scoring applied to the
+  points before the hull was constructed.
+
+# Step 3: Plot the phase diagram:
+
+python3 plot_phase_diagram.py hull.npz --out=phase_diagram.pdf \
+	[--labels ${LABEL_1} ${LABEL_2} ${LABEL_3}] \
+	[--parents ${C_1} ${C_2} ${C_3} ...]
+
+  Binary: one-phase concentrations (blue) and tie lines between coexisting
+  phases (orange).
+  Ternary: (A) slices of the phase diagram at c_tot = 0.05, ..., 0.25 arranged
+  along the c_tot axis; for each parent concentration (C_1, C_2, C_3) given with
+  --parents, (B) the slice at its c_tot and (C) a 3D view of the predicted
+  coexisting phases.
+
+  LABEL_i : component labels (default c_1, c_2, c_3)
+  C_i     : parent concentrations in chain/nm^3, three per parent (ternary only)
+
+Note: at the default spacing of 0.0005, the ternary grid has ~21 million points,
+and the convex hull in Step 2 can require up to ~200 GB of memory and several
+days. A coarser grid, e.g., --cstep=0.00125 in Step 1 (1.4 million points), runs
+in ~30 minutes with < 64 GB of memory.

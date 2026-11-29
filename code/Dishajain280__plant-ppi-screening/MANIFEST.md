@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/Dishajain280/plant-ppi-screening
-- 快照日期: 2026-11-22
-- 快照 commit: [`2ac7b3b5bf21`](https://github.com/Dishajain280/plant-ppi-screening/commit/2ac7b3b5bf21e3c499f06daacd43174746af3cc3)
+- 快照日期: 2026-11-29
+- 快照 commit: [`8aab90d2f04e`](https://github.com/Dishajain280/plant-ppi-screening/commit/8aab90d2f04eb70a86c94598fd3ceb03b8110af0)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (21 个文件, 138.1 KB)
@@ -18,17 +18,17 @@
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (15 个文件, 28.7 KB)
+## 省略 (15 个文件, 42.9 KB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 15 | 28.7 KB |
+| 后缀不在白名单 | 15 | 42.9 KB |
 
 体积最大的省略文件:
 
 | 路径 | 大小 |
 |---|---:|
-| [`.vscode/ini`](https://github.com/Dishajain280/plant-ppi-screening/raw/HEAD/.vscode/ini) | 18.7 KB |
+| [`.vscode/ini`](https://github.com/Dishajain280/plant-ppi-screening/raw/HEAD/.vscode/ini) | 33.0 KB |
 | [`demo/report/figure.svg`](https://github.com/Dishajain280/plant-ppi-screening/raw/HEAD/demo/report/figure.svg) | 2.0 KB |
 | [`.vscode/launch.json`](https://github.com/Dishajain280/plant-ppi-screening/raw/HEAD/.vscode/launch.json) | 1.7 KB |
 | [`data/candidates.csv`](https://github.com/Dishajain280/plant-ppi-screening/raw/HEAD/data/candidates.csv) | 1.3 KB |

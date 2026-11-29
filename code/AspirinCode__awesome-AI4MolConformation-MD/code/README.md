@@ -50,6 +50,21 @@ List of **molecules ( small molecules, RNA, peptide, protein, enzymes, antibody,
 
 
 
+
+
+
+* **Simulations of Protein Structure and Dynamics Beyond AlphaFold: From Structure to Function** [2026]  
+B. Singh, G. Alvarez, J. Gaza, E. Rioual, Y. Sugita, and A. Perez.  
+[Wiley Interdiscip. Rev. Comput. Mol. Sci.(2026)](https://doi.org/10.1002/wcms.70091)  
+
+* **From static structures to conformational ensembles: Artificial intelligence for protein sampling and dynamics** [2026]  
+Aldo S. Pasos-Trejo and Klara Bonneau and Andrea Guljas and Ana Molina-Taborda and Cecilia Clementi.  
+[Current Opinion in Structural Biology(2026)](https://doi.org/10.1016/j.sbi.2026.103438)  
+
+* **Graphics processing unit-accelerated quantum simulation for molecular biology and drug discovery: algorithms, platforms, and emerging applications** [2026]  
+Yun-Lin Chen, Oscar K Lee.  
+[Briefings in Bioinformatics(2026)](https://doi.org/10.1093/bib/bbag629)  
+
 * **Benchmarking Generative AI and Physics-Based Molecular Simulation for Sampling Conformational Heterogeneity in T4 Lysozyme** [2026]  
 Soumendranath Bhakat.  
 [J. Chem. Inf. Model.(2026)](https://doi.org/10.1021/acs.jcim.6c02044)  
@@ -369,7 +384,9 @@ Wang, L., Brasnett, C., Borges-Araújo, L. et al.
 
 
 
-
+* **Data generation for machine-learned force fields** [2026]  
+Saffron Luxford, Connor Williamson, Shayantan Chaudhuri, Alex M. Ganose, Valerio Giuffrida, Julie Greensmith, Katherine Inzani.  
+[Digital Discovery(2026)](https://doi.org/10.1039/d6dd00059b)  
 
 * **Scaling a Universal Graph Neural Network Force Field to Billions of Atoms on Desk-Side GPUs** [2026]  
 Jaehyung Lee, Kamal Choudhary.  
@@ -763,7 +780,9 @@ https://github.com/ipudu/awesome-molecular-dynamics
 
 
 
-
+* **Rapid Assessment of Protein Self-Association Using Coarse-Grained Molecular Dynamics in Implicit Solvent** [2026]  
+Andrea Arsiccio, Tim Menzen.  
+[J. Chem. Theory Comput.(2026)](https://doi.org/10.1021/acs.jctc.6c01941)  
 
 * **MemBack: An Equivariant Graph Neural Network for Backmapping Lipid Membranes** [2026]  
 Y. Eren Tunç, Rainer A. Böckmann.  
@@ -869,7 +888,9 @@ Kevin V. Bigting, Shubhadeep Nag, Yaxin An.
 
 
 
-
+* **ChatAtom: A Multi-Agent LLM System for Molecular Dynamics Simulation and Visualization** [2026]  
+Trupti Mohanty, Ming Du, Mitchell A. Wood, Brad L. Boyce, Remi Dingreville, Mathew J. Cherukara.  
+[arXiv:2611.26782(2026)](https://doi.org/10.48550/arXiv.2611.26782)  
 
 * **OriDynamics: Towards a World Model for Biomolecular Dynamics** [2026]  
 Jiahao Yang, Dong Liu, Hongliang Li, Ji Chen, Yuehua Liu, Daoyun Ding, Duo An, Jun Li, Jiahua Rao, Ziqiao Zhang, Peicong Lin, Shuangjia Zheng.  
@@ -1113,6 +1134,28 @@ Wang, Han, Linfeng Zhang, Jiequn Han, and E. Weinan.
 
 
 
+
+
+
+
+
+
+
+* **Computing hydration free energies and crystalline solubility of drug-like molecules with MACE** [2026]  
+J. Harry Moore, Paul Mortenson, Davide Branduardi, Pavel Buslaev, Javier Antorán, Laurence Midgley, Nicholas J. Browning, Gábor Csányi.  
+  [arXiv:2611.33408(2026)](https://doi.org/10.48550/arXiv.2611.33408) | [code](https://github.com/acesuit/mace)  
+
+* **OMNI-P3x universal neural network potential for large-scale computational photochemistry workflows** [2026]  
+Mikołaj Martyka, Joanna Jankowska, Pavlo O. Dral.  
+  [arXiv:2611.32133(2026)](https://doi.org/10.48550/arXiv.2611.32133) | [code](https://github.com/dralgroup/mlatom)  
+
+* **MACE4IRmol: An Uncertainty-Aware Foundation Model for Molecular Infrared Spectroscopy** [2026]  
+N. Bhatia, O. Krejčí, S. Botti, P. Rinke, and M. A. L. Marques.  
+  [Advanced Science (2026)](https://doi.org/10.1002/advs.78542) | [code](https://huggingface.co/nitbha007/MACE4IR)  
+
+* **Quantum-accurate enhanced sampling and mini-protein folding through replica exchange for multiscale neural network potentials** [2026]  
+Riccardo Solazzo, Igor Gordiy, Sereina Riniker.  
+  [Chem. Sci.(2026)](https://doi.org/10.1039/d6sc04555c) | [code](https://github.com/rinikerlab/rest2_ampmm)  
 
 * **Atomistic simulations of electrochemical systems with machine learning potentials** [2026]  
 Marialore Sulpizi, Jörg Behler.  
@@ -2038,7 +2081,9 @@ Anstine DM, Zhao Q, Zubatiuk R, Zhang S, Singla V, Nikitin F, et al.
 
 
 
-
+* **Predictive RNA-Ligand Binding Free Energy Perturbation through Preparatory Simulations and Polarizable Force Fields** [2026]  
+Gianfranco Martino, Giuseppina La Sala, Anders Hogner, Jacopo Manigrasso, Marco De Vivo.  
+[J. Chem. Theory Comput.(2026)](https://doi.org/10.1021/acs.jctc.6c01563) | [Zenodo](https://doi.org/10.5281/zenodo.21834748)  
 
 * **Hybrid Ab Initio and Empirical Machine Learning Models for the Potential Energy Surface** [2026]  
 Pablo Peña-Cano.  
@@ -2274,7 +2319,9 @@ Pham, T.D., Tanikanti, A. & Keçeli, M.
 
 
 
-
+* **GenerativeQC: A Generative, GPU-Accelerated Quantum Chemistry Program** [2026]  
+Shengrui Xu, Longhan Shen, Wenxi Zhai, Tong Zhu, Jinzhe Zeng.  
+[arXiv:2611.24744(2026)](https://doi.org/10.48550/arXiv.2611.24744) | [Code](https://github.com/jinzhezenggroup)  
 
 * **xTBloom: GPU Batching for High-Throughput GFN-xTB Calculations** [2026]  
 Zitian Lu, Shengrui Xu, Tong Zhu, Qiangqiang Gu, Jinzhe Zeng.  
@@ -2520,6 +2567,12 @@ KYuan, E.CY., Kumar, A., Guan, X. et al.
 
 
 
+
+
+* **A general-purpose electron density model for molecular chemistry** [2026]  
+Artem Tsypin, Vladimir Deshchenya, Kuzma Khrabrov, Denis Potapov, Maxim Radchenko, Artur Kadurin, Michael G. Medvedev.  
+[arXiv:2611.34732 (2026)](https://doi.org/10.48550/arXiv.2611.34732) | [Code](https://atomistic-cookbook.org/examples/pet-rho-omol25/pet-rho-omol25.html)  
+
 * **Transformer-inspired architectures make machine-learned electron densities accurate and transferable enough to bypass self-consistency** [2026]  
 Jeheon Woo.  
 [arXiv:2610.39687(2026)](https://doi.org/10.48550/arXiv.2610.39687)  
@@ -2718,6 +2771,11 @@ Do, Hung N., Jinan Wang, Apurba Bhattarai, and Yinglong Miao.
 
 
 
+
+
+* **Simulations of Protein Structure and Dynamics Beyond AlphaFold: From Structure to Function** [2026]  
+B. Singh, G. Alvarez, J. Gaza, E. Rioual, Y. Sugita, and A. Perez.  
+[Wiley Interdiscip. Rev. Comput. Mol. Sci.(2026)](https://doi.org/10.1002/wcms.70091)  
 
 * **Enhanced Sampling of Protein Conformations in AlphaFold3 with Repulsive Bias in the Diffusion Generative Model** [2026]  
 Jun Ohnuki, Kei-ichi Okazaki.  
@@ -2994,6 +3052,15 @@ Tsai, ST., Kuo, EJ. & Tiwary, P.
 
 
 
+
+
+* **Generation of protein conformations using a simple inverted transformer** [2026]  
+Luigi Leonardo Palese.   
+[arXiv:2611.19321(2025)](https://doi.org/10.48550/arXiv.2611.19321) | [code](https://github.com/llpalese/MDiT)  
+
+* **Sequence-Derived Geometric Priors Enable Controllable Generation of Intrinsically Disordered Protein Ensembles** [2026]  
+Wonkyeong Jang, Woong-Hee Shin.   
+[bioRxiv(2025)](https://doi.org/10.64898/2026.11.19.768000) | [code](https://github.com/kucm-lsbi/MANTA)  
 
 * **Beyond Static Structures: Linking Protein Dynamics to Function via DynaReason-Pro** [2026]  
 Zhaokang Liang, Mingze Yuan, Quanzheng Li, Wengong Jin.  
@@ -3755,10 +3822,21 @@ Grambow, Colin A., Hayley Weir, Nathaniel Diamant, Alex Tseng, Tommaso Biancalan
 
 
 
+* **Integrating hydrogen-exchange experiments with conformational ensembles** [2026]  
+Julian O. Streit, Daniele Peterle, Giulio Tesei, Michele Invernizzi, Sandro Bottaro, Thea K. Schulze, Patrick Kunz, Kamil Tamiola, Kresten Lindorff-Larsen.   
+[bioRxiv(2025)](https://doi.org/10.64898/2026.11.23.768707)  
 
+* **Generation of protein conformations using a simple inverted transformer** [2026]  
+Luigi Leonardo Palese.   
+[arXiv:2611.19321(2026)](https://doi.org/10.48550/arXiv.2611.19321) | [code](https://github.com/llpalese/MDiT)  
 
+* **Sequence-Derived Geometric Priors Enable Controllable Generation of Intrinsically Disordered Protein Ensembles** [2026]  
+Wonkyeong Jang, Woong-Hee Shin.   
+[bioRxiv(2026)](https://doi.org/10.64898/2026.11.19.768000) | [code](https://github.com/kucm-lsbi/MANTA)  
 
-
+* **Quantum-accurate enhanced sampling and mini-protein folding through replica exchange for multiscale neural network potentials** [2026]  
+Riccardo Solazzo, Igor Gordiy, Sereina Riniker.  
+  [Chem. Sci.(2026)](https://doi.org/10.1039/d6sc04555c) | [code](https://github.com/rinikerlab/rest2_ampmm)  
 
 * **Leveraging sequence purification for accurate prediction of multiple conformational states with AlphaFold2** [2026]  
 Xing, E., Zhang, J., Wang, S. et al.  
@@ -4601,7 +4679,9 @@ Sneha Bheemireddy, Roy González-Alemán, Emmanuelle Bignon, Yasaman Karami.
 
 
 
-
+* **Predictive RNA-Ligand Binding Free Energy Perturbation through Preparatory Simulations and Polarizable Force Fields** [2026]  
+Gianfranco Martino, Giuseppina La Sala, Anders Hogner, Jacopo Manigrasso, Marco De Vivo.  
+[J. Chem. Theory Comput.(2026)](https://doi.org/10.1021/acs.jctc.6c01563) | [Zenodo](https://doi.org/10.5281/zenodo.21834748)  
 
 * **Structuring Disorder via Supervised Molecular Dynamics: Uncovering Arginine-Glycine-Glycine-Mediated Ribonucleic Acid-Intrinsically Disordered Region Recognition Mechanisms** [2026]  
 Gianluca Novello, Andrea Dodaro, Chiara Cavastracci Strascia, Silvia Menin, Mattia Sturlese, Veronica Salmaso, and Stefano Moro.  

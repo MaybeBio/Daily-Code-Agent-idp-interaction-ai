@@ -1,18 +1,19 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/BoHuangLab/CELL-FM
-- 快照日期: 未知
+- 快照日期: 2026-11-29
+- 快照 commit: [`699f5a57d2fa`](https://github.com/BoHuangLab/CELL-FM/commit/699f5a57d2fad0f21808ccebc4eafe8d26363ebe)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (176 个文件, 1.4 MB)
+## 保留 (175 个文件, 1.4 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 173 | 1.4 MB |
-| README | 2 | 11.6 KB |
+| 源码 | 172 | 1.4 MB |
+| README | 2 | 11.8 KB |
 | 文档 | 1 | 1.0 KB |
 
-按后缀: `.ipynb` 4 (758.2 KB)、`.py` 143 (556.2 KB)、`.sh` 26 (107.0 KB)、`.md` 2 (11.6 KB)、`无后缀` 1 (1.0 KB)
+按后缀: `.ipynb` 4 (758.2 KB)、`.py` 142 (553.9 KB)、`.sh` 26 (107.0 KB)、`.md` 2 (11.8 KB)、`无后缀` 1 (1.0 KB)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

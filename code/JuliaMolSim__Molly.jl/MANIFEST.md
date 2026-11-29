@@ -1,28 +1,28 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/JuliaMolSim/Molly.jl
-- 快照日期: 2026-11-22
-- 快照 commit: [`2b1390c5e8d5`](https://github.com/JuliaMolSim/Molly.jl/commit/2b1390c5e8d5ba65d95c9ef7e31fc746574716ad)
+- 快照日期: 2026-11-29
+- 快照 commit: [`5b295c442ae4`](https://github.com/JuliaMolSim/Molly.jl/commit/5b295c442ae46daea28572ad2b48f511bbe4f4d1)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (160 个文件, 11.9 MB)
+## 保留 (164 个文件, 12.1 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 137 | 11.5 MB |
-| 文档 | 14 | 392.9 KB |
-| README | 2 | 11.8 KB |
-| 构建/配置 | 7 | 10.2 KB |
+| 源码 | 141 | 11.7 MB |
+| 文档 | 14 | 395.8 KB |
+| README | 2 | 11.7 KB |
+| 构建/配置 | 7 | 10.4 KB |
 
-按后缀: `.ipynb` 2 (7.6 MB)、`.jl` 127 (3.9 MB)、`.md` 15 (404.4 KB)、`.py` 8 (51.3 KB)、`.toml` 5 (7.6 KB)、`.yml` 2 (2.5 KB)、`.bib` 1 (310 B)
+按后缀: `.ipynb` 2 (7.6 MB)、`.jl` 131 (4.0 MB)、`.md` 15 (407.2 KB)、`.py` 8 (51.3 KB)、`.toml` 5 (7.8 KB)、`.yml` 2 (2.5 KB)、`.bib` 1 (310 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (243 个文件, 89.1 MB)
+## 省略 (244 个文件, 89.2 MB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 243 | 89.1 MB |
+| 后缀不在白名单 | 244 | 89.2 MB |
 
 体积最大的省略文件:
 
