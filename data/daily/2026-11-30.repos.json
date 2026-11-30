@@ -1,0 +1,113 @@
+[
+  {
+    "full_name": "google-deepmind/mujoco",
+    "who": [
+      "doriantsoa-eng"
+    ],
+    "event": "star",
+    "stars": 18588,
+    "language": "C++",
+    "description": "Multi-Joint dynamics with Contact. A general purpose physics simulator.",
+    "url": "https://github.com/google-deepmind/mujoco"
+  },
+  {
+    "full_name": "google-deepmind/open_spiel",
+    "who": [
+      "google-cla",
+      "yutianjiang39"
+    ],
+    "event": "mixed",
+    "stars": 5627,
+    "language": "Python",
+    "description": "OpenSpiel is a collection of environments and algorithms for research in general reinforcement learning and search/planning in games.",
+    "url": "https://github.com/google-deepmind/open_spiel"
+  },
+  {
+    "full_name": "google-deepmind/formal-conjectures",
+    "who": [
+      "ghosteau"
+    ],
+    "event": "star",
+    "stars": 1435,
+    "language": "Lean",
+    "description": "A collection of formalized statements of conjectures in Lean.",
+    "url": "https://github.com/google-deepmind/formal-conjectures"
+  },
+  {
+    "full_name": "tidyverse/dbplyr",
+    "who": [
+      "hadley"
+    ],
+    "event": "issue",
+    "stars": 519,
+    "language": "R",
+    "description": "Database (DBI) backend for dplyr",
+    "url": "https://github.com/tidyverse/dbplyr"
+  },
+  {
+    "full_name": "NVIDIA-BioNeMo/BioReason-Pro-2",
+    "who": [
+      "Zuricho"
+    ],
+    "event": "star",
+    "stars": 26,
+    "language": "Python",
+    "description": "BioReason-Pro 2: Multimodal Reasoning LLM for Protein Function Prediction",
+    "url": "https://github.com/NVIDIA-BioNeMo/BioReason-Pro-2"
+  },
+  {
+    "full_name": "THGLab/ecenet",
+    "who": [
+      "dashuai12138"
+    ],
+    "event": "star",
+    "stars": 12,
+    "language": "Python",
+    "description": "SO(3)-equivariant interatomic potential (MLIP) using per-edge SO(2) features",
+    "url": "https://github.com/THGLab/ecenet"
+  },
+  {
+    "full_name": "holehouse-lab/shephard",
+    "who": [
+      "alexholehouse"
+    ],
+    "event": "pr",
+    "stars": 7,
+    "language": "Python",
+    "description": "Sequence-based Hierarchical and Extendable Platform for High-throughput Analysis of Region of Disorder",
+    "url": "https://github.com/holehouse-lab/shephard"
+  },
+  {
+    "full_name": "jvogan/trace2fold",
+    "who": [
+      "Zuricho"
+    ],
+    "event": "star",
+    "stars": 3,
+    "language": "Python",
+    "description": "Trace2Fold: Zero-tool 3D protein inverse-folding benchmark for language models",
+    "url": "https://github.com/jvogan/trace2fold"
+  },
+  {
+    "full_name": "tyang816/tyang816.github.io",
+    "who": [
+      "tyang816"
+    ],
+    "event": "push",
+    "stars": 3,
+    "language": "HTML",
+    "description": "Homepage",
+    "url": "https://github.com/tyang816/tyang816.github.io"
+  },
+  {
+    "full_name": "hrlblab/THiRST",
+    "who": [
+      "Junchao-Zhu"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "THiRST: Three-dimesional High-Resolution Spatial Transcriptomics Perception xxx with Computer Vision",
+    "url": "https://github.com/hrlblab/THiRST"
+  }
+]

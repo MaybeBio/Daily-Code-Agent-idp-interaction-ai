@@ -1,0 +1,15 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-11-30 10:15:43 | ⭐️ Zuricho starred jvogan/trace2fold
+2026-11-30 10:15:05 | ⭐️ doriantsoa-eng starred google-deepmind/mujoco
+2026-11-30 10:14:42 | 💬 google-cla created issue 'Report invalid ACPC game definitions through the error handler' in google-deepmind/open_spiel
+2026-11-30 10:14:36 | 🔀 yutianjiang39 opened PR in google-deepmind/open_spiel
+2026-11-30 10:13:47 | 🍴 yutianjiang39 forked google-deepmind/open_spiel
+2026-11-30 10:04:56 | ⭐️ ghosteau starred google-deepmind/formal-conjectures
+2026-11-30 09:40:51 | 💬 hadley created issue 'Allow calling functions with the same name as earlier `summarise()` variables' in tidyverse/dbplyr
+2026-11-30 09:40:51 | 🐛 hadley closed issue in tidyverse/dbplyr: 'Error "In dbplyr you cannot use a variable created in the same `summarise()`"'
+2026-11-30 09:40:13 | ⭐️ Zuricho starred NVIDIA-BioNeMo/BioReason-Pro-2
+2026-11-29 08:06:05 | 🚀 Junchao-Zhu pushed to hrlblab/THiRST
+    - [e74f75c] (expanded) Update README.md
+2026-11-29 00:35:20 | 🚀 tyang816 pushed to tyang816/tyang816.github.io
+    - [78e8324] (expanded) Show SciAgent Night with only the event name and location.
