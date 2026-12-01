@@ -1,0 +1,14 @@
+Fetching events for target(s): holehouse-lab, Pappulab, BioComputingUP, THGLab, idptools...
+
+2026-11-30 12:21:31 | 🚀 alexholehouse pushed to holehouse-lab/idpseminars.github.io
+    - [cbd5481] (expanded) Updated
+2026-11-30 10:10:25 | 🚀 alexholehouse pushed to holehouse-lab/soursop
+    - [ebd473f] (expanded) Updated ahead of 2.0.8 update
+2026-11-30 10:01:49 | 🔹 alexholehouse performed DeleteEvent on holehouse-lab/shephard
+2026-11-30 10:01:45 | 🚀 alexholehouse pushed to holehouse-lab/shephard
+    - [1b9d0c7] (expanded) Merge pull request #6 from holehouse-lab/dev-0.2.5
+2026-11-30 10:01:44 | 🔀 alexholehouse merged PR in holehouse-lab/shephard
+2026-11-30 10:00:34 | 🔀 alexholehouse opened PR in holehouse-lab/shephard
+2026-11-30 09:45:08 | 🆕 jmcavanagh created branch 'uma-pipeline' at THGLab/GeomLlama
+2026-11-30 04:31:42 | 🚀 alexholehouse pushed to holehouse-lab/shephard
+    - [2216c90] (expanded) Move to src layout, add py.typed, and CI now installs the package; further updates and bug fixes for 0.2.5 ahead of release
