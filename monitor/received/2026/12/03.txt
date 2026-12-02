@@ -1,0 +1,17 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-12-03 00:10:10 | ⭐️ ratneshpkn starred google-deepmind/MultiVerse
+2026-12-03 00:00:11 | ⭐️ wildstar1010 starred google-deepmind/mujoco
+2026-12-02 23:59:10 | ⭐️ shuming9886 starred google-deepmind/science-skills
+2026-12-02 23:53:51 | 🔀 Augustin-Zidek opened PR in google-deepmind/alphafold3
+2026-12-02 23:52:50 | 🐛 hamster-codemaker opened issue in google-deepmind/formal-conjectures: 'OptimizationConstants/91a: average edit distance between random binary strings'
+2026-12-02 23:52:35 | 🔀 shubhamphal opened PR in google-deepmind/formal-conjectures
+2026-12-02 21:35:52 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [dad0a9e] (expanded) Decode multiline provider events consistently across gateway consumers
+2026-12-02 21:28:50 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [f125883] (expanded) Filter and batch owner-scoped MCP job listings
+2026-12-02 20:32:24 | 🔹 sobuelow performed DeleteEvent on sobuelow/simplemartini
+2026-12-02 17:46:55 | ⭐️ chengwilliamlin starred Junjie-Zhu/IDPFold
+2026-12-02 10:58:21 | ⭐️ Zuricho starred ProteinGym/proteingym-benchmark
+2026-12-02 09:02:28 | 🚀 boscoh pushed to boscoh/gigmap
+    - [5c49e19] (expanded) fix(list): keep the room below the rows in either layout

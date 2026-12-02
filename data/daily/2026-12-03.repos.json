@@ -1,0 +1,145 @@
+[
+  {
+    "full_name": "google-deepmind/mujoco",
+    "who": [
+      "wildstar1010"
+    ],
+    "event": "star",
+    "stars": 18666,
+    "language": "C++",
+    "description": "Multi-Joint dynamics with Contact. A general purpose physics simulator.",
+    "url": "https://github.com/google-deepmind/mujoco"
+  },
+  {
+    "full_name": "google-deepmind/alphafold3",
+    "who": [
+      "Augustin-Zidek"
+    ],
+    "event": "pr",
+    "stars": 8828,
+    "language": "Python",
+    "description": "AlphaFold 3 inference pipeline.",
+    "url": "https://github.com/google-deepmind/alphafold3"
+  },
+  {
+    "full_name": "google-deepmind/science-skills",
+    "who": [
+      "shuming9886"
+    ],
+    "event": "star",
+    "stars": 3649,
+    "language": "Python",
+    "description": "GDM Science Skills to speed up agentic scientific workflows with better grounding and higher token efficiency. Integrate insights from AlphaGenome, AFDB, UniProt and 30+ other databases and tools.",
+    "url": "https://github.com/google-deepmind/science-skills"
+  },
+  {
+    "full_name": "google-deepmind/formal-conjectures",
+    "who": [
+      "shubhamphal"
+    ],
+    "event": "pr",
+    "stars": 1448,
+    "language": "Lean",
+    "description": "A collection of formalized statements of conjectures in Lean.",
+    "url": "https://github.com/google-deepmind/formal-conjectures"
+  },
+  {
+    "full_name": "ai4protein/VenusFactory2",
+    "who": [
+      "tyang816"
+    ],
+    "event": "push",
+    "stars": 255,
+    "language": "Python",
+    "description": "🏭 AI agent platform with skills for protein engineering, the noob-friendly AI tutorial tool for life science professionals. (ACL Demo2025, arXiv 2026)",
+    "url": "https://github.com/ai4protein/VenusFactory2"
+  },
+  {
+    "full_name": "google-deepmind/MultiVerse",
+    "who": [
+      "ratneshpkn"
+    ],
+    "event": "star",
+    "stars": 40,
+    "language": "Python",
+    "description": "MultiVerse: A Trustworthy Tool-Use Benchmark for Real-World Task Delegation under Harnesses",
+    "url": "https://github.com/google-deepmind/MultiVerse"
+  },
+  {
+    "full_name": "Junjie-Zhu/IDPFold",
+    "who": [
+      "chengwilliamlin"
+    ],
+    "event": "star",
+    "stars": 34,
+    "language": "Python",
+    "description": "Precise Generation of Conformational Ensembles for Intrinsically Disordered Proteins with IDPFold",
+    "url": "https://github.com/Junjie-Zhu/IDPFold"
+  },
+  {
+    "full_name": "ProteinGym/proteingym-benchmark",
+    "who": [
+      "Zuricho"
+    ],
+    "event": "star",
+    "stars": 11,
+    "language": "Svelte",
+    "description": "Infrastructure for running benchmarking experiments of VEP models against proteingym-base datasets, and a webapp to list models, datasets, and benchmarking results.",
+    "url": "https://github.com/ProteinGym/proteingym-benchmark"
+  },
+  {
+    "full_name": "BioComputingUP/apicuron-cmp",
+    "who": [
+      "github-actions"
+    ],
+    "event": "pr",
+    "stars": 0,
+    "language": "TypeScript",
+    "description": "A Basic Consent Management System for databases using APICURON",
+    "url": "https://github.com/BioComputingUP/apicuron-cmp"
+  },
+  {
+    "full_name": "BioComputingUP/BioComp_resource_monitor",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions",
+    "url": "https://github.com/BioComputingUP/BioComp_resource_monitor"
+  },
+  {
+    "full_name": "OptimizationConstants/91a",
+    "who": [
+      "hamster-codemaker"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": ""
+  },
+  {
+    "full_name": "sobuelow/simplemartini",
+    "who": [
+      "sobuelow"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "CG simplified Martini ligands",
+    "url": "https://github.com/sobuelow/simplemartini"
+  },
+  {
+    "full_name": "boscoh/gigmap",
+    "who": [
+      "boscoh"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/boscoh/gigmap"
+  }
+]
