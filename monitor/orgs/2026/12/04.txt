@@ -1,11 +1,36 @@
 Fetching events for target(s): holehouse-lab, Pappulab, BioComputingUP, THGLab, idptools...
 
+2026-12-03 22:55:37 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [6bad2c6] (expanded) monitor data 2026-12-03
+2026-12-03 21:50:06 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [4d2c5a9] (expanded) monitor data 2026-12-03
+2026-12-03 21:35:38 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [2ed397e] (expanded) monitor data 2026-12-03
 2026-12-03 18:33:07 | ⭐️ georgeegreat starred THGLab/IDPForge
 2026-12-03 16:24:12 | ⭐️ mcgilmore starred idptools/finches
-2026-12-03 15:15:46 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
-    - [3b74677] (expanded) monitor data 2026-12-03
+2026-12-03 11:15:44 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [09b6e05] (expanded) monitor data 2026-12-03
+2026-12-03 10:15:47 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [497700f] (expanded) monitor data 2026-12-03
+2026-12-03 07:06:35 | 🚀 jmcavanagh pushed to THGLab/GeomLlama
+    - [4a334ea] (expanded) Pin the GEOM-Drugs-Large model revision; list the model in the README
 2026-12-03 06:56:08 | 🚀 jmcavanagh pushed to THGLab/GeomLlama
     - [1909779] (expanded) Switch synth to the GEOM-Drugs-Large model and UMA; track its artifacts
-2026-12-03 01:37:38 | 🚀 github-actions pushed to BioComputingUP/dome-tracking
-    - [73111a1] (expanded) tracker data 2026-12-02
+2026-12-03 06:49:14 | 🆕 jmcavanagh created branch 'uma-figure-updates' at THGLab/GeomLlama
+2026-12-03 06:35:38 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [023dda5] (expanded) monitor data 2026-12-02
+2026-12-03 05:58:56 | 🚀 github-actions pushed to BioComputingUP/dome-tracking
+    - [85f4d10] (expanded) tracker data 2026-12-02
+2026-12-03 05:35:40 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [a377f5a] (expanded) monitor data 2026-12-02
+2026-12-03 04:35:36 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [3b6f437] (expanded) monitor data 2026-12-02
+2026-12-03 03:55:35 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [3c8684f] (expanded) monitor data 2026-12-02
+2026-12-03 03:15:47 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [96b0552] (expanded) monitor data 2026-12-02
+2026-12-03 02:55:34 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [2b4eb78] (expanded) monitor data 2026-12-02
+2026-12-03 01:18:01 | 🚀 jlotthammer pushed to idptools/sparrow
+    - [ab9b17c] (expanded) Default to population moments and refit the human GIN reference
 2026-12-03 01:03:12 | 🔀 jlotthammer opened PR in idptools/sparrow

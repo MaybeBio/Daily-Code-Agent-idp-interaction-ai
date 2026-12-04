@@ -1,122 +1,56 @@
 [
   {
-    "full_name": "google-deepmind/mujoco",
+    "full_name": "torvalds/linux",
     "who": [
-      "harshavarthan6767",
-      "jovaldivieso"
+      "torvalds"
     ],
-    "event": "mixed",
-    "stars": 18696,
-    "language": "C++",
-    "description": "Multi-Joint dynamics with Contact. A general purpose physics simulator.",
-    "url": "https://github.com/google-deepmind/mujoco"
+    "event": "push",
+    "stars": 257412,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
   },
   {
-    "full_name": "google-deepmind/deepmind-research",
+    "full_name": "google-deepmind/tapnet",
     "who": [
-      "jacktarricone"
+      "binarypaulo10-bit"
     ],
-    "event": "star",
-    "stars": 15332,
+    "event": "fork",
+    "stars": 2280,
     "language": "Jupyter Notebook",
-    "description": "This repository contains implementations and illustrative code to accompany DeepMind publications",
-    "url": "https://github.com/google-deepmind/deepmind-research"
-  },
-  {
-    "full_name": "google-deepmind/alphafold",
-    "who": [
-      "Draxlar004"
-    ],
-    "event": "star",
-    "stars": 14965,
-    "language": "Python",
-    "description": "Open source code for AlphaFold 2.",
-    "url": "https://github.com/google-deepmind/alphafold"
-  },
-  {
-    "full_name": "google-deepmind/open_spiel",
-    "who": [
-      "suecher"
-    ],
-    "event": "star",
-    "stars": 5638,
-    "language": "Python",
-    "description": "OpenSpiel is a collection of environments and algorithms for research in general reinforcement learning and search/planning in games.",
-    "url": "https://github.com/google-deepmind/open_spiel"
-  },
-  {
-    "full_name": "google-deepmind/dm_control",
-    "who": [
-      "asia-moonlakeai"
-    ],
-    "event": "star",
-    "stars": 4739,
-    "language": "Python",
-    "description": "Google DeepMind's software stack for physics-based simulation and Reinforcement Learning environments, using MuJoCo.",
-    "url": "https://github.com/google-deepmind/dm_control"
-  },
-  {
-    "full_name": "google-deepmind/science-skills",
-    "who": [
-      "bitflora",
-      "ow-res-wu"
-    ],
-    "event": "star",
-    "stars": 3695,
-    "language": "Python",
-    "description": "GDM Science Skills to speed up agentic scientific workflows with better grounding and higher token efficiency. Integrate insights from AlphaGenome, AFDB, UniProt and 30+ other databases and tools.",
-    "url": "https://github.com/google-deepmind/science-skills"
-  },
-  {
-    "full_name": "google-deepmind/alphatensor",
-    "who": [
-      "Biangming4572398"
-    ],
-    "event": "star",
-    "stars": 2870,
-    "language": "Python",
-    "description": "",
-    "url": "https://github.com/google-deepmind/alphatensor"
-  },
-  {
-    "full_name": "google-deepmind/optax",
-    "who": [
-      "JayDev-27"
-    ],
-    "event": "mixed",
-    "stars": 2377,
-    "language": "Python",
-    "description": "Optax is a gradient processing and optimization library for JAX.",
-    "url": "https://github.com/google-deepmind/optax"
+    "description": "Tracking Any Point (TAP)",
+    "url": "https://github.com/google-deepmind/tapnet"
   },
   {
     "full_name": "google-deepmind/mujoco_warp",
     "who": [
-      "KasamsonN"
+      "adenzler-nvidia",
+      "thowell"
     ],
-    "event": "star",
-    "stars": 1678,
+    "event": "mixed",
+    "stars": 1680,
     "language": "Python",
     "description": "GPU-optimized version of the MuJoCo physics simulator, designed for NVIDIA hardware.",
     "url": "https://github.com/google-deepmind/mujoco_warp"
   },
   {
-    "full_name": "google-deepmind/jraph",
+    "full_name": "sail-sg/envpool",
     "who": [
-      "PhysShell"
+      "Trinkle23897"
     ],
-    "event": "star",
-    "stars": 1476,
-    "language": "Python",
-    "description": "A Graph Neural Network Library in Jax",
-    "url": "https://github.com/google-deepmind/jraph"
+    "event": "push",
+    "stars": 1541,
+    "language": "C++",
+    "description": "C++-based high-performance parallel environment execution engine (vectorized env) for general RL environments.",
+    "url": "https://github.com/sail-sg/envpool"
   },
   {
     "full_name": "google-deepmind/formal-conjectures",
     "who": [
-      "StevenHrovat",
-      "bocowgill",
-      "github-actions"
+      "BoltonBailey",
+      "SimonZakaria",
+      "codrut3",
+      "idirectships"
     ],
     "event": "mixed",
     "stars": 1451,
@@ -125,90 +59,92 @@
     "url": "https://github.com/google-deepmind/formal-conjectures"
   },
   {
-    "full_name": "google-deepmind/chex",
+    "full_name": "google-deepmind/tree",
     "who": [
-      "PhysShell"
+      "JayDev-27"
     ],
-    "event": "star",
-    "stars": 958,
+    "event": "mixed",
+    "stars": 1028,
     "language": "Python",
-    "description": "",
-    "url": "https://github.com/google-deepmind/chex"
+    "description": "tree is a library for working with nested data structures",
+    "url": "https://github.com/google-deepmind/tree"
   },
   {
     "full_name": "google-deepmind/superhuman",
     "who": [
-      "diarm001",
-      "eklavya-eg"
+      "alexhraber",
+      "rbeauchamp",
+      "santoshdahale"
     ],
-    "event": "star",
-    "stars": 830,
+    "event": "mixed",
+    "stars": 839,
     "language": "Lean",
     "description": "",
     "url": "https://github.com/google-deepmind/superhuman"
   },
   {
-    "full_name": "google-deepmind/reverb",
+    "full_name": "google-deepmind/robotics-antigravity-plugin",
     "who": [
-      "PhysShell"
+      "dasixasdw"
     ],
     "event": "star",
-    "stars": 797,
-    "language": "C++",
-    "description": "Reverb is an efficient and easy-to-use data storage and transport system designed for machine learning research",
-    "url": "https://github.com/google-deepmind/reverb"
+    "stars": 514,
+    "language": "Python",
+    "description": "GDM Robotics Skills for agentic robotics workflows across simulation and real robots.",
+    "url": "https://github.com/google-deepmind/robotics-antigravity-plugin"
   },
   {
-    "full_name": "obsidianmd/obsidian-developer-docs",
+    "full_name": "google-deepmind/representations4d",
     "who": [
-      "kepano"
+      "Zijian-Wu",
+      "youngAug"
+    ],
+    "event": "star",
+    "stars": 443,
+    "language": "Jupyter Notebook",
+    "description": "Foundation models for 4D spatial and temporal vision tasks.",
+    "url": "https://github.com/google-deepmind/representations4d"
+  },
+  {
+    "full_name": "ai4protein/VenusFactory2",
+    "who": [
+      "tyang816"
     ],
     "event": "push",
-    "stars": 579,
-    "language": "JavaScript",
+    "stars": 255,
+    "language": "Python",
+    "description": "🏭 AI agent platform with skills for protein engineering, the noob-friendly AI tutorial tool for life science professionals. (ACL Demo2025, arXiv 2026)",
+    "url": "https://github.com/ai4protein/VenusFactory2"
+  },
+  {
+    "full_name": "google-deepmind/predictingthepast",
+    "who": [
+      "iassael"
+    ],
+    "event": "other",
+    "stars": 223,
+    "language": "Python",
     "description": "",
-    "url": "https://github.com/obsidianmd/obsidian-developer-docs"
+    "url": "https://github.com/google-deepmind/predictingthepast"
   },
   {
-    "full_name": "google-deepmind/lab2d",
+    "full_name": "tyang816/Awesome-TCM-LLM",
     "who": [
-      "PhysShell"
+      "tyang816"
     ],
-    "event": "star",
-    "stars": 449,
-    "language": "C++",
-    "description": "A customisable 2D platform for agent-based AI research",
-    "url": "https://github.com/google-deepmind/lab2d"
-  },
-  {
-    "full_name": "evo-design/proto-tools",
-    "who": [
-      "bviggiano"
-    ],
-    "event": "pr",
-    "stars": 148,
+    "event": "push",
+    "stars": 150,
     "language": "Python",
-    "description": "A universal infrastructure layer for generative biology",
-    "url": "https://github.com/evo-design/proto-tools"
-  },
-  {
-    "full_name": "google-deepmind/envlogger",
-    "who": [
-      "copybara-service"
-    ],
-    "event": "pr",
-    "stars": 138,
-    "language": "Python",
-    "description": "A tool for recording RL trajectories.",
-    "url": "https://github.com/google-deepmind/envlogger"
+    "description": "开源AI中医大模型、数据、新闻、专利、导师、学习资料合集 (Open-source Traditional Chinese Medical Large Language Models, Datasets, News and Patents hub.)",
+    "url": "https://github.com/tyang816/Awesome-TCM-LLM"
   },
   {
     "full_name": "google-deepmind/cryptids",
     "who": [
-      "Teruhashisama"
+      "TomZahavy"
     ],
-    "event": "pr",
-    "stars": 75,
+    "event": "issue",
+    "stars": 76,
     "language": "Lean",
     "description": "Some Cryptids and Lean proofs",
     "url": "https://github.com/google-deepmind/cryptids"
@@ -223,6 +159,17 @@
     "language": "Python",
     "description": "",
     "url": "https://github.com/magnusbauer/mol_blender"
+  },
+  {
+    "full_name": "posit-dev/open-source-website",
+    "who": [
+      "hadley"
+    ],
+    "event": "mixed",
+    "stars": 71,
+    "language": "HTML",
+    "description": "Posit Open Source Website",
+    "url": "https://github.com/posit-dev/open-source-website"
   },
   {
     "full_name": "idptools/finches",
@@ -251,11 +198,33 @@
     "who": [
       "jlotthammer"
     ],
-    "event": "pr",
+    "event": "push",
     "stars": 46,
     "language": "Python",
     "description": "Next generation sequence parameter library for proteins",
     "url": "https://github.com/idptools/sparrow"
+  },
+  {
+    "full_name": "kennethreitz/onyx",
+    "who": [
+      "kennethreitz"
+    ],
+    "event": "other",
+    "stars": 37,
+    "language": "Swift",
+    "description": "A native macOS notes app for plain Markdown. Obsidian-compatible, quiet, and fast. Your vault stays yours.",
+    "url": "https://github.com/kennethreitz/onyx"
+  },
+  {
+    "full_name": "google-deepmind/torch-randomkit",
+    "who": [
+      "engstrom2703"
+    ],
+    "event": "star",
+    "stars": 36,
+    "language": "Lua",
+    "description": "Provides and wraps the Randomkit library, copied from Numpy.",
+    "url": "https://github.com/google-deepmind/torch-randomkit"
   },
   {
     "full_name": "THGLab/IDPForge",
@@ -269,17 +238,6 @@
     "url": "https://github.com/THGLab/IDPForge"
   },
   {
-    "full_name": "evo-design/antiGen",
-    "who": [
-      "kianlovescats"
-    ],
-    "event": "star",
-    "stars": 16,
-    "language": "Python",
-    "description": "Codebase for: Forecasting viral antigenic evolution from phylogenetic trees (Specht et al., 2026)",
-    "url": "https://github.com/evo-design/antiGen"
-  },
-  {
     "full_name": "olsson-group/bopito",
     "who": [
       "Junjie-Zhu"
@@ -291,11 +249,22 @@
     "url": "https://github.com/olsson-group/bopito"
   },
   {
+    "full_name": "decodermu/decodermu.github.io",
+    "who": [
+      "Junjie-Zhu"
+    ],
+    "event": "star",
+    "stars": 1,
+    "language": "HTML",
+    "description": "Personal website for Junxi Mu",
+    "url": "https://github.com/decodermu/decodermu.github.io"
+  },
+  {
     "full_name": "THGLab/GeomLlama",
     "who": [
       "jmcavanagh"
     ],
-    "event": "push",
+    "event": "mixed",
     "stars": 1,
     "language": "Python",
     "description": "",

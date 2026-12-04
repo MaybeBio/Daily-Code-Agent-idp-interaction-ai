@@ -1,32 +1,49 @@
 Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
 
-2026-12-04 04:48:24 | ⭐️ KasamsonN starred google-deepmind/mujoco_warp
-2026-12-04 04:46:04 | ⭐️ kianlovescats starred evo-design/antiGen
-2026-12-04 04:41:01 | ⭐️ jovaldivieso starred google-deepmind/mujoco
-2026-12-04 04:35:58 | 🔀 JayDev-27 opened PR in google-deepmind/optax
-2026-12-04 04:35:28 | 🍴 JayDev-27 forked google-deepmind/optax
-2026-12-04 04:29:28 | ⭐️ ow-res-wu starred google-deepmind/science-skills
-2026-12-04 04:18:52 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
-2026-12-04 04:16:12 | ⭐️ PhysShell starred google-deepmind/reverb
-2026-12-04 04:14:52 | 🔀 bviggiano opened PR in evo-design/proto-tools
-2026-12-04 04:14:35 | ⭐️ Biangming4572398 starred google-deepmind/alphatensor
-2026-12-04 04:14:26 | ⭐️ bitflora starred google-deepmind/science-skills
-2026-12-04 04:12:52 | 🔀 Teruhashisama merged PR in google-deepmind/cryptids
-2026-12-04 04:01:46 | ⭐️ PhysShell starred google-deepmind/chex
-2026-12-04 04:00:48 | ⭐️ PhysShell starred google-deepmind/jraph
-2026-12-04 03:59:08 | ⭐️ PhysShell starred google-deepmind/lab2d
-2026-12-04 03:57:21 | ⭐️ Draxlar004 starred google-deepmind/alphafold
-2026-12-04 03:57:06 | ⭐️ jacktarricone starred google-deepmind/deepmind-research
-2026-12-04 03:52:29 | ⭐️ eklavya-eg starred google-deepmind/superhuman
-2026-12-04 03:48:45 | 🔀 harshavarthan6767 opened PR in google-deepmind/mujoco
-2026-12-04 03:47:49 | ⭐️ diarm001 starred google-deepmind/superhuman
-2026-12-04 03:44:43 | 🔀 copybara-service merged PR in google-deepmind/envlogger
-2026-12-04 03:40:58 | ⭐️ asia-moonlakeai starred google-deepmind/dm_control
-2026-12-04 03:38:23 | 🍴 harshavarthan6767 forked google-deepmind/mujoco
-2026-12-04 03:32:12 | ⭐️ suecher starred google-deepmind/open_spiel
-2026-12-04 02:29:52 | 💬 StevenHrovat created issue 'feat(scripts): record what a proof rests on' in google-deepmind/formal-conjectures
-2026-12-03 23:46:49 | 🚀 kepano pushed to obsidianmd/obsidian-developer-docs
-    - [e027e44] (expanded) Native interface guide for 1.16
-2026-12-03 20:56:34 | 🔹 bocowgill performed PullRequestReviewCommentEvent on google-deepmind/formal-conjectures
-2026-12-03 20:50:10 | 🔹 bocowgill performed PullRequestReviewCommentEvent on google-deepmind/formal-conjectures
-2026-12-03 20:47:05 | 🔹 bocowgill performed PullRequestReviewCommentEvent on google-deepmind/formal-conjectures
+2026-12-04 18:26:55 | 🔀 adenzler-nvidia merged PR in google-deepmind/mujoco_warp
+2026-12-04 18:26:31 | 🔀 adenzler-nvidia merged PR in google-deepmind/mujoco_warp
+2026-12-04 18:23:37 | 💬 thowell created issue 'Bucket convex CCD pairs by geom type into a single kernel launch' in google-deepmind/mujoco_warp
+2026-12-04 18:19:32 | 🔀 thowell merged PR in google-deepmind/mujoco_warp
+2026-12-04 18:15:05 | 🍴 binarypaulo10-bit forked google-deepmind/tapnet
+2026-12-04 18:09:30 | ⭐️ engstrom2703 starred google-deepmind/torch-randomkit
+2026-12-04 18:02:17 | ⭐️ youngAug starred google-deepmind/representations4d
+2026-12-04 17:56:34 | 🔀 SimonZakaria opened PR in google-deepmind/formal-conjectures
+2026-12-04 17:56:06 | 🍴 SimonZakaria forked google-deepmind/formal-conjectures
+2026-12-04 17:55:17 | 🔹 codrut3 performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-04 17:54:46 | 🏷️  iassael published release v1.0.2 in google-deepmind/predictingthepast
+2026-12-04 17:53:09 | 💬 thowell created issue 'Add a path tracing render mode' in google-deepmind/mujoco_warp
+2026-12-04 17:52:54 | 💬 TomZahavy created issue 'Sync HasOdometerReduction proofs for 6 BB6 odometer cryptids' in google-deepmind/cryptids
+2026-12-04 17:45:25 | 🔀 JayDev-27 opened PR in google-deepmind/tree
+2026-12-04 17:44:26 | 🔹 codrut3 performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-04 17:43:45 | 🍴 alexhraber forked google-deepmind/superhuman
+2026-12-04 17:43:42 | 🍴 JayDev-27 forked google-deepmind/tree
+2026-12-04 17:43:42 | ⭐️ alexhraber starred google-deepmind/superhuman
+2026-12-04 17:41:53 | ⭐️ dasixasdw starred google-deepmind/robotics-antigravity-plugin
+2026-12-04 17:41:43 | ⭐️ rbeauchamp starred google-deepmind/superhuman
+2026-12-04 17:40:44 | ⭐️ Zijian-Wu starred google-deepmind/representations4d
+2026-12-04 17:33:48 | 🍴 santoshdahale forked google-deepmind/superhuman
+2026-12-04 17:33:33 | ⭐️ santoshdahale starred google-deepmind/superhuman
+2026-12-04 17:28:05 | 🔹 thowell performed PullRequestReviewEvent on google-deepmind/mujoco_warp
+2026-12-04 17:22:01 | 🔀 idirectships opened PR in google-deepmind/formal-conjectures
+2026-12-04 17:21:56 | 🔀 idirectships opened PR in google-deepmind/formal-conjectures
+2026-12-04 17:21:50 | 🔀 idirectships opened PR in google-deepmind/formal-conjectures
+2026-12-04 17:21:45 | 🔀 idirectships opened PR in google-deepmind/formal-conjectures
+2026-12-04 11:49:54 | 🔹 BoltonBailey performed PullRequestReviewCommentEvent on google-deepmind/formal-conjectures
+2026-12-04 08:47:44 | 🏷️  kennethreitz published release v0.1.20 in kennethreitz/onyx
+2026-12-03 23:00:06 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [a967c68] (expanded) Add verified TCM policy, papers, surveys, and open courses
+2026-12-03 06:57:14 | 🚀 hadley pushed to posit-dev/open-source-website
+    - [ca7bf72] (expanded) Backdate haven 2.6.0 post so it publishes now (#508)
+2026-12-03 05:27:09 | 🔹 hadley performed DeleteEvent on posit-dev/open-source-website
+2026-12-03 05:25:27 | 🚀 hadley pushed to posit-dev/open-source-website
+    - [df1e46a] (expanded) Update date; use path variables
+2026-12-03 02:54:31 | 🚀 Trinkle23897 pushed to sail-sg/envpool
+    - [5bd0455] (expanded) Align Crafter on semantic state without replaying random draws
+2026-12-03 02:33:52 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [f007c43] (expanded) Exercise Scientist feedback and review tests on the configured free route
+2026-12-03 02:03:40 | 🚀 torvalds pushed to torvalds/linux
+    - [0df8958] (expanded) Merge tag 'mmc-v7.4-rc1-2' of git://git.kernel.org/pub/scm/linux/kernel/git/ulfh/mmc
+2026-12-03 01:18:01 | 🚀 jlotthammer pushed to idptools/sparrow
+    - [ab9b17c] (expanded) Default to population moments and refit the human GIN reference
+2026-12-03 01:05:08 | 🚀 torvalds pushed to torvalds/linux
+    - [3f96369] (expanded) Merge tag 'media/v7.4-3' of git://git.kernel.org/pub/scm/linux/kernel/git/mchehab/linux-media
