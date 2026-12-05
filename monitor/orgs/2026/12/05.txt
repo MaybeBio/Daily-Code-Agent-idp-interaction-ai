@@ -1,0 +1,6 @@
+Fetching events for target(s): holehouse-lab, Pappulab, BioComputingUP, THGLab, idptools...
+
+2026-12-05 08:19:00 | ⭐️ georgeegreat starred THGLab/DynamICE
+2026-12-05 08:18:04 | ⭐️ georgeegreat starred THGLab/HiQBind
+2026-12-04 03:06:03 | 🚀 jlotthammer pushed to idptools/sparrow
+    - [b484020] (expanded) Clarify the three bundled GIN references

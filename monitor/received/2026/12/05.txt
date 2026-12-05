@@ -1,0 +1,46 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-12-05 10:07:22 | ⭐️ Honchkrow starred google-deepmind/science-skills
+2026-12-05 09:58:25 | ⭐️ yiruyang2025 starred google-deepmind/formal-papers
+2026-12-05 09:35:40 | 🔹 codrut3 performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-05 09:29:24 | ⭐️ iwangjie starred google-deepmind/superhuman
+2026-12-05 09:27:46 | 💬 Ezio99 created issue 'Erdős 504: variants.sendov is tagged research solved, but Sendov (1995) leaves the general lower bound unproved' in google-deepmind/formal-conjectures
+2026-12-05 09:22:57 | ⭐️ SamuelSchlesinger starred google-deepmind/formal-papers
+2026-12-05 09:19:20 | ⭐️ aazalaski starred google-deepmind/open_spiel
+2026-12-05 04:27:38 | 🚀 kennethreitz pushed to kennethreitz/onyx
+    - [c548621] (expanded) Merge origin/master into ios
+2026-12-05 04:27:31 | 🏷️  kennethreitz published release v0.1.21 in kennethreitz/onyx
+2026-12-05 04:24:11 | 🚀 hadley pushed to r-lib/httr2
+    - [68d3c3d] (expanded) Advance deprecations (#932)
+2026-12-05 04:24:09 | 🔀 hadley merged PR in r-lib/httr2
+2026-12-05 04:23:58 | 🔹 kennethreitz performed DeleteEvent on kennethreitz/onyx
+2026-12-05 04:23:52 | 🚀 kennethreitz pushed to kennethreitz/onyx
+    - [ab53ccf] (expanded) Merge origin/master into ios
+2026-12-05 04:16:36 | 🔀 hadley opened PR in r-lib/httr2
+2026-12-05 04:13:44 | 🐛 hadley closed issue in r-lib/httr2: 'Include Authorization in the cache key (maybe?)'
+2026-12-05 04:13:43 | 🚀 hadley pushed to r-lib/httr2
+    - [5ffd49d] (expanded) `req_cache()` respects the `Vary` header (#930)
+2026-12-05 04:13:41 | 🔀 hadley merged PR in r-lib/httr2
+2026-12-05 04:07:42 | 🐛 hadley opened issue in r-lib/httr2: 'Release httr2 1.4.0'
+2026-12-05 04:07:08 | 🐛 hadley closed issue in r-lib/httr2: 'Make decrypting with the wrong key easier to detect'
+2026-12-05 04:07:06 | 🔀 hadley merged PR in r-lib/httr2
+2026-12-05 04:06:38 | 🚀 hadley pushed to r-lib/httr2
+    - [d90355f] (expanded) Honor all `Vary` field lines in the cache
+2026-12-05 03:19:03 | 🐛 hadley closed issue in r-lib/httr2: 'Mention keyring package in Wrapping APIs vignette?'
+2026-12-05 03:19:01 | 🔀 hadley merged PR in r-lib/httr2
+2026-12-05 03:15:41 | 🔀 hadley opened PR in r-lib/httr2
+2026-12-05 03:12:06 | 🔹 s6tpschm performed PullRequestReviewCommentEvent on google-deepmind/formal-conjectures
+2026-12-05 02:54:05 | 🚀 torvalds pushed to torvalds/linux
+    - [5dff0c8] (expanded) Merge tag 'for-linus' of git://git.kernel.org/pub/scm/virt/kvm/kvm
+2026-12-05 02:25:55 | 🚀 torvalds pushed to torvalds/linux
+    - [1f9c740] (expanded) Merge tag 'sched_ext-for-7.4-rc5-fixes' of git://git.kernel.org/pub/scm/linux/kernel/git/tj/sched_ext
+2026-12-05 01:14:28 | 🔀 hadley opened PR in r-lib/httr2
+2026-12-05 01:05:09 | 🔀 hadley opened PR in r-lib/httr2
+2026-12-05 00:58:19 | 💬 hadley created issue 'Make decrypting with the wrong key easier to detect' in r-lib/httr2
+2026-12-05 00:55:03 | 💬 hadley created issue 'Add `req_perform_connection_promise()`' in r-lib/httr2
+2026-12-05 00:53:26 | 🐛 hadley closed issue in r-lib/httr2: 'Update env var advice'
+2026-12-05 00:53:25 | 🐛 hadley closed issue in r-lib/httr2: 'Deferred secrets resolved at perform time'
+2026-12-05 00:53:23 | 🔀 hadley merged PR in r-lib/httr2
+2026-12-04 08:11:33 | 🔹 Trinkle23897 performed DeleteEvent on sail-sg/envpool
+2026-12-04 03:06:03 | 🚀 jlotthammer pushed to idptools/sparrow
+    - [b484020] (expanded) Clarify the three bundled GIN references
