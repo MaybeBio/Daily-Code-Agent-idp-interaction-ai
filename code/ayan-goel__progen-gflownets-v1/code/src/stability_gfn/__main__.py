@@ -404,29 +404,181 @@ def main():
     activation.add_argument("--output")
     activation.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     activation.add_argument("--check-only", action="store_true")
+    calibration = commands.add_parser(
+        "activation-calibration",
+        help="Calibrate the activation reward and independently validate it without training",
+    )
+    calibration.add_argument("--config", default="configs/activation-calibration.json")
+    calibration.add_argument("--output")
+    calibration.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+    calibration.add_argument("--check-only", action="store_true")
+    retention = commands.add_parser(
+        "activation-retention",
+        help="Compare matched GFN/supervised training with and without retention",
+    )
+    retention.add_argument("--config", default="configs/activation-retention.json")
+    retention.add_argument("--output")
+    retention.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+    retention.add_argument("--check-only", action="store_true")
+    retention.add_argument(
+        "--gpus", help="Schedule three repeats on two or three GPUs, e.g. 0,1"
+    )
+    retention_check = commands.add_parser(
+        "activation-retention-check",
+        help="Check retention-study metadata without model execution",
+    )
+    retention_check.add_argument("--config", default="configs/activation-retention.json")
+    retention_check.add_argument("--output")
+    retention_check.add_argument(
+        "--gpus", help="Check the two- or three-GPU mapping, e.g. 0,1"
+    )
+    retention_eval = commands.add_parser(
+        "activation-retention-evaluate",
+        help="Evaluate the complete frozen retention panel without retraining",
+    )
+    retention_eval.add_argument("--run", required=True)
+    retention_eval.add_argument("--output", required=True)
+    retention_eval.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+    constrained = commands.add_parser(
+        "activation-constrained",
+        help="Screen a constrained activation target, then run matched GFN/SFT",
+    )
+    constrained.add_argument("--config", default="configs/activation-constrained.json")
+    constrained.add_argument("--output")
+    constrained.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+    constrained.add_argument("--check-only", action="store_true")
+    constrained_eval = commands.add_parser(
+        "evaluate-activation-constrained",
+        help="Recover evaluation and target diagnostics from frozen constrained outputs",
+    )
+    constrained_eval.add_argument("--run", required=True)
+    constrained_eval.add_argument("--output", required=True)
+    constrained_eval.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     activation_eval = commands.add_parser(
         "evaluate-activation", help="Evaluate already frozen activation-study outputs"
     )
     activation_eval.add_argument("--run", required=True)
     activation_eval.add_argument("--output", required=True)
     activation_eval.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+    idiom = commands.add_parser("idiom-baseline", help="Frozen IDiom baseline and reward calibration")
+    idiom.add_argument("--config", default="configs/idiom-baseline.json")
+    idiom.add_argument("--output", default="runs/idiom-baseline-v1")
+    idiom.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+    idiom.add_argument("--check-only", action="store_true")
+    margin = commands.add_parser("idiom-kl-margin", help="Validate the IDiom reward selected with KL headroom")
+    margin.add_argument("--output", default="runs/idiom-kl-margin-v1")
+    margin.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+    margin.add_argument("--check-only", action="store_true")
+    comparison = commands.add_parser("idiom-comparison", help="Matched fixed-length IDiom GFN and supervised training")
+    comparison.add_argument("--config", default="configs/idiom-comparison.json")
+    comparison.add_argument("--output", default="runs/idiom-comparison-v1")
+    comparison.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+    comparison.add_argument("--check-only", action="store_true")
     args = parser.parse_args()
-    if args.command == "activation-study":
+    if args.command == "idiom-comparison":
+        from .activation.idiom_comparison import run as compare_idiom
+
+        compare_idiom(args.config, args.output, args.device, args.check_only)
+        return
+    if args.command == "idiom-kl-margin":
+        from .activation.idiom_kl_margin import run_margin
+
+        run_margin(args.output, args.device, args.check_only)
+        return
+    if args.command == "idiom-baseline":
+        from .activation.idiom_baseline import preflight, run
+
+        config = json.loads(project_path(args.config).read_text())
+        if args.check_only:
+            print(json.dumps(preflight(config), indent=2))
+        else:
+            run(config, args.output, args.device)
+        return
+    if args.command in ("activation-retention", "activation-retention-check"):
+        from .activation.retention_cli import check_study, run_study
+
+        parallel_options = {"gpus": args.gpus} if args.gpus is not None else {}
+        if (
+            args.command == "activation-retention"
+            and args.gpus is not None
+            and args.device != "cuda"
+        ):
+            parser.error("--gpus requires --device cuda")
+        if args.command == "activation-retention-check":
+            print(
+                json.dumps(
+                    check_study(
+                        project_path(args.config), args.output, **parallel_options
+                    ),
+                    indent=2,
+                )
+            )
+        elif args.check_only:
+            print(
+                json.dumps(
+                    check_study(project_path(args.config), **parallel_options), indent=2
+                )
+            )
+        else:
+            if args.output is None:
+                parser.error("activation-retention requires --output unless --check-only")
+            print(
+                run_study(
+                    project_path(args.config),
+                    project_path(args.output),
+                    args.device,
+                    **parallel_options,
+                )
+            )
+    elif args.command == "activation-retention-evaluate":
+        from .activation.retention_cli import evaluate_run as evaluate_retention_run
+
+        print(
+            evaluate_retention_run(
+                project_path(args.run), project_path(args.output), args.device
+            )
+        )
+    elif args.command == "activation-calibration":
+        from .activation.calibration_study import preflight, run_study
+
+        if not args.check_only and args.output is None:
+            parser.error("activation-calibration requires --output unless --check-only")
+        settings = json.loads(project_path(args.config).read_text())
+        if args.check_only:
+            _, _, provenance = preflight(settings)
+            print(json.dumps(provenance, indent=2))
+        else:
+            print(run_study(settings, project_path(args.output), args.device))
+    elif args.command in ("activation-study", "activation-constrained"):
         if args.check_only:
             from .activation.generation_data import preflight
 
             settings = json.loads(project_path(args.config).read_text())
             print(json.dumps(preflight(settings), indent=2))
         else:
-            from .activation.generation_cli import run_study
-
             if args.output is None:
-                parser.error("activation-study requires --output unless --check-only")
+                parser.error(f"{args.command} requires --output unless --check-only")
+            if args.command == "activation-constrained":
+                from .activation.constrained_experiment import run_constrained_study
+
+                study_runner = run_constrained_study
+            else:
+                from .activation.generation_cli import run_study
+
+                study_runner = run_study
             print(
-                run_study(
+                study_runner(
                     project_path(args.config), project_path(args.output), args.device
                 )
             )
+    elif args.command == "evaluate-activation-constrained":
+        from .activation.constrained_experiment import evaluate_constrained_run
+
+        print(
+            evaluate_constrained_run(
+                project_path(args.run), project_path(args.output), args.device
+            )
+        )
     elif args.command == "evaluate-activation":
         from .activation.generation_cli import evaluate_run as evaluate_activation_run
 

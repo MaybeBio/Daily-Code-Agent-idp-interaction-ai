@@ -1,0 +1,55 @@
+---
+title: "Introduction to CytoFlex"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Introduction to CytoFlex}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+# Objective
+
+```CytoFlex``` investigates whether highly connected "hub" proteins within a biological network demand greater 3D structural flexibility to bind to diverse interaction partners. By linking macro-level Cytoscape network topology with micro-level dihedral angle structural dynamics, it allows researchers to isolate intrinsically disordered regions (IDRs) that govern complex signaling cascades.
+
+# Setup and Data Loading
+
+First, load the package and the built-in toy dataset representing Arabidopsis thaliana photomorphogenesis network topology.
+
+``` r
+library(CytoFlex)
+
+# Load the embedded package data
+data("cytoNodeData")
+head(cytoNodeData)
+```
+
+# Evaluating Structural Flexibility
+
+The core directional statistic involves determining the circular variance of $\phi$ and $\psi$ backbone angles.
+
+``` r
+# Example simulating a protein with highly constrained dihedral angles
+rigidAngles <- c(120, 122, 119, 121, 120)
+calcDihedralVariance(angleVector = rigidAngles)
+
+# Example simulating a highly flexible intrinsically disordered region
+flexibleAngles <- c(10, 150, 280, 75, 340)
+calcDihedralVariance(angleVector = flexibleAngles)
+```
+
+# Exploratory Visualization
+
+Standard Cartesian scatter plots misrepresent periodic angular data. ```CytoFlex``` maps structural flexibility to the perimeter (angle) and network connectivity to the radius (magnitude).
+
+``` r
+# Generate the polar coordinate diagnostic plot
+flexPlot <- plotFlexibilityNetwork(inputData = cytoNodeData)
+print(flexPlot)
+```

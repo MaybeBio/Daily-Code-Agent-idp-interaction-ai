@@ -4,10 +4,13 @@ seed: 42
 network:
   cutoff: 7.5                          # Cα–Cα contact cutoff (Å), main analysis. GR-Align default; GRAFENE Cα setting
   cutoffs_sweep: [6.0, 7.0, 7.5, 8.0, 9.0, 10.0]
+  min_nodes: 100                       # >=100 nodes: Newaz et al. 2020; GRAFENE
+  min_diameter: 6                      # diameter >= 6: Faisal et al. 2017; Newaz et al. 2020
 
 graphlets:
   orca: tools/orca/orca
   size: 4                              # 4-node graphlets -> 15 node orbits
+  K: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 30, 35]   # long-range K values tested in GRAFENE (Faisal et al. 2017)
 
 pipeline_test:
   test_pdb: data/raw/1MBN.pdb          # sperm whale myoglobin
@@ -26,3 +29,29 @@ dataset:
   folds_per_class: auto       # auto = largest number of qualifying folds every class can supply (balanced)
   per_fold: 30                # domains per fold = GRAFENE minimum category size (Faisal et al. 2017)
   candidates_per_fold: 45     # ranked spares, so failed structure checks can be replaced
+
+evaluation:
+  pca_variance: 0.90          # first r PCs explaining >= 90% of the variance (Faisal et al. 2017)
+  pca_min_components: 2       # r >= 2 (Faisal et al. 2017)
+  pca_scale: [false, true]    # first = main analysis (centre only, prcomp default as Newaz et al. 2020); true = robustness check
+  length_match: 10            # length-matched pairs: |Δ residues| <= 10 (own setting; GRAFENE's equal-size sets as a pair filter)
+  main_K: 6                   # one long-range K for every figure and table (middle of the K = 4-10 plateau; own choice)
+
+extension:
+  disprot: data/raw/disprot/disprot_2026_06_consensus.json   # DisProt release 2026_06, consensus
+  min_length: 100             # residues (own choice, matches core min length)
+  max_length: 1000            # residues (own choice, keeps AlphaFold models and networks manageable)
+  min_disorder: 0.2           # DisProt disorder content: "mixed" proteins with ordered + disordered parts
+  max_disorder: 0.8
+  n_proteins: 150             # seeded random sample
+  plddt_ordered: 70           # pLDDT > 70 = confident/ordered (Jumper et al. 2021; Tunyasuvunakool et al. 2021)
+  plddt_disordered: 50        # pLDDT < 50 = likely disordered (same sources); 50-70 = uncertain
+  foldindex_window: 51        # FoldIndex window (Prilusky et al. 2005 default)
+  window: 25                  # residues; features averaged along the sequence (AlphaFold-disorder default)
+  cv_folds: 5                 # cross-validation with whole proteins held out
+  bootstrap: 1000             # resamples of proteins for 95% CIs
+  degree_bin_min: 300         # degree control: skip degrees with fewer residues (own choice)
+tmalign:
+  per_fold: 10 #first 10 per fold from domains.tsv
+  normalise: shorter
+  jobs: null

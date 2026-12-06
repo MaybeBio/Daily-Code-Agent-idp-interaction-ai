@@ -1,0 +1,320 @@
+"""
+Rigid body implementation for OpenMM molecular simulations.
+
+This module converts arbitrary groups of atoms in an OpenMM ``System`` into
+rigid bodies, allowing entire protein domains, fibril chains, or other
+structured regions to be treated as internally fixed objects during simulation.
+Rigid bodies reduce the number of degrees of freedom, remove the need to
+integrate fast internal motions, and allow larger integration time steps for
+the constrained regions.
+
+Implementation strategy
+-----------------------
+For each rigid body, four atoms are designated as "real" particles whose
+positions are integrated normally. All remaining atoms in the body are
+converted to ``OutOfPlaneSite`` virtual sites whose positions are recomputed
+analytically at every step from the four real particles. Constraints are
+added between every pair of real particles to maintain their pairwise
+distances. Any pre-existing constraints that couple two atoms within the same
+body are automatically removed to avoid conflicts.
+
+The four real particles and their masses are chosen so that the total mass and
+center of mass of the rigid body exactly match those of the original atom set.
+For bodies with fewer than five atoms, all atoms are treated as real particles.
+The moment of inertia will be similar but not identical to the original
+distribution.
+
+The three reference atoms used to define the virtual-site frame are selected
+from the real particles by maximising the norm of their cross product, ensuring
+a well-conditioned out-of-plane coordinate frame.
+
+Interface levels
+----------------
+Three functions are provided at increasing levels of abstraction:
+
+* :func:`createRigidBodies` — low-level; accepts pre-built lists of atom
+  indices directly.
+* :func:`resolveBodiesToIndices` — mid-level; resolves PSF segment IDs and
+  residue ranges (as inclusive ``(start, end)`` tuples, a list of such range
+  tuples, or explicit lists) into atom index lists.
+* :func:`createRigidSegments` — high-level; combines the two steps above,
+  accepting PSF and PDB file paths or pre-loaded objects and a concise
+  segment-body specification.
+
+Limitations
+-----------
+Virtual sites are massless and cannot participate in constraints with atoms
+outside their own rigid body. If such cross-body constraints exist in the
+input system they will cause an exception at ``Context`` creation time and
+must be removed manually before calling these functions.
+
+Original authors:  Peter Eastman (Stanford University / Simbios)
+Modified by:       Shanlong Li
+
+This module is derived from the OpenMM toolkit and is distributed under the
+MIT licence. See the licence header in the source file for the full text.
+
+Dependencies
+------------
+* `OpenMM <https://openmm.org>`_ (``openmm``, ``openmm.unit``)
+* `NumPy <https://numpy.org>`_ (``numpy``, ``numpy.linalg``)
+"""
+__author__ = "Peter Eastman"
+__version__ = "1.0"
+
+
+import openmm as mm
+import openmm.unit as unit
+import numpy as np
+import numpy.linalg as lin
+from itertools import combinations
+
+
+def resolveBodiesToIndices(psf, segment_bodies):
+    """Resolve segment-based body definitions into lists of atom indices.
+
+    Parameters
+    ----------
+    psf : str or openmm.app.CharmmPsfFile
+        Either a path to a PSF file (str) or an already-loaded CharmmPsfFile object.
+    segment_bodies : list of (segid, residue_list) tuples
+        Each tuple defines one rigid body:
+          - segid (str): the segment ID as it appears in the PSF file.
+          - residue_list: either
+              * a (start, end) tuple of inclusive author residue numbers,
+              * a list of (start, end) range tuples, to combine several
+                contiguous stretches into one body (e.g. to exclude a loop
+                region from the middle of a longer range), or
+              * an explicit list of author residue numbers [27, 28, 30, ...].
+
+        Examples::
+
+            # range tuple – residues 27 to 95 inclusive in segment P001
+            ('P001', (27, 95))
+
+            # explicit list – only these three residues in segment P042
+            ('P042', [10, 11, 50])
+
+            # list of range tuples – residues 10-100 excluding the 40-50 loop
+            ('P001', [(10, 39), (51, 100)])
+
+            # mix all styles across multiple bodies
+            [('P001', (27, 95)), ('P002', (27, 95)), ('P003', [30, 31, 32])]
+
+    Returns
+    -------
+    bodies : list of list of int
+        Each inner list contains the atom indices that form one rigid body,
+        ready to pass directly to createRigidBodies().
+    """
+    from openmm.app import CharmmPsfFile
+    import warnings
+    if isinstance(psf, str):
+        psf = CharmmPsfFile(psf)
+
+    # Build a fast lookup: segid -> chain object
+    chain_map = {chain.id: chain for chain in psf.topology.chains()}
+
+    bodies = []
+    for segid, residue_list in segment_bodies:
+        if segid not in chain_map:
+            raise ValueError(f"Segment '{segid}' not found in PSF. "
+                             f"Available segments: {list(chain_map.keys())}")
+
+        # Normalise residue_list into a set of ints for O(1) membership test
+        if isinstance(residue_list, tuple) and len(residue_list) == 2:
+            # single (start, end) range tuple
+            res_set = set(range(int(residue_list[0]), int(residue_list[1]) + 1))
+        elif (isinstance(residue_list, list) and residue_list
+              and all(isinstance(r, tuple) and len(r) == 2 for r in residue_list)):
+            # list of (start, end) range tuples, e.g. [(10, 39), (51, 100)]
+            # lets multiple contiguous stretches (e.g. excluding a loop) form one body
+            res_set = set()
+            for start, end in residue_list:
+                res_set.update(range(int(start), int(end) + 1))
+        else:
+            res_set = {int(r) for r in residue_list}
+
+        body_atoms = []
+        for residue in chain_map[segid].residues():
+            try:
+                res_num = int(residue.id)
+            except ValueError:
+                continue   # skip insertion-code residues e.g. '27A'
+            if res_num in res_set:
+                for atom in residue.atoms():
+                    body_atoms.append(atom.index)
+
+        if body_atoms:
+            bodies.append(body_atoms)
+        else:
+            warnings.warn(f"No atoms found for segment '{segid}' with "
+                          f"residue_list={residue_list}. Body skipped.")
+
+    return bodies
+
+
+def createRigidSegments(system, psf, pdb, segment_bodies):
+    """Resolve segment/residue definitions from a PSF/PDB and apply rigid bodies.
+
+    Combines resolveBodiesToIndices() and createRigidBodies() in one call.
+
+    Parameters
+    ----------
+    system : openmm.System
+        The System to modify.
+    psf : str or openmm.app.CharmmPsfFile
+        Either a path to a PSF file (str) or an already-loaded CharmmPsfFile object.
+    pdb : str or openmm.app.PDBFile
+        Either a path to a PDB file (str) or an already-loaded PDBFile object.
+        Positions are extracted from this file.
+    segment_bodies : list of (segid, residue_list) tuples
+        Each tuple defines one rigid body.
+        residue_list can be a (start, end) range tuple, a list of such range
+        tuples, or an explicit list of residue numbers.
+
+    Example
+    -------
+    ::
+
+        from Rigid import createRigidSegments
+
+        segment_bodies = [(f'P{i+1:03}', (27, 95)) for i in range(80)]
+        createRigidSegments(system, 'conf.psf', 'conf.pdb', segment_bodies)
+    """
+    from openmm.app import PDBFile
+    if isinstance(pdb, str):
+        pdb = PDBFile(pdb)
+    positions = pdb.positions
+
+    bodies = resolveBodiesToIndices(psf, segment_bodies)
+    print(f"[Rigid] Resolved {len(bodies)} rigid bodies from {len(segment_bodies)} definitions.")
+    createRigidBodies(system, positions, bodies)
+
+
+def createRigidBodies(system, positions, bodies):
+    """Modify a System to turn specified sets of particles into rigid bodies.
+
+    This is the low-level interface that operates directly on pre-built atom index lists.
+    For a higher-level interface that accepts PSF segment IDs and residue ranges, use
+    createRigidSegments() instead.
+
+    For every rigid body, four particles are selected as "real" particles whose positions are integrated.
+    Constraints are added between them to make them move as a rigid body.  All other particles in the body
+    are then turned into virtual sites whose positions are computed based on the "real" particles.
+
+    Because virtual sites are massless, the mass properties of the rigid bodies will be slightly different
+    from the corresponding sets of particles in the original system.  The masses of the non-virtual particles
+    are chosen to guarantee that the total mass and center of mass of each rigid body exactly match those of
+    the original particles.  The moment of inertia will be similar to that of the original particles, but
+    not identical.
+
+    Care is needed when using constraints, since virtual particles cannot participate in constraints.  If the
+    input system includes any constraints, this function will automatically remove ones that connect two
+    particles in the same rigid body.  But if there is a constraint between a particle in a rigid body and
+    another particle not in that body, it will likely lead to an exception when you try to create a context.
+
+    Parameters
+    ----------
+    system : openmm.System
+        The System to modify.
+    positions : list
+        The positions of all particles in the system.
+    bodies : list of list of int
+        Each element defines one rigid body as a list of atom indices.
+
+    Example
+    -------
+    ::
+
+        from Rigid import createRigidBodies
+        from openmm.app import PDBFile
+
+        pdb = PDBFile('conf.pdb')
+        # bodies is a list of lists of atom indices, one per rigid body
+        bodies = [[0, 1, 2, 3, 4], [5, 6, 7, 8, 9]]
+        createRigidBodies(system, pdb.positions, bodies)
+    """
+    # Remove any constraints involving particles in rigid bodies.
+    
+    for i in range(system.getNumConstraints()-1, -1, -1):
+        p1, p2, distance = system.getConstraintParameters(i)
+        if (any(p1 in body and p2 in body for body in bodies)):
+            system.removeConstraint(i)
+    
+    # Loop over rigid bodies and process them.
+    
+    for particles in bodies:
+        if len(particles) < 5:
+            # All the particles will be "real" particles.
+            
+            realParticles = particles
+            realParticleMasses = [system.getParticleMass(i) for i in particles]
+        else:
+            # Select four particles to use as the "real" particles.  All others will be virtual sites.
+            
+            pos = [positions[i] for i in particles]
+            mass = [system.getParticleMass(i) for i in particles]
+            cm = unit.sum([p*m for p, m in zip(pos, mass)])/unit.sum(mass)
+            r = [p-cm for p in pos]
+            avgR = unit.sqrt(unit.sum([unit.dot(x, x) for x in r])/len(particles))
+            rank = sorted(range(len(particles)), key=lambda i: abs(unit.norm(r[i])-avgR))
+            for p in combinations(rank, 4):
+                # Select masses for the "real" particles.  If any is negative, reject this set of particles
+                # and keep going.
+                
+                matrix = np.zeros((4, 4))
+                for i in range(4):
+                    particleR = r[p[i]].value_in_unit(unit.nanometers)
+                    matrix[0][i] = particleR[0]
+                    matrix[1][i] = particleR[1]
+                    matrix[2][i] = particleR[2]
+                    matrix[3][i] = 1.0
+                rhs = np.array([0.0, 0.0, 0.0, unit.sum(mass).value_in_unit(unit.amu)])
+                weights = lin.solve(matrix, rhs)
+                if all(w > 0.0 for w in weights):
+                    # We have a good set of particles.
+                    
+                    realParticles = [particles[i] for i in p]
+                    realParticleMasses = [float(w) for w in weights]*unit.amu
+                    break
+        
+        # Set particle masses.
+        
+        for i, m in zip(realParticles, realParticleMasses):
+            system.setParticleMass(i, m)
+        
+        # Add constraints between the real particles.
+        
+        for p1, p2 in combinations(realParticles, 2):
+            distance = unit.norm(positions[p1]-positions[p2])
+            key = (min(p1, p2), max(p1, p2))
+            system.addConstraint(p1, p2, distance)
+        
+        # Select which three particles to use for defining virtual sites.
+        
+        bestNorm = 0
+        for p1, p2, p3 in combinations(realParticles, 3):
+            d12 = (positions[p2]-positions[p1]).value_in_unit(unit.nanometer)
+            d13 = (positions[p3]-positions[p1]).value_in_unit(unit.nanometer)
+            crossNorm = unit.norm((d12[1]*d13[2]-d12[2]*d13[1], d12[2]*d13[0]-d12[0]*d13[2], d12[0]*d13[1]-d12[1]*d13[0]))
+            if crossNorm > bestNorm:
+                bestNorm = crossNorm
+                vsiteParticles = (p1, p2, p3)
+        
+        # Create virtual sites.
+        
+        d12 = (positions[vsiteParticles[1]]-positions[vsiteParticles[0]]).value_in_unit(unit.nanometer)
+        d13 = (positions[vsiteParticles[2]]-positions[vsiteParticles[0]]).value_in_unit(unit.nanometer)
+        cross = mm.Vec3(d12[1]*d13[2]-d12[2]*d13[1], d12[2]*d13[0]-d12[0]*d13[2], d12[0]*d13[1]-d12[1]*d13[0])
+        matrix = np.zeros((3, 3))
+        for i in range(3):
+            matrix[i][0] = d12[i]
+            matrix[i][1] = d13[i]
+            matrix[i][2] = cross[i]
+        for i in particles:
+            if i not in realParticles:
+                system.setParticleMass(i, 0)
+                rhs = np.array((positions[i]-positions[vsiteParticles[0]]).value_in_unit(unit.nanometer))
+                weights = lin.solve(matrix, rhs)
+                system.setVirtualSite(i, mm.OutOfPlaneSite(vsiteParticles[0], vsiteParticles[1], vsiteParticles[2], weights[0], weights[1], weights[2]))

@@ -13,7 +13,10 @@ Keys (all listed in numbers.tex, grouped by source):
     <model>.<set>.by.<group>.<metric>   per-protein breakdowns of val and test: N bins, CE bins, compact / not compact
     abl.*         results/ablations.csv; rows not yet run are "--" and abl.complete is "no"
     fam.*         results/family_heads.csv, fam.<head>_<width>x<depth>.<set>.<metric> (mean over seeds, .sd.<metric> the
-                  seed sd), and results/family_heads_exponents.json as fam.exp.<set>.*
+                  seed sd), results/family_heads_exponents.json as fam.exp.<set>.*, and
+                  results/family_heads_resolution.json (per-protein ratio test against the released head; the entry
+                  reseed_law2_512x2 is two seeds of that head against each other) as fam.res.<head>.*, and
+                  results/family_heads_paired_w1.json (reseeding and matched-width dW1) as fam.pw.<entry>.<set>.*
     cethr.*       results/ce_threshold_cv.csv, the choice of the CE-threshold slope c1
     agree.*       the methods table: mean absolute difference in <R_g> on the benchmark between every method (the two
                   released models, data/benchmark_methods.csv, HPS1) and SAXS / each simulation, plain and per family
@@ -39,11 +42,10 @@ RESULTS, MODEL, DATA = ROOT / "results", ROOT / "model", ROOT / "data"
 TEX = HERE / "numbers.tex"
 MODELS = {"net": "network", "cf": "closed_form"}
 N_BINS = {"N_le50": (0, 50), "N_51_100": (50, 100), "N_101_200": (100, 200), "N_201_300": (200, 300), "N_gt300": (300, 1e9)}
-INPUT_RANGES = ("N", "scd_pos", "scd_neg", "shd", "contact_energy", "fcr", "patch_neg", "patch_neu", "frac_sticky",
-                "mean_hydro")
+INPUT_RANGES = ("N", "scd_pos", "scd_neg", "mean_hydro", "contact_energy", "fcr", "patch_neg", "patch_neu", "frac_sticky")
 ABL_METRICS = ("n_parameters", "nll", "mean_err_pct", "bias_pct", "std_err_pct", "skew_mae", "w1_pct_median",
                "compact_mean_err_pct")
-ABL_NETWORK = ["reference"] + [f"-{x}" for x in ("scd_pos", "scd_neg", "shd", "contact_energy", "fcr", "patch_neg",
+ABL_NETWORK = ["reference"] + [f"-{x}" for x in ("scd_pos", "scd_neg", "mean_hydro", "contact_energy", "fcr", "patch_neg",
                                                    "patch_neu", "frac_sticky")] + ["ln N only"]
 ABL_ARCH = ("128x2", "1024x2", "512x1", "512x3")
 ABL_CF = ("reference", "-scd_pos", "-scd_neg", "-mean_hydro", "-h", "no ln N interactions", "constant CE threshold",
@@ -79,6 +81,8 @@ def fmt(key, v):
     v = float(v)
     if key.startswith("fam."):                                       # rounded to what three seeds resolve on each set
         p = key.split(".")
+        if p[1] == "res":
+            return str(round(v)) if leaf in ("n_needed", "n_eff_median") else f"{v:.2f}" if leaf.startswith("z_") else f"{v:.1f}".replace("-", "\\ensuremath{-}", 1)
         if p[1] == "exp":
             return f"{v:.3f}" if "seed_sd" in leaf or leaf == "freeA_nu_abs" else f"{v:.2f}"
         if leaf.startswith("nll"):
@@ -348,6 +352,13 @@ def collect():
     for s, e in json.loads((RESULTS / "family_heads_exponents.json").read_text()).items():
         for c, v in e.items():
             N[f"fam.exp.{s}.{c}"] = v
+    for h, e in json.loads((RESULTS / "family_heads_resolution.json").read_text()).items():
+        for c, v in e.items():
+            N[f"fam.res.{h}.{c}"] = v
+    for h, e in json.loads((RESULTS / "family_heads_paired_w1.json").read_text()).items():
+        for s, m in e.items():
+            for c, v in m.items():
+                N[f"fam.pw.{h}.{s}.{c}"] = v
 
     # figures
     def flat(prefix, v):
@@ -476,7 +487,7 @@ def blocks(N):
         ["closed form", "parameters", "val NLL", "val ⟨R_g⟩ err", "val σ err", "val W₁ median"],
         [[f"`{x}`" if x.startswith("-") else x] + abl(f"abl.cf.val.{slug(x)}", ("n_parameters",) + cols + ("w1_pct_median",))
          for x in ABL_CF])
-    names = {"N": "N", "scd_pos": "s₊", "scd_neg": "s₋", "shd": "SHD", "contact_energy": "CE", "fcr": "FCR",
+    names = {"N": "N", "scd_pos": "s₊", "scd_neg": "s₋", "contact_energy": "CE", "fcr": "FCR",
              "mean_hydro": "⟨λ⟩"}
     rg = lambda c, a, b: f"{n(f'data.range.{c}.{a}')} to {n(f'data.range.{c}.{b}')}"
     B["domain"] = table(["", "range", "1–99%"], [[names.get(c, c), rg(c, "min", "max"), rg(c, "p01", "p99")]

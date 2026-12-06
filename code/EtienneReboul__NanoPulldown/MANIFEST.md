@@ -1,28 +1,28 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/EtienneReboul/NanoPulldown
-- 快照日期: 2026-11-29
-- 快照 commit: [`dc25a3999f7d`](https://github.com/EtienneReboul/NanoPulldown/commit/dc25a3999f7dba635d027c8550e5b02840760fe2)
+- 快照日期: 2026-12-06
+- 快照 commit: [`d4b2f4c08005`](https://github.com/EtienneReboul/NanoPulldown/commit/d4b2f4c0800591839a4a2281f38c508af874bf90)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (158 个文件, 5.8 MB)
+## 保留 (159 个文件, 5.8 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
 | 源码 | 96 | 5.4 MB |
-| 构建/配置 | 47 | 241.5 KB |
+| 构建/配置 | 48 | 244.2 KB |
 | 文档 | 12 | 100.3 KB |
 | README | 3 | 43.6 KB |
 
-按后缀: `.ipynb` 5 (4.6 MB)、`.py` 81 (779.0 KB)、`.yaml` 45 (157.0 KB)、`Snakefile` 1 (83.3 KB)、`.md` 5 (60.9 KB)、`.sty` 2 (47.7 KB)、`.sh` 8 (24.5 KB)、`.tex` 1 (24.2 KB)、`.css` 2 (12.7 KB)、`.rst` 6 (9.2 KB)、`.bib` 1 (1.8 KB)、`pyproject.toml` 1 (1.2 KB)
+按后缀: `.ipynb` 5 (4.6 MB)、`.py` 81 (779.0 KB)、`.yaml` 46 (159.7 KB)、`Snakefile` 1 (83.3 KB)、`.md` 5 (60.9 KB)、`.sty` 2 (47.7 KB)、`.sh` 8 (24.5 KB)、`.tex` 1 (24.2 KB)、`.css` 2 (12.7 KB)、`.rst` 6 (9.2 KB)、`.bib` 1 (1.8 KB)、`pyproject.toml` 1 (1.2 KB)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (66 个文件, 5.5 MB)
+## 省略 (70 个文件, 5.5 MB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 66 | 5.5 MB |
+| 后缀不在白名单 | 70 | 5.5 MB |
 
 体积最大的省略文件:
 

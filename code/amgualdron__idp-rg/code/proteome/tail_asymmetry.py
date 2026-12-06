@@ -1,6 +1,6 @@
 """Tail asymmetry P_e/P_c of the human disordered proteome on the plane of charge decoration s and contact energy CE.
 
-    python proteome/tail_asymmetry.py [--frames data/idp_rg_frames.npy]
+    python proteome/tail_asymmetry.py [--frames data/idp_rg_frames.npy] [--figure-only]
 
 P_e/P_c depends only on the shape of P(R_g): the scale S_m cancels, and the bounds (idprg.distribution.population_bounds) are
 relative to each chain's own mean and follow its length. Panel a is the proteome from the network, the median in each cell.
@@ -8,9 +8,7 @@ Panel b is the validation proteins' MD frames on the same axes and colour scale,
 
 The script also tests what the map assumes: that at fixed s, CE and length, mean hydropathy changes size and not shape.
 
-Writes to proteome/results/:
-    tail_asymmetry.{png,pdf}   the figure
-    tail_asymmetry.json        every number quoted
+Writes paper/figures/fig28_tail_asymmetry.{png,pdf} and proteome/results/tail_asymmetry.json (every number quoted).
 """
 import argparse
 import json
@@ -27,11 +25,11 @@ sys.path.insert(0, str(HERE.parent / "paper"))
 
 import idprg  # noqa: E402,F401  (float64 in JAX)
 from idprg import closed_form as CF, data, distribution as D, network  # noqa: E402
-from make_figures import COL2, INK, INK2, MODEL, ORANGE, panel_label, set_style  # noqa: E402
+from make_figures import COL2, INK, INK2, MODEL, ORANGE, panel_label, save, set_style  # noqa: E402
 from populations import BASELINE, frame_tails, load_proteome, replicate_groups  # noqa: E402
 
 import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap, Normalize  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patheffects import withStroke  # noqa: E402
 from scipy.ndimage import gaussian_filter  # noqa: E402
@@ -39,12 +37,12 @@ from scipy.stats import spearmanr  # noqa: E402
 
 RES = HERE / "results"
 S_LIM, CE_LIM = (-0.4, 1.5), (-2.0, 3.0)
-RATIO_RANGE = (0.7, 2.0)               # logarithmic; holds 98% of the proteome
-RATIO_TICKS = (0.7, 0.8, 0.9, 1, 1.25, 1.5, 2)
+RATIO_RANGE = (0.5, 2.0)               # logarithmic and symmetric: the same colour distance is the same fold on either side of 1
+RATIO_TICKS = (0.5, 0.7, 1, 1.4, 2)
 MIN_CELL = 3                    # chains in a cell of panel a
 SHAPE_COLORS = LinearSegmentedColormap.from_list("asymmetry", ["#123f7a", MODEL, "#cfccc4", ORANGE, "#7d3208"])
 NAMED = (("P37840", "α-synuclein"), ("P35637_idr1", "FUS N-term"), ("P06454", "prothymosin-α"), ("P07199_idr2", "CENP-B IDR"), ("Q9UPN9_idr5", "TRIM33 IDR"))
-LABEL_AT = {"α-synuclein": (0.07, -0.5), "FUS N-term": (0.09, 0.14), "TRIM33 IDR": (-0.38, 1.45), "prothymosin-α": (1.0, 0.42)}       # CENP-B lies beyond the right edge
+LABEL_AT = {"α-synuclein": (0.2, -0.62), "FUS N-term": (0.2, 0.3), "TRIM33 IDR": (-0.39, 2.75), "prothymosin-α": (1.0, 0.42)}       # CENP-B lies beyond the right edge
 REGIONS = dict(blocky_sticky=lambda s, c: (s < -0.1) & (c > 0.2), like_charged_weak=lambda s, c: (s > 0.2) & (c < -1.2), middle=lambda s, c: (np.abs(s) <= 0.1) & (c <= 0.2))
 
 
@@ -74,13 +72,16 @@ def density_levels(x, y, shares):
 
 def figure(Q, V):
     fig, axes = plt.subplots(1, 2, figsize=(COL2, 3.5), layout="constrained", sharey=True, sharex=True)
-    norm = TwoSlopeNorm(vmin=np.log(RATIO_RANGE[0]), vcenter=0, vmax=np.log(RATIO_RANGE[1]))
+    norm = Normalize(*np.log(RATIO_RANGE))
     grid = density_levels(Q.s.to_numpy(), Q.contact_energy.to_numpy(), (0.5, 0.9))
     inside = Q[Q.s.between(*S_LIM) & Q.contact_energy.between(*CE_LIM)]
     cells = axes[0].hexbin(inside.s, inside.contact_energy, C=inside.ln_ratio, reduce_C_function=np.median, gridsize=(52, 26), extent=(*S_LIM, *CE_LIM), mincnt=MIN_CELL,
                            cmap=SHAPE_COLORS, norm=norm, linewidths=0.1, edgecolors="face", rasterized=True, zorder=1)
-    order = V.md_ln_ratio.abs().to_numpy().argsort()
-    axes[1].scatter(V.s.to_numpy()[order], V.contact_energy.to_numpy()[order], c=V.md_ln_ratio.to_numpy()[order], s=9, cmap=SHAPE_COLORS, norm=norm, linewidths=0.25, edgecolors="white", zorder=2)
+    order = np.random.default_rng(2026).permutation(len(V))             # no colour gets drawn on top by design
+    axes[1].scatter(V.s.to_numpy()[order], V.contact_energy.to_numpy()[order], c=V.md_ln_ratio.to_numpy()[order], s=8, cmap=SHAPE_COLORS, norm=norm, linewidths=0.2, edgecolors="white", zorder=2)
+    beyond = (len(Q) - len(inside), "chains"), (int((~(V.s.between(*S_LIM) & V.contact_energy.between(*CE_LIM))).sum()), "proteins")
+    for ax, (count, noun) in zip(axes, beyond):
+        ax.text(0.985, 0.015, f"{count} {noun}\noff axes", transform=ax.transAxes, ha="right", va="bottom", fontsize=7, color=INK2, style="italic")
     for ax in axes:
         ax.contour(*grid[:3], levels=grid[3], colors=INK2, linewidths=(0.5, 0.8), zorder=3)
         ax.axvline(0, color=INK2, lw=0.5, ls=":", zorder=1)
@@ -92,26 +93,25 @@ def figure(Q, V):
         if name not in LABEL_AT:
             continue
         axes[0].plot(r.s, r.contact_energy, "o", ms=3.6, mfc=INK, mec="white", mew=0.5, zorder=5)
-        axes[0].annotate(name, (r.s, r.contact_energy), LABEL_AT[name], fontsize=6, ha="left", va="center", color=INK, zorder=6, path_effects=[withStroke(linewidth=1.6, foreground="white")], arrowprops=dict(arrowstyle="-", color=INK, lw=0.5, shrinkA=0.5, shrinkB=1.5))
+        axes[0].annotate(name, (r.s, r.contact_energy), LABEL_AT[name], fontsize=7, ha="left", va="center", color=INK, zorder=6, path_effects=[withStroke(linewidth=1.6, foreground="white")], arrowprops=dict(arrowstyle="-", color=INK, lw=0.5, shrinkA=0.5, shrinkB=1.5))
     axes[0].set_ylabel("contact energy CE")
     for ax in axes:
         ax.set_xticks([-0.4, 0, 0.4, 0.8, 1.2])
-    axes[0].set_title("human proteome, network (median in each cell)", fontsize=7)
-    axes[1].set_title(f"{len(V)} validation proteins, MD (one dot each)", fontsize=7)
+    axes[0].set_title("human proteome, network (median per cell)", fontsize=8)
+    axes[1].set_title(f"{len(V)} validation proteins, MD (one dot each)", fontsize=8)
     panel_label(axes[0], "a", x=-0.12, y=1.03), panel_label(axes[1], "b", x=-0.05, y=1.03)
-    axes[1].legend(handles=[Line2D([], [], color=INK2, lw=0.8, label="50% of proteome chains"), Line2D([], [], color=INK2, lw=0.5, label="90% of proteome chains")], loc="upper right", frameon=False, fontsize=6, handlelength=1.4)
-    bar = fig.colorbar(cells, ax=axes, shrink=0.9, pad=0.015, extend="both")
+    axes[1].legend(handles=[Line2D([], [], color=INK2, lw=0.8, label="50% of proteome chains"), Line2D([], [], color=INK2, lw=0.5, label="90% of proteome chains")], loc="upper right", frameon=False, fontsize=7, handlelength=1.4)
+    bar = fig.colorbar(cells, ax=axes, pad=0.015, aspect=32, extend="both")
     bar.set_ticks([np.log(v) for v in RATIO_TICKS]), bar.set_ticklabels([f"{v:g}" for v in RATIO_TICKS])
-    bar.set_label(r"tail asymmetry $P_e/P_c$", fontsize=7), bar.ax.tick_params(labelsize=6.5), bar.outline.set_linewidth(0.4)
-    for ext in ("png", "pdf"):
-        fig.savefig(RES / f"tail_asymmetry.{ext}", dpi=300)
-    plt.close(fig)
-    print(f"-> {RES / 'tail_asymmetry'}.png / .pdf", file=sys.stderr)
+    bar.set_label(r"tail asymmetry $P_e/P_c$", fontsize=8), bar.ax.tick_params(labelsize=7), bar.outline.set_linewidth(0.4)
+    with plt.rc_context({"savefig.dpi": 600}):                         # the map of panel a is rasterized in the PDF
+        save(fig, "fig28_tail_asymmetry", tight=False)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--frames", default=str(HERE.parent / "data" / "idp_rg_frames.npy"))
+    ap.add_argument("--figure-only", action="store_true", help="redraw the figure without writing the numbers")
     args = ap.parse_args(argv)
     set_style()
 
@@ -138,6 +138,10 @@ def main(argv=None):
     Q["ln_ratio"] = np.log(Q.net_pe / Q.net_pc)
     Q["cf_ln_ratio"] = np.log(Q.cf_pe / Q.cf_pc)
     Q["ln_size"] = np.log(Q.net_mean_rg / BASELINE(Q.N.to_numpy(float)))
+
+    if args.figure_only:
+        figure(Q, V)
+        return
 
     # replicate noise in ln(P_e/P_c)
     noise = []

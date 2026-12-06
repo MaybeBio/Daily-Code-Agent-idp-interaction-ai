@@ -1,0 +1,70 @@
+---
+title: "End-to-End Structural Network Analysis with CytoFlex"
+author: "Babak Eric Jadidzadeh Comillas"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{End-to-End Structural Network Analysis with CytoFlex}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+## 1. Scientific Rationale
+
+The `CytoFlex` package investigates whether protein interactome connectivity (degree centrality) is statistically associated with protein structural flexibility. 
+
+**Measuring Flexibility**
+Flexibility is quantified here as backbone structural heterogeneity. By extracting the raw dihedral angles (phi/psi) from 3D coordinate files and calculating their circular variance, we generate a flexibility score between 0 (highly rigid) and 1 (highly flexible/disordered). 
+
+**Handling Multiple Conformations**
+While this vignette utilizes single-conformation AlphaFold models as a baseline proxy for intrinsic disorder, `CytoFlex` natively supports querying NMR ensembles from the Protein Data Bank (PDB) to compare variance across multiple real-world dynamic conformations.
+
+## 2. The Automated Pipeline
+
+The `runCytoFlexPipeline` function orchestrates the entire workflow. It extracts the live network topology from Cytoscape, maps the node names to AlphaFold-compatible UniProt IDs, safely downloads the 3D structures, and computes the circular variance.
+
+```{r eval=FALSE}
+library(CytoFlex)
+
+# Execute the pipeline on an active Cytoscape yeast network
+# Note: Requires Cytoscape to be open with an active CyREST port
+final_data <- runCytoFlexPipeline(cytoNameColumn = "COMMON", taxId = 4932)
+
+head(final_data)
+```
+
+## 3. Statistical Analysis
+
+Because structural flexibility maps to a periodic angular space (0 to 360 degrees) and network degree is a linear integer, standard Pearson or Spearman tests are mathematically invalid. 
+
+We utilize the Johnson-Wehrly circular-linear correlation coefficient to accurately test this relationship.
+
+```{r eval=FALSE}
+# Run the Johnson-Wehrly correlation
+jw_stat <- correlateFlexDegree(
+  flexScores = final_data$circularVariance, 
+  degreeScores = final_data$degreeCentrality
+)
+
+print(paste("Circular-Linear Correlation:", round(jw_stat, 4)))
+```
+*Interpretation:* A correlation near 0 indicates that highly connected hubs do not favor a specific structural state, confirming that the network utilizes both rigid and highly flexible hub proteins.
+
+## 4. Visualization
+
+The final step is rendering a circular-linear scatter plot. Network degree dictates the radius, while the calculated structural flexibility dictates the perimeter angle.
+
+```{r eval=FALSE}
+# Generate the polar plot
+flexPlot <- plotFlexibilityNetwork(inputData = final_data)
+print(flexPlot)
+```
+
+*Visualization Note:* For highly dense networks (e.g., >300 nodes) where the majority of nodes possess a degree centrality of 5 or less, severe overplotting will occur at the origin. In production environments, it is recommended to filter the `final_data` frame to `degreeCentrality > 5` before plotting, or apply a repulsive text geometry to prevent label overlap.

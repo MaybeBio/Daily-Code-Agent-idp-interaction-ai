@@ -60,7 +60,7 @@ def capabilities():
                     "remote_submission": False, "resume_supported": False,
                     "acceleration": "OpenMM integration only; forces, reactions and RNA remain on CPU."},
         "limits": {"particles": MAX_PARTICLES, "chromatin_beads": MAX_CHROMATIN_BEADS,
-                   "species": 32, "genes": MAX_GENES, "cohesin": MAX_COHESIN,
+                   "advisory": True, "species": 1024, "genes": MAX_GENES, "cohesin": MAX_COHESIN,
                    "regulatory_regions": MAX_REGULATORY_REGIONS,
                    "transcripts": MAX_TRANSCRIPTS},
     }
@@ -69,7 +69,8 @@ def capabilities():
 class Workspace:
     def __init__(self):
         self.lock = threading.RLock()
-        self.config = default_config()
+        # The 1 kb working model is the default (owner, 2026-12-05).
+        self.config = preset_config("coarse_1kb")
         self.backend = "numpy"
         self.sim = None
         self.history = deque(maxlen=2000)

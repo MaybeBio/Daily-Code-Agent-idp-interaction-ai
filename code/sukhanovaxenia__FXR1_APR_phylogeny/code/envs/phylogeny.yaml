@@ -1,0 +1,15 @@
+name: fxr1_phylogeny
+channels:
+  - bioconda
+  - conda-forge
+  - defaults
+dependencies:
+  - python>=3.10
+  - iqtree>=2.2
+  - biopython>=1.81
+  - ete3>=3.1
+  - pandas>=2.0
+  - numpy>=1.24
+  - matplotlib>=3.7
+  - toytree>=2.0
+  - jinja2>=3.1

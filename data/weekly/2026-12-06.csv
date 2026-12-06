@@ -1,0 +1,270 @@
+repo,url,language,stars,last_commit,score,one_liner
+torvalds/linux,https://github.com/torvalds/linux,C,257271,2026-12-06T02:33:47Z,,Linux kernel source tree
+google-deepmind/mujoco,https://github.com/google-deepmind/mujoco,C++,18744,2026-12-06T01:05:13Z,,Multi-Joint dynamics with Contact. A general purpose physics simulator.
+google-deepmind/alphafold3,https://github.com/google-deepmind/alphafold3,Python,8843,2026-12-03T09:17:47Z,,AlphaFold 3 inference pipeline.
+google-deepmind/gemma,https://github.com/google-deepmind/gemma,Python,5907,2026-11-25T17:26:24Z,,"Gemma open-weight LLM library, from Google DeepMind"
+google-deepmind/open_spiel,https://github.com/google-deepmind/open_spiel,Python,5641,2026-12-05T18:42:29Z,,OpenSpiel is a collection of environments and algorithms for research in general reinforcement learning and search/planning in games.
+google-deepmind/mujoco_menagerie,https://github.com/google-deepmind/mujoco_menagerie,Python,4515,2026-12-03T20:59:18Z,,"A collection of high-quality models for the MuJoCo physics engine, curated by Google DeepMind."
+google-deepmind/science-skills,https://github.com/google-deepmind/science-skills,Python,3717,2026-11-10T18:46:47Z,,"GDM Science Skills to speed up agentic scientific workflows with better grounding and higher token efficiency. Integrate insights from AlphaGenome, AFDB, UniProt and 30+ other databases and tools."
+jasonwebb/morphogenesis-resources,https://github.com/jasonwebb/morphogenesis-resources,,2314,2026-11-29T02:58:50Z,0,该仓库是数字形态发生学的资源列表，涵盖生长算法、数学物理和自然现象，与IDP/IDR分子互作及AI/物理模拟建模完全无关。
+google-deepmind/tapnet,https://github.com/google-deepmind/tapnet,Jupyter Notebook,2281,2026-11-02T17:40:33Z,,Tracking Any Point (TAP)
+ai4s-research/awesome-ai-for-science,https://github.com/ai4s-research/awesome-ai-for-science,,2137,2026-12-05T08:32:08Z,2,这是一个AI4Science资源汇总仓库，涵盖广泛学科工具，但未聚焦IDP/IDR分子互作，也无相关算法或模拟代码，与课题相关性极低。
+google-deepmind/concordia,https://github.com/google-deepmind/concordia,Python,1958,2026-12-04T12:16:55Z,,A library for generative social simulation
+google-deepmind/mujoco_warp,https://github.com/google-deepmind/mujoco_warp,Python,1680,2026-12-06T03:40:27Z,,"GPU-optimized version of the MuJoCo physics simulator, designed for NVIDIA hardware."
+sail-sg/envpool,https://github.com/sail-sg/envpool,C++,1542,2026-12-06T04:34:56Z,,C++-based high-performance parallel environment execution engine (vectorized env) for general RL environments.
+Vincentqyw/cv-arxiv-daily,https://github.com/Vincentqyw/cv-arxiv-daily,Python,1524,2026-12-01T14:02:49Z,0,该仓库是SLAM、三维重建、视觉定位等计算机视觉领域的论文列表，与IDP/IDR分子互作及AI/物理模拟建模完全无关。
+google-deepmind/formal-conjectures,https://github.com/google-deepmind/formal-conjectures,Lean,1464,2026-12-06T03:57:15Z,,A collection of formalized statements of conjectures in Lean.
+Soulmate-Halo/heterogeneous-gpu-pd-lab,https://github.com/Soulmate-Halo/heterogeneous-gpu-pd-lab,C++,1405,2026-12-01T08:07:59Z,0,该仓库专注于异构GPU集群上的大语言模型推理加速与部署，与IDP/IDR分子互作建模完全无关。
+google-deepmind/tree,https://github.com/google-deepmind/tree,Python,1028,2026-12-05T14:10:08Z,,tree is a library for working with nested data structures
+google-deepmind/meltingpot,https://github.com/google-deepmind/meltingpot,Python,915,2026-10-13T14:53:50Z,,A suite of test scenarios for multi-agent reinforcement learning.
+google-deepmind/superhuman,https://github.com/google-deepmind/superhuman,Lean,847,2026-12-03T04:18:37Z,,
+google-deepmind/robotics-antigravity-plugin,https://github.com/google-deepmind/robotics-antigravity-plugin,Python,520,2026-11-25T02:50:22Z,,GDM Robotics Skills for agentic robotics workflows across simulation and real robots.
+tidyverse/dbplyr,https://github.com/tidyverse/dbplyr,R,519,2026-11-30T01:43:16Z,,Database (DBI) backend for dplyr
+JuliaMolSim/Molly.jl,https://github.com/JuliaMolSim/Molly.jl,Julia,504,2026-12-04T15:58:01Z,6,Molly.jl 是一个通用分子动力学模拟包，支持可微模拟和多种力场，可用于无序蛋白的模拟，但并非专门面向 IDP/IDR 分子互作机制建模。
+google-deepmind/representations4d,https://github.com/google-deepmind/representations4d,Jupyter Notebook,442,2026-12-01T13:27:40Z,,Foundation models for 4D spatial and temporal vision tasks.
+Beliavsky/Fortran-code-on-GitHub,https://github.com/Beliavsky/Fortran-code-on-GitHub,,390,2026-12-05T14:34:08Z,0,这是一个Fortran语言代码仓库的广泛索引列表，涵盖艺术、天文、化学等多个领域，与IDP/IDR分子互作建模完全无关。
+google-deepmind/formal-papers,https://github.com/google-deepmind/formal-papers,Lean,339,2026-12-05T22:52:04Z,,Open collection of machine-checked mathematical and computer science formalizations in Lean 4
+google-deepmind/kfac-jax,https://github.com/google-deepmind/kfac-jax,Python,336,2026-11-20T17:56:50Z,,Second Order Optimization and Curvature Estimation with K-FAC in JAX.
+pharmaverse/admiral,https://github.com/pharmaverse/admiral,R,328,2026-12-04T16:28:15Z,,ADaM in R Asset Library
+AspirinCode/awesome-AI4MolConformation-MD,https://github.com/AspirinCode/awesome-AI4MolConformation-MD,,312,2026-12-04T08:44:50Z,6,这是一个AI4分子构象与分子动力学方法的综述资源列表，涵盖IDP构象采样与互作相关方法，但缺乏实质代码实现，属于可迁移的资源清单。
+Chisiki1/muse-agent-operations-kit,https://github.com/Chisiki1/muse-agent-operations-kit,,286,2026-12-05T07:07:14Z,0,该仓库是个人AI代理（Muse）的运维套件，与IDP/IDR分子互作建模完全无关。
+r-lib/httr2,https://github.com/r-lib/httr2,R,274,2026-12-04T20:27:40Z,,Make HTTP requests and process their responses. A modern reimagining of httr.
+ai4protein/VenusFactory2,https://github.com/ai4protein/VenusFactory2,Python,255,2026-12-05T10:51:55Z,,"🏭 AI agent platform with skills for protein engineering, the noob-friendly AI tutorial tool for life science professionals. (ACL Demo2025, arXiv 2026)"
+google-deepmind/predictingthepast,https://github.com/google-deepmind/predictingthepast,Python,223,2026-12-04T09:54:45Z,,
+AI-in-Transportation-Lab/awesome-mechanistic-interpretability,https://github.com/AI-in-Transportation-Lab/awesome-mechanistic-interpretability,JavaScript,181,2026-12-05T05:42:09Z,0,该仓库是机械可解释性（Mechanistic Interpretability）的资源汇总，与IDP/IDR分子互作建模完全无关。
+tyang816/Awesome-TCM-LLM,https://github.com/tyang816/Awesome-TCM-LLM,Python,151,2026-12-05T15:11:12Z,,"开源AI中医大模型、数据、新闻、专利、导师、学习资料合集 (Open-source Traditional Chinese Medical Large Language Models, Datasets, News and Patents hub.)"
+KULL-Centre/CALVADOS,https://github.com/KULL-Centre/CALVADOS,Python,109,2026-12-01T09:49:06Z,8,CALVADOS 是面向 IDP 的粗粒化隐式溶剂模拟工具，基于 OpenMM 实现，用于预测无序蛋白的相分离和单链性质，虽侧重 LLPS 但核心是 IDP 分子互作的物理模拟方法。
+THGLab/HiQBind,https://github.com/THGLab/HiQBind,Jupyter Notebook,92,2026-03-18T22:59:57Z,,Workflow to clean up and fix structural problems in protein-ligand binding datasets
+flyark/AFM-LIS,https://github.com/flyark/AFM-LIS,Jupyter Notebook,92,2026-12-04T14:00:39Z,9,AFM-LIS 是一个从 AlphaFold 等结构预测输出中计算局部互作评分（LIS/iLIS）的工具，专门用于识别 SLiM/IDR 参与的瞬时和柔性蛋白互作，直接服务于无序蛋白介导的分子互作机制建模。
+google-deepmind/cryptids,https://github.com/google-deepmind/cryptids,Lean,77,2026-12-05T20:21:38Z,,Some Cryptids and Lean proofs
+magnusbauer/mol_blender,https://github.com/magnusbauer/mol_blender,Python,72,2026-11-18T20:40:24Z,,
+posit-dev/open-source-website,https://github.com/posit-dev/open-source-website,HTML,71,2026-12-05T05:09:52Z,,Posit Open Source Website
+idptools/finches,https://github.com/idptools/finches,Jupyter Notebook,54,2026-11-07T19:24:32Z,,FINCHES (First-principle Interactions via CHEmical Specificity) - Python package for predicting chemically-specific molecular interactions for IDRs
+yanliang3612/MatSci-Radar,https://github.com/yanliang3612/MatSci-Radar,JavaScript,51,2026-12-04T03:48:17Z,0,该仓库是材料科学AI研究文献与资源汇总目录，不涉及IDP/IDR、分子互作或相关建模方法，与课题完全无关。
+google-deepmind/proeval,https://github.com/google-deepmind/proeval,Python,50,2026-09-28T18:48:37Z,,"GenAI evaluation framework, optimized for 100x lower cost 🚀."
+google-deepmind/MultiVerse,https://github.com/google-deepmind/MultiVerse,Python,46,2026-12-01T00:26:37Z,,MultiVerse: A Trustworthy Tool-Use Benchmark for Real-World Task Delegation under Harnesses
+smparker/molecular-blender,https://github.com/smparker/molecular-blender,Python,46,2026-11-22T12:53:36Z,,blend molecules!
+idptools/sparrow,https://github.com/idptools/sparrow,Python,46,2026-12-03T19:06:02Z,,Next generation sequence parameter library for proteins
+NVIDIA-BioNeMo/BioReason-Pro-2,https://github.com/NVIDIA-BioNeMo/BioReason-Pro-2,Python,37,2026-11-24T17:15:16Z,,BioReason-Pro 2: Multimodal Reasoning LLM for Protein Function Prediction
+kennethreitz/onyx,https://github.com/kennethreitz/onyx,Swift,37,2026-12-04T20:27:37Z,,"A native macOS notes app for plain Markdown. Obsidian-compatible, quiet, and fast. Your vault stays yours."
+google-deepmind/torch-randomkit,https://github.com/google-deepmind/torch-randomkit,Lua,36,2019-04-23T10:14:40Z,,"Provides and wraps the Randomkit library, copied from Numpy."
+Junjie-Zhu/IDPFold,https://github.com/Junjie-Zhu/IDPFold,Python,34,2024-09-13T05:09:18Z,,Precise Generation of Conformational Ensembles for Intrinsically Disordered Proteins with IDPFold
+Junjie-Zhu/IDPFold2,https://github.com/Junjie-Zhu/IDPFold2,Python,33,2026-10-01T06:45:42Z,,Code for generating ensembles with IDPFold2
+YuzeHao2023/daily-arxiv-ai4chem,https://github.com/YuzeHao2023/daily-arxiv-ai4chem,Python,32,2026-11-30T20:51:29Z,1,这是一个泛化的图神经网络与分子表示学习论文列表，不涉及IDP/IDR或分子互作机制建模，与课题方向无关。
+google-deepmind/hope,https://github.com/google-deepmind/hope,Python,30,2026-10-27T21:25:09Z,,"Hilbert Operator for Progressive Encoding (HOPE), and Dispersed Elastic Fine-Tuning (DEFT)."
+joshuaswarren/omarchy-cluster,https://github.com/joshuaswarren/omarchy-cluster,Python,29,2026-12-05T20:24:53Z,0,这是一个在 Apple Silicon 设备上分布式运行大语言模型的集群工具，与 IDP/IDR 分子互作建模完全无关。
+msperlin/GetTDData,https://github.com/msperlin/GetTDData,R,28,2026-12-01T09:43:45Z,,
+tfatykhov/awesome-agent-memory,https://github.com/tfatykhov/awesome-agent-memory,,27,2026-12-03T15:02:40Z,0,该仓库是LLM智能体记忆系统的论文资源列表，与IDP/IDR分子互作建模完全无关。
+roboclockai/roboclock,https://github.com/roboclockai/roboclock,Python,26,2026-11-29T11:29:13Z,0,该仓库是面向机器人时序操作任务的基准测试平台，与无序蛋白分子互作方向完全无关。
+THGLab/IDPForge,https://github.com/THGLab/IDPForge,Python,25,2026-09-20T04:19:34Z,,Disordered protein ensemble prediction
+sokrypton/colabfold-jax,https://github.com/sokrypton/colabfold-jax,Python,22,2026-12-05T20:12:11Z,8,AlphaFold 3 推理实现，支持生物分子互作（含蛋白-核酸/配体）的结构预测，其扩散模型与物理约束方法可迁移至无序蛋白互作建模，但未专门针对 IDP/IDR。
+mmagnus/pubmex,https://github.com/mmagnus/pubmex,Python,22,2026-12-03T15:25:43Z,0,这是一个根据DOI/PMID重命名PDF文件的工具，与IDP/IDR分子互作建模完全无关。
+YuzeHao2023/daily-arxiv-ai4bio,https://github.com/YuzeHao2023/daily-arxiv-ai4bio,Python,21,2026-11-30T20:58:01Z,2,这是一个泛化的生物信息学论文列表仓库，涵盖蛋白质结构、抗体、基因组学等多个主题，但未专门针对IDP/IDR分子互作，且无实质算法或工具实现。
+AtharvaTilewale/boltz2-notebook,https://github.com/AtharvaTilewale/boltz2-notebook,Python,20,2026-12-03T10:36:50Z,6,该仓库是 Boltz-2 的 Colab 封装工具，提供生物分子结构预测与结合亲和力估计，虽非专门针对 IDP/IDR，但其互作建模方法可迁移用于无序蛋白相关研究。
+zeleny-ondrej/STNN-Weekly-Arxiv,https://github.com/zeleny-ondrej/STNN-Weekly-Arxiv,Python,20,2026-12-01T10:17:42Z,0,该仓库是一个泛化的时空神经网络论文列表，与IDP/IDR分子互作及AI/物理模拟方法完全无关。
+evo-design/antiGen,https://github.com/evo-design/antiGen,Python,16,2026-12-04T22:19:36Z,,"Codebase for: Forecasting viral antigenic evolution from phylogenetic trees (Specht et al., 2026)"
+YuzeHao2023/daily-arxiv-ai4physics,https://github.com/YuzeHao2023/daily-arxiv-ai4physics,Python,16,2026-11-30T20:33:35Z,0,该仓库是科学机器学习与物理信息神经网络等领域的arXiv论文汇总列表，不涉及IDP/IDR、分子互作或相关建模方法，与课题完全无关。
+YuzeHao2023/daily-arxiv-ai4math,https://github.com/YuzeHao2023/daily-arxiv-ai4math,Python,15,2026-11-30T20:45:28Z,0,该仓库是形式化方法与自动推理领域的论文列表，与IDP/IDR分子互作及AI/物理模拟建模完全无关。
+Team-Ada-83-TLALOC/Ada-83-TLALOC-compiler,https://github.com/Team-Ada-83-TLALOC/Ada-83-TLALOC-compiler,Ada,14,2026-12-05T15:03:46Z,0,该仓库是Ada 83编译器实现，与IDP/IDR分子互作及AI/物理模拟方法完全无关。
+YuzeHao2023/daily-arxiv-ai4cheme,https://github.com/YuzeHao2023/daily-arxiv-ai4cheme,Python,14,2026-11-30T21:00:28Z,0,该仓库是化学工程领域AI应用的论文列表，与IDP/IDR分子互作建模完全无关。
+holehouse-lab/soursop,https://github.com/holehouse-lab/soursop,Jupyter Notebook,13,2026-11-30T02:10:46Z,7,SOURSOP 是面向 IDP/IDR 模拟轨迹构象分析的 Python 工具包，虽不直接做分子互作建模，但为无序蛋白互作相关的构象分析提供可迁移的物理模拟分析能力。
+THGLab/ecenet,https://github.com/THGLab/ecenet,Python,12,2026-09-10T17:41:57Z,,SO(3)-equivariant interatomic potential (MLIP) using per-edge SO(2) features
+ProteinGym/proteingym-benchmark,https://github.com/ProteinGym/proteingym-benchmark,Svelte,11,2026-12-05T20:47:48Z,,"Infrastructure for running benchmarking experiments of VEP models against proteingym-base datasets, and a webapp to list models, datasets, and benchmarking results."
+cerebral-flow-lab/code-microBlooM,https://github.com/cerebral-flow-lab/code-microBlooM,Python,11,2026-12-01T14:56:14Z,0,该仓库是微血管血流模拟框架，与IDP/IDR分子互作及AI/物理模拟建模完全无关。
+getwilds/wilds-docker-library,https://github.com/getwilds/wilds-docker-library,Dockerfile,9,2026-12-04T15:54:31Z,1,这是一个生物信息学Docker镜像集合仓库，虽包含STARLING等无序蛋白预测工具，但本质是通用工具容器化，不面向IDP/IDR分子互作机制建模。
+Zenteomics/awesome-proteomics,https://github.com/Zenteomics/awesome-proteomics,Astro,8,2026-12-02T13:32:23Z,0,这是一个质谱蛋白质组学工具和资源的精选列表，与IDP/IDR分子互作建模无关。
+holehouse-lab/shephard,https://github.com/holehouse-lab/shephard,Python,7,2026-11-30T02:04:44Z,5,SHEPHARD 是一个面向无序蛋白序列注释与高通量分析的工具包，虽不直接建模分子互作，但为 IDP 相关序列分析提供基础支持，与课题部分相关。
+Qubit-007/quantum-wave-simulation,https://github.com/Qubit-007/quantum-wave-simulation,,7,2026-12-05T18:45:22Z,0,该仓库是量子力学中多粒子含时薛定谔方程（TDSE）的神经算子模拟框架，与无序蛋白/IDR分子互作建模完全无关。
+olsson-group/bopito,https://github.com/olsson-group/bopito,Python,6,2025-03-10T22:06:02Z,,
+HolobiomicsLab/Magnolia-AI,https://github.com/HolobiomicsLab/Magnolia-AI,Python,6,2026-12-04T18:56:36Z,2,这是一个面向计算化学研究的AI智能体框架，侧重实验记录与记忆管理，虽涉及对接和MD工具但非IDP/IDR分子互作建模工具，与课题核心无关。
+IPritisanac/IDR_ES,https://github.com/IPritisanac/IDR_ES,Python,6,2026-12-03T14:06:10Z,6,该仓库提供人类IDR组功能图谱的交互式探索工具和Z-score特征计算代码，聚焦IDR功能注释与聚类，但未直接涉及IDR介导的分子互作机制建模或AI/物理模拟方法。
+polyidoit/Arxiv-TQFT,https://github.com/polyidoit/Arxiv-TQFT,Python,6,2026-12-05T05:27:00Z,0,该仓库是TQFT、拓扑序、广义对称性等数学物理领域的arXiv论文列表，与IDP/IDR分子互作及AI/物理模拟方法完全无关。
+SeoulTechPSE/laplace-fourier-operators,https://github.com/SeoulTechPSE/laplace-fourier-operators,Python,6,2026-12-03T21:48:47Z,0,该仓库是Laplace-Fourier神经算子的研究代码，面向偏微分方程和过程动力学，与IDP/IDR分子互作无关。
+3dbionotes-community/3DBIONOTES,https://github.com/3dbionotes-community/3DBIONOTES,JavaScript,5,2026-12-04T08:35:53Z,3,这是一个结构注释Web工具，虽涉及无序区域注释，但非面向IDP/IDR分子互作机制建模，且无AI/模拟方法实现。
+YuzeHao2023/daily-arxiv-ai4polymer,https://github.com/YuzeHao2023/daily-arxiv-ai4polymer,Python,5,2026-11-30T20:53:49Z,0,该仓库是泛AI/自监督学习领域的论文列表，与IDP/IDR分子互作及AI/物理模拟方法完全无关。
+zot/mini-spec,https://github.com/zot/mini-spec,Go,5,2026-12-02T15:03:09Z,0,这是一个用于AI辅助软件设计流程的规范工具，与IDP/IDR分子互作建模完全无关。
+orchid-calphad/orchid-sage,https://github.com/orchid-calphad/orchid-sage,HTML,5,2026-11-30T16:56:45Z,0,该仓库是CALPHAD热力学相图评估的可复现协议标准，与IDP/IDR分子互作及AI/物理模拟建模完全无关。
+IterMIX-Labs/IterFold,https://github.com/IterMIX-Labs/IterFold,,4,2026-11-30T08:34:24Z,,"Official technical report of IterFold, a biomolecular structure prediction framework developed by IterMIX Labs."
+ELELAB/MAVISp_automatization,https://github.com/ELELAB/MAVISp_automatization,PostScript,4,2026-12-04T13:52:36Z,5,该仓库是MAVISp癌症突变效应注释的Snakemake自动化流程，虽包含IDP目标规则和互作信息检索，但核心是突变分类而非无序蛋白互作机制建模。
+xcslyx/pygamd_v_me_50_meal,https://github.com/xcslyx/pygamd_v_me_50_meal,Python,4,2026-12-01T15:08:24Z,7,该仓库是pygamd分子动力学模拟的辅助脚本工具，支持蛋白质/DNA/RNA粗粒化建模及凝聚体模拟分析，虽不直接聚焦IDP/IDR互作机制，但面向相分离场景且提供可迁移的模拟与接触图分析功能。
+tyang816/tyang816.github.io,https://github.com/tyang816/tyang816.github.io,HTML,3,2026-12-05T07:35:18Z,,Homepage
+jvogan/trace2fold,https://github.com/jvogan/trace2fold,Python,3,2026-11-29T02:00:19Z,,Trace2Fold: Zero-tool 3D protein inverse-folding benchmark for language models
+Armanasq/Recent-Advancements-in-Deep-Learning-Applications-and-Methods-for-Autonomous-Navigation,https://github.com/Armanasq/Recent-Advancements-in-Deep-Learning-Applications-and-Methods-for-Autonomous-Navigation,HTML,3,2026-12-05T17:48:38Z,0,该仓库是自动驾驶深度学习综述的文献列表，与IDP/IDR分子互作建模完全无关。
+exopoiesis/arxiv-radar-chemistry,https://github.com/exopoiesis/arxiv-radar-chemistry,Python,3,2026-12-05T06:27:20Z,1,这是一个泛化学/材料领域的arXiv论文汇总仓库，不涉及IDP/IDR或分子互作机制建模，与课题方向无关。
+jonatas/pg_bio,https://github.com/jonatas/pg_bio,Rust,3,2026-12-02T19:23:08Z,1,这是一个将多组学数据计算集成到PostgreSQL数据库的扩展，主要面向基因组、蛋白质组和转录组的数据存储与索引优化，不涉及IDP/IDR分子互作机制建模或相关AI/物理模拟方法。
+JanaShenLab/KaMLs,https://github.com/JanaShenLab/KaMLs,Python,3,2026-12-01T17:46:14Z,2,该仓库是预测氨基酸侧链pKa值的机器学习模型，与IDP/IDR分子互作机制建模无关，仅间接涉及蛋白电离状态。
+hyperpolymath/boinc-boinc,https://github.com/hyperpolymath/boinc-boinc,Rust,3,2026-12-05T11:12:10Z,0,该仓库是一个名为Oblibeny的编程语言项目，利用BOINC进行分布式形式化验证，与IDP/IDR分子互作及AI/物理模拟方法完全无关。
+rasimcoe/llamas-etc,https://github.com/rasimcoe/llamas-etc,Python,3,2026-12-03T22:04:08Z,0,该仓库是天文学积分场光谱仪曝光时间计算器，与无序蛋白分子互作建模完全无关。
+decodermu/decodermu.github.io,https://github.com/decodermu/decodermu.github.io,HTML,2,2026-10-18T06:17:53Z,,Personal website for Junxi Mu
+THGLab/DynamICE,https://github.com/THGLab/DynamICE,Python,2,2025-06-10T19:04:59Z,,A generative-reinforcement model (RL-GRNN) to generate new IDP conformer ensembles biased towards experimental data.
+mesdaghi/genome_annotation_quality_nextflow_pipeline,https://github.com/mesdaghi/genome_annotation_quality_nextflow_pipeline,Python,2,2026-12-04T12:08:10Z,4,GAQA 是一个基因组注释质量评估的 Nextflow 流水线，虽集成无序蛋白预测（Metapredict）和结构预测（Protenix），但核心目标是注释质量评估而非 IDP/IDR 分子互作机制建模，仅部分相关。
+guozhihuan01-hash/embodied-nav-papers,https://github.com/guozhihuan01-hash/embodied-nav-papers,Python,2,2026-12-05T13:01:18Z,0,该仓库是具身导航（Vision-Language Navigation）论文列表，与IDP/IDR分子互作及AI/物理模拟建模完全无关。
+fermga/TNFR-Python-Engine,https://github.com/fermga/TNFR-Python-Engine,Python,2,2026-12-05T00:18:57Z,0,该仓库是一个关于分形共振节点与结构算子的抽象数学理论引擎，不涉及IDP/IDR、分子互作或相关AI/模拟方法，与课题完全无关。
+axiomgrid/snowflake-chione-2026,https://github.com/axiomgrid/snowflake-chione-2026,HTML,2,2026-12-03T14:41:37Z,0,该仓库是雪花晶体生长的元胞自动机物理模拟，与IDP/IDR分子互作及AI/物理模拟建模方向完全无关。
+hhchoi1022/7DT_calculator,https://github.com/hhchoi1022/7DT_calculator,Python,2,2026-12-01T09:20:56Z,0,该仓库是7DT望远镜观测计算与调度工具，与IDP/IDR分子互作建模完全无关。
+nicetone9/OpenPhase,https://github.com/nicetone9/OpenPhase,HTML,2,2026-12-01T02:51:09Z,6,OpenPhase 是一个生物分子相分离实验数据集与预测/序列设计工具，聚焦单蛋白相分离而非无序蛋白分子互作机制建模，但数据与任务对 IDP 相关互作场景有参考价值。
+vincenzopioaltieri/study-harness,https://github.com/vincenzopioaltieri/study-harness,Python,2,2026-11-30T21:53:36Z,0,该仓库是一个基于 Google Antigravity 的本地优先大学学习辅助工具，与 IDP/IDR 分子互作建模完全无关。
+tomstamour/RoboCTAB,https://github.com/tomstamour/RoboCTAB,Python,2,2026-11-30T12:44:09Z,0,该仓库是自动化DNA提取的液体处理机器人协议，与无序蛋白分子互作建模完全无关。
+THGLab/GeomLlama,https://github.com/THGLab/GeomLlama,Python,1,2026-12-02T23:06:34Z,,
+chunqing403/protein-design-radar,https://github.com/chunqing403/protein-design-radar,HTML,1,2026-12-05T08:00:21Z,2,这是一个每日更新的蛋白质设计论文雷达仓库，仅汇总前沿论文列表，不包含IDP/IDR分子互作相关的算法、模型或工具实现，与课题方向关联极弱。
+41ison/proteOmni,https://github.com/41ison/proteOmni,R,1,2026-12-03T13:02:46Z,0,这是一个蛋白质组学质控与差异丰度分析的Shiny仪表盘，与IDP/IDR分子互作建模完全无关。
+DimaUClab/FlexENN,https://github.com/DimaUClab/FlexENN,Jupyter Notebook,1,2026-12-02T18:52:31Z,8,FlexENN 是一个面向球状与固有无序蛋白复合物、基于图神经网络预测结合自由能 ΔG 的工具，直接命中 IDP 参与分子互作的机制建模与 AI 方法。
+lauricella/openmm-lbm,https://github.com/lauricella/openmm-lbm,C++,1,2026-12-03T20:31:28Z,6,OpenMM插件，将分子动力学与格子玻尔兹曼流体耦合，用于含流体动力学的粗粒化模拟，示例包含无序蛋白的扩散与流动行为，但核心是流体力学方法而非无序蛋白互作机制建模。
+MattOates/melm,https://github.com/MattOates/melm,Perl,1,2026-12-03T20:21:06Z,6,mELM 是用于在蛋白序列中掩蔽或注释真核线性基序（ELM）的工具，可结合 ANCHOR 预测无序区域内的基序，但与 IDP/IDR 分子互作机制建模的直接关联有限。
+bondlab/breseqy,https://github.com/bondlab/breseqy,Python,1,2026-12-02T21:47:32Z,1,这是一个为细菌突变检测工具 breseq 提供图形界面的 Mac 应用，与 IDP/IDR 分子互作建模完全无关。
+jialiangsun873-pixel/EnvtolDB,https://github.com/jialiangsun873-pixel/EnvtolDB,HTML,1,2026-11-30T11:09:38Z,2,EnvTolDB 是一个面向极端环境生物的蛋白质组学数据库，虽包含 IDR 注释，但核心是稳定性/酶学数据，不涉及无序蛋白介导的分子互作机制建模或相关 AI/模拟方法。
+zhanxw/Literature,https://github.com/zhanxw/Literature,Python,1,2026-12-03T00:23:54Z,0,该仓库是文献摘要列表，内容涉及微生物组、抗生素耐药等，与IDP/IDR分子互作建模完全无关。
+BanerjeeLab-repertoire/pycat-napari,https://github.com/BanerjeeLab-repertoire/pycat-napari,Python,1,2026-12-02T22:11:02Z,1,PyCAT-Napari 是用于生物分子凝聚体荧光图像分析的 napari 插件，聚焦图像分割与定量测量，不涉及 IDP/IDR 分子互作机制建模或 AI/物理模拟方法。
+26kyo/sky-citation,https://github.com/26kyo/sky-citation,Python,1,2026-12-01T04:26:54Z,0,该仓库是面向AI编程Agent的文献引用核验与格式审计工具，与IDP/IDR分子互作建模完全无关。
+OnixResearch/inference-lab,https://github.com/OnixResearch/inference-lab,Rust,1,2026-12-05T17:49:56Z,0,该仓库是模型推理合约、后端资格和数值一致性测试的Rust实验框架，与IDP/IDR分子互作建模完全无关。
+wangze1998/molecule-design-loop,https://github.com/wangze1998/molecule-design-loop,Python,1,2026-12-05T14:37:36Z,1,该仓库是面向小分子/聚合物设计的AI代理技能，与IDP/IDR分子互作建模无关。
+PAIR-code/canon-clerk,https://github.com/PAIR-code/canon-clerk,Rust,1,2026-12-05T11:52:54Z,0,该仓库是一个软件架构语义检查工具（Canon Clerk），与IDP/IDR分子互作、AI/物理模拟建模完全无关。
+conscious-collective/school-for-agents,https://github.com/conscious-collective/school-for-agents,,1,2026-12-04T23:47:50Z,0,该仓库是AI智能体伦理训练平台，与IDP/IDR分子互作建模完全无关。
+matplo/spinodal-fluid,https://github.com/matplo/spinodal-fluid,C++,1,2026-12-04T23:07:48Z,0,该仓库是相对论重离子碰撞中自旋odal相分离的流体动力学模拟，与IDP/IDR分子互作及AI/物理模拟建模完全无关。
+zidan0x266/JuhePoly,https://github.com/zidan0x266/JuhePoly,C++,1,2026-12-04T21:31:13Z,1,JuhePoly 是面向聚合物聚合反应的模拟工具包，与 IDP/IDR 分子互作建模无关，无可迁移的互作机制方法。
+lslumass/HyresBuilder,https://github.com/lslumass/HyresBuilder,Python,1,2026-12-04T17:00:17Z,8,HyresBuilder 是用于构建 HyRes 和 iCon 粗粒化模型并准备分子动力学模拟的工具，面向 IDP/IDR 及核酸等无序体系的互作与相分离模拟，提供序列构建、结构转换和力场设置等实用功能。
+NanxiiChen/nonlocal-pino,https://github.com/NanxiiChen/nonlocal-pino,Python,1,2026-12-04T11:07:18Z,1,该仓库专注于相场动力学的非局部神经算子与PINN物理模拟，与IDP/IDR分子互作及无序蛋白机制建模完全无关。
+stboy123/dipeptide-calculator,https://github.com/stboy123/dipeptide-calculator,Python,1,2026-12-03T04:31:41Z,4,该仓库是二肽相分离/自组装轨迹分析工具，虽涉及相分离但对象为短肽而非IDP/IDR，且仅做聚集统计，缺乏互作机制建模或AI/模拟方法。
+tsuntungngaing-jtn/paper2simu,https://github.com/tsuntungngaing-jtn/paper2simu,Python,1,2026-12-02T09:23:05Z,0,该仓库是面向COMSOL/Fluent的论文到仿真复现工具，与IDP/IDR分子互作建模完全无关。
+Risho11/NIPS-pipeline,https://github.com/Risho11/NIPS-pipeline,HTML,1,2026-11-30T17:39:28Z,0,该仓库是聚合物膜自动化制备与表征系统，与IDP/IDR分子互作建模完全无关。
+x-cean/mloda_in_bio_tests,https://github.com/x-cean/mloda_in_bio_tests,Python,1,2026-11-29T18:11:01Z,5,该仓库是一个面向液-液相分离（LLPS）相关序列特征的可视化工具，整合了无序、prion-like结构域、pi-pi接触等计算，但仅提供单蛋白特征展示，不涉及分子互作机制建模或AI/物理模拟方法。
+dovvnloading/loops-research-archive,https://github.com/dovvnloading/loops-research-archive,Lean,1,2026-12-01T04:38:58Z,0,该仓库是关于Mandelbrot分形与数学证明的研究档案，与无序蛋白分子互作及AI/物理模拟方法完全无关。
+hrlblab/THiRST,https://github.com/hrlblab/THiRST,Python,0,2026-11-29T00:06:05Z,,THiRST: Three-dimesional High-Resolution Spatial Transcriptomics Perception xxx with Computer Vision
+holehouse-lab/idpseminars.github.io,https://github.com/holehouse-lab/idpseminars.github.io,JavaScript,0,2026-12-04T20:33:34Z,,Github Pages for IDPSeminars website
+BioComputingUP/apicuron-cmp,https://github.com/BioComputingUP/apicuron-cmp,TypeScript,0,2026-12-03T13:50:23Z,,A Basic Consent Management System for databases using APICURON
+BioComputingUP/BioComp_resource_monitor,https://github.com/BioComputingUP/BioComp_resource_monitor,Python,0,2026-12-06T04:17:06Z,,"Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions"
+OptimizationConstants/91a,,,0,,,
+sobuelow/simplemartini,https://github.com/sobuelow/simplemartini,Python,0,2026-12-02T12:32:23Z,,CG simplified Martini ligands
+boscoh/gigmap,https://github.com/boscoh/gigmap,Python,0,2026-12-02T02:20:23Z,,
+BioComputingUP/dome-tracking,https://github.com/BioComputingUP/dome-tracking,Python,0,2026-12-06T04:20:04Z,,"Uptime and code-activity tracking for the DOME ecosystem: DOME Registry, DOME-ML, DOME Copilot, OSAI, DOME Observatory"
+amgualdron/idp-rg,https://github.com/amgualdron/idp-rg,TeX,0,2026-12-05T19:41:33Z,8,该仓库从序列预测无序蛋白的回转半径分布，基于HPS1粗粒化MD模拟训练MLP网络和闭式模型，虽不直接预测分子互作，但为IDP构象系综建模提供核心工具，可支撑互作机制研究。
+ayan-goel/progen-gflownets-v1,https://github.com/ayan-goel/progen-gflownets-v1,Python,0,2026-12-05T19:38:57Z,7,该仓库用GFlowNet引导ProGen2生成具有指定性质（电荷、预测无序度等）的固有无序区域（IDR），核心面向IDR生成与性质优化，但主要聚焦序列生成而非直接建模IDR参与的分子互作机制。
+aliquome/aliquome.github.io,https://github.com/aliquome/aliquome.github.io,JavaScript,0,2026-12-05T12:20:30Z,1,这是一个生物信息学数据库和数据集目录聚合平台，与IDP/IDR分子互作建模无关，仅作为泛资源索引，无实质算法或机制建模内容。
+ZainaAH-223/graphlet-protein-structure,https://github.com/ZainaAH-223/graphlet-protein-structure,Python,0,2026-12-05T10:43:19Z,5,该仓库用图元（graphlet）分析残基接触网络以识别蛋白质结构相似性，并扩展探索无序蛋白在AlphaFold模型接触网络中的表现，但核心是结构比较而非无序蛋白介导的分子互作机制建模。
+gallardoalba/G.T.,https://github.com/gallardoalba/G.T.,JavaScript,0,2026-12-05T00:42:52Z,1,该仓库是弗莱堡生物信息学小组的幻灯片演示，内容为Galaxy管道识别非经典开放阅读框，与IDP/IDR分子互作建模无关。
+doszilab/afflecto_nextflow,https://github.com/doszilab/afflecto_nextflow,Python,0,2026-12-04T19:18:56Z,8,该仓库是一个基于AlphaFold结构自动生成固有无序蛋白构象系综的Nextflow工作流，直接面向IDP构象采样，但未聚焦分子互作机制建模。
+Department-of-Neurobiology/PyMOL_Tau_Visualisation,https://github.com/Department-of-Neurobiology/PyMOL_Tau_Visualisation,Python,0,2026-12-04T14:15:26Z,3,该仓库是用于可视化tau蛋白（一种IDP）结合微管、游离及聚集状态的PyMOL绘图脚本，虽涉及IDP和微管互作展示，但核心是静态可视化而非互作机制建模或预测，缺乏AI/物理模拟方法实现。
+ChimdinduDenalexOrakwue/thermoidp,https://github.com/ChimdinduDenalexOrakwue/thermoidp,TypeScript,0,2026-12-04T12:46:20Z,8,ThermoIDP 是一个面向无序蛋白淀粉样聚集突变效应的零训练物理化学评分工具，结合 AlphaFold2 置信度门控与 AI 模型融合，直接服务于 IDP 聚集互作机制预测。
+azamat-rizuan/azamat-rizuan,https://github.com/azamat-rizuan/azamat-rizuan,,0,2026-12-04T00:08:47Z,1,这是一个个人学术主页，仅提及研究方向为IDP的物理引导生成AI，无任何工具、代码或方法实现，与课题关联极弱。
+WangLabTHU/PhaseSep,https://github.com/WangLabTHU/PhaseSep,Python,0,2026-12-03T12:11:05Z,4,该仓库是四环素诱导基因表达系统的设计与优化代码，虽涉及FUS无序区域融合和深度学习模型，但核心是基因表达调控而非无序蛋白介导的分子互作机制建模。
+bioinfbrad/enzywizard-mut-integrate,https://github.com/bioinfbrad/enzywizard-mut-integrate,Python,0,2026-12-03T10:18:06Z,2,该仓库是酶突变体报告整合工具，构建野生型/突变体蛋白图表示，但面向酶工程而非IDP/IDR分子互作机制建模，且无AI或物理模拟方法。
+bioinfbrad/enzywizard-integrate,https://github.com/bioinfbrad/enzywizard-integrate,Python,0,2026-12-03T10:13:39Z,4,该仓库是EnzyWizard酶学报告整合工具，构建蛋白-底物互作图，虽涉及分子互作但非面向IDP/IDR，且无AI或物理模拟方法，仅作数据整合。
+BCFeather/vibe-coding-assignment,https://github.com/BCFeather/vibe-coding-assignment,HTML,0,2026-12-03T08:22:53Z,3,GapMap 是一个蛋白质结构覆盖度检查工具，虽涉及无序区域识别，但核心是结构覆盖度统计而非无序蛋白分子互作建模，与课题方向关联较弱。
+darkrai0501/Bio_Lab,https://github.com/darkrai0501/Bio_Lab,HTML,0,2026-12-03T03:03:36Z,3,该仓库是Bio Lab研究组织的介绍页，提及IDP和融合蛋白研究方向，但无具体工具、代码或互作建模实现，与课题关联薄弱。
+shnksi/ppp2r2b-isoform-audit,https://github.com/shnksi/ppp2r2b-isoform-audit,Python,0,2026-12-03T02:04:18Z,4,该仓库是对PPP2R2B异构体及PP2A全酶界面的结构生物学审计，虽涉及无序N端和蛋白互作界面，但非面向IDP/IDR互作机制建模的工具，方法为结构分析而非AI/模拟预测。
+enhansome/ultimate-enhansome,https://github.com/enhansome/ultimate-enhansome,,0,2026-12-02T23:42:21Z,0,这是一个自动生成的awesome列表索引，与IDP/IDR分子互作建模完全无关。
+Mingkai14/enzywizard-mut-integrate,https://github.com/Mingkai14/enzywizard-mut-integrate,Python,0,2026-12-02T23:35:30Z,2,该仓库是酶突变体报告整合工具，构建野生型/突变体蛋白图表示，但面向酶工程而非IDP/IDR分子互作机制建模，且无AI或物理模拟方法。
+Mingkai14/enzywizard-integrate,https://github.com/Mingkai14/enzywizard-integrate,Python,0,2026-12-02T23:35:06Z,5,该工具整合EnzyWizard报告构建蛋白-底物分子互作图，包含无序性特征，但非IDP/IDR核心，互作建模能力有限。
+enhansome/enhansome-ai-for-science,https://github.com/enhansome/enhansome-ai-for-science,,0,2026-12-02T21:21:35Z,1,这是一个泛AI for Science资源汇总仓库，涵盖文献管理、数据分析和科研工具，与IDP/IDR分子互作建模方向无关。
+re-mint/CytoFlex,https://github.com/re-mint/CytoFlex,R,0,2026-12-02T20:47:25Z,5,CytoFlex 将网络拓扑与二面角灵活性关联，间接涉及 IDR 在蛋白互作中的角色，但缺乏直接互作机制建模或 AI/模拟方法。
+ziwei-75/tf_idr_effect,https://github.com/ziwei-75/tf_idr_effect,Jupyter Notebook,0,2026-12-02T20:00:57Z,8,该仓库提供训练AffinityNet和BPNet模型的代码，用于研究转录因子无序区域对DNA结合的影响，直接面向IDR介导的蛋白-DNA互作机制建模。
+cerenozsoy/AlphaSynProject,https://github.com/cerenozsoy/AlphaSynProject,Python,0,2026-12-02T19:42:51Z,6,该仓库使用CALVADOS2粗粒化分子动力学模拟α-突触核蛋白（IDP）的构象动力学，虽聚焦单链构象而非直接互作机制，但方法可迁移至IDP互作建模。
+sherry6247/UniDBind,https://github.com/sherry6247/UniDBind,Rich Text Format,0,2026-12-02T09:20:50Z,8,UniDBind 是一个基于序列的 DNA 结合蛋白预测工具，统一覆盖折叠蛋白和固有无序蛋白，直接面向 IDP 参与的蛋白-DNA 分子互作建模，并提供了数据集、预处理和训练评估代码。
+staller-lab/consensus_model_package,https://github.com/staller-lab/consensus_model_package,Python,0,2026-12-01T21:36:54Z,5,MADRIGAL 是一个基于双向 LSTM 的转录激活结构域预测工具，虽面向无序蛋白相关功能区域，但主要预测单蛋白属性而非直接建模分子互作机制。
+benwinmill2/CsoS2-free-state-ensembles,https://github.com/benwinmill2/CsoS2-free-state-ensembles,Jupyter Notebook,0,2026-12-01T17:18:46Z,8,该仓库是一个针对无序蛋白CsoS2的ITG基序结合构象预组织程度的定量结构生物学基准，评估多种AI与物理粗粒化自由态系综在无序蛋白-壳蛋白互作中的构象选择与诱导拟合机制，直接面向IDP参与分子互作的机制建模。
+jakob-steuer/splisoforms,https://github.com/jakob-steuer/splisoforms,Python,0,2026-12-01T14:55:15Z,5,SPLISOFORMS 是一个基于AlphaFold 3的剪接异构体结构知识库，虽包含无序预测和互作界面数据，但核心面向剪接异构体而非IDP/IDR介导的分子互作机制建模。
+bioconductor-source/SpliceImpactR,https://github.com/bioconductor-source/SpliceImpactR,R,0,2026-12-01T12:49:41Z,2,该仓库是分析可变剪接对蛋白质结构和功能影响的R包，虽涉及蛋白结构域和互作变化，但核心是剪接事件而非IDP/IDR分子互作建模，且无AI或物理模拟方法。
+Angell-codes/p53-martini,https://github.com/Angell-codes/p53-martini,Python,0,2026-12-01T07:17:09Z,6,该仓库用Martini 3粗粒化模拟全长度p53及其K120R突变体，聚焦IDR构象灵活性，但未涉及分子互作机制建模，方法可迁移但对象与互作轴匹配有限。
+jk2005-ui/protein-folding-ai-analysis,https://github.com/jk2005-ui/protein-folding-ai-analysis,Python,0,2026-11-30T19:48:29Z,6,该仓库比较AlphaFold 3与ESMFold对IDP/IDR及复合物的结构预测置信度，聚焦IDP互作建模评估，但仅提供分析脚本而非完整工具或模型实现。
+samcho/Project-2-PHY320620-Fall2026,https://github.com/samcho/Project-2-PHY320620-Fall2026,Jupyter Notebook,0,2026-11-30T18:01:09Z,3,该仓库是面向TCF4蛋白AlphaFold预测结构区域的MD模拟教学项目，虽涉及无序蛋白相关力场，但核心是单蛋白结构模拟，不聚焦分子互作机制建模。
+bioconductor-source/idpr,https://github.com/bioconductor-source/idpr,R,0,2026-11-30T16:57:27Z,5,idpr 是 R 包，用于 IDP 序列特征分析与无序预测，但未涉及分子互作机制建模或 AI/物理模拟方法。
+mash1urrahman/01-Research-Portfolio,https://github.com/mash1urrahman/01-Research-Portfolio,,0,2026-11-30T16:56:48Z,2,该仓库是个人学术研究作品集，涵盖癌症生物学、表观遗传学等综述和项目，仅提及无序蛋白（CAHS等）作为背景，无IDP/IDR分子互作建模或AI/模拟方法实现，与课题方向关联极弱。
+MaybeBio/PDB-MD-Suite,https://github.com/MaybeBio/PDB-MD-Suite,Python,0,2026-11-30T16:19:57Z,4,该仓库是面向DNA-锌指复合物的GROMACS MD流水线及PDB预处理工具，虽涉及蛋白-核酸互作的物理模拟，但未聚焦IDP/IDR，且互作机制建模深度有限。
+DurdagiLab/SteerFlow,https://github.com/DurdagiLab/SteerFlow,Python,0,2026-11-30T10:24:45Z,2,该仓库是面向蛋白-配体解离的常速拉伸分子动力学自动化工作流，不涉及IDP/IDR或无序蛋白互作，且互作建模思路难以直接迁移到无序体系。
+Sohamnaik/Sohamnaik,https://github.com/Sohamnaik/Sohamnaik,,0,2026-11-30T04:10:52Z,0,个人简历仓库，仅提及IDR/相分离预测经历，无任何工具、代码或互作建模实现，与课题无关。
+videharwind/protien-structure-prediction,https://github.com/videharwind/protien-structure-prediction,Python,0,2026-11-29T19:27:53Z,3,这是一个AlphaFold蛋白质结构预测的教学项目，虽涉及结构预测和置信度分析，但未聚焦IDP/IDR分子互作机制建模，仅间接相关。
+bhupen-001/Beta-autoencoder-IDP,https://github.com/bhupen-001/Beta-autoencoder-IDP,Python,0,2026-11-29T18:23:12Z,7,该仓库用β-VAE压缩IDP的MD轨迹构象系综到二维潜空间并绘制自由能景观，直接面向IDP构象分析，但未聚焦分子互作机制建模。
+Don-Juli/ar-ntd-drug-discovery-,https://github.com/Don-Juli/ar-ntd-drug-discovery-,Jupyter Notebook,0,2026-11-29T16:13:30Z,8,该仓库实现了一个面向AR-NTD无序区域的药物发现流程，包含MoRF检测、ADME筛选和MMFF94构象系综建模，直接针对IDR介导的分子互作机制建模，但更偏药物筛选而非互作预测。
+hemchandkj/OpenMpipi_workflow_for_IDRs,https://github.com/hemchandkj/OpenMpipi_workflow_for_IDRs,Python,0,2026-11-29T07:27:49Z,7,该仓库提供基于OpenMpipi粗粒化力场对IDP相分离进行直接共存模拟及后处理分析的脚本，聚焦IDP相分离而非广义分子互作机制建模，方法上为物理模拟，对象匹配但互作机制深度有限。
+harshstava/PlasmoFP,https://github.com/harshstava/PlasmoFP,Jupyter Notebook,0,2026-11-29T04:54:07Z,1,该仓库是疟原虫蛋白的GO功能预测模型，与IDP/IDR分子互作机制建模无关，仅含无序蛋白分层分析作为次要内容。
+newbooks/ProPlex,https://github.com/newbooks/ProPlex,Python,0,2026-11-29T02:55:26Z,2,ProPlex 用蛋白语言模型评估单序列自然度，不涉及 IDP/IDR 或分子互作，仅序列统计打分，与课题核心无关。
+Mkhurana3/Mkhurana3,https://github.com/Mkhurana3/Mkhurana3,Python,0,2026-12-05T08:23:04Z,1,个人主页/简历仓库，仅提及一个涉及折叠与无序蛋白区域的AlphaFold后续分析，无实质IDP/IDR分子互作建模工具或方法。
+ChimdinduDenalexOrakwue/openadmet-physics,https://github.com/ChimdinduDenalexOrakwue/openadmet-physics,Python,0,2026-12-05T05:47:26Z,1,该仓库是ADMET药物安全性预测工具，聚焦小分子药物代谢与毒性，与IDP/IDR分子互作机制建模无关。
+ChimdinduDenalexOrakwue/alzh-unsolved-solutions,https://github.com/ChimdinduDenalexOrakwue/alzh-unsolved-solutions,Python,0,2026-12-05T05:45:26Z,2,该仓库主要解决神经退行性疾病、DNA编码和血脑屏障等开放问题，仅含一个IDP淀粉样蛋白聚集的物理模拟子项目，与无序蛋白分子互作机制建模的核心方向关联较弱。
+LeTanPhuc-01/LeTanPhuc-01,https://github.com/LeTanPhuc-01/LeTanPhuc-01,,0,2026-12-05T05:43:14Z,1,个人GitHub主页，仅提及一个半无序蛋白预测项目，但无分子互作或机制建模内容，与课题无关。
+qzhang234/PubCode-2021-ELP-Isothermal,https://github.com/qzhang234/PubCode-2021-ELP-Isothermal,TeX,0,2026-12-04T23:35:55Z,2,该仓库是SA-XPCS实验数据分析与论文复现代码，研究弹性蛋白样多肽的温度依赖动态阻滞，虽涉及无序蛋白但无分子互作建模或AI/物理模拟方法，与课题核心方向关联微弱。
+ChimdinduDenalexOrakwue/thermorna,https://github.com/ChimdinduDenalexOrakwue/thermorna,TypeScript,0,2026-12-04T12:46:25Z,2,ThermoRNA 是面向 mRNA 稳定性预测与密码子设计的工具，不涉及 IDP/IDR 或无序蛋白分子互作，仅 RNA 折叠与降解建模思路可部分迁移。
+ChimdinduDenalexOrakwue/thermoab,https://github.com/ChimdinduDenalexOrakwue/thermoab,Python,0,2026-12-04T12:46:22Z,2,ThermoAb 是面向抗体可开发性（聚集、粘性等）的物理+AI打分工具，不涉及 IDP/IDR 或无序分子互作机制建模，仅表面电荷/疏水性质与课题方向关联微弱。
+lbugnon/embeddings_inference_cost,https://github.com/lbugnon/embeddings_inference_cost,Jupyter Notebook,0,2026-12-03T14:48:08Z,2,该仓库仅测量ESM2、ProtT5和MSA Transformer等嵌入方法在不同序列长度下的推理时间与内存成本，不涉及IDP/IDR分子互作机制建模或相关AI/模拟方法实现，与课题方向基本无关。
+PrachiCSB/disordered-vs-structured-proteins,https://github.com/PrachiCSB/disordered-vs-structured-proteins,Jupyter Notebook,0,2026-12-02T13:52:11Z,3,该仓库提供基于序列和结构描述符区分无序与有序蛋白的分类脚本，仅涉及无序蛋白识别，不面向分子互作机制建模，与课题核心方向关联较弱。
+sssanjith-rgb/tardigrade-tdp,https://github.com/sssanjith-rgb/tardigrade-tdp,Python,0,2026-11-30T21:24:23Z,6,该仓库对缓步动物无序蛋白进行排序以筛选保护人类酶的候选蛋白，虽聚焦IDP但主要面向干燥保护而非分子互作机制建模，方法上结合AlphaFold与序列特征但缺乏互作预测或模拟代码。
+glycodynamics/glycodynamics,https://github.com/glycodynamics/glycodynamics,HTML,0,2026-11-30T03:55:41Z,2,这是一个学术主页仓库，虽提及无序蛋白糖基化模拟，但无具体工具或代码，与IDP/IDR分子互作机制建模方向关联微弱。
+yspennstate/brownian-polymer-poisson-half-moments,https://github.com/yspennstate/brownian-polymer-poisson-half-moments,TeX,0,2026-12-04T21:49:04Z,0,该仓库是关于布朗聚合物在泊松环境中的数学论文，与无序蛋白分子互作及AI/物理模拟方法完全无关。
+foshenghsu/mutandis,https://github.com/foshenghsu/mutandis,Python,0,2026-12-04T03:31:04Z,4,该仓库是单点突变效应评估工具，虽涉及无序区域和蛋白互作查询，但核心是突变注释与证据整合，非IDP/IDR互作机制建模或AI/模拟方法实现。
+enhansome/enhansome-computational-biology,https://github.com/enhansome/enhansome-computational-biology,,0,2026-12-03T09:01:38Z,2,这是一个计算生物学的资源汇总仓库，涵盖数据库、方法和模型，但未聚焦IDP/IDR分子互作，且无实质算法实现。
+hazixity-blip/DISC1-Study,https://github.com/hazixity-blip/DISC1-Study,HTML,0,2026-12-02T09:13:03Z,2,这是一个基于公共数据库的DISC1基因敲除表型预测学习项目，虽涉及无序蛋白结构但未聚焦IDP/IDR分子互作机制建模，且无AI或物理模拟方法实现。
+euctrl-pru/complexity-scenario-generator,https://github.com/euctrl-pru/complexity-scenario-generator,Python,0,2026-11-30T13:51:50Z,0,该仓库是航空交通场景生成器，与无序蛋白分子互作及AI/物理模拟方法完全无关。
+EtienneReboul/NanoPulldown,https://github.com/EtienneReboul/NanoPulldown,Jupyter Notebook,0,2026-12-03T16:19:50Z,7,该仓库是一个基于ESMFold2的蛋白-蛋白互作筛选流水线，虽非专门针对IDP/IDR，但包含无序区域注释（AIUPred、MoRF）和互作建模，方法可迁移至无序蛋白互作研究。
+damouzo/alternative-splicing-nextflow,https://github.com/damouzo/alternative-splicing-nextflow,Python,0,2026-12-01T21:24:12Z,1,这是一个RNA-seq可变剪接差异分析流程，仅可选地在注释中调用IUPred3无序区域预测，与IDP/IDR分子互作机制建模无关。
+Samuelschoeberl/ptr-plm,https://github.com/Samuelschoeberl/ptr-plm,Python,0,2026-11-29T00:57:21Z,1,该仓库研究蛋白语言模型对蛋白-信使RNA比值及半衰期的预测增益，不涉及IDP/IDR或分子互作机制建模，与课题方向无关。
+exopoiesis/arxiv-radar-electrochemistry,https://github.com/exopoiesis/arxiv-radar-electrochemistry,Python,0,2026-12-05T08:51:57Z,0,该仓库是电化学、CO2还原、矿物表面等领域的论文列表汇总，与IDP/IDR分子互作及AI/物理模拟建模完全无关。
+exopoiesis/arxiv-radar-polymer,https://github.com/exopoiesis/arxiv-radar-polymer,Python,0,2026-12-05T05:26:48Z,1,这是一个聚合物AI/材料信息学论文列表仓库，与IDP/IDR分子互作课题无关。
+haibo18/doubao-nobel-biomolecular-condensates-skill,https://github.com/haibo18/doubao-nobel-biomolecular-condensates-skill,Lean,0,2026-12-03T21:11:13Z,2,该仓库是生物分子凝聚体与相分离的科普性资料汇总，以Lean形式化命题为壳，无IDP/IDR互作建模或AI/模拟代码，与课题核心方向关联微弱。
+wtren/wtren.github.io,https://github.com/wtren/wtren.github.io,JavaScript,0,2026-12-02T18:02:10Z,0,这是一个个人学术主页模板，仅用于展示个人简历和出版物，与IDP/IDR分子互作建模完全无关。
+dbolser/dcGO-2.0,https://github.com/dbolser/dcGO-2.0,Python,0,2026-12-01T07:39:07Z,1,该仓库实现dcGO统计方法，将蛋白结构域与基因本体功能关联，不涉及IDP/IDR、分子互作机制或AI/物理模拟方法，与课题方向无关。
+Chanistics/chan-rim-neuroscience,https://github.com/Chanistics/chan-rim-neuroscience,HTML,0,2026-11-29T06:29:04Z,0,这是一个个人研究作品集网站，与IDP/IDR分子互作建模完全无关。
+eli3360593302-hue/published-preprints,https://github.com/eli3360593302-hue/published-preprints,,0,2026-12-05T23:55:03Z,0,该仓库是数学预印本合集，涉及组合学、格论等纯数学主题，与IDP/IDR分子互作及AI/物理模拟方法完全无关。
+CHB-Bohrer/chromatin-studio,https://github.com/CHB-Bohrer/chromatin-studio,Python,0,2026-12-05T22:11:01Z,6,这是一个染色质结构与调控的模拟器，支持IDR链表示和分子互作建模，但核心面向染色质而非IDP/IDR介导的互作机制，方法上以物理模拟为主，AI能力有限。
+Trozovka/pocketmobalert,https://github.com/Trozovka/pocketmobalert,Kotlin,0,2026-12-05T21:08:38Z,0,这是一个基于蓝牙的落水报警安卓应用，与无序蛋白、分子互作或AI/物理模拟方法完全无关。
+ktwyw/onsager-variational-methods,https://github.com/ktwyw/onsager-variational-methods,Jupyter Notebook,0,2026-12-05T19:36:45Z,0,该仓库是一本关于软物质中Onsager变分原理的开放教材，聚焦胶体、聚合物、液膜等经典软物质动力学，完全不涉及IDP/IDR、分子互作或AI/物理模拟方法，与课题方向无关。
+TsepoG/ai-sdlc-platform,https://github.com/TsepoG/ai-sdlc-platform,JavaScript,0,2026-12-05T18:59:58Z,0,这是一个AI辅助软件开发生命周期管理平台，与无序蛋白分子互作研究完全无关。
+MetopRBr/metop-constellation,https://github.com/MetopRBr/metop-constellation,HTML,0,2026-12-05T18:38:31Z,0,该仓库是气象卫星星座图自动更新工具，与IDP/IDR分子互作及AI/物理模拟方法完全无关。
+kazuma0606/quantum-study,https://github.com/kazuma0606/quantum-study,Python,0,2026-12-05T14:00:52Z,0,该仓库是个人量子计算学习与实现仓库，涉及微分几何、量子力学等理论笔记和Qiskit实现，与无序蛋白分子互作建模完全无关。
+shenlu000666/divergent-skills,https://github.com/shenlu000666/divergent-skills,Shell,0,2026-12-05T13:28:14Z,0,该仓库是面向LLM创意生成的Agent技能套件，与IDP/IDR分子互作建模完全无关。
+GNegroLab/LC-Phase-separation,https://github.com/GNegroLab/LC-Phase-separation,C,0,2026-12-05T12:37:10Z,0,该仓库仅包含模拟实验的绘图和数据分析脚本，未涉及IDP/IDR分子互作、AI或物理模拟方法，与课题方向无关。
+ecsszilard/sc-jahn-teller-d4h-symmetry,https://github.com/ecsszilard/sc-jahn-teller-d4h-symmetry,Python,0,2026-12-05T12:36:54Z,0,该仓库实现强自旋轨道耦合电荷转移绝缘体中超导触发Jahn-Teller畸变的重整化平均场理论模拟，与固有无序蛋白分子互作方向完全无关。
+osumanumusah949-hub/CS5771-PCFC-EIS-Defect-Detection,https://github.com/osumanumusah949-hub/CS5771-PCFC-EIS-Defect-Detection,Jupyter Notebook,0,2026-12-05T07:41:00Z,0,该仓库是机器学习用于燃料电池阳极缺陷检测的项目，与无序蛋白分子互作及AI/物理模拟建模完全无关。
+PsiGuardian/MORPHOS,https://github.com/PsiGuardian/MORPHOS,JavaScript,0,2026-12-05T04:08:25Z,0,该仓库是一系列实验性软件版本说明，内容涉及机械状态、能量、结构等抽象概念，与IDP/IDR分子互作、AI或物理模拟方法完全无关。
+shubhamphal/arxiv-2606-07310,https://github.com/shubhamphal/arxiv-2606-07310,Lean,0,2026-12-05T01:38:59Z,0,该仓库是Lean 4形式化证明关于无限单色和稠密和集的增长界，与无序蛋白分子互作完全无关。
+vonronge/looped-memory-transformers,https://github.com/vonronge/looped-memory-transformers,Python,0,2026-12-04T22:17:39Z,0,该仓库是循环Transformer跨会话记忆与睡眠巩固的机器学习研究，与IDP/IDR分子互作建模完全无关。
+Timothy-Costa-II/abiogenesis-phase-transitions,https://github.com/Timothy-Costa-II/abiogenesis-phase-transitions,Python,0,2026-12-04T21:06:33Z,1,该仓库模拟生命起源中的自复制与相变现象，与IDP/IDR分子互作及AI/物理模拟建模无关。
+TariqAliCMS/diffusion-phase-field-fundamentals,https://github.com/TariqAliCMS/diffusion-phase-field-fundamentals,Python,0,2026-12-04T18:17:51Z,0,该仓库是扩散与相场方程（Allen-Cahn/Cahn-Hilliard）的数值求解器，面向材料科学中的相分离与粗化，与IDP/IDR分子互作及AI/物理模拟建模无关。
+chrisgov12356/Designing-a-plate-heat-exchanger-project,https://github.com/chrisgov12356/Designing-a-plate-heat-exchanger-project,Jupyter Notebook,0,2026-12-04T16:36:48Z,0,该仓库是板式换热器热工设计项目，与IDP/IDR分子互作及AI/物理模拟建模完全无关。
+dougalien/Reaction,https://github.com/dougalien/Reaction,Python,0,2026-12-04T14:09:07Z,0,该仓库是地球化学反应路径模拟工具，与无序蛋白分子互作及AI/物理模拟方法完全无关。
+reifam-dev/daily-python-practice,https://github.com/reifam-dev/daily-python-practice,Python,0,2026-12-04T10:06:58Z,0,该仓库是日常Python编程练习日志，与IDP/IDR分子互作及AI/物理模拟方法完全无关。
+supersovaa/diagonal-progress-planning,https://github.com/supersovaa/diagonal-progress-planning,,0,2026-12-04T07:53:59Z,0,该仓库是软件开发进度规划技能，与IDP/IDR分子互作建模完全无关。
+GoGoKo699/Quantum-Learning-Anisotropy,https://github.com/GoGoKo699/Quantum-Learning-Anisotropy,Python,0,2026-12-04T07:34:53Z,0,该仓库研究量子分类器中的梯度消失问题，与无序蛋白分子互作建模完全无关。
+emoraos/devkit-example-rmc-studio,https://github.com/emoraos/devkit-example-rmc-studio,Python,0,2026-12-04T05:35:39Z,0,该仓库是雷达点云、生理信号和立体声方向处理的开发示例，与无序蛋白分子互作课题完全无关。
+CarlitosE271/Capillary-Bioreactor,https://github.com/CarlitosE271/Capillary-Bioreactor,,0,2026-12-03T20:46:20Z,0,该仓库是微重力环境下毛细管生物反应器的概念设计，与无序蛋白分子互作及AI/物理模拟方法完全无关。
+AyrtonAlmada/PowerGridREserach,https://github.com/AyrtonAlmada/PowerGridREserach,Julia,0,2026-12-03T17:28:24Z,0,该仓库是电力系统电磁暂态仿真与随机代理模型研究，与无序蛋白分子互作课题完全无关。
+valenwardak/cs224w-socal28-gnn,https://github.com/valenwardak/cs224w-socal28-gnn,Python,0,2026-12-04T16:36:01Z,0,该仓库是电力电网GNN事件检测项目，与IDP/IDR分子互作及AI/物理模拟建模完全无关。
+erikpasa/cahn-hilliard-spectral,https://github.com/erikpasa/cahn-hilliard-spectral,Jupyter Notebook,0,2026-12-03T16:26:04Z,2,该仓库是NTNU课程作业，用Cahn-Hilliard方程模拟二元混合物相分离，虽涉及相分离但面向物理化学体系，不涉及IDP/IDR、分子互作或AI/模拟方法用于无序蛋白互作建模。
+tydeptrai21042004/lean_open_Ai,https://github.com/tydeptrai21042004/lean_open_Ai,Lean,0,2026-12-03T16:10:15Z,0,该仓库是Lean形式化证明项目，涉及傅里叶分析和数学分析，与IDP/IDR分子互作、AI或物理模拟完全无关。
+emilsdw/motor-protein-ratchet,https://github.com/emilsdw/motor-protein-ratchet,Jupyter Notebook,0,2026-12-03T15:57:02Z,1,该仓库是NTNU课程作业，模拟棘轮势中的随机游走（马达蛋白运动），与IDP/IDR分子互作、AI或物理模拟建模无关。
+emilsdw/josephson-usadel,https://github.com/emilsdw/josephson-usadel,Jupyter Notebook,0,2026-12-03T15:56:53Z,0,该仓库是超导体-正常金属-超导体结中约瑟夫森效应的数值物理课程项目，与IDP/IDR分子互作及AI/物理模拟建模完全无关。
+emilsdw/cahn-hilliard-spectral,https://github.com/emilsdw/cahn-hilliard-spectral,Jupyter Notebook,0,2026-12-03T15:56:45Z,2,该仓库是Cahn-Hilliard方程相分离的数值模拟课程项目，虽涉及相分离但与IDP/IDR分子互作机制建模无关，无可迁移的互作建模方法。
+yunqiangbian/RNA_Polypeptide_PS,https://github.com/yunqiangbian/RNA_Polypeptide_PS,,0,2026-12-03T13:51:50Z,0,该仓库仅提供分子动力学模拟的输入文件和参数目录，无具体项目描述、代码或算法，与IDP/IDR分子互作建模无关。
+yunqiangbian/RNA_Polypeptide_Phase_Separation,https://github.com/yunqiangbian/RNA_Polypeptide_Phase_Separation,,0,2026-12-03T13:19:33Z,0,"无 README/描述/目录树,跳过"
+PKKeerati/PhaseTransfornation_Hydrogenstorage,https://github.com/PKKeerati/PhaseTransfornation_Hydrogenstorage,HTML,0,2026-12-03T11:18:26Z,2,该仓库研究Mg/MgH₂相变与成核的MD/MLIP模拟轨迹分析，与IDP/IDR分子互作无关，且无可迁移的互作建模方法。
+Binyao111/Binyao111,https://github.com/Binyao111/Binyao111,,0,2026-12-03T10:48:30Z,1,该仓库是计算科学家的个人主页，聚焦神经算子、可微模拟和固体力学，不涉及IDP/IDR或分子互作，与课题无关。
+kauecodify/xenoblx,https://github.com/kauecodify/xenoblx,Python,0,2026-12-03T05:52:25Z,0,该仓库是化妆品配方计算框架，与无序蛋白分子互作及AI/物理模拟建模完全无关。
+jkzero87/jira-rag,https://github.com/jkzero87/jira-rag,Python,0,2026-12-03T02:39:34Z,0,这是一个基于Apache Spark JIRA的检索增强生成（RAG）系统，与IDP/IDR分子互作、AI/物理模拟建模完全无关。
+michaelrendier/BulletCluster,https://github.com/michaelrendier/BulletCluster,HTML,0,2026-12-04T02:54:44Z,0,该仓库是关于暗物质与宇宙学（子弹星系团）的伪科学推测，与IDP/IDR分子互作及AI/物理模拟方法完全无关。
+thomas-pruefer/NanoKMC,https://github.com/thomas-pruefer/NanoKMC,C++,0,2026-12-02T19:57:48Z,0,NanoKMC 是面向晶体材料晶格动力学蒙特卡洛模拟的工具，与 IDP/IDR 分子互作及 AI/物理模拟建模完全无关。
+VirtualOrganics/Aether-Strings,https://github.com/VirtualOrganics/Aether-Strings,HTML,0,2026-12-02T19:32:19Z,0,该仓库是WebGL2物理沙盒，探索弹性膜与连续介质的波动现象，与IDP/IDR分子互作及AI/物理模拟建模完全无关。
+enhansome/enhansome-agi-cocosci,https://github.com/enhansome/enhansome-agi-cocosci,,0,2026-12-02T17:45:18Z,0,该仓库是通用人工智能与计算认知科学领域的资源列表，与无序蛋白分子互作建模完全无关。
+neuromorphic-zhaw/tactile-sensing,https://github.com/neuromorphic-zhaw/tactile-sensing,Python,0,2026-12-02T16:05:51Z,0,该仓库是触觉传感与神经形态芯片上的脉冲CNN分类项目，与无序蛋白分子互作建模完全无关。
+Ryanatrix/c_spec,https://github.com/Ryanatrix/c_spec,Python,0,2026-12-02T09:03:35Z,0,该仓库是面向异构LLM推理工作节点的自适应调度系统，与IDP/IDR分子互作建模完全无关。
+walker512/attempt-timing-witness,https://github.com/walker512/attempt-timing-witness,Python,0,2026-12-02T04:58:58Z,0,该仓库是请求时序与超时统计工具，与IDP/IDR分子互作建模完全无关。
+filliformes/posteria,https://github.com/filliformes/posteria,JavaScript,0,2026-12-02T00:25:38Z,0,这是一个浏览器端的海报生成器，与无序蛋白分子互作建模完全无关。
+PengbiaoXuEPFL/heterogeneous-mra-moment-fibers,https://github.com/PengbiaoXuEPFL/heterogeneous-mra-moment-fibers,Lean,0,2026-12-01T22:22:17Z,0,该仓库是数学形式化验证项目，涉及多参考对齐中的二面角矩与折叠投影，与IDP/IDR分子互作建模完全无关。
+lluiseriksson/airr-formal-verification-catalog,https://github.com/lluiseriksson/airr-formal-verification-catalog,,0,2026-12-01T22:10:38Z,0,该仓库是数学物理与形式验证论文的目录索引，与IDP/IDR分子互作及AI/模拟方法完全无关。
+Axel-Fraud/AllenCahn-Equation,https://github.com/Axel-Fraud/AllenCahn-Equation,Python,0,2026-12-01T21:09:10Z,0,该仓库是Allen-Cahn相分离方程的数值模拟课程作业，与IDP/IDR分子互作及AI/物理模拟方法完全无关。
+cuiyist/nanoxtalsyn-site,https://github.com/cuiyist/nanoxtalsyn-site,HTML,0,2026-12-01T20:49:49Z,0,该仓库是纳米晶体合成数据库网站，与无序蛋白分子互作课题完全无关。
+Mahalanobis-Systems/aot-kit,https://github.com/Mahalanobis-Systems/aot-kit,Python,0,2026-12-01T20:01:56Z,0,该仓库是Claude Code代理优化工具包，与IDP/IDR分子互作建模完全无关。
+elejeune11/boxgraph-lepidoptera,https://github.com/elejeune11/boxgraph-lepidoptera,HTML,0,2026-12-01T14:44:52Z,1,BoxGraph 是一个可执行的文献综述工具，用于重建和验证论文中的模型与数值，但主题是肌动蛋白捆绑、相分离、皮层模式等，不涉及 IDP/IDR 分子互作建模，且无 AI/物理模拟方法实现。
+lluiseriksson/ym-d4-lyapunov-beta0-heatkernel,https://github.com/lluiseriksson/ym-d4-lyapunov-beta0-heatkernel,Python,0,2026-12-01T12:06:20Z,0,该仓库是关于4D Yang-Mills格点规范理论的数学物理证明与热核作用量，与IDP/IDR分子互作完全无关。
+125jx/Awesome-PolymerAI-Dataset,https://github.com/125jx/Awesome-PolymerAI-Dataset,HTML,0,2026-12-01T11:14:25Z,1,该仓库是聚合物材料AI数据集汇总，聚焦有机高分子结构与性质，与IDP/IDR分子互作课题无关。
+chechoutanh/Skycore,https://github.com/chechoutanh/Skycore,Python,0,2026-12-01T08:22:55Z,0,该仓库是天文观测窗口规划工具，与无序蛋白分子互作方向完全无关。
+jekymin8232/vitalguardai-com,https://github.com/jekymin8232/vitalguardai-com,HTML,0,2026-12-01T07:37:36Z,0,该仓库是网络安全审计文档，与无序蛋白分子互作及AI/物理模拟方法完全无关。
+sukhanovaxenia/FXR1_APR_phylogeny,https://github.com/sukhanovaxenia/FXR1_APR_phylogeny,Python,0,2026-12-01T06:34:08Z,5,该仓库是FXR1蛋白直系同源物淀粉样原性保守性分析流程，虽涉及无序蛋白和相分离相关区域，但核心是进化保守性分析而非分子互作机制建模，方法上以预测工具集成和统计为主，缺乏AI或物理模拟的互作建模。
+mbaffour/killcurveplot,https://github.com/mbaffour/killcurveplot,R,0,2026-12-01T00:51:18Z,0,该仓库是用于噬菌体裂解曲线OD数据可视化的R Shiny应用，与IDP/IDR分子互作建模完全无关。
+kmetaxas/provemewrong,https://github.com/kmetaxas/provemewrong,Go,0,2026-11-30T22:19:40Z,0,这是一个网络延迟探测工具，测量TCP/TLS/UDP连接各阶段耗时，与IDP/IDR分子互作建模完全无关。
+2411415626/cv-arxiv-daily,https://github.com/2411415626/cv-arxiv-daily,Python,0,2026-11-30T20:33:13Z,0,该仓库是音频/视频/图像压缩与编解码领域的论文列表，与IDP/IDR分子互作及AI/物理模拟建模完全无关。
+annisasmaa/references-of-III-V-photovoltaic,https://github.com/annisasmaa/references-of-III-V-photovoltaic,,0,2026-11-30T07:26:42Z,0,该仓库是太阳能电池领域参考文献的PDF合集，与IDP/IDR分子互作及AI/物理模拟方法完全无关。
+Kubo-cmd/roblox-ai-studio,https://github.com/Kubo-cmd/roblox-ai-studio,,0,2026-11-30T01:34:20Z,0,该仓库是用于Roblox游戏开发的AI辅助工具包，与IDP/IDR分子互作建模完全无关。
+bryanbarcelona/BioPixel,https://github.com/bryanbarcelona/BioPixel,Python,0,2026-11-29T16:10:52Z,0,BioPixel 是用于显微镜图像中足体定位和 PLA 分子互作空间分析的细胞图像处理流水线，不涉及 IDP/IDR 或无序蛋白互作建模，与课题无关。
+Liamir/autodiff-control,https://github.com/Liamir/autodiff-control,Jupyter Notebook,0,2026-11-29T10:22:18Z,0,该仓库是面向动力系统稀疏多项式控制器学习的框架，与IDP/IDR分子互作建模完全无关。
+hemanth028/AHB-Master-Design-And-Verification,https://github.com/hemanth028/AHB-Master-Design-And-Verification,SystemVerilog,0,2026-11-29T06:07:44Z,0,这是一个AMBA AHB总线主控制器Verilog硬件设计项目，与无序蛋白分子互作及AI/物理模拟方法完全无关。
+Zhaolab-GitHub/ZHMolPhase,https://github.com/Zhaolab-GitHub/ZHMolPhase,Python,0,2026-11-29T02:41:22Z,7,ZHMolPhase 是一个基于 ESM-2 蛋白语言模型和粗粒化分子动力学模拟的多尺度深度学习框架，用于预测蛋白质相分离倾向并识别关键 LLPS 区域，与无序蛋白介导的分子互作机制建模高度相关。
+peter-zhang-chem/peter-zhang-chem.github.io,https://github.com/peter-zhang-chem/peter-zhang-chem.github.io,CSS,0,2026-11-29T01:51:12Z,0,这是一个个人学术主页，介绍研究兴趣和经历，不包含任何与IDP/IDR分子互作相关的工具、代码或数据集。

@@ -22,6 +22,11 @@ while the predictions are computed; they are cached in paper/cache/ (--refresh r
     fig24_val_nu              the network's exponent nu vs. the one fitted to each protein's MD frames (validation)
     fig25_family_heads        output families on one recipe (results/family_heads.csv): validation NLL, sticky W1, W1 vs. size
     fig26_starling_shape      shape only, network vs STARLING on the benchmark (runs/starling/benchmark/)
+
+Two more figures in paper/figures/ come from the proteome scripts, which import this style:
+
+    fig27_proteome_populations  python proteome/populations.py --figure-only
+    fig28_tail_asymmetry        python proteome/tail_asymmetry.py --figure-only
 """
 import argparse
 import json

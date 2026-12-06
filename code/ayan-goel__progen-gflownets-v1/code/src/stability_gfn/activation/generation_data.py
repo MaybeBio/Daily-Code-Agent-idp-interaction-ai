@@ -6,7 +6,18 @@ import math
 
 from ..artifacts import file_hash
 from .assets import ROOT, project_path, read_config, verify_assets
+from .constrained_reward import ConstrainedRewardConfig
 from .reward import ActivationRewardConfig
+
+
+def reward_settings(config):
+    """Select the declared target without changing historical configurations."""
+    formulation = config.get("reward_formulation", "activation_v1")
+    if formulation == "activation_v1":
+        return ActivationRewardConfig(**config["reward"])
+    if formulation == "constrained_activation_v1":
+        return ConstrainedRewardConfig(**config["reward"])
+    raise ValueError(f"Unknown activation reward formulation: {formulation}")
 
 
 def validate_config(config):
@@ -49,7 +60,20 @@ def validate_config(config):
     for name in ("decay_fraction", "final_lr_factor"):
         if not 0 < config[name] <= 1:
             raise ValueError(f"{name} must lie in (0, 1]")
-    ActivationRewardConfig(**config["reward"])
+    reward_settings(config)
+    if config.get("reward_formulation") == "constrained_activation_v1":
+        minimum_advantage = config.get("evaluation_screen", {}).get(
+            "minimum_raw_adhunter_advantage"
+        )
+        if (
+            isinstance(minimum_advantage, bool)
+            or not isinstance(minimum_advantage, (int, float))
+            or not math.isfinite(minimum_advantage)
+            or minimum_advantage <= 0
+        ):
+            raise ValueError(
+                "Declare a finite positive minimum_raw_adhunter_advantage before fitting"
+            )
     replicates = config["replicates"]
     if len(replicates) != 3 or len({r["name"] for r in replicates}) != 3:
         raise ValueError("Require exactly three distinctly named paired replicates")

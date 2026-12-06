@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/KULL-Centre/CALVADOS
-- 快照日期: 2026-11-15
-- 快照 commit: [`df7d12a3428a`](https://github.com/KULL-Centre/CALVADOS/commit/df7d12a3428a0151a9c4683e1300e086d67d8fa5)
+- 快照日期: 2026-12-06
+- 快照 commit: [`b17e2552561c`](https://github.com/KULL-Centre/CALVADOS/commit/b17e2552561cb447f7394da7eed3f4029f569fbd)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (81 个文件, 336.2 KB)
+## 保留 (81 个文件, 336.7 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 41 | 283.0 KB |
+| 源码 | 41 | 283.6 KB |
 | 文档 | 11 | 35.9 KB |
 | README | 15 | 11.9 KB |
 | 构建/配置 | 14 | 5.4 KB |
 
-按后缀: `.py` 39 (277.1 KB)、`无后缀` 1 (34.3 KB)、`.md` 15 (11.9 KB)、`.ipynb` 2 (5.9 KB)、`.yml` 3 (1.7 KB)、`.rst` 10 (1.5 KB)、`pyproject.toml` 1 (1.3 KB)、`.yaml` 7 (1.3 KB)、`Makefile` 1 (634 B)、`.ini` 1 (265 B)、`.txt` 1 (130 B)
+按后缀: `.py` 39 (277.7 KB)、`无后缀` 1 (34.3 KB)、`.md` 15 (11.9 KB)、`.ipynb` 2 (5.9 KB)、`.yml` 3 (1.7 KB)、`.rst` 10 (1.5 KB)、`pyproject.toml` 1 (1.3 KB)、`.yaml` 7 (1.3 KB)、`Makefile` 1 (634 B)、`.ini` 1 (265 B)、`.txt` 1 (130 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

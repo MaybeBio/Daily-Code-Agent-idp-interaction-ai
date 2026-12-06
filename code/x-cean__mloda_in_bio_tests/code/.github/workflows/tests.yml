@@ -1,0 +1,42 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      # PLAAC is a Java program; without a JRE its real-binary test skips.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # PScore's 135 MB database is not in git. Cached so CI downloads it once.
+      - name: Cache PScore database
+        id: pscore-dbs
+        uses: actions/cache@v4
+        with:
+          path: vendor/pscore/DBS
+          key: pscore-dbs-elife-31486-code2-v2
+
+      - name: Fetch PScore database
+        if: steps.pscore-dbs.outputs.cache-hit != 'true'
+        run: |
+          tmp=$(mktemp -d)
+          curl -fsSL -o "$tmp/pscore.tgz" \
+            https://cdn.elifesciences.org/articles/31486/elife-31486-code2-v2.tgz
+          tar -xzf "$tmp/pscore.tgz" -C "$tmp"
+          mv "$(find "$tmp" -maxdepth 3 -type d -name DBS | head -1)" vendor/pscore/DBS
+
+      - run: pip install -r requirements.txt
+      - run: python -m pytest tests/ -q

@@ -1,28 +1,28 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/ayan-goel/progen-gflownets-v1
-- 快照日期: 2026-11-29
-- 快照 commit: [`8306e8b76ea9`](https://github.com/ayan-goel/progen-gflownets-v1/commit/8306e8b76ea98ebfeebc6f72eec1384762ff884b)
+- 快照日期: 2026-12-06
+- 快照 commit: [`49f6559d68be`](https://github.com/ayan-goel/progen-gflownets-v1/commit/49f6559d68bef7014d0b85b079f489dad83a831b)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (271 个文件, 2.9 MB)
+## 保留 (315 个文件, 3.5 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 206 | 1.9 MB |
-| 文档 | 60 | 1.0 MB |
-| README | 4 | 26.8 KB |
-| 构建/配置 | 1 | 917 B |
+| 源码 | 242 | 2.3 MB |
+| 文档 | 67 | 1.2 MB |
+| README | 5 | 36.2 KB |
+| 构建/配置 | 1 | 973 B |
 
-按后缀: `.py` 198 (1.9 MB)、`.md` 62 (1.0 MB)、`.tex` 1 (8.1 KB)、`.sh` 8 (6.8 KB)、`.txt` 1 (1.5 KB)、`pyproject.toml` 1 (917 B)
+按后缀: `.py` 233 (2.3 MB)、`.md` 69 (1.2 MB)、`.tex` 1 (8.1 KB)、`.sh` 9 (7.6 KB)、`.txt` 1 (1.5 KB)、`无后缀` 1 (1.1 KB)、`pyproject.toml` 1 (973 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (46 个文件, 159.8 KB)
+## 省略 (51 个文件, 168.5 KB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 46 | 159.8 KB |
+| 后缀不在白名单 | 51 | 168.5 KB |
 
 体积最大的省略文件:
 
@@ -33,6 +33,10 @@
 | [`configs/activation-audit-assets.json`](https://github.com/ayan-goel/progen-gflownets-v1/raw/HEAD/configs/activation-audit-assets.json) | 11.5 KB |
 | [`configs/tada-audit-assets.json`](https://github.com/ayan-goel/progen-gflownets-v1/raw/HEAD/configs/tada-audit-assets.json) | 4.8 KB |
 | [`configs/position-gfn.json`](https://github.com/ayan-goel/progen-gflownets-v1/raw/HEAD/configs/position-gfn.json) | 3.1 KB |
+| [`configs/activation-retention.json`](https://github.com/ayan-goel/progen-gflownets-v1/raw/HEAD/configs/activation-retention.json) | 2.2 KB |
+| [`configs/activation-calibration.json`](https://github.com/ayan-goel/progen-gflownets-v1/raw/HEAD/configs/activation-calibration.json) | 2.2 KB |
+| [`configs/idiom-comparison.json`](https://github.com/ayan-goel/progen-gflownets-v1/raw/HEAD/configs/idiom-comparison.json) | 1.9 KB |
+| [`configs/activation-constrained.json`](https://github.com/ayan-goel/progen-gflownets-v1/raw/HEAD/configs/activation-constrained.json) | 1.9 KB |
 | [`src/stability_gfn/vendor/progen/tokenizer.json`](https://github.com/ayan-goel/progen-gflownets-v1/raw/HEAD/src/stability_gfn/vendor/progen/tokenizer.json) | 1.6 KB |
 | [`configs/activation-generation.json`](https://github.com/ayan-goel/progen-gflownets-v1/raw/HEAD/configs/activation-generation.json) | 1.5 KB |
 | [`configs/tada-audit.json`](https://github.com/ayan-goel/progen-gflownets-v1/raw/HEAD/configs/tada-audit.json) | 1.5 KB |
@@ -44,10 +48,6 @@
 | [`configs/biological.json`](https://github.com/ayan-goel/progen-gflownets-v1/raw/HEAD/configs/biological.json) | 1.1 KB |
 | [`configs/exact-decay-long.json`](https://github.com/ayan-goel/progen-gflownets-v1/raw/HEAD/configs/exact-decay-long.json) | 1.1 KB |
 | [`configs/exact-decay.json`](https://github.com/ayan-goel/progen-gflownets-v1/raw/HEAD/configs/exact-decay.json) | 1.1 KB |
-| [`configs/idr-charge.json`](https://github.com/ayan-goel/progen-gflownets-v1/raw/HEAD/configs/idr-charge.json) | 953 B |
-| [`configs/multiprotein.json`](https://github.com/ayan-goel/progen-gflownets-v1/raw/HEAD/configs/multiprotein.json) | 916 B |
-| [`configs/exact-long.json`](https://github.com/ayan-goel/progen-gflownets-v1/raw/HEAD/configs/exact-long.json) | 889 B |
-| [`configs/reward-noise.json`](https://github.com/ayan-goel/progen-gflownets-v1/raw/HEAD/configs/reward-noise.json) | 865 B |
 
 > 省略规则:普通源码 >2 MB、文档/构建配置 >1 MB(README 与 .ipynb 不设限),或后缀不在白名单(图片/权重/数据表/二进制/通用 .txt/.log/.csv/.json/.xml 等)、以及子模块。需要全文时按上表链接直接取回,或用 git 克隆上游仓库。
 

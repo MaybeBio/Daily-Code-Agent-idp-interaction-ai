@@ -1,0 +1,19 @@
+PScore phase-separation predictor
+=================================
+
+elife_phase_separation_predictor.py and README.txt in this directory are the
+authors' program, unmodified, from the supplementary source code of:
+
+  Vernon RM, Chong PA, Tsang B, Kim TH, et al.
+  Pi-Pi contacts are an overlooked protein feature relevant
+  to phase separation. eLife 2018;7:e31486.
+  https://doi.org/10.7554/eLife.31486
+
+Source archive (Source code 2 of the article):
+  https://cdn.elifesciences.org/articles/31486/elife-31486-code2-v2.tgz
+
+The archive ships no license file of its own. It is included here, credited
+to its authors, so that the figure can be reproduced. Its DBS/ data directory
+is not redistributed: setup.sh downloads it from the URL above.
+
+If you reuse PScore output, cite the article above.

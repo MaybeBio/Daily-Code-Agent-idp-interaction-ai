@@ -1,0 +1,11 @@
+# Runtime
+mloda==0.6.2
+requests==2.34.2
+pandas==3.0.5
+matplotlib==3.11.1
+numpy==2.5.2
+localcider==0.1.21
+
+# Tests
+pytest==9.1.1
+responses==0.26.2

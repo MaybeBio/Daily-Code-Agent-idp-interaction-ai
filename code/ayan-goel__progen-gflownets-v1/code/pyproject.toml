@@ -17,6 +17,7 @@ idr = ["metapredict==3.0.2", "protfasta==0.1.26", "getSequence==3.0.1"]
 where = ["src"]
 
 [tool.setuptools.package-data]
+"stability_gfn.vendor.idiom" = ["LICENSE", "README.md"]
 "stability_gfn.vendor.progen" = ["*.json", "*.txt", "*.md"]
 
 [tool.pytest.ini_options]

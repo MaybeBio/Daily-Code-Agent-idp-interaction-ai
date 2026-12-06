@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/jakob-steuer/splisoforms
-- 快照日期: 2026-11-01
-- 快照 commit: [`b4f1eddc5e90`](https://github.com/jakob-steuer/splisoforms/commit/b4f1eddc5e9016760349370192cac39ffcf3a124)
+- 快照日期: 2026-12-06
+- 快照 commit: [`8aef846ca480`](https://github.com/jakob-steuer/splisoforms/commit/8aef846ca480205ceae1a87fffb21f1914dedab9)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (251 个文件, 2.5 MB)
@@ -33,10 +33,10 @@
 | [`frontend/public/background-dark.webp`](https://github.com/jakob-steuer/splisoforms/raw/HEAD/frontend/public/background-dark.webp) | 70.9 KB |
 | [`frontend/public/fhnw-logo.png`](https://github.com/jakob-steuer/splisoforms/raw/HEAD/frontend/public/fhnw-logo.png) | 38.5 KB |
 | [`frontend/src/app/favicon.ico`](https://github.com/jakob-steuer/splisoforms/raw/HEAD/frontend/src/app/favicon.ico) | 25.3 KB |
+| [`CITATION.cff`](https://github.com/jakob-steuer/splisoforms/raw/HEAD/CITATION.cff) | 2.1 KB |
 | [`.gitignore`](https://github.com/jakob-steuer/splisoforms/raw/HEAD/.gitignore) | 1.7 KB |
 | [`backend/.dockerignore`](https://github.com/jakob-steuer/splisoforms/raw/HEAD/backend/.dockerignore) | 1.6 KB |
 | [`frontend/public/next.svg`](https://github.com/jakob-steuer/splisoforms/raw/HEAD/frontend/public/next.svg) | 1.3 KB |
-| [`CITATION.cff`](https://github.com/jakob-steuer/splisoforms/raw/HEAD/CITATION.cff) | 1.2 KB |
 | [`frontend/public/globe.svg`](https://github.com/jakob-steuer/splisoforms/raw/HEAD/frontend/public/globe.svg) | 1.0 KB |
 | [`backend/migrations/script.py.mako`](https://github.com/jakob-steuer/splisoforms/raw/HEAD/backend/migrations/script.py.mako) | 704 B |
 | [`frontend/components.json`](https://github.com/jakob-steuer/splisoforms/raw/HEAD/frontend/components.json) | 520 B |

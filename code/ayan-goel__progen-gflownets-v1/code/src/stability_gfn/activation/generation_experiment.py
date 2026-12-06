@@ -18,15 +18,28 @@ import torch
 
 from ..artifacts import file_hash, new_run, write_json
 from ..backbone import FrozenProGen
+from ..idr.idiom_backbone import FrozenIDiom, LastBlockIDiom
 from ..idr.lastblock_backbone import LastBlockProGen
 from ..idr.objective_training import ARMS, make_objective_optimizer, objective_update
 from ..idr.scoring import predict_disorder
 from .assets import project_path
-from .generation_data import load_references, preflight, source_paths, validate_config
+from .constrained_reward import (
+    ConstrainedRewardConfig,
+    calibrate_constrained_activation,
+    constrained_activation_reward,
+)
+from .generation_data import (
+    load_references,
+    preflight,
+    reward_settings,
+    source_paths,
+    validate_config,
+)
 from .generation_evaluation import freeze_generation_inputs, select_paddle_candidates
 from .paddle_client import PaddleClient
 from .policy import make_head, sample_batch, trajectory_terms
-from .reward import ActivationRewardConfig, activation_reward, calibrate_activation
+from .retention_core import attach_target
+from .reward import activation_reward, calibrate_activation
 
 
 def write_rows(path, rows):
@@ -69,9 +82,20 @@ class TrainingScorers:
         paddle, disorder = (
             predictions if predictions is not None else self.predict(rows, stage)
         )
-        metrics = activation_reward(
-            [row["tail"] for row in rows], paddle, disorder, calibration, self.settings
-        )
+        tails = [row["tail"] for row in rows]
+        if isinstance(self.settings, ConstrainedRewardConfig):
+            metrics = constrained_activation_reward(
+                tails,
+                paddle,
+                disorder,
+                [row["prompt_index"] for row in rows],
+                calibration,
+                self.settings,
+            )
+        else:
+            metrics = activation_reward(
+                tails, paddle, disorder, calibration, self.settings
+            )
         for index, row in enumerate(rows):
             row["paddle_score"] = float(paddle[index])
             for name, values in metrics.items():
@@ -162,6 +186,26 @@ def _snapshot_sources(output, supplied_sources):
     return paths
 
 
+def _freeze_target_inputs(output):
+    """Record the actual target definition before the first policy update."""
+    hashes = {
+        name: file_hash(output / name)
+        for name in ("config.json", "calibration.json", "development_bank.jsonl")
+    }
+    write_json(output / "target_freeze.json", {"sha256": hashes})
+    hashes["target_freeze.json"] = file_hash(output / "target_freeze.json")
+    return hashes
+
+
+def _verify_target_inputs(output, hashes):
+    """Refuse final evaluation if saved calibration no longer describes training."""
+    for name, expected in hashes.items():
+        if file_hash(output / name) != expected:
+            raise ValueError(
+                f"Target input changed during training: {name}; final evaluation refused"
+            )
+
+
 def fit_and_generate(
     config,
     output,
@@ -173,6 +217,7 @@ def fit_and_generate(
     *,
     provenance,
     sources,
+    frozen_target=None,
 ):
     """Run the same orchestration with either user models or tiny test fixtures.
 
@@ -180,7 +225,19 @@ def fit_and_generate(
     real causal sampling and both objectives with random tiny ProGen weights and
     synthetic scores. The public run_generation entry point always checks assets.
     """
-    validate_config(config)
+    idiom = config.get("reward_formulation") == "idiom_validated_v1"
+    if idiom != isinstance(reference, FrozenIDiom) or idiom != (
+        frozen_target is not None
+    ):
+        raise ValueError(
+            "IDiom comparison requires its frozen reference and validated reward together"
+        )
+    checked_config = (
+        {**config, "reward_formulation": "constrained_activation_v1"}
+        if idiom
+        else config
+    )
+    validate_config(checked_config)
     output = new_run(output, config)
     started = time.monotonic()
     artifacts = _snapshot_sources(output, sources)
@@ -197,9 +254,17 @@ def fit_and_generate(
         }
     )
     write_json(output / "reference_tails.json", reference_tails)
-    scorers = TrainingScorers(
-        paddle, disorder, ActivationRewardConfig(**config["reward"])
-    )
+    scorers = TrainingScorers(paddle, disorder, reward_settings(checked_config))
+
+    def score(rows, target, stage, predictions=None):
+        if idiom:
+            activity, profiles = (
+                predictions if predictions is not None else scorers.predict(rows, stage)
+            )
+            rows[:] = attach_target(rows, activity, profiles, target, prompts=prompts)
+        else:
+            scorers.attach(rows, target, stage, predictions=predictions)
+
     generation_costs = {}
 
     bank_generator = torch.Generator(device=reference.device).manual_seed(
@@ -221,12 +286,87 @@ def fit_and_generate(
         sequences=len(bank), seconds=time.monotonic() - bank_started
     )
     predictions = scorers.predict(bank, "development_bank")
-    calibration = calibrate_activation(predictions[0], config["calibration_iqr_floor"])
-    scorers.attach(bank, calibration, "development_bank", predictions=predictions)
+    if idiom:
+        calibration = frozen_target
+    elif isinstance(scorers.settings, ConstrainedRewardConfig):
+        # Calibration sees only this newly generated training-prior pool. Save its
+        # raw scorer inputs, including a failed screen, before any learned update.
+        calibration = calibrate_constrained_activation(
+            predictions[0],
+            predictions[1],
+            [row["prompt_index"] for row in bank],
+            scorers.settings,
+            iqr_floor=config["calibration_iqr_floor"],
+        )
+        for index, row in enumerate(bank):
+            disorder_values = np.asarray(predictions[1][index], dtype=np.float64)
+            fraction = float(
+                (disorder_values > scorers.settings.disorder_cutoff).mean()
+            )
+            row.update(
+                split="train",
+                paddle_score=float(predictions[0][index]),
+                disorder_scores=disorder_values.tolist(),
+                disorder_mean=float(disorder_values.mean()),
+                disorder_fraction=fraction,
+                disorder_pass=fraction >= scorers.settings.minimum_disordered_fraction,
+            )
+        # Keep iid multiplicities for calibration, but expose sequence support
+        # separately: importance ESS is not a count of distinct useful tails.
+        for prompt_index, record in calibration.get("per_prompt", {}).items():
+            group = [r for r in bank if r["prompt_index"] == int(prompt_index)]
+            record["prompt_id"] = group[0]["prompt_id"]
+            record["distinct_tails"] = len({r["tail"] for r in group})
+            record["eligible_distinct_tails"] = len(
+                {r["tail"] for r in group if r["disorder_pass"]}
+            )
+        write_rows(output / "development_bank.jsonl", bank)
+        write_json(output / "calibration.json", calibration)
+        if not calibration["screen_passed"]:
+            write_json(
+                output / "costs.json",
+                dict(
+                    total_fit_and_generation_seconds=time.monotonic() - started,
+                    training_scorers=dict(scorers.costs),
+                    generation=generation_costs,
+                    original_reference_work=dict(reference.work),
+                ),
+            )
+            write_json(output / "paddle_runtime.json", paddle.provenance())
+            write_json(
+                output / "status.json",
+                dict(
+                    status="target_screen_failed",
+                    reasons=calibration.get("reasons", []),
+                    policy_updates=0,
+                    withheld_evaluation_started=False,
+                ),
+            )
+            raise ValueError(
+                "Training-only activation target screen failed; no policies were "
+                f"trained or evaluated. Inspect {output / 'calibration.json'}"
+            )
+        print(
+            "Training-only target screen passed for every prompt; freezing "
+            f"coefficients in {output / 'calibration.json'}",
+            flush=True,
+        )
+    else:
+        calibration = calibrate_activation(
+            predictions[0], config["calibration_iqr_floor"]
+        )
+    score(bank, calibration, "development_bank", predictions=predictions)
     for row in bank:
         row["split"] = "train"
     write_rows(output / "development_bank.jsonl", bank)
     write_json(output / "calibration.json", calibration)
+    if idiom and file_hash(output / "calibration.json") != config["target_sha256"]:
+        raise ValueError("Reward snapshot differs from validated IDiom target")
+    target_hashes = (
+        _freeze_target_inputs(output)
+        if isinstance(scorers.settings, ConstrainedRewardConfig)
+        else {}
+    )
     bank_by_prompt = {
         i: [row for row in bank if row["prompt_index"] == i]
         for i in range(len(prompts))
@@ -246,7 +386,8 @@ def fit_and_generate(
         )
         heads = {arm: copy.deepcopy(initial_head) for arm in ARMS}
         del initial_head
-        policies = {arm: LastBlockProGen(reference) for arm in ARMS}
+        adapter = LastBlockIDiom if idiom else LastBlockProGen
+        policies = {arm: adapter(reference) for arm in ARMS}
         normalizer = _normalizer(bank, len(prompts), reference.device)
         optimizers = {
             arm: make_objective_optimizer(
@@ -296,7 +437,7 @@ def fit_and_generate(
                         cost["sequences"] += len(batch)
                         cost["seconds"] += time.monotonic() - generation_started
                         fresh.extend(batch)
-                    scorers.attach(fresh, calibration, f"{name}/training")
+                    score(fresh, calibration, f"{name}/training")
                     for row in fresh:
                         row["split"] = "train"
                     append_rows(training_file, fresh)
@@ -369,7 +510,7 @@ def fit_and_generate(
             generation_costs[f"{name}/final/{arm}"] = dict(
                 sequences=len(rows), seconds=time.monotonic() - generation_started
             )
-            scorers.attach(rows, calibration, f"{name}/final/{arm}")
+            score(rows, calibration, f"{name}/final/{arm}")
             if arm == "prior":
                 proposal_rows.extend(rows)
                 counts = defaultdict(int)
@@ -398,6 +539,31 @@ def fit_and_generate(
         write_json(output / "selection.json", selection_audits)
         del optimizers, policies, heads, normalizer
 
+    if idiom:
+        # Unfiltered final draws estimate realized KL(q || p0) on the validated support.
+        groups = defaultdict(list)
+        for row in candidates:
+            if row["arm"] in ARMS:
+                groups[(row["replicate"], row["arm"], row["prompt_id"])].append(row)
+        diagnostics = [
+            {
+                "replicate": repeat,
+                "arm": arm,
+                "prompt_id": prompt,
+                "count": len(group),
+                "mean_log_q_minus_log_p0": float(
+                    np.mean([r["log_policy"] - r["log_prior"] for r in group])
+                ),
+                "disorder_eligible_fraction": float(
+                    np.mean([r["disorder_pass"] for r in group])
+                ),
+            }
+            for (repeat, arm, prompt), group in sorted(groups.items())
+        ]
+        artifacts["learned_policy_diagnostics"] = (
+            output / "learned_policy_diagnostics.json"
+        )
+        write_json(artifacts["learned_policy_diagnostics"], diagnostics)
     costs = dict(
         total_fit_and_generation_seconds=time.monotonic() - started,
         setup_seconds=provenance.get("setup_seconds", {}),
@@ -417,6 +583,9 @@ def fit_and_generate(
             raise ValueError(
                 f"Source changed during the experiment: {label}; final evaluation refused"
             )
+    _verify_target_inputs(output, target_hashes)
+    if target_hashes:
+        artifacts["target_freeze"] = output / "target_freeze.json"
     for label, name in {
         "config": "config.json",
         "candidates": "candidates.jsonl",
@@ -443,6 +612,11 @@ def fit_and_generate(
             "final_step": config["steps"],
             "expected_per_prompt": config["evaluation_samples_per_prompt"],
             "reward": "PADDLE-noSS",
+            **(
+                {"reward_formulation": config["reward_formulation"]}
+                if "reward_formulation" in config
+                else {}
+            ),
             "withheld_primary_evaluator": "ADhunter quantitative ESM ensemble",
             "evaluator_feedback_used": False,
         },
@@ -503,10 +677,14 @@ def run_generation(config, output, device):
             )
     except BaseException as error:
         if output.is_dir() and not (output / "final_manifest.json").exists():
-            write_json(
-                output / "status.json",
-                dict(
-                    status="failed", error_type=type(error).__name__, error=str(error)
-                ),
-            )
+            status = dict(status="failed")
+            status_path = output / "status.json"
+            if status_path.exists():
+                saved = json.loads(status_path.read_text())
+                if saved.get("status") == "target_screen_failed":
+                    # A rejected training-only target is an intentional stop,
+                    # distinct from a crash after training began.
+                    status = saved
+            status.update(error_type=type(error).__name__, error=str(error))
+            write_json(status_path, status)
         raise

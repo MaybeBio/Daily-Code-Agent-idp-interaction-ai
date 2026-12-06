@@ -1,0 +1,518 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\input{numbers}
+\input{contact_energy_numbers}
+
+\newcommand{\Rg}{R_g}
+\newcommand{\avg}[1]{\left\langle #1\right\rangle}
+\newcommand{\CE}{\mathrm{CE}}
+\newcommand{\bb}{\mathbf}
+\newcommand{\kT}{k_BT}
+\newcommand{\bT}{\beta_T}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\title{The contact-energy descriptor from scratch\\ \large what the code computes, what the theory says, and where the two part}
+\date{2 November 2026}
+\author{}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\noindent Companion to \texttt{closed\_form.tex} and \texttt{formulas.tex}, for writing the paper's CE section. The
+reference implementation is \texttt{contact\_energy} in \texttt{idprg/descriptors.py}. Numbers come from
+\texttt{make\_contact\_energy.py} and \texttt{make\_numbers.py}. New checks use training sequences only. The test split
+was not read.
+
+\section*{The short version}
+
+\paragraph{Your question.} \emph{Is CE a reduction of contact-energy weighting on a contact probability map, thanks to
+the O(3) bulk symmetry, that can be calculated purely statistically?}
+
+\textbf{The first half is right and the reason is different.} CE does have the structure
+\[
+\text{(energy weight)}\times\text{(contact probability)}\times\text{(effect of the contact on }\Rg\text{)},
+\]
+and its last two factors are parameter-free and contain no sequence information. But what makes them computable is that
+the \emph{reference chain is Gaussian}, not that space is isotropic. A self-avoiding chain has the same O(3) symmetry and
+a different loop exponent, with no closed-form contact map. O(3) does one job in the theory: it turns a volume integral
+into a radial one, $\int d^3r\,f=4\pi\int r^2f\,dr$. \textbf{The implemented integral leaves out exactly that $r^2$}
+(Section~\ref{sec:mayer}). There is also no bulk here, only one chain in implicit solvent. Section~\ref{sec:o3} goes through
+this claim by claim.
+
+\paragraph{Three things to keep in mind when writing the section.}
+\begin{enumerate}
+\item \textbf{The ``B2'' in CE is not a second virial coefficient.} It is $-2\pi\int f(r)\,dr$, which is $2\pi$ times the
+  virial coefficient \emph{of the same radial potential in one dimension}. The missing $r^2$ began as an error in my code
+  and was kept after testing (Section~\ref{sec:provenance}). \texttt{formulas.tex} (l.~99--100) and the comment at
+  \texttt{descriptors.py:38--40} still call it the second virial coefficient. The paper should not.
+\item \textbf{The rigorous theory explains the shape of CE, not its predictive power.} First-order perturbation theory
+  gives the term-by-term form and reproduces the classical $134/105$. The gain, however, comes from the sharp soft maximum,
+  which is not first order and is not at the physical temperature: $\tau=0.06$ is about 9 times colder than
+  the HPS1 well depth implies (Section~\ref{sec:softmax}).
+\item \textbf{The theory came after the descriptor.} CE was built and selected on 23--24 October. The first-order
+  derivation appears in notes dated 26 October. ``Motivated by'' and ``has the structure of'' are accurate.
+  ``Derived from'' is not.
+\end{enumerate}
+
+\paragraph{Status of each ingredient.}
+\begin{center}\small
+\begin{tabular}{@{}p{3.6cm}p{5.7cm}p{6.6cm}@{}}
+\toprule
+ingredient & status & set by\\
+\midrule
+loop factor $(b-a)^{-3/2}$ & exact for a Gaussian chain, up to a constant & $d=3$ random-walk statistics\\
+kernel $K_{ab}$ & exact for a continuous Gaussian chain & graph resistance; no parameters\\
+pair integral $u_{ij}$ & computed, but with weight $r^0$, not $r^2$ & HPS1 potential at 298~K, 150~mM\\
+$e_0,\alpha,\beta$ & least squares over 210 pairs, $R^2=\val{ce.fit0.r2}$ & HPS1 only, no $\Rg$ data\\
+prefactor $w$ in $E_{ab}$ & a choice, not derived (all pairs would give $w^2$) & my implementation, 23 Oct\\
+$\tau=0.06$ & a selection sharpness, not a temperature & grid scan on an $\Rg$-based criterion\\
+widths $\{5,9,15,N/8\}$ & a choice & training criterion, then validation\\
+$\mu_w,\sigma_w$ & standardization constants & training sequences; no $\Rg$ data\\
+\bottomrule
+\end{tabular}
+\end{center}
+So ``not fitted to $\Rg$ data'' holds for $e_0,\alpha,\beta$, $K$ and the exponent. It does not hold for $\tau$ and the widths.
+
+\tableofcontents
+
+%==========================================================================================================
+\section{What the code computes}\label{sec:def}
+\texttt{idprg/descriptors.py:80--104}. Input: residue charges $q_i$ (histidine $+0.5$) and HPS1 hydropathies $\lambda_i$,
+$i=0,\dots,N-1$. No residue sizes, no structure, no $\Rg$.
+
+For each width $w\in\{5,9,15,w_N\}$, with $w_N=\max(3,\operatorname{round}(N/8))$, skipping any width with $2w>N$:
+\begin{enumerate}
+\item \textbf{Window means} (box average, not Gaussian) for $a=0,\dots,N-w$:
+  $\bar q_a=\frac1w\sum_{k=0}^{w-1}q_{a+k}$ and the same for $\bar\lambda_a$.
+\item \textbf{All non-overlapping pairs} $b-a\ge w$.
+\item \textbf{Window energy} (dimensionless, despite the name):
+  \begin{equation}\label{eq:E}
+  E_{ab}=w\Big[e_0+\alpha\,\bar q_a\bar q_b+\beta\,\frac{\bar\lambda_a+\bar\lambda_b}{2}\Big],\quad
+  e_0=\val{ce.fit0.c0},\ \alpha=\val{ce.fit0.alpha},\ \beta=\val{ce.fit0.beta}.
+  \end{equation}
+\item \textbf{Chain weight}, with $x=(a+w/2)/N$, $y=(b+w/2)/N$, $\ell=y-x$, $t=1-\ell$ (floored at $10^{-12}$):
+  \begin{equation}\label{eq:K}
+  K_{ab}=1-6\Big[\frac{\ell^3}{12}+\frac{t^3}{6}+\frac{\ell\,(x^2+(1-y)^2)}{2}+\frac{t\,\ell^2}{6}\Big].
+  \end{equation}
+\item \textbf{Score}, with $\tau=0.06$:
+  \begin{equation}\label{eq:S}
+  S_w=\ln\sum_{b-a\ge w}(b-a)^{-3/2}\,K_{ab}\,e^{-E_{ab}/\tau}.
+  \end{equation}
+\item \textbf{Standardize:} $z_w=(S_w-\mu_w)/\sigma_w$ with frozen training-split constants.
+\end{enumerate}
+$\CE$ is the mean of the $z_w$ used, and $0$ if none qualifies ($N<6$). The recomputed values match
+\texttt{data/proteins.csv} on all \val{ce.n_train} training proteins to within \val{ce.repro_max}, which is float32 rounding.
+
+Three details the formulas hide:
+\begin{itemize}
+\item $b-a$ is the \emph{centre-to-centre} separation. The gap between the windows' inner edges is $b-a-w$, which can be 0.
+\item \texttt{round} is Python's round-half-to-even, so $N=20$ gives $\operatorname{round}(2.5)=2$, raised to 3 by the floor.
+\item $e_0$ only shifts the score: $S_w\to S_w-we_0/\tau$. For fixed $w$ the z-score removes it. For $w_N$ it survives as
+  a term proportional to $N$, about $+0.039N$.
+\end{itemize}
+
+%==========================================================================================================
+\section{The physical starting point}\label{sec:start}
+HPS1 is a single chain of beads in implicit solvent. The configurational weight is
+\begin{equation}\label{eq:Z}
+Z=\int\prod_i d^3r_i\;e^{-\bT U_{\mathrm{bond}}}\prod_{i<j}\big(1+f_{ij}(r_{ij})\big),\qquad
+f_{ij}(r)=e^{-\bT V_{ij}(r)}-1,\quad \bT=\frac1{\kT}.
+\end{equation}
+$f_{ij}$ is the \textbf{Mayer function}. (This document writes $\bT$ for inverse temperature, because $\beta$ is the fitted hydropathy coefficient of Eq.~\eqref{eq:E}.) Rewriting the Boltzmann factor this way involves no approximation. Its use: $f$ is
+zero except where two residues are close, so products of $f$ organize the partition function by \emph{how many contacts}
+are present. The zeroth term has no contacts, the first has one contact, and so on. This is the same expansion that gives
+virial coefficients for gases.
+
+The whole of CE comes from three steps applied to Eq.~\eqref{eq:Z}: choose a solvable chain with no $f$
+(Section~\ref{sec:gauss}), keep one contact (Section~\ref{sec:first}), and summarize $f_{ij}$ by a number
+(Section~\ref{sec:mayer}). A fourth step, the soft maximum, leaves the theory (Section~\ref{sec:softmax}).
+
+%==========================================================================================================
+\section{The reference chain and the loop factor}\label{sec:gauss}
+\paragraph{Discrete Gaussian chain.} Drop every $f$ and use harmonic bonds of mean-square length $b^2$:
+\begin{equation}\label{eq:gaussian}
+P_0(\{\bb r\})\propto\exp\Big[-\frac{3}{2b^2}\sum_{k}(\bb r_{k+1}-\bb r_k)^2\Big]=\exp\Big[-\frac{3}{2b^2}\sum_{\alpha=x,y,z}\bb r_\alpha^{\mathsf T}L\,\bb r_\alpha\Big],
+\end{equation}
+where $L$ is the graph Laplacian of the path. The exponent is quadratic, so \emph{every} average follows from one matrix.
+The three axes decouple. Two consequences do all the work below.
+
+\paragraph{The contact density.} $\bb r_{ij}$ is a sum of $s=|i-j|$ independent bond vectors, so it is Gaussian:
+\begin{equation}\label{eq:G}
+G_s(\bb r)=\Big(\frac{3}{2\pi sb^2}\Big)^{3/2}\exp\Big(-\frac{3r^2}{2sb^2}\Big),\qquad
+G_s(\bb 0)=\Big(\frac{3}{2\pi b^2}\Big)^{3/2}s^{-3/2}.
+\end{equation}
+This is the origin of $(b-a)^{-3/2}$. Each of the three axes contributes a factor $s^{-1/2}$, since the walk must return in
+each direction independently. The exponent is $d/2$. Physically it is \textbf{loop entropy}: closing a loop of $s$ bonds
+costs $\tfrac32\kT\ln s$, the Jacobson--Stockmayer result (1950).
+
+The factor in the code has dropped the prefactor $(3/2\pi b^2)^{3/2}$. Since $S_w$ is standardized, this does not matter.
+
+\paragraph{``Gaussian weighting'' means two different things here,} and neither is a smoothing kernel:
+$(b-a)^{-3/2}$ is the Gaussian chain's \emph{contact probability}, and $K_{ab}$ is the Gaussian chain's \emph{response} to a
+contact. The sequence windows themselves are plain box averages.
+
+\paragraph{Where the field theory comes in.} Take the continuum limit of Eq.~\eqref{eq:gaussian} and keep the contacts
+as point interactions, and you have the Edwards model (1965):
+\begin{equation}\label{eq:edwards}
+\mathcal Z=\int\!\mathcal D\bb r(s)\,\exp\Big[-\frac{3}{2b^2}\int_0^{N}\!ds\,\dot{\bb r}^2-\frac{v}{2}\int_0^{N}\!\!\int_0^{N}\!ds\,ds'\,\delta^3\big(\bb r(s)-\bb r(s')\big)\Big].
+\end{equation}
+This is the path integral most textbooks start from, and it reads as follows. The first term is Eq.~\eqref{eq:gaussian}.
+$G_s$ is its propagator. The second term is a contact, with $v$ the integrated strength. One power of $v$ is one
+contact, which is the only order CE uses. So \textbf{the machinery CE needs is Gaussian integrals and one line of
+perturbation theory.} Real field theory is needed only for what CE \emph{ignores}, the fact that summing all orders of $v$
+changes the exponents ($\nu\approx0.588$; loop exponent $\approx2.18$ for two interior points, Section~\ref{sec:limits}).
+
+%==========================================================================================================
+\section{One contact: the first-order expansion}\label{sec:first}
+Expand Eq.~\eqref{eq:Z} to first order in $f$, for any observable $A$, with $\avg{\cdot}_0$ the Gaussian average:
+\begin{equation}\label{eq:first}
+\avg{A}\approx\avg{A}_0+\sum_{i<j}\Big[\avg{Af_{ij}}_0-\avg{A}_0\avg{f_{ij}}_0\Big].
+\end{equation}
+It is first order in $f$ but not in $V$: $f$ carries the full Boltzmann factor of the pair. Now insert the distance
+$\bb r_{ij}$ as an intermediate variable:
+\begin{equation}
+\avg{Af_{ij}}_0=\int d^3r\,f_{ij}(r)\,G_s(\bb r)\,\avg{A\mid\bb r_{ij}=\bb r}_0 .
+\end{equation}
+For $A=\Rg^2$ the conditional mean is exactly linear in $r^2$, because Gaussian conditional means are linear in the
+condition and the conditional covariance does not depend on it (Section~\ref{sec:K}):
+\begin{equation}\label{eq:cond}
+\avg{\Rg^2\mid r}_0=\avg{\Rg^2}_0\Big[1-K_{ij}\Big(1-\frac{r^2}{\avg{r^2}_s}\Big)\Big],\qquad
+K_{ij}\equiv1-\frac{\avg{\Rg^2\mid r_{ij}=0}_0}{\avg{\Rg^2}_0}.
+\end{equation}
+So, with no further approximation inside first order,
+\begin{equation}\label{eq:master}
+\delta\ln\avg{\Rg^2}=\sum_{i<j}K_{ij}\int d^3r\,f_{ij}(r)\,G_s(\bb r)\Big(\frac{r^2}{\avg{r^2}_s}-1\Big).
+\end{equation}
+
+\paragraph{Separation of scales.} If the interaction range is much smaller than the loop, $a\ll\sqrt s\,b$, then over the
+range of $f$ we have $G_s(\bb r)\approx G_s(\bb 0)$ and $r^2/\avg{r^2}_s\approx0$. The integral factorizes, and with
+$B_2^{ij}=-\tfrac12\int d^3r\,f_{ij}$:
+\begin{equation}\label{eq:factor}
+\boxed{\;\delta\ln\avg{\Rg^2}\approx\sum_{i<j}\underbrace{K_{ij}}_{\text{effect}}\;\underbrace{\Big(\frac{3}{2\pi b^2}\Big)^{3/2}s^{-3/2}}_{\text{probability}}\;\underbrace{2B_2^{ij}}_{\text{strength}}\;}
+\end{equation}
+\textbf{This is the precise version of the contact-map picture you had in mind.} Attractive pairs ($B_2<0$) shrink the chain, repulsive
+ones swell it. The separation is the assumption that lets the map and the energy come apart. It is reasonable for long loops and
+marginal for CE's shortest ones: at $s=5$, $\sqrt s\,b=0.85$~nm, against $\sigma\approx0.6$~nm and a Debye length of \val{ce.debye}~nm.
+
+\paragraph{Check against the classical result.} For a homopolymer, replace the sum by $N^2\!\int\!\!\int dx\,dy$ with $s=N(y-x)$:
+\begin{equation}
+\alpha_s^2-1=z\int_0^1\!\!\int_x^1 K(x,y)\,(y-x)^{-3/2}\,dy\,dx,\qquad z=\Big(\frac{3}{2\pi b^2}\Big)^{3/2}2B_2\,N^{1/2}.
+\end{equation}
+Using Eq.~\eqref{eq:K} the inner integral over position is the polynomial
+$\int_0^{t}K\,dx=t-\tfrac12t\ell^3-t^4-t^2\ell^2-2\ell t^3$, and integrating against $\ell^{-3/2}$ in exact rational arithmetic gives
+\textbf{\val{ce.fixman_exact}}. That is the first-order swelling coefficient of the radius of gyration from Zimm, Stockmayer and
+Fixman. So the $K$ and $s^{-3/2}$ in CE, combined, are not merely plausible. They are the classical theory's weights. The
+integral converges because $K\sim6\ell x(1-x)$ cancels part of $\ell^{-3/2}$ for short loops.
+
+%==========================================================================================================
+\section{The kernel $K$, derived}\label{sec:K}
+\paragraph{Resistance picture.} From Eq.~\eqref{eq:gaussian}, covariances are the pseudo-inverse of $L$, and
+\begin{equation}
+\avg{(\bb r_p-\bb r_q)^2}_0=b^2R_{pq},\qquad R_{pq}=(\bb e_p-\bb e_q)^{\mathsf T}L^{+}(\bb e_p-\bb e_q),
+\end{equation}
+where $R_{pq}$ is the \textbf{effective resistance} between beads $p,q$ in a circuit with one unit resistor per bond
+(Klein and Randi\'c, 1993). Together with the identity $\Rg^2=\frac{1}{2N^2}\sum_{p,q}(\bb r_p-\bb r_q)^2$:
+\begin{equation}
+\frac{\avg{\Rg^2}}{Nb^2}=\frac12\int_0^1\!\!\int_0^1R(p,q)\,dp\,dq,
+\end{equation}
+with $R$ in units of the whole chain. Free chain: $R=|p-q|$, giving $\frac12\cdot\frac13=\frac16$, the textbook value.
+
+\paragraph{The contact.} Conditioning on $\bb r_i=\bb r_j$ is the same as shorting those two nodes. The chain becomes a
+ring of circumference $\ell=y-x$ with two tails, $x$ and $1-y$, attached at one node. Split the integral by where $p,q$ sit,
+with $t=x+(1-y)=1-\ell$:
+\begin{center}\small
+\begin{tabular}{@{}p{4.2cm}p{4.6cm}p{2.9cm}p{3.6cm}@{}}
+\toprule
+$p,q$ & resistance & term in Eq.~\eqref{eq:K} & comes from\\
+\midrule
+both on the ring, arc $d$ & $d(\ell-d)/\ell$ (two arcs in parallel) & $\ell^3/12$ & $\frac12\,\ell\int_0^\ell\frac{d(\ell-d)}{\ell}\,dd$\\
+both on the tails & $|p-q|$ (one line of length $t$) & $t^3/6$ & $\frac12\cdot\frac{t^3}{3}$\\
+one on a tail at $\xi$, one on the ring & $\xi+d(\ell-d)/\ell$ & $\ell(x^2+(1-y)^2)/2$ & the $\xi$ part\\
+ & & $t\ell^2/6$ & the arc part\\
+\bottomrule
+\end{tabular}
+\end{center}
+Their sum $T$ is $\avg{\Rg^2\mid\text{contact}}/(Nb^2)$, and dividing by the free value $1/6$ gives $K=1-6T$, which is
+Eq.~\eqref{eq:K}. It belongs to the family of ring and branch contraction factors of Zimm and Stockmayer (1949).
+
+\paragraph{Limits.} Ends joined, a ring: $K(0,1)=\val{ce.k_ends}$. A short loop: $K\approx6\ell x(1-x)$, larger mid-chain
+($K(0.45,0.55)=\val{ce.k_midloop}$) than at an end ($K(0,0.1)=\val{ce.k_endloop}$).
+The maximum is \emph{not} the ends: it is $K=\val{ce.k_max}=9/16$ at $(x,y)=(\tfrac18,\tfrac78)$, shown in
+Figure~\ref{fig:geom}a. Joining near the ends also pulls in the tails.
+
+\paragraph{Numerical checks.} (1) Discrete chains of 1,500 beads, using the Laplacian directly:
+$K(0,1)$ \val{ce.disc.a} against \val{ce.cont.a}; $K(0.25,0.75)$ \val{ce.disc.b} against \val{ce.cont.b}; $K(0,0.1)$
+\val{ce.disc.c} against \val{ce.cont.c}; $K(0.45,0.55)$ \val{ce.disc.d} against \val{ce.cont.d}; $K(0.1,0.4)$
+\val{ce.disc.e} against \val{ce.cont.e}. The differences are finite-$N$ effects. (2) Eq.~\eqref{eq:cond} sampled directly:
+in $4\times10^6$ Gaussian chains of 120 beads, $i=30$, $j=80$, extrapolating the regression of $\Rg^2$ on $r_{ij}^2$ to contact gives
+$K=\val{ce.cond.measured}\pm\val{ce.cond.se}$, against the exact \val{ce.cond.exact}.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/ce_geometry.pdf}
+\caption{The sequence-independent part of CE. \textbf{a},~$K(x,y)$, Eq.~\eqref{eq:K}; contours at 0.1--0.5.
+\textbf{b},~The chain-only weight $(b-a)^{-3/2}K_{ab}$ for $N=200$. For short loops $K\propto s$ partly cancels $s^{-3/2}$, leaving $s^{-1/2}$,
+so the weight falls with loop length and is largest for the shortest mid-chain loops. This panel is the ``contact map'' CE starts from.}\label{fig:geom}
+\end{figure}
+
+%==========================================================================================================
+\section{The Mayer integral and HPS1}\label{sec:mayer}
+\paragraph{How the force field enters.} Only through the number standing in for each $f_{ij}$. The potential is
+\begin{equation}
+V_{ij}(r)=V^{\mathrm{AH}}_{ij}(r)+\ell_B\kT\,q_iq_j\frac{e^{-\kappa r}}{r},\quad
+V^{\mathrm{AH}}_{ij}=\begin{cases}V^{\mathrm{LJ}}+(1-\lambda_{ij})\epsilon,& r\le2^{1/6}\sigma_{ij}\\ \lambda_{ij}V^{\mathrm{LJ}},& r>2^{1/6}\sigma_{ij}\end{cases}
+\end{equation}
+with $\epsilon=0.2$~kcal/mol ($\bT\epsilon=\val{ce.well}$ at 298~K), $\sigma_{ij}$ and $\lambda_{ij}$ arithmetic means, the
+LJ part cut at $4\sigma_{ij}$, $\ell_B=0.7147$~nm, $\kappa=1.2738$~nm$^{-1}$ and the charge term cut at 3.5~nm.
+
+\paragraph{What a true second virial coefficient would be.} $V_{ij}$ depends only on $r=|\bb r|$, so the volume integral reduces
+to a radial one. \textbf{This is where O(3) is genuinely used:}
+\begin{equation}\label{eq:B2}
+B_2^{ij}=-\frac12\int d^3r\,f_{ij}(r)=-2\pi\int_0^\infty f_{ij}(r)\,r^2\,dr.
+\end{equation}
+
+\paragraph{What the code computes instead.} From \texttt{contact\_energy.py:45--51}, in \texttt{ml-idps/experiments/revision/\allowbreak run\_01/eval/scd\_pair/}:
+\begin{equation}\label{eq:I0}
+I_{ij}=-2\pi\int_{0.05\sigma_{ij}}^{\max(4\sigma_{ij},\,3.5\,\mathrm{nm})}f_{ij}(r)\,dr,\qquad
+u_{ij}=\frac{I_{ij}}{I^{\mathrm{rep}}_{ij}}-1,
+\end{equation}
+trapezoidal on 20,000 points, where $I^{\mathrm{rep}}_{ij}$ uses the same $\sigma_{ij}$ with $\lambda=0$, $q=0$. There is no $r^2$.
+
+What is this integral, exactly? In $d$ dimensions, $B_2^{(d)}=-\tfrac12\int d^dr\,f$. For $d=1$ this is $-\int_0^\infty f\,dr$,
+so \textbf{$I_{ij}=2\pi B_2^{(1)}$, the one-dimensional virial coefficient of the same radial potential.} Equivalently,
+$I_{ij}=-\tfrac12\int d^3r\,f(r)/r^2$. No step in Section~\ref{sec:first} produces this weight. Compared with the true $B_2$ it
+down-weights the long-range tail, which is why charge counts for less (Figure~\ref{fig:pair}a,b).
+
+\paragraph{How much it matters.}
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+& $e_0$ & $\alpha$ & $\beta$ & $\alpha/|\beta|$ & $R^2$\\
+\midrule
+implemented, $r^0$ & \val{ce.fit0.c0} & \val{ce.fit0.alpha} & \val{ce.fit0.beta} & \val{ce.fit0.ratio} & \val{ce.fit0.r2}\\
+true $B_2$, $r^2$ & \val{ce.fit2.c0} & \val{ce.fit2.alpha} & \val{ce.fit2.beta} & \val{ce.fit2.ratio} & \val{ce.fit2.r2}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item \emph{Rank order of the 210 pairs:} identical (Spearman correlation \val{ce.rank_u0_u2}), though the values are not proportional.
+\item \emph{Charge relative to hydropathy:} about twice as strong in the true $B_2$ (\val{ce.fit2.ratio} against \val{ce.fit0.ratio}).
+\item \emph{Effect on the descriptor:} the same score rebuilt from the true $B_2$, with $\tau$ rescaled by the spread of the fitted
+  energies ($\tau=\val{ce.tau2}$), has Spearman \val{ce.rank_ce_b2} with CE on the training proteins.
+\item \emph{Effect on the model} (24 October, older 8-input network, one seed): validation NLL 1.1537 against 1.1534 for the
+  current CE, within about two seed spreads, and no gain in the closed form either. That is ``not better'', not ``clearly worse''. $\tau$ was not rescanned.
+\item \emph{The lower limit matters for $r^0$:} it omits a stretch where $f=-1$. Starting at $0.001\sigma$ changes $\alpha$ to
+  \val{ce.fitfull.alpha} and $\beta$ to \val{ce.fitfull.beta}. So $e_0,\alpha,\beta$ carry this grid choice, which is a further
+  reason to describe them as what they are. For the true $B_2$ the $r^2$ makes this negligible.
+\end{itemize}
+
+\paragraph{Why the ratio.} For a neutral pair, $f$ depends on $r$ only through $r/\sigma$, so $I\propto\sigma g(\lambda)$ and
+$\sigma$ cancels in $u_{ij}$ (for the true $B_2$, $\sigma^3$ cancels). Numerically, neutral pairs with equal $\lambda_{ij}$ agree to \val{ce.neutral_spread}:
+F--F and P--P differ in size ($\sigma=0.636$, $0.556$~nm) and have the same $u=\val{ce.u0.FF}$. This is why the descriptor needs no residue sizes.
+With charges the cancellation is only approximate, since the Debye length sets a second scale.
+
+\paragraph{Scale of $u$.} $u$ runs from \val{ce.u0.min} to \val{ce.u0.max}, negative for attraction. E--K \val{ce.u0.EK},
+F--F \val{ce.u0.FF}, S--S \val{ce.u0.SS}, K--K \val{ce.u0.KK}, R--R \val{ce.u0.RR}.
+
+\paragraph{The linear fit, and why it matters.} $u_{ij}\approx e_0+\alpha q_iq_j+\beta\lambda_{ij}$ over the 210 pairs reproduces the stored constants exactly,
+with $R^2=\val{ce.fit0.r2}$ and largest residual \val{ce.residual_max}. Besides compressing the table, it makes window means \emph{sufficient}:
+\begin{equation}
+\frac{1}{w^2}\sum_{i\in a}\sum_{j\in b}\big[e_0+\alpha q_iq_j+\beta\lambda_{ij}\big]=e_0+\alpha\bar q_a\bar q_b+\beta\frac{\bar\lambda_a+\bar\lambda_b}{2}
+\end{equation}
+is an identity, so Eq.~\eqref{eq:E} is exactly $E_{ab}=\frac1w\sum_{i\in a,j\in b}\tilde u_{ij}$, with $\tilde u$ the fitted table.
+Note the $1/w$: \emph{all} $w^2$ cross pairs are averaged, then multiplied by $w$. Neither the $w$ (a ladder of $w$ in-register contacts)
+nor the $w^2$ (all pairs) was derived. The $w$ is from my implementation of 23 October, not from your message, and I found no scan of it against $w^2$ in the scripts.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/ce_pair.pdf}
+\caption{From the potential to $u_{ij}$, for $\sigma=0.6$~nm. \textbf{a},~The Mayer function, the integrand of Eq.~\eqref{eq:I0}.
+\textbf{b},~The integrand of the true $B_2$, Eq.~\eqref{eq:B2}: the $r^2$ amplifies the tail, so charge weighs more. \textbf{c},~The 210 values of
+$u_{ij}$ against $\lambda_{ij}$, in three families set by the charge product. The neutral family is a single curve, showing the cancellation of $\sigma$.}\label{fig:pair}
+\end{figure}
+
+%==========================================================================================================
+\section{The soft maximum: where the theory stops}\label{sec:softmax}
+Compare the term for a window pair in Eq.~\eqref{eq:S} with Eq.~\eqref{eq:factor}:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+& first-order theory, Eq.~\eqref{eq:factor} & CE, Eq.~\eqref{eq:S}\\
+\midrule
+effect & $K_{ij}$ & $K_{ab}$, same function\\
+probability & $s^{-3/2}$ & $(b-a)^{-3/2}$, same\\
+strength & $-2B_2^{ij}$, linear & $\exp(-E_{ab}/\tau)$, exponential\\
+integral weight & $r^2$ & $r^0$\\
+units & residues & windows, at four widths\\
+then & a sum, in the observable & a logarithm, then a z-score\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{$\tau$ is not a temperature.} Match the hydropathy slope to the HPS1 well: a window-pair ladder of $w$ contacts at full depth
+has $\bT E=-w\lambda\,\bT\epsilon=-\val{ce.well}\,w\lambda$, while CE has $E/\tau=-(|\beta|/\tau)\,w\lambda$. These
+agree at $\tau\approx0.52$. The adopted $\tau=0.06$ is about 9 times colder. The original scan shows the descriptor needs this
+(closed form fitted to the then-current network, $\ln S_m$ RSS drop on the training split, \texttt{variant\_grid\_train.csv}):
+\begin{center}\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$\tau$ & 0.03 & 0.06 & 0.125 & 0.25 & 0.5 & 1\\
+\midrule
+RSS drop (\%), with $K$ & 43.1 & 43.7 & 40.1 & 29.1 & 19.0 & 10.1\\
+RSS drop (\%), without $K$ & 43.0 & 43.4 & 38.7 & 27.0 & 15.7 & 6.0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Near the physically matched $\tau$ the score has lost more than half its signal. Two remarks. All $w^2$ pairs at the true depth would give $\bT E\approx-\val{ce.well}w^2\lambda$, which
+equals CE's value at about $w\approx9$. That may be a coincidence, and I would not lean on it. And at $\tau\le0.06$ $K$ barely matters (43.7 against 43.4): it was kept
+for its physical meaning, at your request, not because it earned its place.
+
+\paragraph{How concentrated it is.} Define the weight of a pair as $\pi_{ab}\propto(b-a)^{-3/2}K_{ab}e^{-E_{ab}/\tau}$. Medians over training proteins:
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& $w=5$ & $w=9$ & $w=15$ & $w_N$\\
+\midrule
+pairs in the sum & \val{ce.npairs.5} & \val{ce.npairs.9} & \val{ce.npairs.15} & \val{ce.npairs.N8}\\
+effective pairs, $1/\sum\pi^2$ & \val{ce.neff.5} & \val{ce.neff.9} & \val{ce.neff.15} & \val{ce.neff.N8}\\
+share of the top pair & \val{ce.top.5} & \val{ce.top.9} & \val{ce.top.15} & \val{ce.top.N8}\\
+top pair's separation, fraction of $N$ & \val{ce.sep.5} & \val{ce.sep.9} & \val{ce.sep.15} & \val{ce.sep.N8}\\
+top pair's $K$ & \val{ce.k.5} & \val{ce.k.9} & \val{ce.k.15} & \val{ce.k.N8}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The effective count is at most about a percent of all pairs, and neighbouring window pairs share most of their residues, so these are fewer independent contacts than the numbers suggest. In sticky chains it can go much further: the chain in Figure~\ref{fig:select}a has one dominant pair at $w=9$.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{figures/ce_selection.pdf}
+\caption{The effective contact map $\pi_{ab}$ of a sticky training chain (protein \val{ce.fig.id}, $N=\val{ce.fig.N}$, $\CE=\val{ce.fig.ce}$), $w=9$.
+\textbf{a},~At the adopted $\tau=0.06$ one pair (circled) takes nearly all the weight. \textbf{b},~At $\tau=0.52$, matched to the HPS1 well, the weight spreads over thousands of pairs. \textbf{c},~With energies effectively removed ($\tau=100$), what remains is Figure~\ref{fig:geom}b.}\label{fig:select}
+\end{figure}
+
+\paragraph{The expansion in $1/\tau$ shows what selection adds.} As $\tau\to\infty$,
+\begin{equation}
+S_w\to\ln\sum\omega_{ab}-\frac1\tau\,\frac{\sum\omega_{ab}E_{ab}}{\sum\omega_{ab}},\qquad\omega_{ab}=(b-a)^{-3/2}K_{ab},
+\end{equation}
+which is a Mayer-like linear average. This limit was tested as a descriptor on 23 October (\texttt{contact\_linear.py}, in the 12-input-plus-CE network of that time).
+It recovered about a third of CE's NLL gain and none of its compact-chain gain (8.7\% against 6.1\%, with 8.4\% without CE). \textbf{So the part of CE closest to the
+rigorous theory is the weaker part. The signal is in the selection of the strongest contacts.} This is the finding to state plainly in the paper.
+
+\paragraph{A reading of the exponential: one sticky contact.} This is my interpretation, it played no part in choosing the descriptor, and it should be labelled as such.
+Treat each window pair as a single composite contact, and allow at most one at a time:
+\begin{equation}
+\frac{Z}{Z_0}\approx1+\sum_{ab}W_{ab},\qquad W_{ab}=c\,(b-a)^{-3/2}e^{-E_{ab}/\tau},\qquad
+\frac{\avg{\Rg^2}}{\avg{\Rg^2}_0}\approx1-\frac{\sum_{ab}W_{ab}K_{ab}}{1+\sum_{ab}W_{ab}}.
+\end{equation}
+Each piece of this says something about CE:
+\begin{itemize}
+\item The exponential is natural: $\prod_{k=1}^{w}(1+f_k)$ over $w$ contacts in register is $e^{-\bT\sum V_k}$, which is exactly what first order in $f$ misses. It is a resummation of parallel contacts.
+\item While contacts are rare, $-\delta\ln\avg{\Rg^2}\approx c\,e^{S_w}$, with $S_w$ exactly as in Eq.~\eqref{eq:S}. So \emph{$S_w$ is the logarithm of a predicted fractional shrinkage.} This is the one route I can give for $K$ standing inside the sum.
+\item The contact free energy is $\ln(Z/Z_0)=\ln(1+\sum W)$, a soft-plus, whose sharp limit is $\max(\ln\sum W,0)$. That has the same form as the closed form's threshold $h=\max(\CE-c(N),0)$: below it, no contact forms and nothing happens.
+\end{itemize}
+The limits of this reading are real. $S_w$ has training means of 18 to 56, so with $c=1$ every chain would be deep in the saturated regime. Only after standardizing and fitting $c(N)$ does a threshold mean anything,
+so the reading explains the form of the threshold and not its value. The threshold $c(N)$ was fitted, with $c_0=\val{cf.c0}$ and $c_1=\val{cf.c1}$.
+
+\paragraph{What standardization discards.} The chain-only term $\ln\sum\omega_{ab}$ is a function of $N$ alone (Spearman with $N$: \val{ce.rank_geom_N.5} for $w=5$). Its spread over training proteins is small next to that of $S_w$:
+standard deviations \val{ce.geomsd.5} against \val{ce.Ssd.5} at $w=5$, \val{ce.geomsd.9} against \val{ce.Ssd.9} at $w=9$. So sequence dominates the variation of CE, but $N$ is not removed, and CE has Spearman \val{ce.rank_ce_lnN} with $\ln N$. This is why the threshold
+rises with $N$ and why the network sees $\ln N$ alongside CE.
+
+\paragraph{Worked values} (current code, $N=100$): E$_{50}$K$_{50}$ \val{ce.ex.diblock}, (E$_{25}$K$_{25}$)$_2$ \val{ce.ex.twoblocks}, (EK)$_{50}$ \val{ce.ex.alternating}, K$_{100}$ \val{ce.ex.polyK}, S$_{100}$ \val{ce.ex.polyS}, P$_{100}$ \val{ce.ex.polyP}.
+The first two have nearly the same CE though their $s$ differs by about a factor of two: CE reads the best available contact and not the average. P$_{100}$ is above S$_{100}$ because HPS1 gives proline $\lambda=1$.
+
+\paragraph{How CE enters the models.} In the network it is one of nine standardized inputs. In the closed form it enters as $h$ in both
+$\ln S_m$ (coefficient \val{cf.coef.ln_Sm.h}) and $u$ (\val{cf.coef.u.h}), so a strong contact shrinks the chain and lowers $\nu$. Removing it: network validation NLL
+\val{abl.net.val.reference.nll} to \val{abl.net.val.no_contact_energy.nll}, compact-chain $\avg{\Rg}$ error \val{abl.net.val.reference.compact_mean_err_pct}\% to \val{abl.net.val.no_contact_energy.compact_mean_err_pct}\%, sticky-extrapolation
+error \val{abl.net.sticky.reference.mean_err_pct}\% to \val{abl.net.sticky.no_contact_energy.mean_err_pct}\%; closed form, NLL \val{abl.cf.val.reference.nll} to \val{abl.cf.val.no_h.nll}.
+
+%==========================================================================================================
+\section{Your O(3) question, claim by claim}\label{sec:o3}
+\begin{center}\small
+\begin{tabular}{@{}p{5.3cm}p{10.6cm}@{}}
+\toprule
+claim & verdict\\
+\midrule
+CE weights contacts by energy on a contact-probability map & \textbf{Yes.} Eq.~\eqref{eq:factor} is the rigorous form and Eq.~\eqref{eq:S} the implemented one, with the effect factor $K$ as a third weight.\\
+The map can be calculated purely statistically & \textbf{Yes, for the reference map.} $(b-a)^{-3/2}K_{ab}$ has no parameters and no sequence. It is not the protein's map: the sequence reaches it only through $\pi_{ab}$, and nothing in this repository compares the reference with simulated contacts.\\
+O(3) is what makes this possible & \textbf{No.} See below.\\
+There is a bulk symmetry & \textbf{No bulk.} It is one chain in implicit solvent, with salt inside the Debye--H\"uckel term. The symmetry is global, of the ensemble: each conformation breaks it. Translations are needed as much as rotations, so the group is E(3).\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{What the symmetry does.} Three things, all modest:
+\begin{enumerate}
+\item Rotation invariance of each pair potential gives $\int d^3r\,f=4\pi\int r^2f\,dr$, Eq.~\eqref{eq:B2}. The implemented integral does not use this.
+\item Translation invariance lets everything depend on $\bb r_{ij}$ only, not on $\bb r_i$ and $\bb r_j$ separately.
+\item Isotropy makes the bond covariance proportional to the identity, so the three axes in Eq.~\eqref{eq:G} are the same and $\avg{\Rg^2\mid\bb r}$ depends on $r^2$ only.
+\end{enumerate}
+
+\paragraph{What does the reduction instead.}
+\begin{itemize}
+\item \emph{The exponent $3/2$:} independent bonds (central limit) and $d=3$. It is $d/2$. An anisotropic Gaussian chain, with no O(3), still has $s^{-3/2}$ and only a different constant.
+\item \emph{Computability:} the action is quadratic, so all averages reduce to $L^{+}$. A self-avoiding chain has the same E(3) symmetry, yet its exponent is about 2.18 and it has no closed-form $K$. So the symmetry is neither necessary nor sufficient.
+\item \emph{Dependence on $|i-j|$ only:} the reference chain is uniform along its \emph{contour}. This is a symmetry, and it is the one that matters for the map. But it is not spatial, and the sequence is what breaks it in the real chain. $K$ does not have it, because chain ends matter.
+\item \emph{Factorizing map and energy:} separation of scales, $a\ll\sqrt s\,b$, not symmetry.
+\end{itemize}
+
+\paragraph{A sentence that would be correct:} \emph{CE is a sum over segment pairs of an interaction weight from the force field, times the contact probability and the $\Rg^2$ reduction of a homogeneous Gaussian reference chain, both of which are known exactly and contain no sequence information.}
+
+\paragraph{Do not confuse two ``O''s when you read.} The polymer literature's famous O($n$) is not spatial. De Gennes (1972) mapped the self-avoiding walk to an $n$-component spin model in the limit $n\to0$, and that O($n$) acts on spin components. It is what produces $\nu\approx0.588$ and the contact exponents. Nothing in CE uses it.
+
+%==========================================================================================================
+\section{Where the assumptions fail}\label{sec:limits}
+\begin{itemize}
+\item \textbf{The chain is not Gaussian.} HPS1 chains swell or collapse: the model's whole output is $\nu$ away from $1/2$. Contact exponents of a swollen chain (des Cloizeaux, 1980) are $\gamma=\nu(3+\theta)$: about 1.92 end--end, 2.03 end--interior, 2.18 interior--interior, at $\nu=0.588$. Replacing $3/2$ was tested on 27 October (\texttt{ml-idps: experiments/ff\_descriptors}) in a 13-input network of that time: 3-fold CV $\Delta$NLL $-0.00012$ against a noise threshold of $0.00033$, so no measurable change.
+\item \textbf{Contacts are not independent.} One contact changes the probability of others, and the single-contact reading ignores this.
+\item \textbf{Scale separation is marginal at short loops} (Section~\ref{sec:first}).
+\item \textbf{The HPS1 chain has local stiffness} from $i,i+2$ repulsion, which a stiffness-aware variant also did not improve measurably ($\Delta$NLL $-0.00002$, same test).
+\item \textbf{Everything is specific to HPS1.} $\lambda$ and $q$ are that force field's. CE describes its contacts, not necessarily those of real proteins.
+\item \textbf{Tests of the theory itself are absent.} This repository stores $\Rg$ frames, so the assumed contact map is not compared with simulated contacts here, and I did not find such a comparison in \texttt{ml-idps}. Doing that on the trajectories would be the direct test, and it is the one check I would want before making a stronger claim in the paper.
+\end{itemize}
+
+%==========================================================================================================
+\section{Where the ideas came from}\label{sec:provenance}
+I keep no memory between sessions. This is reconstructed from the \texttt{ml-idps} session logs and files, with times in UTC.
+\begin{center}\small
+\begin{tabular}{@{}p{2.3cm}p{13.6cm}@{}}
+\toprule
+when & what\\
+\midrule
+22--23 Oct & You ask for a physics-informed feature, then argue that SCD misses separated opposite-charge blocks, whose meeting folds the chain. Block, bisection and window probes follow.\\
+23 Oct, 01:43 & \textbf{The formula arrives in your message:} $S=\ln\sum|a-b|^{-3/2}\exp(-E_{ab}/\kT)$; a single $E=\alpha(\text{charge})+\beta(\text{hydropathy})$ with constants ``from the B2 table in \texttt{hps1\_b2\_features.py}''; and a Gaussian $\Rg$ weight ``from \texttt{width\_kernel\_features.py}''. The text addresses ``your feature'' and names two scripts not on this machine, so it reads as forwarded from another source. I cannot tell which. You will know.\\
+23 Oct, 01:45 & \textbf{My part:} since the scripts were absent, I wrote the table and derived Eq.~\eqref{eq:K}. The missing $r^2$ is my coding error from this step. The fit, $R^2=0.979$, looked fine, so nothing flagged it.\\
+23 Oct & $\tau$ and width scans. N/8 is added at your request and $K$ kept for its physical meaning. Linear control run.\\
+24 Oct, 15:27 & I find the missing $r^2$ while checking a write-up. True-$B_2$ variant tested (\texttt{run\_25}), no better; you keep the current CE. Those write-ups documented this, but the statement did not survive into this repository's release documents.\\
+26 Oct & \texttt{ff\_descriptors.tex}, source of the first-order unification, Eq.~\eqref{eq:master}, and the $134/105$ identification. It carries a Windows internet-download marker and appears in the logs as an existing input, so I do not claim it. Everything from it used here was rederived or rechecked for this document.\\
+\bottomrule
+\end{tabular}
+\end{center}
+Beyond that, the ingredients are textbook polymer physics. That said, I found no record of a specific prior paper proposing this combination. That is an absence in these logs, not a literature search. If you want to call CE new, search first.
+
+%==========================================================================================================
+\section{For the paper}
+\paragraph{Suggested wording of the pair integral.} \emph{Pair strengths are the reduced integrals $u_{ij}=I_{ij}/I^{\mathrm{rep}}_{ij}-1$ of the HPS1 Mayer function, $I_{ij}=-2\pi\int f_{ij}(r)\,dr$, a virial-type integral without the $r^2$ of the second virial coefficient. They order the 210 residue pairs identically to the true $B_2$, and a variant built from the true $B_2$ gave no improvement.}
+
+\paragraph{Safe to claim.} The weights $(b-a)^{-3/2}$ and $K_{ab}$ are exact for a Gaussian chain, and together they reproduce the $134/105$ of first-order perturbation theory. $e_0,\alpha,\beta$ come from the force field alone. The selection of strongest contacts carries the signal (linear control).
+
+\paragraph{Do not claim.} That CE is derived from perturbation theory. That $E_{ab}$ is an energy or that $\tau$ is a temperature (say ``selection sharpness''). That the integral is a $B_2$. That CE has no contact with $\Rg$ data, since $\tau$ and the widths were selected on it, partly on validation. That O(3) justifies it.
+
+\paragraph{Fixes this implies elsewhere} (not made here): \texttt{formulas.tex} l.~99--100 and \texttt{descriptors.py:38--40} say ``second virial coefficient''. \texttt{closed\_form.tex} l.~203 has the correct formula.
+
+\section{Reading, in order}
+\begin{enumerate}
+\item Rubinstein and Colby, \emph{Polymer Physics} (2003): ideal chains, $\Rg$, excluded volume. Eqs.~\eqref{eq:gaussian}, \eqref{eq:G}.
+\item Doi and Edwards, \emph{The Theory of Polymer Dynamics} (1986), ch.~2: Gaussian chains and the path-integral form, Eq.~\eqref{eq:edwards}.
+\item Yamakawa, \emph{Modern Theory of Polymer Solutions} (1971), the perturbation chapters: Eq.~\eqref{eq:first} and $134/105$.
+\item Zimm and Stockmayer, J.\ Chem.\ Phys.\ 17, 1301 (1949): ring and branch contraction, Section~\ref{sec:K}. Klein and Randi\'c, J.\ Math.\ Chem.\ 12, 81 (1993): resistance distance.
+\item Jacobson and Stockmayer, J.\ Chem.\ Phys.\ 18, 1600 (1950): loop closure. Zimm, Stockmayer and Fixman, J.\ Chem.\ Phys.\ 21, 1716 (1953), and Fixman, J.\ Chem.\ Phys.\ 23, 1656 (1955): first-order excluded volume.
+\item Edwards, Proc.\ Phys.\ Soc.\ 85, 613 (1965). De Gennes, Phys.\ Lett.\ A 38, 339 (1972). Des Cloizeaux, J.\ Phys.\ (France) 41, 223 (1980). Only for why $3/2$ is an approximation.
+\item Force field: Dignon et al., PLoS Comput.\ Biol.\ 14, e1005941 (2018); Ashbaugh and Hatch, J.\ Am.\ Chem.\ Soc.\ 130, 9536 (2008).
+\end{enumerate}
+The journal details of the papers above were checked against Crossref. The books and chapter pointers are from memory, and I did not confirm which of the two 1950s papers first prints $134/105$: check that before citing it.
+
+\end{document}

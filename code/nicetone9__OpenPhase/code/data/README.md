@@ -5,9 +5,9 @@ A record is one experimental condition of one system with its outcome: a binary 
 
 | folder | system | records | sequences | UniProt | papers | positive / negative |
 |---|---|---:|---:|---:|---:|---|
-| `protein/` | protein only | 7,490 | 1,163 | 311 | 364 | 4,416 / 3,074 |
-| `protein_RNA/` | protein + RNA | 2,511 | 241 | 85 | 125 | 1,751 / 760 |
-| `protein_DNA/` | protein + DNA | 662 | 99 | 42 | 41 | 446 / 216 |
+| `protein/` | protein(1) | 7,490 | 1,163 | 311 | 364 | 4,416 / 3,074 |
+| `protein_RNA/` | protein(1) + RNA | 2,511 | 241 | 85 | 125 | 1,751 / 760 |
+| `protein_DNA/` | protein(1) + DNA | 662 | 99 | 42 | 41 | 446 / 216 |
 | `protein_csat/` | protein, saturation concentration | 776 | 42 | 3 | 2 | no binary label |
 
 `systems.tsv` has the same numbers and the records per source. In the three binary systems a nucleic acid, if any, is one of the conditions (`na_*` columns). The system of a record is the set of its components without concentrations.
@@ -20,9 +20,9 @@ rna = load_system("protein_RNA")            # or load_system("protein_RNA", sour
 
 ## Sources
 
-LLPSDB v2 (download files, rows listed only on its website, digitised phase-diagram tables), LLPSense, RNAPSEC, a pilot extraction from PhaSepDB 3 papers by language-model agents (`PhaSepDB3_pilot_LLM`), and, for the saturation-concentration system, Bremer 2022 and Ausserwöger 2025.
-`zhanglab/db1.py`, `zhanglab/db2.py` and `zhanglab/db3.py` are the archived loaders of the three original sources (LLPSDB v2, laboratory notebooks, RNAPSEC); they download from the upstream sources and build one embedded dataset per source.
-The records of the laboratory-notebook source (db2) are **not** in these tables.
+LLPSDB v2 (download files, rows listed only on its website, digitised phase-diagram tables), LLPSense, RNAPSEC, PhaSepDB 3, whose conditions and outcomes were recovered from the original papers (source id `PhaSepDB3`), and, for the saturation-concentration system, Bremer 2022 and Ausserwöger 2025.
+The loaders of the first version (one per source: LLPSDB v2, laboratory subset, RNAPSEC) are no longer in the repository; they are in its history up to commit `fdedb4b`.
+The records of the laboratory subset (db2) are **not** in these tables.
 
 ## Columns
 
@@ -42,7 +42,7 @@ A value that is not reported is empty and flagged in the `st_*` column; it is no
 ## Not included
 
 Protein and nucleic-acid sequence text, language-model embeddings and free-text fields of the sources. Sequences are identified by UniProt accession and length.
-The source resources have different licences (LLPSDB v2 states none; LLPSense lists GPL-3.0 and non-commercial no-derivatives terms; the PhaSepDB 3 pilot is an extraction from papers with their own licences), so check them before reusing the underlying records.
+The source resources have different licences (LLPSDB v2 states none; LLPSense lists GPL-3.0 and non-commercial no-derivatives terms; the PhaSepDB 3 records were recovered from papers with their own licences), so check them before reusing the underlying records.
 The tables are a processed view for benchmarking and are not a replacement for the source databases.
 
-Version: 2026-11-03. Built from the records of the [records space](https://github.com/nicetone9/OpenPhase/blob/HEAD/records_space/README.md).
+Version: 2026-11-03. Built from the records of the [Atlas](https://github.com/nicetone9/OpenPhase/blob/HEAD/records_space/README.md).

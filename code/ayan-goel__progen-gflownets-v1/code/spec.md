@@ -1,32 +1,33 @@
 # Property-guided IDR generation with ProGen2 and GFlowNets
 
-**Scope: 24 November 2026. The goal remains GFlowNet-based IDR property generation.
-The [ninefold success-bonus comparison](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/idr_success_bonus_2026-11-19.md#completed-results--19-november-2026)
-is complete across three paired repeats. GFN joint success is 38.87% versus
-44.43% for weighted supervision; excluding exact training copies gives 38.87%
-versus 38.83%. Distinct successful noncopy yield nearly ties (1,194 versus 1,193).
-GFN retains more predicted disorder and overall uniqueness, but all three repeats
-fail the substantial-advantage screen. Keep the 1,600-update budget and matched
-supervised baseline. The
-[activation-scorer audit](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/activation_scorer_audit_2026-11-19.md),
-now completed by the user, supports a bounded functional-generation pilot with
-moderate scorer signal and explicit validity limits. The method
-still adapts a copied final ProGen block and GFN head against the fixed original
-prior; biological function and general property control remain unestablished.**
-The current activation plan fixes **high predicted transcriptional activation
-strength** as the property, with **PADDLE-noSS for the training reward** and
-**the quantitative ADhunter ensemble withheld for primary final evaluation**.
-PADDLE scores are development diagnostics, not the headline result.
-TADA/MADRIGAL activation-domain classification or consensus is only
-supplementary and cannot replace the strength endpoint or reward.
-This supersedes the 20 November PADDLE-final-only rule. The
-[computational study plan](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/activation_generation_2026-11-24.md)
-owns the implemented roles, fixed numerical contract and user-run comparison. No wet-lab study is planned;
-predictor agreement does not establish biological function.
-The project now investigates IDP/IDR property guidance. Stability experiments remain
-completed groundwork. Their [historical specification](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/stability_spec_2026-11-10.md)
-and [results](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/status.md) preserve their original definitions; they are not
-instructions to launch more stability experiments.
+Current training protocol on 3 December 2026. [Matched IDiom GFN and supervised comparison](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/idiom_comparison_2026-12-03.md) uses a fixed bank, copied final blocks, the frozen validated reward and native 53-residue tails. Real fitting and scoring are user-run.
+
+
+3 December 2026. The [frozen IDiom baseline and reward adaptation](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/idiom_baseline_2026-12-03.md) is the current user-run study. The extension uses IDiom as the frozen reference for native 53-residue activation scoring. A separate EOS panel measures stopping lengths. Reward coefficients are fitted and checked on independent fixed-length IDiom panels.
+
+**Scope: 30 November 2026.** Generate candidate IDRs with high predicted
+transcriptional activation using GFlowNet guidance and an adapted copy of ProGen2's
+final block. Keep the original ProGen reference immutable. PADDLE-noSS supplies
+the training reward; the quantitative ADhunter ensemble assesses fixed final
+outputs. ADhunter does not guide calibration, training or selection. No wet-lab
+study is planned, and scorer agreement does not establish biological function.
+
+The earlier activation comparison and its negative GFN result are preserved.
+The [constrained-target comparison](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/activation_constrained_2026-11-24.md#completed-results--25-november-2026)
+is complete: GFN trails supervision on raw ADhunter in all three repeats and
+misses the 95% disorder screen. The bounded
+[saved-array calibration diagnostic](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/activation_calibration_diagnostic_2026-11-28.md)
+is complete and did not establish reliable quality. The subsequent
+[uncertainty-aware calibration and independent validation](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/activation_uncertainty_calibration_2026-11-28.md#results-reviewed--29-november-2026)
+passes all declared checks on the fixed eight-prompt panel. Preserve its frozen
+target. The [matched retention comparison](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/activation_retention_2026-11-29.md#completed-results--30-november-2026)
+is also complete: retention improves supervision more than GFN, and both trained
+methods miss the generated-quality screen. Its contract is preserved below;
+the [current status](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/status.md#current-step) owns the next decision.
+No biological-task or diversity-first pivot is selected.
+Charge and stability studies remain completed
+groundwork, not pending experiments. The [status](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/status.md) and
+[historical stability specification](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/stability_spec_2026-11-10.md) retain them.
 
 ## Objective
 
@@ -66,13 +67,91 @@ The
 [pivot decision](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/decisions.md#2026-11-12--pivot-from-stability-to-idpidr-property-guidance)
 explains why we are leaving stability as the active biological task.
 
-## Current step: computational activation-guided generation
+## Completed activation retention comparison
+
+Cross GFN versus online reward-weighted supervision with persistent archive replay
+versus fixed-bank replay, using the exact independently validated activation target.
+Keep the original prior, eight prompts, native 53-residue tails, PADDLE-noSS,
+metapredict disorder rule, full residue support and final-block/head capacity.
+Do not recalibrate or use the fresh calibration/validation rows as training data.
+
+Run three paired repeats per retention condition, 1,600 updates per objective,
+from matched original initialization. Within a condition, both objectives receive
+the same fresh GFN/supervised/prior trajectories and replay examples. Between
+conditions, acquisition evolves separately under equal proposal/scoring budgets.
+The retention condition substitutes archive examples for half the fixed-bank
+replay slots. Its bounded, prompt-specific archive admits eligible, distinct
+training discoveries by fixed-reward rank and aligned sequence separation.
+It changes data reuse, not the reward or TB objective. The strong supervised
+baseline continues to fit the weighted evolving proposal rather than the exact
+fixed-prior GFN target.
+
+The [protocol](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/activation_retention_2026-11-29.md) owns archive
+rules, seeds, budgets and the prospective development screens. Raw equal-prompt
+ADhunter remains primary; compare retention effects within each objective, their
+interaction, and GFN versus supervision with retention. Report actual quality,
+distinct eligible noncopies, diversity, prior KL and costs. Freeze every condition,
+repeat and selected candidate before final scoring. No evaluator feedback enters
+training, archives, selection, stopping or reward choices.
+
+The comparison estimates the effect of the complete archive-replay mechanism,
+including its filtering, within these paired discovery pipelines. It does not
+isolate persistence from replay composition, establish independent-pipeline GFN
+efficiency, identify evolutionary sequence families or measure biological activity.
+No automatic extension, local refinement, predictor update or endpoint change
+follows. Historical comparisons and calibration artifacts remain unchanged.
+
+## Completed constrained activation comparison
+
+Use the fixed target
+
+\[
+R(x\mid c)=p_0(x\mid c)\exp\{\beta_c A(x)-\lambda_c\mathbf1[d(x)<0.8]\}.
+\]
+
+Here \(x\) is a 53-residue generated tail, \(c\) its 16-residue prefix,
+\(p_0\) the original ProGen probability, \(A\) the clipped linear PADDLE utility,
+\(d\) the fraction of residues with metapredict V3 score strictly above 0.5,
+\(\mathbf1\) the failure indicator, and \(\beta_c,\lambda_c\) fixed activation
+and disorder-failure coefficients. \(R\) is positive unnormalized reward; GFN
+learns to sample proportionally to it. A prompt-constant subtraction keeps log
+factors nonpositive without changing the normalized target.
+
+Calibrate using only original-ProGen training draws: global score median/IQR
+with scale floor one and 1st/99th percentile clipping; per-prompt coefficients
+subject to estimated 95% eligibility, reverse KL at most one nat, and ESS at
+least max(32, 12.5% of the bank). Require utility improvement of at least 0.25
+per prompt before fitting. Freeze the target; stop on an unsupported calibration.
+The [protocol](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/activation_constrained_2026-11-24.md) owns the
+solver, engineering rationale, fixed seeds and finite-sample limitations.
+
+Train GFN with ordinary TB and matched online reward-weighted supervision on
+identical shared examples, independent copied final blocks/heads, three paired
+repeats and 1,600 updates. Preserve the original architecture and optimizer.
+Supervision fits the evolving weighted proposal mixture, not the exact fixed-prior
+GFN distribution; the comparator is intentionally retained. Retention/search,
+extra unfreezing and budget extensions are not part of this change.
+
+Raw ADhunter remains the primary strength endpoint after freezing every arm's
+outputs. Supplement with eligibility-conditioned/noncopy scores and actual
+quality, sampled KL, diversity and cost. The declared development effect screen
+requires at least +0.05 raw ADhunter over supervision, at least 95% disorder
+eligibility, and no lower distinct eligible noncopy yield in every repeat.
+These engineering point criteria are not biological cutoffs or significance.
+Neither training-bank constraints nor three fresh random seeds establish global
+constraint satisfaction or untouched external validation. ADhunter's previously
+inspected outcomes and shared predictor sources remain evidence limitations.
+
+## Completed activation comparison
 
 The [activation-generation study](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/activation_generation_2026-11-24.md#completed-results--24-november-2026)
 completed with no GFN advantage on withheld activation strength. GFN improves
 predicted disorder, but trails matched supervision in all three repeats. Saved-data
-diagnosis separates imperfect target fitting from the activation/disorder tradeoff; no
-new run is selected. The completed study used the following scientific contract,
+diagnosis finds that the fixed target itself offers only modest potential raw
+activation improvement over supervision. GFN appears closer to that target by
+approximate reverse KL, while supervision fits a different reward-weighted
+proposal mixture. That finding motivates the constrained target above. The completed study used the
+following scientific contract,
 retaining the final-block/head method and immutable original ProGen prior.
 Generate 53-residue tails after the fixed IDR prefixes and score the tail alone.
 Remove the charge target and initialize fresh heads for both objectives.
@@ -189,7 +268,7 @@ post-generation filter.
 
 ### Retained charge reward contract: success_bonus_v1
 
-The selected experiment uses
+The completed charge experiment used
 
 \[
 \log R(x\mid c)=\log p_0(x\mid c)-2.5V(x)+\log(9)\,\mathbf1_A(x).

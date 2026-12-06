@@ -1,0 +1,16 @@
+citHeader("To cite CytoFlex in publications use:")
+
+citEntry(
+entry = "Manual",
+title = "CytoFlex: Investigating Protein Interactome Connectivity and Structural Flexibility",
+author = person("Babak Eric", "Jadidzadeh Comillas"),
+year = "2026",
+note = "R package version 0.1.0",
+url = "https://github.com/username/CytoFlex",
+
+textVersion = paste(
+"Jadidzadeh Comillas, B. E. (2026).",
+"CytoFlex: Investigating Protein Interactome Connectivity and Structural Flexibility.",
+"R package version 0.1.0."
+)
+)

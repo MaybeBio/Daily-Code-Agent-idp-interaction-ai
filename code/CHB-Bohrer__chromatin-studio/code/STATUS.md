@@ -1,29 +1,36 @@
 # Status
 
 **Project:** Chromatin Studio. A local visual builder and simulator for chromatin, reacting proteins, histone marks, cohesin and transcription.
-**Updated:** 2026-11-27 (project state as last reviewed 2026-11-24, application 0.10.0)
+**Updated:** 2026-12-05 (application 0.10.0)
 
 This is the short front page. The detailed record is [docs/PROJECT_STATUS.md](https://github.com/CHB-Bohrer/chromatin-studio/blob/HEAD/docs/PROJECT_STATUS.md); read it before substantive work.
 
 ## Where things stand
-- Working research prototype in reduced units. No accepted empirical length/time fit yet.
-- Component studies: `nucleosome_tf_kinetics` 26 of 28 checks pass, `tf_binding` (Sox2) 13 of 15; `hp1_mark_density` was redesigned after a superseded first run; `fbn2_cohesin` has not run.
-- Software paper in `docs/paper/` (sections mapped to code, rebuilt with `python docs/paper/build.py`), Evidence view in the app, narrated tutorial in `tutorial/`.
-- Not done: production calibration, full-model GPU validation, a 20 Mb nucleosome-resolution run, a complete published-figure reproduction.
+- One scale for new work: **1 kb per bead**, Jusuf et al. 2026 polymer and loop extrusion as the baseline. Default model `coarse_1kb`: every bead holds 5 nucleosome sites (occupancy, marks, bound factors per site); forces on beads, reactions on sites. 200 bp models are kept only as the calibration reference; 10 kb only for earlier results (owner, 2026-12-05).
+- Reduced units. 1 kb clock fitted (47.1 nm, 0.0755 s per unit) but box-limited; the 70k-bead source-geometry fit is set up and not yet run.
+- Bead-interior rules (per-site hazard at a 1 kb bead, attraction and spreading weights, remodeler sharing) are assumptions until calibrated against the 200 bp reference. Cost: 5 sites per bead add about 10% per step.
+- Component studies (run at 200 bp): `nucleosome_tf_kinetics` 26/28 checks, `tf_binding` (Sox2) 13/15, HP1α density yes / competition no; `fbn2_cohesin` not run.
+- Software paper in `docs/paper/` (rewritten for 1 kb, prior work in Section 1.5, calibration route in Section 11), Evidence view, narrated tutorial (21 chapters, still at 200 bp).
 
 ## Last session
-- 2026-11-27: added this file, `THOUGHTS.md`, `tools/thoughts.py`, `tools/next_steps.py` and the "Owner's standing preferences" section in `AGENTS.md`. No code or results changed.
+- 2026-12-05: bead interior (`nucleosomes_per_bead`), summed and fraction-weighted mark attraction, optional facilitated dissociation, `coarse_1kb` default preset, presets grouped main/reference; paper updated from the owner's margin notes; 296 tests pass, all earlier presets replay exactly.
+- 2026-12-01: review of the 1 kb clock fit and the 3D comparison; study scale `matched_volume`.
 
 ## Next
-- [ask] Add one HP1α hazard near 0.8 and a Sox2 hazard near 0.235 (a few runs each) to confirm the interpolations.
-- [ask] Test a facilitated-dissociation rule for HP1α competition as a separate, optional mechanism.
-- [ask] Run `fbn2_cohesin` overnight.
-- [ask] Run the Node interface tests on a machine with Node.js.
+- [ask] Start the 70k-bead clock fit (dt 0.004, two trajectories, ~20–43 h GPU) on Home_PC. Owner's paper note authorizes it ("do whatever is needed"); start it as soon as the PC is reachable.
+- [ask] Choose a human TF data set for the nucleosome study (owner: "I want human TFs").
+- [ask] Calibrate per-site binding at a 1 kb bead against the 200 bp reference for one factor.
+- [ask] Rerun the HP1α study at 1 kb, with and without facilitated dissociation.
+- [ask] Calibrate attraction and spreading weights against the 200 bp reference.
+- [ask] Sweep cohesin residence 4.5–22 min at the accepted clock; run `fbn2_cohesin`.
+- [auto] Watch tutorial chapter 21 at 1× and check readability of its captions.
+- [auto] Give `phase_separation` a smaller dt so it does not need 50 sub-steps per step.
+- [auto] Update the tutorial to open on the 1 kb default model.
 
 ## Waiting on the owner
-- Go-ahead for the runs above (run data lives outside the repository; see `LOCAL_DATA.md` on the owner's machine).
+- The human TF data set choice.
 
 ## Where to look
 - [AGENTS.md](https://github.com/CHB-Bohrer/chromatin-studio/blob/HEAD/AGENTS.md): rules and scientific distinctions. [CONTRACT.md](https://github.com/CHB-Bohrer/chromatin-studio/blob/HEAD/CONTRACT.md): configuration, API and reaction semantics.
-- [docs/PROJECT_STATUS.md](https://github.com/CHB-Bohrer/chromatin-studio/blob/HEAD/docs/PROJECT_STATUS.md), [docs/DEVELOPMENT.md](https://github.com/CHB-Bohrer/chromatin-studio/blob/HEAD/docs/DEVELOPMENT.md), [docs/COMPONENT_STUDIES.md](https://github.com/CHB-Bohrer/chromatin-studio/blob/HEAD/docs/COMPONENT_STUDIES.md).
-- `chromatin_studio/`: the engine and server. `docs/paper/`: the software paper. `tutorial/`: the guided tour.
+- [docs/PROJECT_STATUS.md](https://github.com/CHB-Bohrer/chromatin-studio/blob/HEAD/docs/PROJECT_STATUS.md), [docs/DEVELOPMENT.md](https://github.com/CHB-Bohrer/chromatin-studio/blob/HEAD/docs/DEVELOPMENT.md), [docs/COMPONENT_STUDIES.md](https://github.com/CHB-Bohrer/chromatin-studio/blob/HEAD/docs/COMPONENT_STUDIES.md), [docs/JUSUF2026.md](https://github.com/CHB-Bohrer/chromatin-studio/blob/HEAD/docs/JUSUF2026.md).
+- `chromatin_studio/`: the engine and server. `docs/paper/`: the software paper. `tutorial/`: the guided tour. `tools/bead_interior_cost.py`: cost of the bead interior.

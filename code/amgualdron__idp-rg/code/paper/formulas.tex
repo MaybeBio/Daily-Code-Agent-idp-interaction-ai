@@ -78,7 +78,6 @@ rounded to single precision, as in training.
 \item[Charge decoration.] $\mathrm{SCD}=\frac1N\sum_{i<j}q_iq_j\,(j-i)^{1/2}$ (Sawle and Ghosh, 2015);
   $s=\operatorname{asinh}(5\,\mathrm{SCD}/N)$; $s_+=\max(s,0)$, $s_-=\min(s,0)$. Like charges dominating give $s_+>0$;
   opposite charges segregated into blocks give $s_-<0$.
-\item[Hydropathy decoration.] $\mathrm{SHD}=\frac1N\sum_{i<j}(\lambda_i+\lambda_j)\,(j-i)^{-1}$ (Zheng et al., 2020).
 \item[Charge composition.] $\mathrm{FCR}$ is the fraction of residues with $q\neq0$. $\mathrm{patch}_-$ and
   $\mathrm{patch}_0$ are the fractions of the $N-1$ adjacent pairs whose residues both have $q=-1$, or both $q=0$.
 \item[Sticky fraction.] $f_{\mathrm{sticky}}$ is the fraction of residues with $\lambda\ge0.85$ (I, L, F, P, W, Y, V).
@@ -114,7 +113,7 @@ rounded to single precision, as in training.
 \item $\mathbf o=\mathrm{MLP}(\mathbf z)$: $9\to\val{net.width}\to\val{net.width}\to2$, GELU activations. With the six
   law coefficients the network has \val{net.n_parameters} trained parameters. The last layer is initialised at zero, so training starts from the
   population-average distribution.
-\item $\mathbf z$: the nine inputs $(L,s_+,s_-,\mathrm{SHD},\mathrm{CE},\mathrm{FCR},\mathrm{patch}_-,\mathrm{patch}_0,
+\item $\mathbf z$: the nine inputs $(L,s_+,s_-,\langle\lambda\rangle,\mathrm{CE},\mathrm{FCR},\mathrm{patch}_-,\mathrm{patch}_0,
   f_{\mathrm{sticky}})$ standardized as $z_k=(x_k-m_k)/d_k$. $m_k$ and $d_k$ are the mean and population standard
   deviation over the training proteins (Table~\ref{tab:z}).
 \item $\nu_F=\val{data.nu_F}$ is the exponent of the power law $\mRg=e^{\val{data.ln_a_F}}N^{\nu_F}$~nm fitted to the
@@ -138,7 +137,7 @@ input & mean $m_k$ & sd $d_k$\\
 $L=\ln N$ & \val{net.input.log_seq_length.mean} & \val{net.input.log_seq_length.sd}\\
 $s_+$ & \val{net.input.scd_pos.mean} & \val{net.input.scd_pos.sd}\\
 $s_-$ & \val{net.input.scd_neg.mean} & \val{net.input.scd_neg.sd}\\
-SHD & \val{net.input.shd.mean} & \val{net.input.shd.sd}\\
+$\langle\lambda\rangle$ & \val{net.input.mean_hydro.mean} & \val{net.input.mean_hydro.sd}\\
 CE & \val{net.input.contact_energy.mean} & \val{net.input.contact_energy.sd}\\
 FCR & \val{net.input.fcr.mean} & \val{net.input.fcr.sd}\\
 $\mathrm{patch}_-$ & \val{net.input.patch_neg.mean} & \val{net.input.patch_neg.sd}\\

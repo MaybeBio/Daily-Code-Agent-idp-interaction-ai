@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/flyark/AFM-LIS
-- 快照日期: 2026-11-29
-- 快照 commit: [`d54283937386`](https://github.com/flyark/AFM-LIS/commit/d5428393738632d1aaf1d0814c7c122c48ca8e9b)
+- 快照日期: 2026-12-06
+- 快照 commit: [`4f6a83260303`](https://github.com/flyark/AFM-LIS/commit/4f6a83260303e8248c20b1d8d5f88d6cbda7963a)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (23 个文件, 14.4 MB)
@@ -10,10 +10,10 @@
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
 | 源码 | 21 | 14.4 MB |
-| README | 1 | 12.0 KB |
+| README | 1 | 12.6 KB |
 | 文档 | 1 | 1.0 KB |
 
-按后缀: `.ipynb` 15 (14.1 MB)、`.py` 6 (249.2 KB)、`.md` 1 (12.0 KB)、`无后缀` 1 (1.0 KB)
+按后缀: `.ipynb` 15 (14.1 MB)、`.py` 6 (294.5 KB)、`.md` 1 (12.6 KB)、`无后缀` 1 (1.0 KB)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

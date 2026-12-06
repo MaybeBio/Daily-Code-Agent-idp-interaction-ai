@@ -61,9 +61,9 @@ between the predicted and simulated distributions, as a percentage of ⟨R_g⟩.
 <!-- numbers:accuracy -->
 |  | proteins | ⟨R_g⟩ error | σ error | W₁ | NLL per frame |
 |---|---|---|---|---|---|
-| network, validation | 695 | 1.84% | 4.73% | 1.47% | 1.1525 |
+| network, validation | 695 | 1.85% | 4.72% | 1.46% | 1.1527 |
 | closed form, validation | 695 | 2.53% | 5.81% | 1.79% | 1.1620 |
-| network, test | 691 | 2.02% | 4.69% | 1.53% | 1.1379 |
+| network, test | 691 | 2.01% | 4.68% | 1.51% | 1.1379 |
 | closed form, test | 691 | 2.53% | 5.09% | 1.82% | 1.1462 |
 <!-- /numbers -->
 

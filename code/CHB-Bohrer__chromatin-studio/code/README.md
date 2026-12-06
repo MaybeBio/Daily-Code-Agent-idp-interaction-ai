@@ -45,7 +45,7 @@ A historical [20 Mb calibration cluster bundle](https://github.com/CHB-Bohrer/ch
 
 ## Using the workbench
 
-1. Select a preset to initialize a new run. **80 kb nucleosome-unit locus** demonstrates TF recruitment and transcription at 200 bp per bead; **20 Mb regulatory landscape** demonstrates the same couplings at 10 kb per bead. The additional `nucleosome_transcription` and `transcription_20mb` presets enable nucleosome turnover and individual RNA tracking at those respective scales. Earlier presets remain available.
+1. The app opens with the default **1 kb working model · 2 Mb** (`coarse_1kb`): 1 kb beads with five nucleosome sites each, a TF, a coactivator, an HP1-like reader and one gene (see "One scale" below). Select another preset to initialize a new run; the 200 bp and 10 kb presets are listed as calibration references. **80 kb nucleosome-unit locus** demonstrates TF recruitment and transcription at 200 bp per bead; **20 Mb regulatory landscape** demonstrates the same couplings at 10 kb per bead. The additional `nucleosome_transcription` and `transcription_20mb` presets enable nucleosome turnover and individual RNA tracking at those respective scales. Earlier presets remain available. **Jusuf 2026 polymer · 2 Mb at 1 kb** (`jusuf2026_1kb`) transcribes the loop-extrusion model of Jusuf et al. 2026 (1 kb beads, their forces, CTCF capture probabilities and sticky enhancer/promoter elements); the parameter mapping and the 1 kb versus 200 bp comparison are in [docs/JUSUF2026.md](https://github.com/CHB-Bohrer/chromatin-studio/blob/HEAD/docs/JUSUF2026.md).
 2. Explore the component editors. Add protein species, choose bead or flexible IDR-chain representation, set molecular abundance and valence, then specify pairwise interactions and chromatin affinities.
 3. Define chromatin marks, initial marked regions, genes, directional barriers and nuclear landmarks. Use the left **Regulation** editor to add enhancers and promoters, and **Chromatin** to add state-selective chromatin attraction or enable nucleosome occupancy. **Proteins** exposes occupied/vacant binding preferences and remodeling rates; **Genes** enables individual transcripts, elongation and pausing. Transcription's persistence multiplier is a hypothesis switch: **1 means no mechanical effect**.
 4. Apply the configuration to reset the system and initialize a reproducible run. Edits are not applied silently to an existing trajectory.
@@ -342,6 +342,22 @@ For a selected protein pair, three diagrams separate connections where **neither
 
 The view distinguishes physical domain links from unique molecular pairs: two IDR molecules connected through several domain contacts remain one molecular pair. Components describe connected molecules in the current frame; their identifiers are not persistent assembly lineages. The same configured protein–protein reaction rule currently applies in all three attachment contexts. Attachment changes mechanics and encounter opportunities; it does not silently introduce a different chemical affinity.
 
+### Attraction mode: coarse phase separation on the GPU
+
+Each protein–protein interaction has a `mode`. **bonds** (the default) is the stochastic association described above. **attraction** replaces discrete bonds with a smooth pair well between sticker beads, so condensates can be simulated at the scale of thousands of molecules:
+
+```text
+U = -strength                         r <= sigma         (sigma = r_a + r_b, contact)
+U = -strength × (1 - s²)²,  s = (r - sigma)/(radius - sigma)   sigma < r < radius
+U = 0                                 r >= radius
+```
+
+`strength` is the depth at contact in kT, and `radius` is where the well ends (it must exceed the contact distance). The well exerts no force inside contact. Attracting pairs also get a steep WCA core inside contact, `4((w/r)¹² − (w/r)⁶) + 1` with `w = sigma/2^(1/6)`: the bounded soft repulsion alone lets many attracting beads collapse onto one another. Attraction-mode pairs never form bonds, so they take no `on_rate` or `off_rate`, and molecules do not carry a fixed valence for them; how many partners fit is set by geometry.
+
+The **Phase separation · 80 kb** preset uses one-bead scaffold and client proteins around a 400 × 200 bp chain. A model whose proteins are one-bead and interact only in attraction mode (no chromatin binding, writers, bodies, genes or cohesin) runs entirely on the native GPU engine. The same well is implemented on the CPU engine and checked against the GPU to 10⁻¹² (Reference platform) and 10⁻⁴ (CUDA mixed precision).
+
+A dense cluster is phase separation only if it coexists with a dilute phase, appears above a threshold concentration, and exchanges molecules with its surroundings. The well depth is not a measured affinity.
+
 ### Estimating physical binding constants
 
 The **physical binding estimate** requires a length mapping (nanometers per reduced length), a time mapping (seconds per reduced time), and a target dissociation constant in micromolar. These are explicit modeling assumptions, not inferred from base pairs per bead. The estimate does not edit the simulation's reaction rates.
@@ -380,7 +396,7 @@ genomic span = chromatin bead count × base pairs per bead
 20,000,000 bp = 2,000 × 10,000 bp
 ```
 
-The limits are **4,000 chromatin beads and 6,000 total particles**, allowing a 20 Mb model at 5 kb/bead as well. Gene annotations and cohesins each support up to 256 entries; regulatory elements support 128; initial mark regions and barriers each support 512. A 1 kb resolution model would need 20,000 chromatin beads and is beyond this version's supported limit. At **200 bp per bead, the current maximum is 0.8 Mb**; covering **20 Mb requires 100,000 chromatin beads before adding proteins**, and is not supported by this workbench.
+The limits are **4,000 chromatin beads and 6,000 total particles**, allowing a 20 Mb model at 5 kb/bead as well. Gene annotations and cohesins each support up to 256 entries; regulatory elements support 128; initial mark regions and barriers each support 512. A 20 Mb model at 1 kb would need 20,000 chromatin beads, above the bead count the CPU engine handles comfortably; the 1 kb preset covers 2 Mb. At **200 bp per bead, the current maximum is 0.8 Mb**; covering **20 Mb requires 100,000 chromatin beads before adding proteins**, and is not supported by this workbench.
 
 Changing resolution manually retains annotation **bead indices**. Update gene and regulatory-element intervals, initial mark regions and barriers if you want to preserve their genomic coordinates. Internal intervals use zero-based inclusive bead indices: bead `i` covers the half-open bp interval `[i × b, (i + 1) × b)`, with `b` bp per bead. A gene from bead `start` through `end` therefore covers `[start × b, (end + 1) × b)`; the UI labels its last included base explicitly. Gene elongation and cohesin stepping are configured in beads per reduced time, so changing bp/bead changes the displayed genomic speed unless you adjust those rates.
 
@@ -405,12 +421,30 @@ The regulatory presets were also tested for **100 steps each on both NumPy and O
 
 The newer [nucleosome and RNA benchmark](https://github.com/CHB-Bohrer/chromatin-studio/blob/HEAD/benchmark-nucleosome-rna.json) exercises the 80 kb preset for **4,000 NumPy steps**: 20 transcripts initiated, seven completed and one degraded, with zero blocked initiations and conserved RNA accounting. It also checks the 20 Mb preset for 100 steps on each backend. Coordinates, forces and energies remained finite. These local execution checks exclude browser/API overhead and do not establish long-run equilibration, physical time calibration or biological validity.
 
+### One scale: 1 kb beads with a nucleosome-level interior
+
+The project works at **1 kb per bead** (owner's decision, 2026-12-05). The default model, **1 kb working model · 2 Mb** (`coarse_1kb`), uses the Jusuf et al. 2026 polymer and loop-extrusion forces, and gives every bead five nucleosome sites (`chromatin.nucleosomes_per_bead`) with their own occupancy, marks and bound factors. Forces act on beads; binding, release, marks, turnover and sliding act on sites. Attraction wells between marked beads are weighted by the marked fraction of each bead and added up (`state_interaction_combination: "sum"`). The rules that connect sites to beads are listed in [CONTRACT.md](https://github.com/CHB-Bohrer/chromatin-studio/blob/HEAD/CONTRACT.md) and in Section 4 of the software paper; they are coarse-graining assumptions to be calibrated. Five sites per bead add about 10% to the CPU cost of a step (`tools/bead_interior_cost.py`).
+
+| Scale | Where it is used | Role |
+|---|---|---|
+| **1 kb per bead** | `coarse_1kb` (default), `jusuf2026_1kb` (bare baseline) | The model for new work |
+| **200 bp per bead** | `default_config()`, the small presets, the nucleosome examples | Calibration reference for the rules inside 1 kb beads; earlier results |
+| **10 kb per bead** | The 20 Mb presets | Earlier results only |
+
+The interface lists the 200 bp and 10 kb presets under "Calibration references".
+
+**The Jusuf preset is a polymer and loop-extrusion baseline.** It transcribes one 2 Mb unit of the model in J. M. Jusuf et al., *Genome-wide absolute quantification of chromatin looping*, Nat. Struct. Mol. Biol. (2026), from the authors' released code: harmonic bonds, a nearly flexible chain, a 3 kT soft-core repulsion at volume density 0.3, 14 CTCF sites with per-site capture probabilities (leaky barriers, `barriers[].stall_probability`), 11 sticky enhancer/promoter elements with a 3 kT attraction, and two-sided cohesin with 300 kb processivity and 240 kb separation. In their model, enhancer–promoter contacts come from that generic attraction only. Chromatin Studio goes further: transcription factors and coactivators are explicit diffusing proteins with finite valence, enhancers and promoters recruit them, and contacts change promoter switching, initiation, elongation and RNA. Marks and nucleosome occupancy can gate binding. More species and mechanisms, including phase separation, are planned. The Jusuf values are not evidence for any of those additional mechanisms; each needs its own parameters and checks.
+
+**How it relates to the 200 bp model.** On the 1D lattice the CTCF looping probabilities match the source model's to 0.004 at 1 kb, and 200 bp matches 1 kb to 0.004. The 200 bp model costs about 5 times more CPU per cohesin lifetime. The 200 bp model now serves as the detailed reference for calibrating the 1 kb bead interior.
+
+**Physical units are still open for both.** Jusuf et al. calibrated their simulation to about 21 nm per monomer, 48 µs per integration step and 550 bp/s extrusion per cohesin leg. Those numbers belong to their integrator, so this engine's 1 kb clock has to be refitted to the same Fbn2 data. A first fit (47.1 nm, 0.0755 s per unit) is limited by its small test box; the fit in the source's 70,000-bead geometry is next. Their settings imply a cohesin residence of about 4.5 min away from CTCF, shorter than the roughly 22 min measured for cohesin overall. Residence varies between cohesin populations and conditions, so this is recorded as an open point, not a verdict on either value. The full mapping, unit conversions and what was not transferred are in [docs/JUSUF2026.md](https://github.com/CHB-Bohrer/chromatin-studio/blob/HEAD/docs/JUSUF2026.md).
+
 ## What this version represents
 
 | Component | Implemented representation | Interpretation and boundary |
 |---|---|---|
 | Chromatin | Bead–spring chain, bending stiffness, soft repulsion, optional state-selective attraction and confinement | Coarse mechanics; nucleosome-unit labels do not add wrapped-DNA geometry. Soft interactions can permit chain crossing; no topological conservation guarantee. |
-| Protein species | Independent counts, free molecular diffusion, radii, binding valence and affinities | Up to 32 species and 6,000 chromatin/protein particles in the local workbench; individual RNA has a separate cap. |
+| Protein species | Independent counts, free molecular diffusion, radii, binding valence and affinities | No hard size cap: above about 4,000 chromatin beads or 6,000 particles the app warns that the CPU engine and live view will be slow. Individual RNA has a separate cap. |
 | Higher-order association | Reversible molecule–molecule connections, bounded by valence | Assemblies can exceed dimers. Cluster size counts connected molecules, not proof of liquid–liquid phase separation. |
 | Explicit IDRs | Flexible domain-bead chains with selectable sticker fraction | Spatial chain conformations and stickers are explicit. These are not residue-level sequences, electrostatics or CALVADOS parameters. |
 | Chromatin binding | Reversible mechanical tethers with reciprocal forces | Reduced mobility arises from attachment and collective motion. Free diffusivity and measured effective mobility are distinct. |

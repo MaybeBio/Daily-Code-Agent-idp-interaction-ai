@@ -91,28 +91,34 @@ from a warm pip cache take under a minute.
 
 ## 3. Demo
 
-The `demo/` folder contains everything needed. No data has to be downloaded.
+The demo ships inside the package. Nothing has to be downloaded, and the
+repository does not have to be cloned.
 
 ### Instructions to run
 
 ```
-python demo/run_demo.py
+madrigal-demo
 ```
 
-The demo scores `demo/demo_seqs.fasta` — sixteen *Saccharomyces cerevisiae*
-transcription factors (12,981 residues) that form the held-out test set used to
-evaluate MADRIGAL in the paper. The model was never trained on them.
+`madrigal-demo` is installed together with the package. If you have cloned the
+repository instead, `python demo/run_demo.py` from the repository root does
+exactly the same thing.
+
+The demo scores sixteen *Saccharomyces cerevisiae* transcription factors
+(12,981 residues) that form the held-out test set used to evaluate MADRIGAL in
+the paper. The model was never trained on them.
 
 ### Expected output
 
 Predicted activation domains are printed to the terminal and written to
-`demo/output/predicted_ADs.csv`, one row per domain with its protein, start and
-end coordinates (1-based, inclusive), length and sequence.
+`madrigal_demo_output/predicted_ADs.csv` in the current working directory, one
+row per domain with its protein, start and end coordinates (1-based,
+inclusive), length and sequence.
 
 A correct run reports **17 predicted activation domains across 12 of the 16
-proteins**, scored at the package's default threshold of 0.6. The demo script
-leaves runs shorter than 10 aa out of its listing — a choice made by
-`run_demo.py` when printing, not by the package, which applies no length filter.
+proteins**, scored at the package's default threshold of 0.6. The demo leaves
+runs shorter than 10 aa out of its listing — a choice made by the demo when
+printing, not by the package, which applies no length filter.
 The output begins:
 
 ```

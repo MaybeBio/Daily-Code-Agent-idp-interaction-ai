@@ -10,7 +10,12 @@ from unittest.mock import patch
 import numpy as np
 import torch
 
+from stability_gfn.activation import generation_experiment
 from stability_gfn.activation.assets import ROOT
+from stability_gfn.activation.constrained_reward import (
+    ConstrainedRewardConfig,
+    constrained_activation_reward,
+)
 from stability_gfn.activation.generation_data import validate_config
 from stability_gfn.activation.generation_evaluation import (
     load_frozen_candidates,
@@ -245,6 +250,211 @@ class ActivationPolicyTests(unittest.TestCase):
             self.assertEqual(path.read_bytes(), b"previous complete checkpoint")
             self.assertFalse(path.with_suffix(".pt.tmp").exists())
 
+    def test_constrained_target_is_frozen_and_shared_by_both_learned_policies(self):
+        config = tiny_config()
+        config.update(
+            reward_formulation="constrained_activation_v1",
+            bank_samples_per_prompt=8,
+            reward={"minimum_ess": 1, "minimum_activation_gain": 0},
+            evaluation_screen={"minimum_raw_adhunter_advantage": 0.05},
+        )
+        reference = FrozenProGen.tiny(seed=13)
+        before = copy.deepcopy(reference.model.state_dict())
+        paddle = SyntheticPaddle()
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "constrained"
+            fit_and_generate(
+                config,
+                output,
+                reference,
+                paddle,
+                synthetic_disorder,
+                prompts(),
+                prompts(),
+                provenance={"synthetic": True},
+                sources={
+                    "source/generation_experiment.py": Path(
+                        generation_experiment.__file__
+                    )
+                },
+            )
+            rows, manifest = load_frozen_candidates(output / "final_manifest.json")
+            self.assertEqual(len(rows), 3 * 4 * 2 * 2)
+            self.assertEqual(
+                manifest["metadata"]["reward_formulation"],
+                "constrained_activation_v1",
+            )
+            self.assertFalse(any("adhunter" in key for row in rows for key in row))
+            calibration = json.loads((output / "calibration.json").read_text())
+            self.assertTrue(calibration["screen_passed"])
+            self.assertEqual(calibration["count"], 16)
+            bank = [
+                json.loads(line)
+                for line in (output / "development_bank.jsonl").read_text().splitlines()
+            ]
+            self.assertEqual(paddle.calls[0], [row["tail"] for row in bank])
+            self.assertTrue(all(len(row["disorder_scores"]) == 53 for row in bank))
+            for index, record in calibration["per_prompt"].items():
+                tails = {r["tail"] for r in bank if r["prompt_index"] == int(index)}
+                self.assertEqual(record["distinct_tails"], len(tails))
+                self.assertEqual(record["eligible_distinct_tails"], len(tails))
+            for replicate in config["replicates"]:
+                folder = output / replicate["name"]
+                training_rows = [
+                    json.loads(line)
+                    for line in (folder / "training_rows.jsonl")
+                    .read_text()
+                    .splitlines()
+                ]
+                expected = constrained_activation_reward(
+                    [row["tail"] for row in training_rows],
+                    [row["paddle_score"] for row in training_rows],
+                    [[0.9] * 53 for _ in training_rows],
+                    [row["prompt_index"] for row in training_rows],
+                    calibration,
+                    ConstrainedRewardConfig(**config["reward"]),
+                )
+                np.testing.assert_allclose(
+                    [row["log_factor"] for row in training_rows],
+                    expected["log_factor"],
+                    rtol=0,
+                    atol=0,
+                )
+                logs = [
+                    json.loads(line)
+                    for line in (folder / "training_log.jsonl").read_text().splitlines()
+                ]
+                for log in logs:
+                    self.assertEqual(
+                        log["gfn"]["example_ids"], log["supervised"]["example_ids"]
+                    )
+                initial_head = make_head(
+                    reference, 2, config, replicate["training_seed"]
+                ).state_dict()
+                initial_block = reference.model.transformer.h[-1].state_dict()
+                for arm in ("gfn", "supervised"):
+                    checkpoint = torch.load(folder / f"{arm}.pt", weights_only=True)
+                    self.assertEqual(checkpoint["step"], config["steps"])
+                    self.assertTrue(
+                        any(
+                            not torch.equal(value, initial_head[key])
+                            for key, value in checkpoint["head"].items()
+                        )
+                    )
+                    self.assertTrue(
+                        any(
+                            not torch.equal(value, initial_block[key])
+                            for key, value in checkpoint["last_block"].items()
+                        )
+                    )
+            self.assertTrue(
+                all(
+                    torch.equal(value, before[key])
+                    for key, value in reference.model.state_dict().items()
+                )
+            )
+            calibration["screen_passed"] = False
+            (output / "calibration.json").write_text(json.dumps(calibration))
+            with self.assertRaisesRegex(ValueError, "changed"):
+                verify_generation_freeze(output / "final_manifest.json")
+
+    def test_failed_target_screen_saves_inputs_before_any_policy_update(self):
+        config = tiny_config()
+        config.update(
+            reward_formulation="constrained_activation_v1",
+            reward={},
+            evaluation_screen={"minimum_raw_adhunter_advantage": 0.05},
+        )
+        reference = FrozenProGen.tiny(seed=13)
+        paddle = SyntheticPaddle()
+        calibration = {"screen_passed": False, "reasons": ["synthetic support failure"]}
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "screen"
+            with (
+                patch(
+                    "stability_gfn.activation.generation_experiment.calibrate_constrained_activation",
+                    return_value=calibration,
+                ) as calibrate,
+                patch(
+                    "stability_gfn.activation.generation_experiment.LastBlockProGen"
+                ) as policy,
+                patch(
+                    "stability_gfn.activation.generation_experiment.objective_update"
+                ) as update,
+            ):
+                with self.assertRaisesRegex(ValueError, "target screen failed"):
+                    fit_and_generate(
+                        config,
+                        output,
+                        reference,
+                        paddle,
+                        synthetic_disorder,
+                        prompts(),
+                        prompts(),
+                        provenance={"synthetic": True},
+                        sources={},
+                    )
+                policy.assert_not_called()
+                update.assert_not_called()
+            calibrate.assert_called_once()
+            self.assertEqual(calibrate.call_args.args[2], [0, 1, 0, 1])
+            self.assertEqual(len(paddle.calls), 1)
+            self.assertEqual(
+                json.loads((output / "calibration.json").read_text()), calibration
+            )
+            status = json.loads((output / "status.json").read_text())
+            self.assertEqual(status["status"], "target_screen_failed")
+            self.assertEqual(status["reasons"], calibration["reasons"])
+            self.assertEqual(status["policy_updates"], 0)
+            self.assertFalse(status["withheld_evaluation_started"])
+            bank = [
+                json.loads(line)
+                for line in (output / "development_bank.jsonl").read_text().splitlines()
+            ]
+            self.assertEqual(len(bank), 4)
+            self.assertTrue(all(row["split"] == "train" for row in bank))
+            self.assertTrue(all(row["disorder_scores"] == [0.9] * 53 for row in bank))
+            self.assertFalse(any("adhunter" in key for row in bank for key in row))
+            self.assertFalse((output / "final_manifest.json").exists())
+            self.assertFalse((output / "candidates.jsonl").exists())
+            self.assertTrue((output / "costs.json").is_file())
+
+    def test_public_generation_keeps_intentional_screen_failure_status(self):
+        config = tiny_config()
+        reference = FrozenProGen.tiny(seed=13)
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "screen"
+
+            def fail_screen(*args, **kwargs):
+                output.mkdir()
+                (output / "status.json").write_text(
+                    json.dumps(
+                        {"status": "target_screen_failed", "reasons": ["fixture"]}
+                    )
+                )
+                raise ValueError("target screen failed")
+
+            with (
+                patch.object(generation_experiment, "preflight", return_value={}),
+                patch.object(
+                    generation_experiment,
+                    "load_references",
+                    return_value=(prompts(), prompts()),
+                ),
+                patch.object(FrozenProGen, "from_checkpoint", return_value=reference),
+                patch.object(generation_experiment, "PaddleClient"),
+                patch.object(generation_experiment, "source_paths", return_value={}),
+                patch.object(
+                    generation_experiment, "fit_and_generate", side_effect=fail_screen
+                ),
+            ):
+                with self.assertRaisesRegex(ValueError, "target screen failed"):
+                    generation_experiment.run_generation(config, output, "cpu")
+            status = json.loads((output / "status.json").read_text())
+            self.assertEqual(status["status"], "target_screen_failed")
+            self.assertEqual(status["reasons"], ["fixture"])
+            self.assertEqual(status["error_type"], "ValueError")
+
     def test_derived_rng_collisions_are_rejected(self):
         config = tiny_config()
         config["replicates"][0]["evaluation_seed"] = (
@@ -258,6 +468,41 @@ class ActivationPolicyTests(unittest.TestCase):
         config["length"] = 80
         with self.assertRaises(ValueError):
             validate_config(config)
+
+    def test_unknown_reward_formulation_is_rejected(self):
+        config = tiny_config()
+        config["reward_formulation"] = "typo"
+        with self.assertRaisesRegex(ValueError, "Unknown activation reward"):
+            validate_config(config)
+
+    def test_constrained_config_requires_a_prospective_evaluation_threshold(self):
+        config = tiny_config()
+        config.update(reward_formulation="constrained_activation_v1", reward={})
+        for value in (None, True, float("nan"), -0.1, 0):
+            config["evaluation_screen"] = {"minimum_raw_adhunter_advantage": value}
+            with (
+                self.subTest(value=value),
+                self.assertRaisesRegex(ValueError, "minimum_raw_adhunter_advantage"),
+            ):
+                validate_config(config)
+
+    def test_prefit_target_freeze_rejects_calibration_edits_before_final_freeze(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            for name in ("config.json", "calibration.json", "development_bank.jsonl"):
+                (output / name).write_text("{}")
+            hashes = generation_experiment._freeze_target_inputs(output)
+            generation_experiment._verify_target_inputs(output, hashes)
+            saved = json.loads((output / "target_freeze.json").read_text())
+            self.assertEqual(
+                set(saved["sha256"]),
+                {"config.json", "calibration.json", "development_bank.jsonl"},
+            )
+            (output / "calibration.json").write_text('{"changed": true}')
+            with self.assertRaisesRegex(
+                ValueError, "Target input changed during training: calibration.json"
+            ):
+                generation_experiment._verify_target_inputs(output, hashes)
 
 
 if __name__ == "__main__":

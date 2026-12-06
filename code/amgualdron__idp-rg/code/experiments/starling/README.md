@@ -174,20 +174,20 @@ values in `paper/figure_metrics.json`, and no benchmark sequence is in the netwo
 
 | 121 proteins, shape W1 (%) | median | 95% interval, resampling families | 90th percentile | noise floor |
 |---|---:|---:|---:|---:|
-| network vs HPS1 | 0.51 | 0.49 to 0.55 | 1.11 | 0.31 |
-| network as 2000 samples vs HPS1 | 0.66 | | 1.16 | 0.53 |
-| network vs STARLING | 0.92 | 0.70 to 1.06 | 1.61 | 0.42 |
-| STARLING vs HPS1 | 1.05 | 0.74 to 1.27 | 1.80 | 0.53 |
+| network vs HPS1 | 0.51 | 0.49 to 0.54 | 1.12 | 0.31 |
+| network as 2000 samples vs HPS1 | 0.67 | | 1.15 | 0.53 |
+| network vs STARLING | 0.93 | 0.70 to 1.05 | 1.59 | 0.43 |
+| STARLING vs HPS1 | 1.05 | 0.74 to 1.26 | 1.80 | 0.53 |
 | one shared shape vs HPS1 | 0.56 | 0.48 to 1.02 | 1.92 | 0.31 |
 
 - **Compare STARLING with the network at equal noise.** The network is an exact curve and STARLING is 2000 samples. As 2000
-  samples, the network is closer to HPS1 on 82 of 121 proteins, by a median of 0.25 (interval -0.003 to 0.51). The exact
-  curve's 101 of 121 overstates the gap.
+  samples, the network is closer to HPS1 on 84 of 121 proteins, by a median of 0.25 (interval 0.004 to 0.50). The exact
+  curve's 99 of 121 overstates the gap.
 - **Most of these proteins have nearly the same shape.** A single shape from other families' HPS1 trajectories matches
-  the network at the median. Among the 66 proteins measurably away from it, the network is closer on 53, or 51 as 2000
+  the network at the median. Among the 65 proteins measurably away from it, the network is closer on 53, or 50 as 2000
   samples, and STARLING on 42. That selection favours both predictors somewhat.
 - **STARLING tracks HPS1's protein-to-protein differences less well.** Spearman correlation with HPS1 for N of at least 30:
-  coefficient of variation 0.74 for the network and 0.38 for STARLING, skewness 0.63 and 0.21.
+  coefficient of variation 0.74 for the network and 0.38 for STARLING, skewness 0.64 and 0.21.
 - **The force field is part of the gap.** The network is trained on HPS1 and STARLING on Mpipi-GG. STARLING vs HPS1 grows
   from 0.72 to 1.43 as the size offset goes from under 5% to over 20%, while the network stays near 0.5. Separating force
   field from model error needs Mpipi-GG distributions.

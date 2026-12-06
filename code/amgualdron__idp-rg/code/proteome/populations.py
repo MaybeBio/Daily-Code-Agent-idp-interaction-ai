@@ -4,17 +4,16 @@
 
 Panel a is the distribution of the median chain with its two tails coloured. Panel b plots P_c against P_e, split at the 5% a
 typical training chain has by construction, and coloured by size: <Rg>/R_Flory, where R_Flory is the training proteins' Flory fit
-at the chain's length. Panels c and d plot P_c and P_e against the same ratio. Populations are in percent. P_c and P_e use
+at the chain's length. Panels c and d show the density of chains (log scale) in P_c and P_e against the same ratio. Populations are in percent. P_c and P_e use
 idprg.distribution.population_bounds, the 5th and 95th percentiles of a typical chain of the same length. Chains are one per
 distinct sequence, without the extrapolated tier (rg_groups.chains). The lines are medians over the validation proteins, in MD
-(green) and in the network (red), so the network can be checked.
+(green triangles) and in the network (red circles), so the network can be checked.
 
 This script also refits those bounds from the training frames and scores them against the alternatives on the validation
 proteins, so the choice can be checked: replicate noise (proteins simulated more than once), reliability (1 - noise
 variance / variance across proteins), agreement of the network with MD, and redundancy in MD with spread and compaction.
 
-Writes to proteome/results/:
-    populations.{png,pdf}              the figure
+Writes paper/figures/fig27_proteome_populations.{png,pdf}, and to proteome/results/:
     populations.json                   every number quoted
     populations_thresholds.csv         the score of every threshold definition on the validation proteins
     populations_tails.csv              each tail at each depth, network against MD: validation and the benchmark
@@ -36,11 +35,11 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "paper"))
 import idprg  # noqa: E402,F401  (float64 in JAX)
 from idprg import closed_form as CF, data, distribution as D, network  # noqa: E402
-from make_figures import BURGUNDY, CACHE, COL2, INK, INK2, MODEL, MOSS, ORANGE, panel_label, set_style  # noqa: E402
+from make_figures import BURGUNDY, CACHE, COL2, INK, INK2, MODEL, MOSS, ORANGE, panel_label, save, set_style  # noqa: E402
 from rg_groups import chains as proteome_chains  # noqa: E402
 
 import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap, LogNorm, TwoSlopeNorm  # noqa: E402
 from matplotlib.legend_handler import HandlerTuple  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from scipy.optimize import curve_fit  # noqa: E402
@@ -187,12 +186,15 @@ def quantile_table(x, conf):
 
 
 NAMED = (("P07199_idr2", "CENP-B IDR"), ("P06454", "prothymosin-α"), ("P37840", "α-synuclein"), ("P35637_idr1", "FUS N-term"), ("Q9UPN9_idr5", "TRIM33 IDR"))
-PHASE_LABEL_AT = {"CENP-B IDR": (5.15, 1.6), "prothymosin-α": (5.15, 2.75), "α-synuclein": (6.2, 6.75), "FUS N-term": (6.45, 4.35), "TRIM33 IDR": (0.4, 4.55)}
-QUADRANTS = dict(Lb="fluctuation-suppressed\nstiff coils", Lt="asymmetric chains", Rt="broadly fluctuating coils", Rb="")
+PHASE_LABEL_AT = {"CENP-B IDR": (5.2, 1.6), "prothymosin-α": (5.2, 2.75), "α-synuclein": (6.15, 6.35), "FUS N-term": (6.15, 4.35), "TRIM33 IDR": (0.25, 4.55)}
+QUADRANTS = dict(Lb="fluctuation-\nsuppressed\nstiff coils", Lt="asymmetric chains", Rt="broadly\nfluctuating coils", Rb="")
 MD_BINS = [0.4, 0.8, 0.9, 0.95, 1, 1.05, 1.1, 1.2, 1.6]
 XLIM, YLIM, SIZE_RANGE = (0.6, 1.52), (0, 8), (0.7, 1.4)
 FLORY_RATIO = r"$\langle R_g\rangle / R_{\mathrm{Flory}}$"
 SIZE_COLORS = LinearSegmentedColormap.from_list("size", ["#123f7a", MODEL, "#cfccc4", "#d9604c", "#7a1420"])
+DENSITY_COLORS = dict(compact=LinearSegmentedColormap.from_list("compact", ["#dde9f7", MODEL]), extended=LinearSegmentedColormap.from_list("extended", ["#fcecdc", ORANGE]))
+MD_LINE = dict(color=MOSS, lw=1.3, marker="^", ms=3.6, mec="white", mew=0.4)
+NET_LINE = dict(color=BURGUNDY, lw=1.3, marker="o", ms=3.2, mec="white", mew=0.4)
 
 
 def scatter_data(Q, V):
@@ -230,14 +232,14 @@ def typical_panel(ax, r):
     ax.plot(x, y, color=INK, lw=1.3)
     ax.axvline(1, color=INK2, lw=0.5, ls=":")
     top = y.max()
-    ax.text(tc - 0.03, y[np.searchsorted(x, tc)] + 0.05 * top, rf"compact, $P_c$" + f"\n{r.compact:.1f}%", fontsize=6.5, ha="right", va="bottom", linespacing=1.25)
-    ax.text(te + 0.03, y[np.searchsorted(x, te)] + 0.05 * top, rf"extended, $P_e$" + f"\n{r.extended:.1f}%", fontsize=6.5, ha="left", va="bottom", linespacing=1.25)
-    ax.set_xlim(x[0], x[-1]), ax.set_ylim(0, 1.08 * top), ax.set_yticks(np.arange(0, top, 0.5))
+    ax.text(tc - 0.03, y[np.searchsorted(x, tc)] + 0.05 * top, f"compact\n$P_c$ = {r.compact:.1f}%", fontsize=7, ha="right", va="bottom", linespacing=1.25)
+    ax.text(te + 0.03, y[np.searchsorted(x, te)] + 0.05 * top, f"extended\n$P_e$ = {r.extended:.1f}%", fontsize=7, ha="left", va="bottom", linespacing=1.25)
+    ax.set_xlim(x[0], x[-1]), ax.set_ylim(0, 1.08 * top), ax.set_xticks([0.5, 1, 1.5, 2]), ax.set_yticks(np.arange(0, top, 0.5))
     ax.set_xlabel(r"$R_g/\langle R_g\rangle$"), ax.set_ylabel("probability density")
-    ax.set_title(f"the median chain: {r.gene} IDR, {int(r.N)} residues", fontsize=7)
+    ax.set_title(f"the median chain: {r.gene} IDR, {int(r.N)} residues", fontsize=8)
 
 
-def phase_panel(fig, ax, S):
+def phase_panel(fig, ax, cax, S):
     order = (S["size"] - 1).abs().to_numpy().argsort()                       # the rare, extreme chains on top
     dots = ax.scatter(S.compact.to_numpy()[order], S.extended.to_numpy()[order], c=S["size"].to_numpy()[order], s=2, cmap=SIZE_COLORS, linewidths=0, rasterized=True, zorder=1,
                       norm=TwoSlopeNorm(vcenter=1, vmin=SIZE_RANGE[0], vmax=SIZE_RANGE[1]))
@@ -246,46 +248,43 @@ def phase_panel(fig, ax, S):
     for chain, name in NAMED:
         r = named.loc[chain]
         ax.plot(r.compact, r.extended, "o", ms=3.8, mfc=INK, mec="white", mew=0.5, zorder=4)
-        ax.annotate(name, (r.compact, r.extended), PHASE_LABEL_AT[name], fontsize=6, ha="left", va="center", color=INK, zorder=5, arrowprops=dict(arrowstyle="-", color=INK2, lw=0.4, shrinkA=0.5, shrinkB=1.5))
+        ax.annotate(name, (r.compact, r.extended), PHASE_LABEL_AT[name], fontsize=7, ha="left", va="center", color=INK, zorder=5, arrowprops=dict(arrowstyle="-", color=INK2, lw=0.4, shrinkA=0.5, shrinkB=1.5))
     share = pd.Series(quadrant(S.compact, S.extended)).value_counts(normalize=True)
-    for key, xy, ha, va in (("Lb", (0.015, 0.53), "left", "top"), ("Lt", (0.015, 0.985), "left", "top"), ("Rt", (0.985, 0.985), "right", "top"), ("Rb", (0.985, 0.015), "right", "bottom")):
+    for key, xy, ha, va in (("Lb", (0.015, 0.50), "left", "top"), ("Lt", (0.015, 0.985), "left", "top"), ("Rt", (0.985, 0.985), "right", "top"), ("Rb", (0.985, 0.015), "right", "bottom")):
         head = f"{QUADRANTS[key]}\n" if QUADRANTS[key] else ""
-        ax.text(*xy, f"{head}{100 * share[key]:.0f}% of chains", transform=ax.transAxes, ha=ha, va=va, fontsize=6.2, color=INK2, linespacing=1.25, style="italic", zorder=5)
+        ax.text(*xy, f"{head}{100 * share[key]:.0f}% of chains", transform=ax.transAxes, ha=ha, va=va, fontsize=7, color=INK2, linespacing=1.2, style="italic", zorder=5)
     ax.set_xlim(*YLIM), ax.set_ylim(*YLIM), ax.set_aspect("equal")
-    ticks = range(0, 9, 2)
-    ax.set_xticks(list(ticks)), ax.set_xticklabels([f"{t}%" for t in ticks]), ax.set_yticks(list(ticks)), ax.set_yticklabels([f"{t}%" for t in ticks])
-    ax.set_xlabel(r"compact population $P_c$"), ax.set_ylabel(r"extended population $P_e$")
-    bar = fig.colorbar(dots, ax=ax, shrink=0.85, pad=0.02, extend="both")
+    ax.set_xticks(range(0, 9, 2)), ax.set_yticks(range(0, 9, 2))
+    ax.set_xlabel(r"compact population $P_c$ (%)"), ax.set_ylabel(r"extended population $P_e$ (%)")
+    bar = fig.colorbar(dots, cax=cax, extend="both")
     tick_values = [0.7, 0.85, 1, 1.2, 1.4]
     bar.set_ticks(tick_values), bar.set_ticklabels([f"{v:g}" for v in tick_values])
-    bar.set_label(FLORY_RATIO, fontsize=7), bar.ax.tick_params(labelsize=6.5), bar.outline.set_linewidth(0.4)
+    bar.set_label(FLORY_RATIO, fontsize=8), bar.ax.tick_params(labelsize=7), bar.outline.set_linewidth(0.4)
 
 
 def figure(S, M):
-    fig, axs = plt.subplots(2, 2, figsize=(COL2, 6.1), layout="constrained")
-    (typical, phase), (compact, extended) = axs
+    W, H, side, low, left, right = COL2, 6.2, 2.5, 2.2, 0.5, 3.62      # inches: panel b is square, the columns line up
+    box = lambda x, y, w, h: fig.add_axes([x / W, y / H, w / W, h / H])
+    fig = plt.figure(figsize=(W, H))
+    typical, phase = box(left, 3.45, side, side), box(right, 3.45, side, side)
+    compact, extended = box(left, 0.72, side, low), box(right, 0.72, side, low)
     typical_panel(typical, median_chain(S))
-    phase_panel(fig, phase, S)
-    for ax, col, color, symbol, name in ((compact, "compact", MODEL, "P_c", "compact"), (extended, "extended", ORANGE, "P_e", "extended")):
-        ax.scatter(S["size"], S[col], s=1.8, color=color, alpha=0.16, linewidths=0, rasterized=True, zorder=1)
+    phase_panel(fig, phase, box(right + side + 0.1, 3.45, 0.11, side), S)
+    for ax, col, symbol, name in ((compact, "compact", "P_c", "compact"), (extended, "extended", "P_e", "extended")):
+        ax.hexbin(S["size"], S[col], gridsize=(64, 48), extent=(*XLIM, *YLIM), mincnt=1, cmap=DENSITY_COLORS[col], norm=LogNorm(vmin=1, vmax=300), linewidths=0.1, edgecolors="face", rasterized=True, zorder=1)
         ax.axvline(1, color=INK2, lw=0.5, ls=":", zorder=2), ax.axhline(5, color=INK2, lw=0.7, ls="--", zorder=2)
-        ax.plot(*validation_line(M, "size", col), "-o", color=MOSS, lw=1.3, ms=3, mec="white", mew=0.4, zorder=3)
-        ax.plot(*validation_line(M, "net_size", f"net_{col}"), "-o", color=BURGUNDY, lw=1.3, ms=3, mec="white", mew=0.4, zorder=4)
+        ax.plot(*validation_line(M, "size", col), **MD_LINE, zorder=3)
+        ax.plot(*validation_line(M, "net_size", f"net_{col}"), **NET_LINE, zorder=4)
         ax.set_xlim(*XLIM), ax.set_ylim(*YLIM)
-        ax.set_xticks([0.6, 0.8, 1, 1.2, 1.4])
-        ax.set_yticks(range(0, 9, 2)), ax.set_yticklabels([f"{t}%" for t in range(0, 9, 2)])
-        ax.set_xlabel(FLORY_RATIO)
-        ax.set_ylabel(rf"{name} population ${symbol}$")
-    for ax, letter, x in ((typical, "a", -0.13), (phase, "b", -0.17), (compact, "c", -0.13), (extended, "d", -0.13)):
-        panel_label(ax, letter, x=x, y=1.02)
-    fig.legend(handles=[(Line2D([], [], ls="", marker="o", ms=3, color=MODEL), Line2D([], [], ls="", marker="o", ms=3, color=ORANGE)),
-                        Line2D([], [], color=MOSS, lw=1.3, marker="o", ms=3, mec="white", mew=0.4), Line2D([], [], color=BURGUNDY, lw=1.3, marker="o", ms=3, mec="white", mew=0.4)],
-               labels=["one human chain (network)", "validation proteins, MD (median)", "validation proteins, network (median)"], handler_map={tuple: HandlerTuple(ndivide=None, pad=0.3)},
-               loc="outside lower center", ncol=3, handletextpad=0.5, columnspacing=1.6, fontsize=6.5)
-    for ext in ("png", "pdf"):
-        fig.savefig(RES / f"populations.{ext}", dpi=300)
-    plt.close(fig)
-    print(f"-> {RES / 'populations'}.png / .pdf", file=sys.stderr)
+        ax.set_xticks([0.6, 0.8, 1, 1.2, 1.4]), ax.set_yticks(range(0, 9, 2))
+        ax.set_xlabel(FLORY_RATIO), ax.set_ylabel(rf"{name} population ${symbol}$ (%)")
+    for ax, letter in ((typical, "a"), (phase, "b"), (compact, "c"), (extended, "d")):
+        panel_label(ax, letter, x=-0.14, y=1.01)
+    fig.legend(handles=[(Line2D([], [], ls="", marker="s", ms=4, color=DENSITY_COLORS["compact"](0.75)), Line2D([], [], ls="", marker="s", ms=4, color=DENSITY_COLORS["extended"](0.75))), Line2D([], [], **MD_LINE), Line2D([], [], **NET_LINE)],
+               labels=["human chains, network (density, log scale)", "validation proteins, MD (median)", "validation proteins, network (median)"], handler_map={tuple: HandlerTuple(ndivide=None, pad=0.3)},
+               loc="lower center", ncol=3, handletextpad=0.5, columnspacing=1.6, fontsize=7, bbox_to_anchor=(0.5, 0))
+    with plt.rc_context({"savefig.dpi": 600}):                         # the dots of panel b are rasterized in the PDF
+        save(fig, "fig27_proteome_populations", tight=False)
 
 
 def load_proteome():

@@ -88,10 +88,11 @@ No validation or test protein shares a cluster with a training protein.
 \item Model choices were made by cross-validation inside the training split, and on two extrapolation splits carved
   out of it (Section~\ref{sec:extrap}).
 \item The validation split was used to compare final candidates.
-\item The test split was scored once for the network, on 2026-10-27, and once for the closed form, on 2026-10-31, each
-  after that model was fixed. It had also been opened for earlier versions, so it is not entirely unseen; the closed form
-  was revised after the test score of its earlier 24-parameter version was known. It was never used to fit the released
-  models (\texttt{data/README.md}, test-split log).
+\item The test split was scored once for the released network, on 2026-11-01, and once for the closed form, on 2026-10-31,
+  each after that model was fixed. It had also been opened for earlier versions, so it is not entirely unseen: the closed
+  form was revised after the test score of its earlier 24-parameter version was known, and the network replaced SHD with
+  $\langle\lambda\rangle$ as an input after the SHD network's test score was known. That change was judged on validation and
+  the extrapolation sets. The test split was never used to fit the released models (\texttt{data/README.md}, test-split log).
 \end{itemize}
 
 \paragraph{Experimental benchmark.} The benchmark has \val{data.n_benchmark} unique sequences ($N=\val{data.benchmark.N_min}$--\val{data.benchmark.N_max})
@@ -117,7 +118,7 @@ The normaliser and the moments are computed by quadrature (\texttt{formulas.tex}
 \begin{itemize}
 \item $\ln N$;
 \item the two branches $s_\pm$ of the asinh-transformed sequence charge decoration;
-\item the sequence hydropathy decoration SHD;
+\item the mean hydropathy $\langle\lambda\rangle$;
 \item a loop-entropy-weighted contact energy CE of residue windows;
 \item the fraction of charged residues;
 \item the fractions of adjacent residue pairs that are both negative or both neutral;
@@ -418,7 +419,7 @@ batches of \val{fig.fig26.run.batch}, a float16 denoiser and a compiled model (e
 
 \subsection{Output families}\label{sec:families}
 Table~\ref{tab:families} and \texttt{fig25} retrain the network with only its output head changed (same inputs, NLL
-only, last epoch, three seeds; \texttt{results/family\_heads.csv}). Validation has informed this project's choices
+only, last epoch, three seeds; \texttt{results/family\_heads.csv}). These networks use the earlier inputs, with SHD in place of $\langle\lambda\rangle$, so the released head's row here is not the released network. Validation has informed this project's choices
 before, so this comparison is descriptive; it did not select the released model. Parameters per protein fall from 8 (a
 $K=3$ log-normal mixture) to 2 ($\ln S_m$ and $\nu$, with $\ln A$ from the amplitude law's six global coefficients).
 
@@ -511,7 +512,7 @@ extrapolation splits.}\label{tab:abl}
 reference & \val{abl.net.val.reference.n_parameters} & \val{abl.net.val.reference.nll} & \val{abl.net.val.reference.mean_err_pct} & \val{abl.net.val.reference.std_err_pct} & \val{abl.net.length.reference.mean_err_pct} & \val{abl.net.sticky.reference.mean_err_pct}\\
 $-s_+$ & \val{abl.net.val.no_scd_pos.n_parameters} & \val{abl.net.val.no_scd_pos.nll} & \val{abl.net.val.no_scd_pos.mean_err_pct} & \val{abl.net.val.no_scd_pos.std_err_pct} & \val{abl.net.length.no_scd_pos.mean_err_pct} & \val{abl.net.sticky.no_scd_pos.mean_err_pct}\\
 $-s_-$ & \val{abl.net.val.no_scd_neg.n_parameters} & \val{abl.net.val.no_scd_neg.nll} & \val{abl.net.val.no_scd_neg.mean_err_pct} & \val{abl.net.val.no_scd_neg.std_err_pct} & \val{abl.net.length.no_scd_neg.mean_err_pct} & \val{abl.net.sticky.no_scd_neg.mean_err_pct}\\
-$-$SHD & \val{abl.net.val.no_shd.n_parameters} & \val{abl.net.val.no_shd.nll} & \val{abl.net.val.no_shd.mean_err_pct} & \val{abl.net.val.no_shd.std_err_pct} & \val{abl.net.length.no_shd.mean_err_pct} & \val{abl.net.sticky.no_shd.mean_err_pct}\\
+$-\langle\lambda\rangle$ & \val{abl.net.val.no_mean_hydro.n_parameters} & \val{abl.net.val.no_mean_hydro.nll} & \val{abl.net.val.no_mean_hydro.mean_err_pct} & \val{abl.net.val.no_mean_hydro.std_err_pct} & \val{abl.net.length.no_mean_hydro.mean_err_pct} & \val{abl.net.sticky.no_mean_hydro.mean_err_pct}\\
 $-$CE & \val{abl.net.val.no_contact_energy.n_parameters} & \val{abl.net.val.no_contact_energy.nll} & \val{abl.net.val.no_contact_energy.mean_err_pct} & \val{abl.net.val.no_contact_energy.std_err_pct} & \val{abl.net.length.no_contact_energy.mean_err_pct} & \val{abl.net.sticky.no_contact_energy.mean_err_pct}\\
 $-$FCR & \val{abl.net.val.no_fcr.n_parameters} & \val{abl.net.val.no_fcr.nll} & \val{abl.net.val.no_fcr.mean_err_pct} & \val{abl.net.val.no_fcr.std_err_pct} & \val{abl.net.length.no_fcr.mean_err_pct} & \val{abl.net.sticky.no_fcr.mean_err_pct}\\
 $-\mathrm{patch}_-$ & \val{abl.net.val.no_patch_neg.n_parameters} & \val{abl.net.val.no_patch_neg.nll} & \val{abl.net.val.no_patch_neg.mean_err_pct} & \val{abl.net.val.no_patch_neg.std_err_pct} & \val{abl.net.length.no_patch_neg.mean_err_pct} & \val{abl.net.sticky.no_patch_neg.mean_err_pct}\\
@@ -554,10 +555,10 @@ free $\ln A$ & \val{abl.cf.val.free_ln_A.n_parameters} & \val{abl.cf.val.free_ln
   error from \pct{abl.net.length.reference.mean_err_pct} to \pct{abl.net.length.no_scd_pos.mean_err_pct}.
 \item \textbf{The contact energy} carries the sticky regime. Without it the sticky extrapolation error goes from
   \pct{abl.net.sticky.reference.mean_err_pct} to \pct{abl.net.sticky.no_contact_energy.mean_err_pct}.
-\item \textbf{$s_-$, SHD and $\mathrm{patch}_-$}: leaving out any one of them raises the validation NLL and $\mRg$
+\item \textbf{$s_-$, $\langle\lambda\rangle$ and $\mathrm{patch}_-$}: leaving out any one of them (for $\langle\lambda\rangle$, as an input; it stays in the law) raises the validation NLL and $\mRg$
   error, by less than for $s_+$ or CE but by several times the spread between seeds.
-\item \textbf{FCR, $\mathrm{patch}_0$ and $f_{\mathrm{sticky}}$}: leaving out any one of them changes the scores by
-  about the spread between seeds.
+\item \textbf{FCR, $\mathrm{patch}_0$ and $f_{\mathrm{sticky}}$}: leaving out any one of them changes the validation scores by
+  at most about three times the spread between seeds.
 \item \textbf{Length alone} ($\ln N$ only) gives \pct{abl.net.val.ln_N_only.mean_err_pct}, so the sequence descriptors
   carry most of the accuracy.
 \item \textbf{Architecture:} a wider or deeper network changes little; a narrower or shallower one is slightly worse.
@@ -598,7 +599,7 @@ free $\ln A$ & \val{abl.cf.val.free_ln_A.n_parameters} & \val{abl.cf.val.free_ln
   \texttt{python paper/make\_numbers.py} to update \texttt{numbers.tex} and the tables in \texttt{MODEL.md} and
   \texttt{README.md}.
 \item \textbf{Open:} the ablation grid (\val{abl.n_done} of \val{abl.n_total} rows); literature citations (HPS1, SCD,
-  SHD, Victor--Lhuillier, MMseqs2, the SAXS sources).
+  Victor--Lhuillier, MMseqs2, the SAXS sources).
 \end{itemize}
 
 \end{document}

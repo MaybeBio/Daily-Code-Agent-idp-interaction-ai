@@ -6,7 +6,8 @@ them rounded the same way.
 
     scd_pos, scd_neg   s = asinh(5 SCD / N) split at zero: s+ = max(s, 0), s- = min(s, 0)
                        SCD = sum_{i<j} q_i q_j |i - j|^(1/2) / N  (sequence charge decoration, Sawle & Ghosh 2015)
-    shd                sum_{i<j} (lambda_i + lambda_j) |i - j|^-1 / N  (sequence hydropathy decoration, Zheng et al. 2020)
+    shd                sum_{i<j} (lambda_i + lambda_j) |i - j|^-1 / N  (sequence hydropathy decoration, Zheng et al. 2020);
+                       not a model input, kept for proteome/domain_map.py
     contact_energy     loop-entropy-weighted contact score of residue windows (see `contact_energy`)
     fcr                fraction of charged residues
     patch_neg/_neu     fraction of adjacent residue pairs that are both charge -1 / both neutral
@@ -27,9 +28,9 @@ _INDEX = {a: i for i, a in enumerate(RESIDUES)}
 _Q = np.array([v[0] for v in RESIDUES.values()], np.float32)
 _LAM = np.array([v[1] for v in RESIDUES.values()], np.float32)
 
-# The network's inputs, in model order, and the law covariate <lambda>.
-INPUTS = ("log_seq_length", "scd_pos", "scd_neg", "shd", "contact_energy", "fcr", "patch_neg", "patch_neu", "frac_sticky")
-COLUMNS = INPUTS[1:] + ("mean_hydro",)
+# The network's inputs, in model order. <lambda> is also a covariate of the amplitude law.
+INPUTS = ("log_seq_length", "scd_pos", "scd_neg", "mean_hydro", "contact_energy", "fcr", "patch_neg", "patch_neu", "frac_sticky")
+COLUMNS = INPUTS[1:]
 
 SCD_K = 5.0
 STICKY = 0.85

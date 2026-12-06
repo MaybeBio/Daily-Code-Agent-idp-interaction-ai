@@ -1044,19 +1044,23 @@ struct TileLaunchConfig
     force_maxregs::Int
     tile_threads::NTuple{2, Int}
     energy_block_y::Int
+    tile_tree_min_blocks::Int
 end
 
 function TileLaunchConfig(;
                           force_block_y=nothing,
                           force_maxregs=nothing,
                           tile_threads=nothing,
-                          energy_block_y=nothing)
+                          energy_block_y=nothing,
+                          tile_tree_min_blocks=nothing)
     force_block_y === nothing || force_block_y > 0 ||
         throw(ArgumentError("force_block_y must be positive or nothing"))
     force_maxregs === nothing || force_maxregs > 0 ||
         throw(ArgumentError("force_maxregs must be positive or nothing"))
     energy_block_y === nothing || energy_block_y > 0 ||
         throw(ArgumentError("energy_block_y must be positive or nothing"))
+    tile_tree_min_blocks === nothing || tile_tree_min_blocks > 0 ||
+        throw(ArgumentError("tile_tree_min_blocks must be positive or nothing"))
 
     if tile_threads !== nothing
         length(tile_threads) == 2 || throw(ArgumentError("tile_threads must have length 2"))
@@ -1071,6 +1075,7 @@ function TileLaunchConfig(;
         Int(something(force_maxregs, TILE_LAUNCH_UNSET)),
         tile_threads_raw,
         Int(something(energy_block_y, TILE_LAUNCH_UNSET)),
+        Int(something(tile_tree_min_blocks, TILE_LAUNCH_UNSET)),
     )
 end
 
@@ -1091,6 +1096,11 @@ end
 
 @inline function config_energy_block_y(config::TileLaunchConfig)
     value = config.energy_block_y
+    return iszero(value) ? nothing : value
+end
+
+@inline function config_tile_tree_min_blocks(config::TileLaunchConfig)
+    value = config.tile_tree_min_blocks
     return iszero(value) ? nothing : value
 end
 
@@ -1895,7 +1905,9 @@ be used per replica.
 - `initial_step::Int=0`: Absolute MD step for a new or resumed replica simulation.
 - `data::DA=nothing`: Arbitrary data associated with the replica system.
 - `reuse_neighbors::Bool=true`: Whether to reuse the active system's neighbor list when calculating
-    energies for perturbed state differences. Generally improves performance.
+    energies for perturbed state differences. Generally improves performance. It applies to the λ
+    systems, which share one eligible matrix; the master system has a nearly dense eligible matrix
+    and nothing to share, so it always keeps the neighbor finder of its device.
 """
 mutable struct ReplicaSystem{D, AT, T, TH, P, B, I, C, V, BO, NF, RL, SPI, SSI, SGI, EL, DA} <: AtomsBase.AbstractSystem{D}
     partition::P

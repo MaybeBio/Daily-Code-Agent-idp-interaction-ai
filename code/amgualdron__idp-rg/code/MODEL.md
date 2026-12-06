@@ -44,13 +44,13 @@ order:
 |---|---|
 | `log_seq_length` | ln N |
 | `scd_pos`, `scd_neg` | s = asinh(5·SCD/N), split at zero: s₊ = max(s, 0) means like charges dominate; s₋ = min(s, 0) means opposite charges are segregated into blocks. SCD = Σ_{i<j} q_i q_j \|i−j\|^½ / N |
-| `shd` | sequence hydropathy decoration, Σ_{i<j} (λ_i + λ_j) \|i−j\|⁻¹ / N |
+| `mean_hydro` | ⟨λ⟩, the mean HPS1 hydropathy |
 | `contact_energy` | loop-entropy-weighted contact score of residue windows from the HPS1 pair energies (`idprg/descriptors.py`, `paper/closed_form.tex`) |
 | `fcr` | fraction of charged residues |
 | `patch_neg`, `patch_neu` | fraction of adjacent residue pairs that are both −1, or both neutral |
 | `frac_sticky` | fraction of residues with λ ≥ 0.85 (I L F P W Y V) |
 
-The amplitude law also uses ⟨λ⟩, the mean HPS1 hydropathy, and s₊, both unstandardized. q and λ are the HPS1 residue
+The amplitude law also uses ⟨λ⟩ and s₊, both unstandardized. q and λ are the HPS1 residue
 charges (histidine +0.5) and hydropathies.
 
 **Training** (`idprg train`). Training uses the 3,223 training proteins.
@@ -104,7 +104,7 @@ by hand.
 <!-- numbers:val -->
 |  | NLL | ⟨R_g⟩ err | bias | σ err | skew err | W₁ median [p90] | compact ⟨R_g⟩ err |
 |---|---|---|---|---|---|---|---|
-| network | 1.1525 | 1.84% | +0.35% | 4.73% | 0.093 | 1.47% [4.24] | 4.90% |
+| network | 1.1527 | 1.85% | +0.33% | 4.72% | 0.094 | 1.46% [4.25] | 5.09% |
 | closed form | 1.1620 | 2.53% | +0.64% | 5.81% | 0.098 | 1.79% [5.59] | 12.6% |
 <!-- /numbers -->
 
@@ -113,7 +113,7 @@ By chain length (⟨R_g⟩ error / σ error; number of proteins in brackets):
 <!-- numbers:val-length -->
 | N | ≤ 50 (51) | 51–100 (105) | 101–200 (223) | 201–300 (192) | > 300 (124) |
 |---|---|---|---|---|---|
-| network | 1.51% / 4.5% | 1.43% / 3.8% | 1.90% / 5.0% | 1.94% / 5.3% | 2.04% / 4.2% |
+| network | 1.48% / 4.4% | 1.42% / 3.8% | 1.90% / 5.0% | 1.96% / 5.3% | 2.10% / 4.2% |
 | closed form | 1.62% / 4.8% | 1.63% / 3.7% | 2.27% / 5.5% | 3.53% / 8.0% | 2.58% / 5.2% |
 <!-- /numbers -->
 
@@ -122,20 +122,21 @@ By contact energy, relative to the training quantiles (⟨R_g⟩ error / σ erro
 <!-- numbers:val-ce -->
 | CE | ≤ q75 = 0.333 (509) | q75–q90 (91) | ≥ q90 = 1.035 (95) |
 |---|---|---|---|
-| network | 1.40% / 3.5% | 2.20% / 4.0% | 3.82% / 11.7% |
+| network | 1.40% / 3.5% | 2.24% / 4.0% | 3.86% / 11.8% |
 | closed form | 1.79% / 3.7% | 2.56% / 4.8% | 6.47% / 18.0% |
 <!-- /numbers -->
 
 ### Test (691 proteins)
 
-The test split was scored once for the network, on 2026-10-27, and once for the closed form, on 2026-10-31, each after
-that model was fixed (`data/README.md`, test-split log). The closed form was revised after the 2026-10-27 opening of its
-earlier 24-parameter version, so its scores are not a blind estimate.
+The test split was scored once for the released network, on 2026-11-01, and once for the closed form, on 2026-10-31, each
+after that model was fixed (`data/README.md`, test-split log). Neither score is a blind estimate. The closed form was revised
+after the 2026-10-27 opening of its earlier 24-parameter version. The network replaced SHD with ⟨λ⟩ as an input after the
+same opening had scored its SHD version; that change was judged on validation and the extrapolation sets.
 
 <!-- numbers:test -->
 |  | NLL | ⟨R_g⟩ err | bias | σ err | skew err | W₁ median [p90] | compact ⟨R_g⟩ err |
 |---|---|---|---|---|---|---|---|
-| network | 1.1379 | 2.02% | −0.18% | 4.69% | 0.104 | 1.53% [4.34] | 7.02% |
+| network | 1.1379 | 2.01% | −0.19% | 4.68% | 0.105 | 1.51% [4.26] | 7.03% |
 | closed form | 1.1462 | 2.53% | −0.18% | 5.09% | 0.112 | 1.82% [5.12] | 12.6% |
 <!-- /numbers -->
 
@@ -144,14 +145,14 @@ By chain length and by contact energy (⟨R_g⟩ error / σ error):
 <!-- numbers:test-length -->
 | N | ≤ 50 (69) | 51–100 (102) | 101–200 (209) | 201–300 (152) | > 300 (159) |
 |---|---|---|---|---|---|
-| network | 1.90% / 4.3% | 1.36% / 4.5% | 1.93% / 4.9% | 2.41% / 4.6% | 2.23% / 4.8% |
+| network | 1.83% / 4.2% | 1.32% / 4.6% | 1.94% / 4.9% | 2.45% / 4.6% | 2.21% / 4.7% |
 | closed form | 1.84% / 3.7% | 1.61% / 4.3% | 2.27% / 5.3% | 2.99% / 5.4% | 3.30% / 5.5% |
 <!-- /numbers -->
 
 <!-- numbers:test-ce -->
 | CE | ≤ q75 = 0.333 (485) | q75–q90 (127) | ≥ q90 = 1.035 (79) |
 |---|---|---|---|
-| network | 1.41% / 3.6% | 2.41% / 4.1% | 5.14% / 12.5% |
+| network | 1.41% / 3.6% | 2.38% / 4.1% | 5.12% / 12.5% |
 | closed form | 1.71% / 3.5% | 3.00% / 3.7% | 6.76% / 17.0% |
 <!-- /numbers -->
 
@@ -169,10 +170,10 @@ part. Sequence-cluster mates of the scored proteins were removed from the fit se
 |  | NLL | ⟨R_g⟩ err | bias | σ err | skew err | W₁ median [p90] | compact ⟨R_g⟩ err |
 |---|---|---|---|---|---|---|---|
 | **length** (602 scored, 35 compact) |  |  |  |  |  |  |  |
-| network | 1.6510 | 2.38% | −0.07% | 4.85% | 0.075 | 1.69% [5.02] | 6.74% |
+| network | 1.6519 | 2.27% | +0.35% | 4.64% | 0.074 | 1.64% [4.71] | 7.22% |
 | closed form | 1.6628 | 3.26% | −0.98% | 5.56% | 0.100 | 2.48% [6.48] | 10.0% |
 | **sticky** (323 scored, 82 compact) |  |  |  |  |  |  |  |
-| network | 1.3195 | 5.56% | +1.86% | 15.6% | 0.171 | 3.94% [13.2] | 10.9% |
+| network | 1.3223 | 5.82% | +2.94% | 15.8% | 0.161 | 3.89% [14.1] | 12.2% |
 | closed form | 1.3305 | 5.83% | +2.42% | 19.3% | 0.246 | 4.64% [12.6] | 11.0% |
 <!-- /numbers -->
 
@@ -186,7 +187,7 @@ The benchmark proteins have a SAXS R_g and an HPS1 trajectory. They were not use
 <!-- numbers:benchmark -->
 | ⟨R_g⟩ | against HPS1: error / bias | against SAXS: error / bias / MAE |
 |---|---|---|
-| network | 1.73% / +0.61% | 13.6% / +7.60% / 0.416 nm |
+| network | 1.72% / +0.65% | 13.6% / +7.64% / 0.417 nm |
 | closed form | 1.98% / +0.93% | 13.7% / +7.92% / 0.419 nm |
 | HPS1 simulation itself | — | 12.5% / +6.81% / 0.386 nm |
 <!-- /numbers -->
@@ -204,20 +205,20 @@ seeds 42–46. Rows marked *pending* have not been run yet: `idprg ablations` re
 <!-- numbers:ablations-network -->
 | network, seed 42 | parameters | val NLL | val ⟨R_g⟩ err | val σ err | length ⟨R_g⟩ err | sticky ⟨R_g⟩ err |
 |---|---|---|---|---|---|---|
-| reference (seeds 42–46, mean ± sd) | 268,808 | 1.1523 ± 0.0001 | 1.82 ± 0.01% | 4.72 ± 0.01% | 2.32 ± 0.08% | 5.58 ± 0.19% |
-| `-scd_pos` | 268,296 | 1.1686 | 2.97% | 5.58% | 5.38% | 10.0% |
-| `-scd_neg` | 268,296 | 1.1563 | 2.05% | 4.83% | 2.80% | 6.74% |
-| `-shd` | 268,296 | 1.1537 | 1.99% | 4.87% | 2.46% | 5.87% |
-| `-contact_energy` | 268,296 | 1.1616 | 2.67% | 5.46% | 2.92% | 13.9% |
-| `-fcr` | 268,296 | 1.1524 | 1.83% | 4.72% | 2.27% | 5.73% |
-| `-patch_neg` | 268,296 | 1.1533 | 1.92% | 4.79% | 2.29% | 5.93% |
-| `-patch_neu` | 268,296 | 1.1527 | 1.84% | 4.72% | 2.37% | 5.73% |
-| `-frac_sticky` | 268,296 | 1.1527 | 1.85% | 4.73% | 2.39% | 5.69% |
+| reference (seeds 42–46, mean ± sd) | 268,808 | 1.1525 ± 0.0002 | 1.82 ± 0.01% | 4.72 ± 0.01% | 2.32 ± 0.05% | 5.73 ± 0.29% |
+| `-scd_pos` | 268,296 | 1.1675 | 2.91% | 5.57% | 5.36% | 10.5% |
+| `-scd_neg` | 268,296 | 1.1570 | 2.12% | 4.91% | 2.81% | 6.67% |
+| `-mean_hydro` | 268,296 | 1.1537 | 1.99% | 4.87% | 2.46% | 5.87% |
+| `-contact_energy` | 268,296 | 1.1615 | 2.66% | 5.45% | 2.81% | 14.1% |
+| `-fcr` | 268,296 | 1.1528 | 1.86% | 4.73% | 2.36% | 6.07% |
+| `-patch_neg` | 268,296 | 1.1534 | 1.93% | 4.80% | 2.41% | 6.35% |
+| `-patch_neu` | 268,296 | 1.1529 | 1.84% | 4.71% | 2.28% | 5.94% |
+| `-frac_sticky` | 268,296 | 1.1527 | 1.84% | 4.71% | 2.35% | 5.77% |
 | `ln N only` | 264,712 | 1.3044 | 8.56% | 17.3% | 12.3% | 22.3% |
-| width × depth 128x2 | 18,056 | 1.1533 | 1.91% | 4.75% |  |  |
-| width × depth 1024x2 | 1,061,896 | 1.1527 | 1.86% | 4.72% |  |  |
-| width × depth 512x1 | 6,152 | 1.1547 | 1.99% | 4.84% |  |  |
-| width × depth 512x3 | 531,464 | 1.1521 | 1.81% | 4.69% |  |  |
+| width × depth 128x2 | 18,056 | 1.1535 | 1.90% | 4.75% |  |  |
+| width × depth 1024x2 | 1,061,896 | 1.1528 | 1.87% | 4.75% |  |  |
+| width × depth 512x1 | 6,152 | 1.1549 | 2.00% | 4.84% |  |  |
+| width × depth 512x3 | 531,464 | 1.1522 | 1.80% | 4.69% |  |  |
 <!-- /numbers -->
 
 <!-- numbers:ablations-closed-form -->
@@ -244,13 +245,12 @@ percentiles.
 | N | 20 to 490 | 24 to 427 |
 | s₊ | 0 to 3.80 | 0 to 2.25 |
 | s₋ | −0.984 to 0 | −0.255 to 0 |
-| SHD | 1.96 to 9.50 | 3.13 to 7.99 |
+| ⟨λ⟩ | 0.267 to 0.912 | 0.404 to 0.766 |
 | CE | −4.43 to 8.05 | −1.79 to 2.75 |
 | FCR | 0 to 0.981 | 0.0447 to 0.787 |
 | patch_neg | 0 to 0.966 | 0 to 0.389 |
 | patch_neu | 0 to 1 | 0.0405 to 0.917 |
 | frac_sticky | 0 to 0.778 | 0.00883 to 0.489 |
-| ⟨λ⟩ | 0.267 to 0.912 | 0.404 to 0.766 |
 <!-- /numbers -->
 
 - **Confident.** Within these ranges, with CE below about 1 (the training q90) and a chain that is not strongly compact,

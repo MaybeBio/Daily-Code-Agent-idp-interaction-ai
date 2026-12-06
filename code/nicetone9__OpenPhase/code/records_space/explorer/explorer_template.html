@@ -1,4 +1,4 @@
-<title>Records Space Explorer</title>
+<title>Atlas Explorer</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
@@ -25,12 +25,18 @@ body{ background:var(--bg); color:var(--ink); font-family:var(--font-ui); line-h
 h1{ margin:0; font-size:1.35rem; font-weight:600; letter-spacing:-0.01em; }
 .sub{ margin:0; color:var(--mute); font-size:0.86rem; min-width:0; }
 .layout{ display:grid; gap:14px; grid-template-columns:minmax(0,1fr); grid-template-areas:"stage" "card" "rail"; align-items:start; }
-.stage{ grid-area:stage; } .card{ grid-area:card; } .rail{ grid-area:rail; }
+.stage{ grid-area:stage; } .side{ grid-area:card; display:flex; flex-direction:column; gap:14px; min-width:0; } .rail{ grid-area:rail; }
 @media (min-width:760px){ .layout{ grid-template-columns:220px minmax(0,1fr); grid-template-areas:"rail stage" "card card"; } }
-@media (min-width:960px){ .layout{ grid-template-columns:220px minmax(0,1fr) 280px; grid-template-areas:"rail stage card"; } .card{ position:sticky; top:12px; max-height:calc(100vh - 24px); overflow:auto; } }
+@media (min-width:960px){ .layout{ grid-template-columns:220px minmax(0,1fr) 280px; grid-template-areas:"rail stage card"; } .rail, .side{ position:sticky; top:12px; max-height:calc(100vh - 24px); overflow:auto; } }
 .toolbar{ display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; }
 .rail, .card{ background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; min-width:0; }
 .rail{ display:flex; flex-direction:column; gap:12px; }
+.more{ border-top:1px solid var(--line); padding-top:10px; }
+.more summary{ cursor:pointer; font-size:0.7rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--mute); }
+.more[open] summary{ margin-bottom:10px; }
+.more .grp + .grp{ margin-top:10px; }
+.card .stats{ gap:6px; margin:4px 0 12px; } .card .stat{ padding:6px 10px; }
+.card ul{ margin:0; padding-left:16px; font-size:0.82rem; } .card li + li{ margin-top:6px; }
 .grp{ display:flex; flex-direction:column; gap:5px; min-width:0; }
 .grp > label, .lab{ font-size:0.7rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--mute); }
 select, input[type=search], input[type=number]{ font:inherit; font-size:0.85rem; color:var(--ink); background:var(--mid); border:1px solid var(--line); border-radius:6px; padding:6px 8px; min-width:0; width:100%; }
@@ -149,14 +155,40 @@ details.more ul{ margin:8px 0 0; padding-left:1.1em; color:var(--mute); }
 sub{ font-size:0.72em; line-height:0; }
 .g-fill{ background:var(--accent); border:1px solid var(--canvas); } .g-ring{ border:1.5px solid var(--neutral2); }
 .hlnote button{ font-size:0.74rem; padding:2px 9px; }
+/* ---- embed mode: ?embed=atlas|systems|design (the site shell supplies header, navigation and theme; see the script before .app) ---- */
+html.embed body{ background:transparent; margin:0; }
+html.embed .app{ padding-block:8px 16px; }
+html.embed .top > :not(.modes){ display:none; }
+html.embed .top{ margin-bottom:8px; }
+html.embed .modes{ margin-left:0; }
+html.embed .mode{ padding:3px 12px; font-size:0.78rem; }
+html.embed-systems .top, html.embed-design .top{ display:none; }
+html.embed-atlas #modeSys, html.embed-atlas #modeGd{ display:none; }
+html.embed-design .sysbar{ display:none; }
+.sb-more{ border:1px dashed var(--neutral2); border-radius:999px; padding:3px 11px; background:transparent; color:var(--mute); font-size:0.8rem; line-height:1.35; }
+.sb-more:hover{ color:var(--accent); border-color:var(--accent); }
 /*__SYSCSS__*/
 /*__GDCSS__*/
 </style>
 
+<script>
+/* embed mode: ?embed=atlas|systems|design. The site shell supplies the header and navigation; this page drops its own header, goes transparent and follows the shell's theme. Without the parameter nothing here runs. */
+(function () {
+  var v = null; try { v = new URLSearchParams(location.search).get("embed"); } catch (e) {}
+  if (v !== "atlas" && v !== "systems" && v !== "design") return;
+  var root = document.documentElement;
+  root.classList.add("embed", "embed-" + v);
+  window.addEventListener("message", function (e) {
+    var d = e.data;
+    if (e.source !== window.parent || !d || d.openphase !== "theme" || (d.theme !== "light" && d.theme !== "dark")) return;
+    root.setAttribute("data-theme", d.theme);
+  });
+})();
+</script>
 <div class="app">
   <header class="top">
     <a class="home" id="homeLink" href="../" hidden>&larr; OpenPhase</a>
-    <h1>Records space</h1>
+    <h1>Atlas</h1>
     <p class="sub" id="sub"></p>
     <div class="modes" role="group" aria-label="Mode">
       <button id="modeExplore" class="mode on" type="button" aria-pressed="true">Explore</button>
@@ -183,17 +215,21 @@ sub{ font-size:0.72em; line-height:0; }
     <aside class="rail" id="rail" aria-label="Controls">
       <div class="grp"><span class="lab">Show</span>
         <label class="chk"><input type="checkbox" id="showBin" checked> Binary records</label>
-        <label class="chk"><input type="checkbox" id="showCsat" checked> csat records</label>
+        <label class="chk"><input type="checkbox" id="showCsat" checked> C<sub>sat</sub> records</label>
       </div>
       <div class="grp"><label for="fNA">Nucleic acid</label>
         <select id="fNA"><option value="any">Any</option><option value="none">None</option><option value="RNA">RNA</option><option value="DNA">DNA</option></select></div>
       <div class="grp"><label for="fTS">Temperature</label>
         <select id="fTS"><option value="any">Any</option><option value="measured">Measured</option><option value="room temp. only">Room temperature only</option><option value="missing">Missing</option></select>
         <div class="range"><input id="tMin" type="number" step="1" placeholder="min °C" aria-label="Minimum temperature"><span>–</span><input id="tMax" type="number" step="1" placeholder="max °C" aria-label="Maximum temperature"></div></div>
-      <div class="grp"><label for="fCsat">csat link</label>
-        <select id="fCsat"><option value="any">Any</option><option value="csat record">csat record</option><option value="binary, identical sequence to a csat protein">Binary, identical sequence</option><option value="binary, same UniProt as a csat protein">Binary, same UniProt</option><option value="no csat">No csat</option></select></div>
       <div class="grp"><label for="fText">Find protein, paper or record</label><input id="fText" type="search" placeholder="FUS, P35637, pmid:29064502"></div>
-      <div class="grp"><label for="psize">Point size</label><input id="psize" type="range" min="1" max="6" step="0.5" value="3.5"></div>
+      <details class="more"><summary>More options</summary>
+        <div class="grp"><label for="mapstyle">Style</label><select id="mapstyle"><option value="solid">Solid blobs</option><option value="glow">Soft glow</option><option value="dots">Dots only</option></select></div>
+        <div class="grp"><label for="outline">Outline</label><select id="outline"><option value="none">None</option><option value="light" selected>Light edge</option><option value="colored">Coloured edge</option><option value="dashed">Dashed edge</option><option value="rings">Contour rings</option><option value="silhouette">Whole-map outline</option><option value="halo">Soft halo</option></select></div>
+        <div class="grp"><label for="fCsat">C<sub>sat</sub> link</label>
+        <select id="fCsat"><option value="any">Any</option><option value="csat record">C_sat record</option><option value="binary, identical sequence to a csat protein">Binary, identical sequence</option><option value="binary, same UniProt as a csat protein">Binary, same UniProt</option><option value="no csat">No C_sat</option></select></div>
+        <div class="grp"><label for="psize">Point size</label><input id="psize" type="range" min="1" max="6" step="0.5" value="3.5"></div>
+      </details>
       <button id="reset" type="button">Reset view and filters</button>
       <p class="hint">Scroll to zoom, drag to pan, click a point to pin it.</p>
     </aside>
@@ -203,10 +239,8 @@ sub{ font-size:0.72em; line-height:0; }
     <main class="stage" id="stage">
       <div class="toolbar">
         <div class="grp"><label for="lens">Map</label><select id="lens"></select></div>
-        <div class="grp"><label for="colorby">Color by</label><select id="colorby"></select></div>
-        <div class="grp"><label for="mapstyle">Style</label><select id="mapstyle"><option value="solid">Solid blobs</option><option value="glow">Soft glow</option><option value="dots">Dots only</option></select></div>
+        <div class="grp"><label for="colorby">Colour by</label><select id="colorby"></select></div>
         <div class="grp"><label for="hl">Highlight tool entries</label><select id="hl"></select></div>
-        <div class="grp"><label for="outline">Outline</label><select id="outline"><option value="none">None</option><option value="light" selected>Light edge</option><option value="colored">Colored edge</option><option value="dashed">Dashed edge</option><option value="rings">Contour rings</option><option value="silhouette">Whole-map outline</option><option value="halo">Soft halo</option></select></div>
       </div>
       <div class="canvas-wrap" id="wrap">
         <canvas id="cv" aria-label="Scatter plot of records"></canvas>
@@ -215,9 +249,11 @@ sub{ font-size:0.72em; line-height:0; }
       </div>
       <div class="hlnote" id="hlnote" hidden></div>
       <div class="glyphkey" id="glyphkey" hidden><span><i class="g-fill"></i> protein with conditions (a record)</span><span><i class="g-ring"></i> protein without conditions (tool entry only)</span><span id="gkInfer" hidden>ring colour = system inferred from UniProt (RNA- / DNA-binding)</span></div>
-      <section class="legend" id="legend" aria-label="Legend"></section>
     </main>
-    <section class="card" id="card" aria-live="polite"></section>
+    <div class="side" id="side">
+      <section class="card" id="card" aria-live="polite"></section>
+      <section class="legend" id="legend" aria-label="Legend"></section>
+    </div>
   </div>
 </div>
 
@@ -296,12 +332,14 @@ const DATA = /*__DATA__*/null;
     ps: { "no phase separation": "#008DB8", "phase separation": "#6B2A6B" },
     csat_status: { "binary, same UniProt as a csat protein": "#E7AC24", "binary, identical sequence to a csat protein": "#EF7182", "csat record": "#6B2A6B" },
     readout_class: { dilute: "#20B7ED", csat_boundary: "#6B2A6B", dilute_linescan: "#98C93C", cloud_point: "#E7AC24", dense: "#EF7182" },
-    source: { LLPSDB_v2: "#E45A62", LLPSDB_v2_site: "#D87234", LLPSDB_v2_phase_diagram: "#E7AC24", RNAPSEC: "#159C98", LLPSense: "#BE629E", PhaSepDB3_pilot_LLM: "#427FDB", Bremer2022: "#6B2A6B", Ausserwoger2025: "#A47BDD" }
+    source: { LLPSDB_v2: "#E45A62", LLPSDB_v2_site: "#D87234", LLPSDB_v2_phase_diagram: "#E7AC24", RNAPSEC: "#159C98", LLPSense: "#BE629E", PhaSepDB3: "#427FDB", Bremer2022: "#6B2A6B", Ausserwoger2025: "#A47BDD" }
   };
   const LAB = {
-    source: { LLPSDB_v2: "LLPSDB v2 (download)", LLPSDB_v2_site: "LLPSDB v2 (site)", LLPSDB_v2_phase_diagram: "LLPSDB v2 (phase diagram)", RNAPSEC: "RNAPSEC", LLPSense: "LLPSense", PhaSepDB3_pilot_LLM: "PhaSepDB 3 (LLM pilot)", Bremer2022: "Bremer 2022 (csat)", Ausserwoger2025: "Ausserwöger 2025 (csat)" },
-    readout_class: { binary: "binary record (no csat)", csat_boundary: "csat (boundary)", dilute: "dilute phase", dilute_linescan: "dilute phase (line scan)", cloud_point: "cloud point", dense: "dense phase" },
-    na_class: { none: "no nucleic acid" }
+    source: { LLPSDB_v2: "LLPSDB v2 (download)", LLPSDB_v2_site: "LLPSDB v2 (site)", LLPSDB_v2_phase_diagram: "LLPSDB v2 (phase diagram)", RNAPSEC: "RNAPSEC", LLPSense: "LLPSense", PhaSepDB3: "PhaSepDB 3", Bremer2022: "Bremer 2022 (C_sat)", Ausserwoger2025: "Ausserwöger 2025 (C_sat)" },
+    readout_class: { binary: "binary record (no C_sat)", csat_boundary: "C_sat (boundary)", dilute: "dilute phase", dilute_linescan: "dilute phase (line scan)", cloud_point: "cloud point", dense: "dense phase" },
+    na_class: { none: "no nucleic acid" },
+    ps: { "quantitative only (csat pool)": "quantitative only (C_sat)" },
+    csat_status: { "no csat": "no C_sat", "binary, same UniProt as a csat protein": "binary, same UniProt as a C_sat protein", "binary, identical sequence to a csat protein": "binary, identical sequence to a C_sat protein", "csat record": "C_sat record" }
   };
   const GROUPS = [
     ["System", [["cat", "system"]]],
@@ -668,7 +706,7 @@ const DATA = /*__DATA__*/null;
   function buildLegend() {
     const box = $("legend"); box.textContent = "";
     const [kind, key] = S.by;
-    box.appendChild(el("h2", null, nameOf(kind, key)));
+    box.appendChild(elSub("h2", null, nameOf(kind, key)));
     if (kind === "cat") {
       const c = D.cat[key], cnt = new Array(c.levels.length).fill(0);
       // 计数只受筛选条件影响（不受图例开关影响）
@@ -691,14 +729,14 @@ const DATA = /*__DATA__*/null;
       for (let x = 0; x < 320; x++) { const v = c.discrete ? Math.floor(x / 320 * c.discrete) : c.lo + (c.hi - c.lo) * x / 319; gx.fillStyle = contColor(c, v); gx.fillRect(x, 0, 1, 12); }
       const ticks = el("div", "ticks");
       const t1 = c.discrete ? "0" : String(c.lo), t2 = c.discrete ? "6 or more" : String(c.hi);
-      ticks.append(el("span", null, t1), el("span", null, c.unit), el("span", null, t2));
+      ticks.append(el("span", null, t1), elSub("span", null, c.unit), el("span", null, t2));
       bar.append(g, ticks); box.appendChild(bar);
       const chips = el("div", "chips");
       const n1 = new Map();
       for (let i = 0; i < N; i++) if (vis[i] && c.kind[i] > 0) n1.set(c.kind[i], (n1.get(c.kind[i]) || 0) + 1);
       for (const [k, n] of n1) {
         const it = el("div", "lg"); const dot = el("i"); dot.style.background = k === 1 ? legendSpec.miss : legendSpec.spCol;
-        it.append(dot, el("span", null, k === 1 ? c.missing : c.special), el("b", null, n.toLocaleString("en-US")));
+        it.append(dot, elSub("span", null, k === 1 ? c.missing : c.special), el("b", null, n.toLocaleString("en-US")));
         chips.appendChild(it);
       }
       if (chips.childNodes.length) box.appendChild(chips);
@@ -706,7 +744,7 @@ const DATA = /*__DATA__*/null;
   }
 
   // ---------- card ----------
-  function kv(dl, k, v) { if (v == null || v === "") return; dl.append(el("dt", null, k), el("dd", null, String(v))); }
+  function kv(dl, k, v) { if (v == null || v === "") return; dl.append(el("dt", null, k), elSub("dd", null, String(v))); }
   function buildCard() {
     const card = $("card"); card.textContent = "";
     const ku = S.pinU >= 0 ? S.pinU : (S.pin < 0 && S.mode !== "try" ? S.hoverU : -1);
@@ -716,14 +754,12 @@ const DATA = /*__DATA__*/null;
     if (j < 0) {
       card.appendChild(el("h2", null, "Dataset"));
       const m = D.meta, st = el("div", "stats");
-      [[m.n, "records in the map"], [m.n_binary, "binary records"], [m.n_csat, "csat records"], [m.n_seq, "protein sequences"]].forEach(([n, l]) => { const d = el("div", "stat"); d.append(el("b", null, n.toLocaleString("en-US")), el("span", null, l)); st.appendChild(d); });
+      [[m.n, "records"], [m.n_binary, "binary"], [m.n_csat, "C_sat"], [m.n_seq, "sequences"]].forEach(([n, l]) => { const d = el("div", "stat"); d.append(el("b", null, n.toLocaleString("en-US")), elSub("span", null, l)); st.appendChild(d); });
       card.appendChild(st);
       card.appendChild(el("h2", null, "How to read"));
       const ul = el("ul");
-      ["Each dot is one experiment: a protein, an optional nucleic acid, and its conditions.",
-       "Distance combines protein sequence (ESMC-600M), nucleic acid, conditions and buffer. A missing value counts as its own state.",
-       "Labels, csat values and source are not inputs. They only color the dots.",
-       "Neighbours from the same paper dominate. Across papers and proteins the phase-separation label is barely shared."].forEach(t => ul.appendChild(el("li", null, t)));
+      ["Each dot is one experiment. Labels, C_sat values and source only colour the dots.",
+       "Neighbours from the same paper dominate. Across papers and proteins the label is barely shared."].forEach(t => ul.appendChild(elSub("li", null, t)));
       card.appendChild(ul);
       return;
     }
@@ -733,13 +769,13 @@ const DATA = /*__DATA__*/null;
     card.appendChild(el("div", "muted", I.rid[j] + " · " + I.paper[j]));
     const tags = el("div"); tags.style.margin = "8px 0 0";
     { const sc = D.cat.system.codes[j], st = elSub("span", "tag", D.cat.system.levels[sc]), dot = el("i", "sysdot"); dot.style.background = adj(SYS_COL[sc]); st.prepend(dot); tags.appendChild(st); }
-    { const sl = D.cat.source.levels[D.cat.source.codes[j]]; tags.appendChild(el("span", "tag", LAB.source[sl] || sl)); }
-    tags.appendChild(el("span", "tag", I.lab[j]));
+    { const sl = D.cat.source.levels[D.cat.source.codes[j]]; tags.appendChild(elSub("span", "tag", LAB.source[sl] || sl)); }
+    tags.appendChild(elSub("span", "tag", LAB.ps[I.lab[j]] || I.lab[j]));
     card.appendChild(tags);
     const dl = el("dl", "kv");
     if (I.ent[j]) kv(dl, "Entity", I.ent[j]);
     kv(dl, "Length", I.len[j] != null ? I.len[j] + " aa" : "no sequence");
-    if (I.csat[j]) { const y = D.cont.y_csat.vals[j]; kv(dl, "Readout", I.csat[j] + (y != null ? " · " + fmt(Math.pow(10, y)) + " µM" : "")); }
+    if (I.csat[j]) { const y = D.cont.y_csat.vals[j]; kv(dl, "Readout", (LAB.readout_class[I.csat[j]] || I.csat[j]) + (y != null ? " · " + fmt(Math.pow(10, y)) + " µM" : "")); }
     else kv(dl, "Morphology", I.morph[j]);
     kv(dl, "Temperature", I.T[j] != null ? I.T[j] + " °C" : I.tstate[j]);
     kv(dl, "pH", I.pH[j] != null ? I.pH[j] : "missing");
@@ -764,6 +800,7 @@ const DATA = /*__DATA__*/null;
   function applyHash() {
     const h = location.hash.replace(/^#/, ""); if (!h) return;
     const P = new URLSearchParams(h), has = (id, v) => [...$(id).options].some(o => o.value === v);
+    if (EMBED === "systems") P.set("mode", "systems"); else if (EMBED === "design" && D.guidance) P.set("mode", "guidance"); else if (EMBED === "atlas" && (P.get("mode") === "systems" || P.get("mode") === "guidance")) P.delete("mode");   // embedded: only the modes this embed offers
     if (P.get("mode") === "guidance" && D.guidance) { setMode("guidance"); ensureGd().applyParams(P); return; }
     if (P.get("mode") === "systems") { setMode("systems"); ensureSys().applyParams(P); updateSysBar(); return; }
     if (S.mode === "systems" || S.mode === "guidance") setMode("explore");
@@ -820,7 +857,7 @@ const DATA = /*__DATA__*/null;
     const light = t.kind === "prot", dot = el("i"), fmtn = n => n.toLocaleString("en-US");
     if (light) { dot.style.border = "2px solid " + t.color; dot.style.boxSizing = "border-box"; } else dot.style.background = t.color;
     box.className = "hlnote" + (light ? " light" : "");
-    box.append(dot, el("b", null, t.label));
+    box.append(dot, elSub("b", null, t.label));
     if (light) {
       const out = UV ? uniMembers(ti) : 0;
       box.append(el("span", null, fmtn(t.n_prot) + " proteins in the map (" + fmtn(t.n_rec) + " records)" + (UV ? " · " + fmtn(out) + " more without records" + (t.n_out > out ? " (" + fmtn(t.n_out - out) + " had no UniProt sequence)" : "") : "")), el("span", "badge", "no conditions"));
@@ -890,7 +927,7 @@ const DATA = /*__DATA__*/null;
     card.appendChild(el("h3", null, (UV.name[k] || UV.acc[k]) + " · " + UV.acc[k]));
     const tags = el("div"); tags.style.margin = "8px 0 0";
     if (UV.sys) { const sc = UV.sys[k], st = el("span", "tag", SYSTEM_LV[sc]), dot = el("i", "sysdot"); dot.style.background = adj(SYS_COL[sc]); st.prepend(dot); tags.append(st, el("span", "badge", "inferred")); }
-    else tags.append(el("span", "tag", "protein only"));
+    else tags.append(el("span", "tag", "protein(1)"));
     tags.append(el("span", "badge", "no conditions")); if (UV.gene[k]) tags.appendChild(el("span", "tag", UV.gene[k])); card.appendChild(tags);
     const dl = el("dl", "kv"); kv(dl, "Length", UV.len[k] + " aa"); if (UV.org[k]) kv(dl, "Organism", UV.org[k]);
     if (UV.sys) {
@@ -954,12 +991,18 @@ const DATA = /*__DATA__*/null;
     tryApi.setTool(S.hl);
     return tryApi;
   }
+  // ---------- embed mode (?embed=atlas|systems|design): the site shell supplies header, navigation and theme ----------
+  // atlas: Explore + Try, single-protein system types. systems: Systems mode, the other system types. design: Guidance mode only. Without the parameter the page is unchanged.
+  const EMBED = (() => { try { const v = new URLSearchParams(location.search).get("embed"); return v === "atlas" || v === "systems" || v === "design" ? v : ""; } catch (e) { return ""; } })();
+  const EMBED_MODES = { atlas: ["explore", "try"], systems: ["systems"], design: ["guidance"] };
+  const gotoRoute = (route) => { try { parent.postMessage({ openphase: "goto", route }, "*"); } catch (e) {} };
   function setMode(m) {
+    if (EMBED && !EMBED_MODES[EMBED].includes(m)) m = EMBED_MODES[EMBED][0];
     S.mode = m;
     const sys = m === "systems", gd = m === "guidance", away = sys || gd;
     $("layout").classList.toggle("try-mode", m === "try"); $("layout").classList.toggle("sys-mode", sys); $("layout").classList.toggle("gd-mode", gd);
     $("rail").hidden = m === "try" || away; $("tryPane").hidden = m !== "try";
-    $("stage").hidden = away; $("card").hidden = away; $("sysPane").hidden = !sys; $("gdPane").hidden = !gd; $("sysBar").hidden = m === "try" || gd;
+    $("stage").hidden = away; $("side").hidden = away; $("sysPane").hidden = !sys; $("gdPane").hidden = !gd; $("sysBar").hidden = m === "try" || gd;
     for (const [id, name] of [["modeExplore", "explore"], ["modeSys", "systems"], ["modeGd", "guidance"], ["modeTry", "try"]]) { $(id).classList.toggle("on", m === name); $(id).setAttribute("aria-pressed", String(m === name)); }
     if (!gd && gdApi) gdApi.hide();
     if (m === "try") { resetAll(); ensureTry(); }
@@ -985,6 +1028,7 @@ const DATA = /*__DATA__*/null;
     const bar = $("sysBar"); bar.textContent = ""; bar.appendChild(el("span", "sb-lab", "System"));
     const gaps = new Set(["protein(\u22654)", "protein(\u22654) + RNA", "protein(\u22654) + DNA", "Other"]);
     D.systems.types.forEach((t) => {
+      if ((EMBED === "atlas" && t.kind !== "single") || (EMBED === "systems" && t.kind === "single")) return;   // embedded: Atlas lists the single-protein types, Systems the others
       const b = el("button", "sb-chip" + (t.kind === "list" ? " sb-list" : "")); b.type = "button"; b.dataset.t = t.name; b.setAttribute("aria-pressed", "false");
       b.style.setProperty("--f", t.fill); b.style.setProperty("--p", t.point);
       b.title = fmtn(t.systems) + (t.systems === 1 ? " system" : " systems") + " · " + fmtn(t.records) + (t.records === 1 ? " record" : " records") + (t.kind === "single" ? " — filters the records map" : t.kind === "map" ? " — opens its system map" : " — no protein sequence, so a list");
@@ -992,6 +1036,7 @@ const DATA = /*__DATA__*/null;
       b.addEventListener("click", () => pickType(t));
       bar.appendChild(b); if (gaps.has(t.name)) bar.appendChild(el("span", "sb-gap"));
     });
+    if (EMBED === "atlas") { const m = el("button", "sb-more", "Multi-protein systems \u2192"); m.type = "button"; m.title = "Open the multi-protein systems"; m.addEventListener("click", () => gotoRoute("#/data/systems")); bar.appendChild(m); }
   }
   function updateSysBar() {
     const bar = $("sysBar"); if (!bar.childElementCount) return;
@@ -1018,7 +1063,7 @@ const DATA = /*__DATA__*/null;
     GROUPS.forEach(([g, items]) => { const og = document.createElement("optgroup"); og.label = g; items.forEach(([kind, key]) => { const o = el("option", null, nameOf(kind, key)); o.value = kind + ":" + key; og.appendChild(o); }); cb.appendChild(og); });
     cb.value = "cat:protein";
     const m = D.meta;
-    $("sub").textContent = m.n.toLocaleString("en-US") + " experiments from " + m.n_papers + " papers and datasets · " + m.n_binary.toLocaleString("en-US") + " binary + " + m.n_csat.toLocaleString("en-US") + " csat records";
+    { const sb = $("sub"); sb.textContent = ""; sb.appendChild(elSub("span", null, m.n.toLocaleString("en-US") + " experiments from " + m.n_papers + " publications · " + m.n_binary.toLocaleString("en-US") + " binary + " + m.n_csat.toLocaleString("en-US") + " C_sat records")); }
     ["lens", "colorby", "mapstyle", "outline", "showBin", "showCsat", "fNA", "fTS", "fCsat", "tMin", "tMax", "fText", "psize"].forEach(id => { $(id).addEventListener(id === "fText" || id === "tMin" || id === "tMax" || id === "psize" ? "input" : "change", readControls); });
     $("reset").addEventListener("click", resetAll);
     $("modeExplore").addEventListener("click", () => setMode("explore"));
@@ -1033,6 +1078,7 @@ const DATA = /*__DATA__*/null;
     $("zfit").addEventListener("click", fit);
     resize(); refresh();
     applyHash(); window.addEventListener("hashchange", applyHash);
+    if (EMBED && !EMBED_MODES[EMBED].includes(S.mode)) setMode(EMBED_MODES[EMBED][0]);   // embedded without a hash: start in the mode this embed is for
     new ResizeObserver(() => { resize(); render(); }).observe($("wrap"));
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", refresh);
     new MutationObserver(refresh).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

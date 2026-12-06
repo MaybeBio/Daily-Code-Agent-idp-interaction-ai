@@ -659,7 +659,7 @@ Barnett, Simon, and John D. Chodera.
 * [AI<sup>2</sup>BMD](https://github.com/microsoft/AI2BMD) - AI-powered ab initio biomolecular dynamics simulation.  
 * [NeuralMD](https://github.com/chao1224/NeuralMD) - A Multi-Grained Symmetric Differential Equation Model for Learning Protein-Ligand Binding Dynamics.  
 * [TorchSim](https://github.com/Radical-AI/torch-sim) - A next-generation open-source atomistic simulation engine for the MLIP era.  
-
+* [DFTB+](https://github.com/dftbplus/dftbplus) - A software package for carrying out fast quantum mechanical atomistic calculations based on the Density Functional Tight Binding method.  
 
 
 
@@ -780,6 +780,15 @@ https://github.com/ipudu/awesome-molecular-dynamics
 
 
 
+
+* **Towards Atomistic Fidelity in Martini 3: A High-Resolution Protein Model** [2026]  
+Luís Borges-Araújo, Ilias Patmanidis, Valentina Corradi, Kasper B. Pedersen, Thaísa J. Uzan, Hanif M. Khan, Hafez Razmazma, Amita Rani Sahoo, Marc Gueroult, Thilo Duve, Luis F. Cofas-Vargas, F. Emil Thomasen, Fran Bačić Toplek, Christopher Brasnett, Satyajit Mayor, Melanie König, Tugba N. Ozturk, Fabian Grünewald, Solomon Aryee, Kai S. Stroh, Peter C. Kroon, Ana Borges-Araújo, Ayan Majumder, Sangram Prusty, Khaled Mehy-Dine, Sebastian Jimenez-Millan, Alex Peralvarez-Marin, Tatiana I. Morozova, Fabio Lolicato, Alexandre S. de Araujo, Matthieu Chavent, Marco Cecchini, Ivan R. Sasselli, Helgi I. Ingólfsson, Manuel N. Melo, John E. Straub, Matthias Buck, Sebastian Thallmair, Adolfo B. Poma, Phillip J. Stansfeld, Kresten Lindorff-Larsen, Siewert J. Marrink, D. Peter Tieleman, Paulo C. T. Souza.  
+[bioRxiv(2026)](https://doi.org/10.64898/2026.11.24.766588) | [code](https://github.com/Martini-Force-Field-Initiative/HighResolutionM3ProteinModel)  
+
+* **Guiding protein formulation development with transfer free energy-enhanced coarse-grained molecular dynamics** [2026]  
+Brandstetter, D., Svilenov, H. L., Menzen, T., & Arsiccio, A.  
+[Journal of Pharmaceutical Sciences(2026)](https://doi.org/10.1016/j.xphs.2026.104624)  
+
 * **Rapid Assessment of Protein Self-Association Using Coarse-Grained Molecular Dynamics in Implicit Solvent** [2026]  
 Andrea Arsiccio, Tim Menzen.  
 [J. Chem. Theory Comput.(2026)](https://doi.org/10.1021/acs.jctc.6c01941)  
@@ -887,6 +896,18 @@ Kevin V. Bigting, Shubhadeep Nag, Yaxin An.
 
 
 
+
+
+
+
+
+* **pfmd: A GPU simulation engine for molecular dynamics and particle methods** [2026]  
+Hodaka Mori.  
+[ChemRxiv.(2026)](https://doi.org/10.26434/chemrxiv.15013246/v1)  
+
+* **Scaling charge-aware machine learning molecular dynamics through memory-bounded GPU streaming** [2026]  
+Xiaoyun Yu, Yicheng Chen, Peichen Zhong.  
+[arXiv:2611.37665(2026)](https://doi.org/10.48550/arXiv.2611.37665) | [code](https://github.com/AM3GroupHub/ERStream)  
 
 * **ChatAtom: A Multi-Agent LLM System for Molecular Dynamics Simulation and Visualization** [2026]  
 Trupti Mohanty, Ming Du, Mitchell A. Wood, Brad L. Boyce, Remi Dingreville, Mathew J. Cherukara.  
@@ -1137,9 +1158,13 @@ Wang, Han, Linfeng Zhang, Jiequn Han, and E. Weinan.
 
 
 
+* **PENNe: Enabling Quantum-Mechanical Accuracy at Biomolecular Scale** [2026]  
+Sebastian Dick, Peter Skopp, Alexander G. Donchev, Michael Bergdorf, Abhijit Raman, Simon Axelrod, Milena Mathew, Mihail Bogojeski, Mark A. Moraes, David E. Shaw.  
+  [arXiv:2612.04288(2026)](https://doi.org/10.48550/arXiv.2612.04288)  
 
-
-
+* **Equivariant Interatomic Potentials without Tensor Products** [2026]  
+Thiago Reschützegger, Sarp Aykent, Gabriel Jacob Perin, Bruno Henrique Nunes, Flaviu Cipcigan, Rodrigo Neumann Barros Ferreira, Mathias Steiner, Fabian L. Thiemann.  
+  [J. Chem. Theory Comput.(2026)](https://doi.org/10.1021/acs.jctc.6c00712)  
 
 * **Computing hydration free energies and crystalline solubility of drug-like molecules with MACE** [2026]  
 J. Harry Moore, Paul Mortenson, Davide Branduardi, Pavel Buslaev, Javier Antorán, Laurence Midgley, Nicholas J. Browning, Gábor Csányi.  
@@ -2077,6 +2102,9 @@ Anstine DM, Zhao Q, Zubatiuk R, Zhang S, Singla V, Nikitin F, et al.
 
 ### Free Energy Perturbation
 
+* [RustFEP](https://github.com/pritampanda15/RustFEP) - An ultra-fast Rust alchemical free-energy (FEP) engine, diagnostic suite, and closed-loop adaptive controller for GROMACS, OpenMM, and AMBER.
+
+
 
 
 
@@ -2319,6 +2347,9 @@ Pham, T.D., Tanikanti, A. & Keçeli, M.
 
 
 
+
+
+
 * **GenerativeQC: A Generative, GPU-Accelerated Quantum Chemistry Program** [2026]  
 Shengrui Xu, Longhan Shen, Wenxi Zhai, Tong Zhu, Jinzhe Zeng.  
 [arXiv:2611.24744(2026)](https://doi.org/10.48550/arXiv.2611.24744) | [Code](https://github.com/jinzhezenggroup)  
@@ -2384,7 +2415,9 @@ Wieners, L., Garcia, M.E.
 
 
 
-
+* **Highly accurate first-principles models of molecular interactions** [2026]  
+Alexander G. Donchev, Elizabeth Decolvenaere, Michael Bergdorf, Xinyi Guo, Rian C. Kormos, Ka-Hei Law, Amrut Nadgir, Andrei Osipov, Andrew G. Taube, John L. Klepeis, Michael P. Eastwood, David E. Shaw.  
+[arXiv:2611.41399(2026)](https://doi.org/10.48550/arXiv.2611.41399)  
 
 * **Ab initio simulation of excited-state potential energy surfaces with transferable deep quantum Monte Carlo** [2026]  
 Schätzle, Z., Szabó, P.B., Cuzzocrea, A. et al.  
@@ -2568,6 +2601,11 @@ KYuan, E.CY., Kumar, A., Guan, X. et al.
 
 
 
+
+
+* **Highly accurate first-principles models of molecular interactions** [2026]  
+Alexander G. Donchev, Elizabeth Decolvenaere, Michael Bergdorf, Xinyi Guo, Rian C. Kormos, Ka-Hei Law, Amrut Nadgir, Andrei Osipov, Andrew G. Taube, John L. Klepeis, Michael P. Eastwood, David E. Shaw.  
+[arXiv:2611.41399(2026)](https://doi.org/10.48550/arXiv.2611.41399)  
 
 * **A general-purpose electron density model for molecular chemistry** [2026]  
 Artem Tsypin, Vladimir Deshchenya, Kuzma Khrabrov, Denis Potapov, Maxim Radchenko, Artur Kadurin, Michael G. Medvedev.  
@@ -2771,7 +2809,9 @@ Do, Hung N., Jinan Wang, Apurba Bhattarai, and Yinglong Miao.
 
 
 
-
+* **AFsample3 generates and selects multiple conformational states with AlphaFold3** [2026]  
+Kalakoti, Y., Korsunsky, A. & Wallner, B.  
+[Commun Biol (2026)](https://doi.org/10.1038/s42003-026-11284-8) | [Code](https://wallnerlab.org/afsample3) | [Zenodo](https://doi.org/10.5281/zenodo.22669616)  
 
 * **Simulations of Protein Structure and Dynamics Beyond AlphaFold: From Structure to Function** [2026]  
 B. Singh, G. Alvarez, J. Gaza, E. Rioual, Y. Sugita, and A. Perez.  
@@ -3052,7 +3092,9 @@ Tsai, ST., Kuo, EJ. & Tiwary, P.
 
 
 
-
+* **A general framework for modelling realistic protein evolution in time** [2026]  
+Koehl, A., Prillo, S., Cao, Y. et al.   
+[Nature(2025)](https://doi.org/10.1038/s41586-026-11370-1) | [code](https://github.com/songlab-cal/peint) | [Zenodo](https://zenodo.org/records/23315010)  
 
 * **Generation of protein conformations using a simple inverted transformer** [2026]  
 Luigi Leonardo Palese.   
@@ -3199,6 +3241,12 @@ Schwing, Gregory, Luigi L. Palese, Ariel Fernández, Loren Schwiebert, and Domen
 
 
 
+
+
+
+* **High Accuracy Protein Structural Ensemble Prediction with Generative Flow Models** [2026]  
+Yogesh Verma ⋅ Timothy Truong Jr ⋅ Bongjin Koo ⋅ Tristan Bepler.  
+[NeurIPS 2026(2026)](https://neurips.cc/virtual/2026/loc/sydney/167052)  
 
 * **Langevin Flow Maps: Efficient Molecular Dynamics and Transition Path Sampling** [2026]  
 Sam McCallum, Niklas Rindtorff, Alexander Tong, James Foster.  
@@ -3717,6 +3765,10 @@ Xu, Minkai, Wujie Wang, Shitong Luo, Chence Shi, Yoshua Bengio, Rafael Gomez-Bom
 
 
 
+* **Nonadditive Conformational Effects of tRNA Core Modifications** [2026]  
+Teddy E. Amissah, Lev Levintov, Harish Vashisth.  
+[J. Chem. Inf. Model.(2026)](https://doi.org/10.1021/acs.jcim.6c02045) | [Zenodo](https://doi.org/10.5281/zenodo.22164985)  
+
 * **REVEAL: RNA Ensemble Validation and Exploration with AI-guided Landscapes** [2026]  
 Soumendranath Bhakat, Shray Vats.  
 [bioRxiv (2026)](https://doi.org/10.64898/2026.11.10.765771) | [Code](https://github.com/sbhakat/REVEAL)  
@@ -3822,9 +3874,34 @@ Grambow, Colin A., Hayley Weir, Nathaniel Diamant, Alex Tseng, Tommaso Biancalan
 
 
 
+
+
+
+
+
+
+
+
+
+* **A general framework for modelling realistic protein evolution in time** [2026]  
+Koehl, A., Prillo, S., Cao, Y. et al.   
+[Nature(2025)](https://doi.org/10.1038/s41586-026-11370-1) | [code](https://github.com/songlab-cal/peint) | [Zenodo](https://zenodo.org/records/23315010)  
+
+* **ProtScape: A molecular structure and energy-aware representation for protein conformation generation** [2026]  
+Siddharth Viswanath, Xingzhi Sun, Lucas Lee, Danqi Liao, Hiren Madhu, David R. Johnson, João Felipe Rocha, Egbert Castro, Jackson D. Grady, Michael Perlmutter, Dhananjay Bhaskar, Smita Krishnaswamy.   
+[arXiv:2410.20317(2026)](https://doi.org/10.48550/arXiv.2410.20317) | [code](https://github.com/KrishnaswamyLab/ProtSCAPE-Net)  
+
+* **CS-SelectFold: Chemical-Shift-Guided Selection of Protein Hidden Conformations from a Generative Protein Structure Model** [2026]  
+Wanjia Tang, Qianqian Wang, Xiongjie Xiao, Xu Zhang, Bin Jiang, Maili Liu.   
+[J. Chem. Inf. Model.(2026)](https://doi.org/10.1021/acs.jcim.6c02266)  
+
 * **Integrating hydrogen-exchange experiments with conformational ensembles** [2026]  
 Julian O. Streit, Daniele Peterle, Giulio Tesei, Michele Invernizzi, Sandro Bottaro, Thea K. Schulze, Patrick Kunz, Kamil Tamiola, Kresten Lindorff-Larsen.   
-[bioRxiv(2025)](https://doi.org/10.64898/2026.11.23.768707)  
+[bioRxiv(2026)](https://doi.org/10.64898/2026.11.23.768707)  
+
+* **Integrating hydrogen-exchange experiments with conformational ensembles** [2026]  
+Julian O. Streit, Daniele Peterle, Giulio Tesei, Michele Invernizzi, Sandro Bottaro, Thea K. Schulze, Patrick Kunz, Kamil Tamiola, Kresten Lindorff-Larsen.   
+[bioRxiv(2026)](https://doi.org/10.64898/2026.11.23.768707)  
 
 * **Generation of protein conformations using a simple inverted transformer** [2026]  
 Luigi Leonardo Palese.   

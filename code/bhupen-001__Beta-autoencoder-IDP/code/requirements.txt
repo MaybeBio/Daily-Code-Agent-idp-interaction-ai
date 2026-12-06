@@ -1,0 +1,7 @@
+numpy
+scipy
+matplotlib
+MDAnalysis>=2.0     # step 1
+scikit-learn        # step 2 (scaler)
+tensorflow          # step 3
+pyemma              # step 3, free-energy plot

@@ -10,6 +10,7 @@ from torch.nn import functional as F
 
 from ..guidance import GuidanceHead
 from ..idr.data import ALPHABET
+from ..idr.idiom_backbone import LastBlockIDiom
 from ..idr.lastblock_backbone import LastBlockProGen
 from ..idr.lastblock_training import _residue_ids
 
@@ -57,12 +58,15 @@ def make_head(reference, prompt_count, config, seed):
 def trajectory_terms(features, logits, head, rows, config, prompt_count):
     """Teacher-forced path log probabilities with position/prompt context.
 
-    Position zero in the model is its literal forward-direction marker. Model
-    state at prefix_length predicts the first generated residue; no EOS is added.
+    The final supplied prefix residue predicts the first tail residue. Account
+    for each model's prepended control tokens and score 53 residue actions.
     Only the caller's original-reference logits define the immutable prior.
     """
     prefix_length, total_length = config["prefix_length"], config["length"]
     tail_length = total_length - prefix_length
+    # IDiom prepends START + 132, while ProGen prepends one direction token.
+    idiom = config.get("reward_formulation") == "idiom_validated_v1"
+    offset = 3 if idiom else 0
     if not rows or tail_length <= 0:
         raise ValueError("Need nonempty generated paths")
     if (
@@ -70,7 +74,7 @@ def trajectory_terms(features, logits, head, rows, config, prompt_count):
         or logits.ndim != 3
         or features.shape[:2] != logits.shape[:2]
         or len(rows) != features.shape[0]
-        or features.shape[1] < total_length
+        or features.shape[1] < total_length + offset
     ):
         raise ValueError("Feature and logit shapes do not match paths")
     if any(
@@ -81,9 +85,9 @@ def trajectory_terms(features, logits, head, rows, config, prompt_count):
         for row in rows
     ):
         raise ValueError("Invalid sequence or prompt identity")
-    features = features[:, prefix_length:total_length]
-    logits = logits[:, prefix_length:total_length]
-    canonical_logits = logits[..., list(_residue_ids())]
+    features = features[:, prefix_length + offset : total_length + offset]
+    logits = logits[:, prefix_length + offset : total_length + offset]
+    canonical_logits = logits[..., :20] if idiom else logits[..., list(_residue_ids())]
     correction = 0
     if head is not None:
         positions = torch.arange(tail_length, device=features.device)
@@ -178,7 +182,7 @@ def sample_batch(
                 ),
             )
         )
-    if isinstance(backbone, LastBlockProGen):
+    if isinstance(backbone, (LastBlockProGen, LastBlockIDiom)):
         features, logits = backbone.reference.forward(
             [row["sequence"][:-1] for row in rows]
         )

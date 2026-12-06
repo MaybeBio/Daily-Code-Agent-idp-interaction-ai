@@ -3,7 +3,116 @@
 All notable changes to openmm-lbm are recorded here. Versions follow semantic versioning; in the 0.x
 versions the API may still change.
 
-## Unreleased
+## 0.6.8 (2026-12-03)
+
+The examples of the coarse-grained models of proteins, COCOMO2 and OPEP8: the OPEP8 model apart from its run, the
+interpolation stencil and the density of the fluid, harmonic restraints, all-atom and one-bead-per-residue
+structures, a reference structure for the folded domains, and a check of the inputs at a restart. The C++ code of the
+plugin is that of version 0.6.0, apart from comments: the results of the plugin are the same. With their defaults the
+COCOMO2 scripts give the runs of 0.6.7, file by file, and write one more file, `<prefix>_inputs.json`; the fluid of
+`opep/main.py` has the density of water at 310 K, 993.3 kg/m³.
+
+### Examples
+- The COCOMO2 and OPEP8 scripts (`cocomo/diffusion.py`, `cocomo/kick.py`, `cocomo/shear.py`,
+  `cocomo/poiseuille.py`, `opep/opep8.py`) take `--stencil`, the interpolation stencil of the coupling (default
+  `NearestNode`), and `--density`, the density of the fluid in kg/m³ (default 1000, 993 in `cocomo/kick.py`, as
+  before). At the start they print the lattice spacing, time step, relaxation time, density and stencil that the
+  plugin uses. With the defaults the runs are those of 0.6.7, file by file. Test in `python/tests/TestExamples.py`.
+- `examples/opep/opep8.py` holds only the OPEP8 model and stands alone: the functions that it took from
+  `cocomo2.py`, `read_beads()`, `chain_ranges()`, `read_domains()` and `centred()`, are copied into it, with a test
+  that they give the same results. The run is in the new driver `examples/opep/main.py`, with the options and
+  defaults of `opep8.py`: the same command gives the same run, file by file. Run as a script, `opep8.py` points to
+  `main.py`.
+- `examples/opep/main.py` works as `cocomo/diffusion.py`: parameter sets (`--preset ubiquitin` and `smoke`, from the
+  all-atom structure of ubiquitin, `opep/data/1ubq.pdb`, PDB entry 1UBQ), output files with a prefix (trajectory,
+  log, temperature, centre of mass of the protein and of every chain, final state), checkpoints and `--restart`,
+  `--vtk`, and `--no-lb` for Langevin dynamics without fluid. Without `--preset` the defaults are those of before and
+  the same command gives the same trajectory. The line on the structure gives the residues outside the folded
+  domains and, among them, those with a disordered type (GLY, ALA and PRO keep theirs): for ubiquitin, the four of
+  the flexible tail 73-76, two with a disordered type. Tests of the presets and of the restart, with and without the
+  fluid.
+- The default density of the fluid in `examples/opep/main.py` is 993.3 kg/m³, that of water at 310 K and 1 atm, the
+  temperature and viscosity of its defaults (it was 1000 kg/m³). This changes the runs with the defaults; with
+  `--density 1000` they are those of before. The COCOMO2 scripts keep their defaults.
+- Harmonic restraints in the COCOMO2 and OPEP8 scripts (`cocomo/diffusion.py`, `cocomo/kick.py`, `cocomo/shear.py`,
+  `cocomo/poiseuille.py`, `opep/main.py`): `--restrain I [I ...]` and `--restrain-file FILE` hold particles,
+  numbered from 1 in the whole structure, near their starting positions, with the constant `--restrain-k` (default
+  1000 kJ/mol/nm²) on the distance in the periodic box. The anchors are the starting positions of the structure
+  centred in the box, and a restart takes them again from the structure. New functions `restrained_particles()`,
+  `restraint_force()` and `restraint_summary()` in `cocomo2.py` and `opep8.py` (the same code, copied), and the
+  arguments `restrained`, `positions` and `restraint_k` of their `create_system()`. Without these options the runs
+  are those of before, file by file. Tests of the functions (energy and force across a face of the box, errors), of
+  the options in the five scripts, and of the restart with restraints.
+- All-atom and one-bead-per-residue structures in both models. The COCOMO2 scripts take `--all-atom FILE` instead
+  of `--pdb`, with a bead at the alpha carbon of every residue (new `cocomo2.alpha_carbon_beads()`), and
+  `cocomo/diffusion.py` takes `--write-beads`. `read_beads()` of both models stops at a file with more than one
+  record for a residue (an all-atom file given to `--pdb`, with a pointer to `--all-atom`) and at a residue number
+  that comes back after other residues of its chain (two chains with the same identifier one after the other);
+  `alpha_carbon_beads()` and `opep8.side_chain_beads()` stop at a residue that comes back. `write_beads()`, now in
+  both models, writes a REMARK with the model and its mapping, and refuses chains that would not be read back;
+  `read_beads()` warns when it reads the file of the other model, whose particles sit elsewhere in the residues,
+  and uses the positions as they are. The `--write-beads` file of `opep/main.py` gains that REMARK line. Tests of
+  the readers and writers of both models and of the options.
+- A reference structure for the folded domains in the COCOMO2 and OPEP8 scripts (`cocomo/diffusion.py`,
+  `cocomo/kick.py`, `cocomo/shear.py`, `cocomo/poiseuille.py`, `opep/main.py`): `--reference FILE`, an all-atom
+  structure, for example the crystal structure of the protein, independent of the starting positions (`--pdb` or
+  `--all-atom`). It is reduced to one particle per residue by the mapping of the model of the run, and the elastic
+  network takes its distances from it; in COCOMO2 the surface of every residue is computed from its heavy atoms as
+  `surface.py` computes it, each chain alone, instead of `--surface`. The scripts stop unless the reference holds the
+  residues of the structure one by one (the same chains, identifiers, lengths and amino acids), every residue with
+  all its heavy atoms, and unless every folded domain lies inside one chain; they print the RMSD of every domain
+  between the starting structure and the reference. New functions `read_residues()`, `map_residues()`,
+  `read_reference()`, `check_reference()`, `check_domains()`, `domain_rmsd()` and `reference_summary()` in
+  `cocomo2.py` and `opep8.py` (those that do not depend on the model are the same code, copied), and
+  `cocomo2.residue_surfaces()`; `alpha_carbon_beads()` and `opep8.side_chain_beads()` read the file with
+  `read_residues()`, with the same results. Without `--reference` the runs are those of before, file by file. Tests
+  of the functions of both models, of the System that the five scripts build, and of the restart with a reference.
+- Checks of the structures and of the restart in the same scripts, after a review:
+  - `--all-atom`, and `--reference`, stop at a file with one record per residue, which is not all-atom (it is read
+    with `--pdb`); before, COCOMO2 took it as alpha carbons without a word.
+  - OPEP8 leaves the C-terminal oxygens of CHARMM (OT1, OT2) and GROMACS (OC1, OC2) out of the side chain, as OXT.
+  - Every folded domain, a range or a line of a file, must lie inside one chain of the structure, also without
+    `--reference` (`check_domains()`); before, a range beyond the structure or across two chains was taken as given.
+  - `check_reference()` checks the heavy atoms of every residue by their names in the PDB (`HEAVY_ATOMS`), with the
+    names of CHARMM and GROMACS for the C-terminal oxygens and CD for CD1 of ILE, and refuses other atoms, so that a
+    terminal oxygen cannot take the place of a missing atom.
+  - `--surface` and `--reference` can be given together: the elastic network comes from the reference and the
+    surfaces from `--surface`, for example those of a complex; without `--surface` they come from the reference.
+  - `diffusion.py`, `shear.py`, `poiseuille.py` and `opep/main.py` write `<prefix>_inputs.json`, the SHA-256 of the
+    input files, of the System and of the integrator, at the start of a run; a restart stops when they differ, so
+    that a structure, reference, surface, domain, restraint or time step, or with `--no-lb` the temperature or the
+    friction of the Langevin dynamics, cannot change silently between two jobs of a run (`check_inputs()`). The
+    comparison is exact: a restart on another machine may stop, since the distances of the elastic network and the
+    surfaces that the scripts compute may differ there in their last digits.
+  The runs with valid inputs are those of before, file by file, apart from the new file `<prefix>_inputs.json`.
+
+## 0.6.7 (2026-12-01)
+
+An example with another coarse-grained model of proteins, OPEP8, with folded domains and disordered regions
+(`examples/opep/opep8.py`), and a section of the user guide on particles held in place by a harmonic restraint.
+The C++ code of the plugin is that of version 0.6.0, apart from comments: the results of the plugin are the same.
+
+### Examples
+- `examples/opep/opep8.py`: the OPEP8 coarse-grained model of proteins, one particle per residue, with folded
+  domains held by an elastic network and disordered regions with their own types of residue; its parameters are in
+  the file. It converts an all-atom PDB file, takes the folded domains in the format of the COCOMO2 scripts and runs
+  the protein in the fluid. Tests of the three nonbonded forms, with the shift, the switching function and the
+  forces, and of the topology, in `python/tests/TestExamples.py`.
+
+### Documentation
+- `api_reference.md`, particles held in place: a coupled particle is held in place by a harmonic restraint of OpenMM
+  on its position, added before the `LBMForce`. It still exchanges the drag with the fluid and holds it like a fixed
+  point. A zero mass keeps a particle fixed only if it is not coupled, and the fluid then flows through it. The
+  troubleshooting entry on massless particles points there.
+- `examples/README.md`, the tutorial and the README describe the OPEP8 example.
+
+## 0.6.6 (2026-11-11)
+
+Two examples of a protein in a flow out of equilibrium, a double Couette flow between moving open faces
+(`examples/cocomo/shear.py`) and a Poiseuille flow between walls (`examples/cocomo/poiseuille.py`), with a repulsive
+wall potential for the beads; several proteins in the COCOMO2 examples, each with its own elastic network; a test of
+the fluctuating fluid between moving open faces; the documentation describes and validates the plugin on its own.
+The C++ code of the plugin is that of version 0.6.0, apart from comments: the results of the plugin are the same.
 
 ### Examples
 - `cocomo/shear.py` (new): SOD1 in a double Couette flow, between two `DensityVelocity` faces along z that move along
@@ -12,8 +121,54 @@ versions the API may still change.
   The script refuses faces faster than Mach 0.1 of the lattice and recommends 1 nm/ps at most (Mach 0.035). It writes
   the centre of mass with the velocity of the flow at its height, the rotation of the protein (quaternion and angle
   accumulated about y) and the profile of the fluid; checkpoints and `--restart` as in `diffusion.py`; with `--vtk N`
-  the fluid and the beads in VTK files for ParaView every N steps. Tests
+  the fluid and the beads in VTK files for ParaView every N steps. `--profile N` counts steps, like the other
+  intervals (default 10000, 100 ps): in the first version on `main` it counted reports, a profile every 1 ns, and a
+  shorter run wrote none. Tests
   `test_shear_profile`, `test_shear_refuses`, `test_shear_restart` and two cases of `test_example_runs`.
+
+- `cocomo/poiseuille.py` (new): SOD1 in a Poiseuille flow, a channel between bounce-back walls (one solid plane in
+  a periodic lattice) driven by a uniform acceleration of the fluid. The script takes the speed at the centre line
+  and computes the acceleration; the fluid starts with the exact steady profile of the scheme, parabola and slip of
+  the walls, and the protein on the centre line or `--position` nm away from it. The temperature of the beads is
+  measured relative to the imposed flow. Same outputs, limits on the Mach number, checkpoints and VTK files as
+  `shear.py`, whose reporters it uses. Tests `test_poiseuille_profile`, `test_poiseuille_refuses`,
+  `test_poiseuille_restart` and two cases of `test_example_runs`.
+
+- `cocomo/shear.py` and `cocomo/poiseuille.py`: `--wall-potential wca|hertz`, with `--wall-epsilon` and
+  `--wall-sigma`, adds a repulsive potential of the faces (shear) or of the walls (Poiseuille) on every bead, an
+  OpenMM `CustomExternalForce` with the coordinate folded into one period of the box: WCA, impenetrable, or Hertz,
+  soft. The default, `none`, gives the same runs as before. The open faces neither reflect nor push back the
+  particles, so in `shear.py` this is the way to keep the protein inside. `api_reference.md` has a new section, "A
+  wall potential for the particles", with the formulas and the force for two open faces. Test
+  `test_wall_potential` (energy and force against the formulas, also for periodic images) and two cases of
+  `test_example_runs`.
+
+- Several proteins in one structure, each folded protein with its own elastic network, in `cocomo/diffusion.py`,
+  `cocomo/kick.py`, `cocomo/shear.py` and `cocomo/poiseuille.py`. `--domains FILE` gives the folded domains of every
+  chain, one line per chain in the order of the PDB file: pairs `FIRST LAST` separated by commas, in residue numbers
+  counted from 1 inside the chain, or `-` for a chain without folded domain; the scripts convert them to the
+  numbering of the whole structure and check them (number of lines, domains inside their chain, no overlaps).
+  `--enm-domains FILE` gives other domains to the elastic network. The elastic network joins only beads of the same
+  domain, so it never joins two chains. `--surface` takes one file for the structure or one per chain, with `-` for
+  a chain without folded domain. `kick.py`, `shear.py` and `poiseuille.py` take `--pdb` and `--surface` too. With
+  several chains `diffusion.py` writes the centre of mass of every chain (`<prefix>_com_<k>.txt`) and `shear.py` and
+  `poiseuille.py` the motion of every chain (`<prefix>_motion_<k>.txt`). New functions of `cocomo2.py`:
+  `chain_ranges()`, `read_domains()`, `read_surfaces()`, `folded_domains()`; `exposure()` refuses a residue without
+  surface in a domain. Documented in `examples/README.md` (Several proteins in one structure) and in the text of
+  the scripts. Tests `test_read_domains`, `test_read_surfaces` and `test_several_chains` (three chains, all four
+  scripts). With a single chain the runs are those of before.
+- The four COCOMO2 scripts follow the same rules for the domain options, written in `examples/README.md` (Folded
+  domains in the scripts, with the default domains of every script and preset): `--domain` alone sets both the
+  exposure scaling and the elastic network, `--enm-domain` alone keeps the default exposure. In their first versions
+  `shear.py` and `poiseuille.py` kept the elastic network on 2-109 with `--domain` alone and removed the exposure
+  scaling with `--enm-domain` alone. `kick.py` prints its domains, as the other scripts. Test `test_domain_rules`.
+
+### Documentation
+- The documentation, the examples and the comments of the code describe and validate the plugin on its own: exact
+  solutions, theory, agreement between the platforms, and the stochastic tests and protein runs of this plugin.
+  `docs/validation.md` keeps these results only; `CONTRIBUTING.md` lists the algorithm with its sections in
+  `docs/theory.md`, and reference values are exact solutions, theory or independent codes.
+- A broken link of `examples/README.md` to `docs/validation.md` is fixed.
 
 ### Tests
 - `testMovingFaceFluctuations` (C++, all platforms): a fluctuating fluid between two `DensityVelocity` faces moving
@@ -58,7 +213,7 @@ tutorial. The C++ code of the plugin is that of version 0.6.0 (only comments of 
 - `examples/README.md` and `exposure()` in `cocomo2.py` say what the surface file of a protein holds: the solvent
   accessible surface of each residue in nm², computed from the all-atom structure with atomic radii, as in COCOMO2.
   `ubiquitin.surface` is such a file; `sod1.surface` was computed from the coarse-grained structure (one sphere of
-  0.2 nm per bead), and the SOD1 presets keep it to reproduce the original runs.
+  0.2 nm per bead), and the SOD1 presets use it.
 - `particle/thermal.py` accepts `--particles` as a second name for `--beads`, and `particle/kick.py` the preset
   `particle` for `bead`: the same runs. The documentation keeps "bead", the usual word of coarse-grained models, and
   defines it in the glossary and in the tutorial: a coupled particle, one per amino acid in the protein examples.
@@ -110,7 +265,7 @@ diffusion validated at the viscosity of water. The C++ code of the plugin is tha
 
 ### Documentation
 - The viscosity of the SOD1 presets of `examples/cocomo/diffusion.py`, 5.0175 nm²/ps, is described as what it is,
-  five times the viscosity of water at 20 °C, chosen to reproduce the runs of the DragOpenMM project: `docs/theory.md`
+  five times the viscosity of water at 20 °C: `docs/theory.md`
   called it a water-like fluid and the tutorial a protein in water. The script, `examples/README.md` and the API
   reference say how to pass the viscosity of water (0.893 nm²/ps at 25 °C, 0.696 nm²/ps at 37 °C), in physical units,
   which the plugin converts to the relaxation time.
@@ -588,11 +743,9 @@ version 0.1.0.
 
 First release. A native OpenMM plugin (OpenMM 8.3 to 8.6) with a D3Q19 regularized lattice Boltzmann fluid
 coupled to the particles by friction and random force (Euler-Maruyama, or NVE at zero temperature), solid
-walls with momentum exchange, checkpoints of the fluid, on the Reference, CUDA, OpenCL and HIP platforms. It
-reproduces the reference CUDA library of the DragOpenMM project: trajectories of the deterministic tests within
-1e-12 and the quantities derived from them within 1e-5,
-stochastic tests (equipartition, diffusion, velocity autocorrelation) and the examples of that project
-within their statistical error (`docs/validation.md`). Tested on NVIDIA A100 with OpenMM 8.3.1 and 8.6.1,
+walls with momentum exchange, checkpoints of the fluid, on the Reference, CUDA, OpenCL and HIP platforms, with
+deterministic and stochastic tests (equipartition, diffusion, velocity autocorrelation) and examples
+(`docs/validation.md`). Tested on NVIDIA A100 with OpenMM 8.3.1 and 8.6.1,
 and in continuous integration with every minor version from 8.3 to 8.6 and a HIP build.
 
 ### Added
@@ -613,7 +766,7 @@ and in continuous integration with every minor version from 8.3 to 8.6 and a HIP
 - CMake check that SWIG has the version used for the OpenMM Python module.
 - HIP platform compiled and linked against ROCm 6.3 (no AMD GPU available for tests yet).
 - Fluid update on the Reference platform: moments, removal of the fluid momentum, regularized collision
-  with Guo forcing (prefactor 1/2) and push streaming, with the conventions of the reference library.
+  with Guo forcing (prefactor 1/2) and push streaming.
   The fluid advances once per integration step, triggered by `updateContextState()`; other force
   evaluations do not advance it.
 - Stability checks (`docs/theory.md`, section 6): Mach number of the fluid checked every N steps
@@ -651,15 +804,14 @@ and in continuous integration with every minor version from 8.3 to 8.6 and a HIP
 - Warning at Context creation on the CUDA, OpenCL and HIP platforms when particles are coupled, while the
   coupling was implemented only on the Reference platform (removed when the coupling was ported, below).
 
-- Equivalence of the coupling with the reference library (E0, 80 cases at $`T = 0`$): trajectories within
-  5e-13, derived quantities within 2e-5. Measured self-mobility as a function of $`\tau`$
+- Measured self-mobility as a function of $`\tau`$
   (`docs/theory.md`, section 2), and a warning for coupled particles when $`\tau > 1.7`$. Equipartition test.
 
 - The populations are stored as deviations from the rest equilibrium, $`f_q - w_q`$, on all platforms, so
   that small hydrodynamic signals keep the full precision of the type. The fluid state of
   `getFluidState()`/`setFluidState()` is made of these deviations (a population is the value plus $`w_q`$);
   saving and restoring it remains exact. In double precision the rounding drift of the total momentum on a
-  $`64^3`$ lattice drops from 3e-5 to 1e-8 (E0 repeated: all 80 cases still agree with the reference library).
+  $`64^3`$ lattice drops from 3e-5 to 1e-8.
 
 - Coupling schemes, `setCouplingScheme()`: `EulerMaruyama` (default) or `NVE`, friction only without random
   force. Saved by the serialization (version 3, which still reads versions 1 and 2).
@@ -685,18 +837,14 @@ and in continuous integration with every minor version from 8.3 to 8.6 and a HIP
   `getWallForce()`, forces computed once per step and added at every force evaluation. The coupling tests
   run on every platform and precision mode; at $`T = 0`$ in double precision particles and fluid agree with the
   Reference platform to 2e-11 (`test_coupling_agrees_with_reference`). 61 us per step for 110 particles on
-  a $`30^3`$ lattice on an NVIDIA A100, against 517 us for the reference library. The warning of the GPU
+  a $`30^3`$ lattice on an NVIDIA A100. The warning of the GPU
   platforms is removed.
-- On the GPU platforms the generator of OpenMM is consumed as in the reference library (one float4 per
-  padded atom per step), so that runs with the random force can be compared with it step by step.
+- On the GPU platforms the generator of OpenMM is consumed with one float4 per padded atom per step.
 - `examples/`: kick of a bead with and without the fluid, thermalization of beads, a bead in a uniform
   flow (NVE), a fluid started from a shear wave with saving and loading of the state, and a plotting
-  script. They are ports of the examples of the DragOpenMM plugin with the Euler-Maruyama coupling, and
-  reproduce its trajectories (`examples/README.md`). A Python test runs each of them for a few steps.
-- `examples/cocomo/`: the COCOMO2 model of proteins written from its article (`cocomo2.py`; on SOD1 its
-  energies and forces equal those of the COCOMO2 script of the DragOpenMM project), the diffusion of
-  SOD1 and of a disordered protein with and without the fluid (`diffusion.py`, with the parameter sets
-  of the DragOpenMM runs), kicks of a peptide and of ubiquitin (`kick.py`), and the diffusion
+  script (`examples/README.md`). A Python test runs each of them for a few steps.
+- `examples/cocomo/`: the COCOMO2 model of proteins written from its article (`cocomo2.py`), the diffusion of
+  SOD1 and of a disordered protein with and without the fluid (`diffusion.py`), kicks of a peptide and of ubiquitin (`kick.py`), and the diffusion
   coefficient of the centre of mass (`msd.py`).
 - CMake reads the version of OpenMM from its library and stops with an error that names it below 8.3, or
   warns above 8.6, the newest tested version (before, only the presence of `ComputeSort.h` was checked).

@@ -1,6 +1,6 @@
 [project]
 name = "madrigal-predictor"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
    "idptools-parrot>=1.7.5",
    "numpy>=2.0",
@@ -28,8 +28,12 @@ license-files = ["LICEN[CS]E*"]
 Homepage = "https://github.com/staller-lab/consensus_model_package"
 Issues = "https://github.com/staller-lab/consensus_model_package/issues"
 
+[project.scripts]
+madrigal-demo = "madrigal_predictor.demo:main"
+
 [tool.setuptools.package-data]
 madrigal_predictor = ["*.pt"]
+"madrigal_predictor.demo" = ["*.fasta"]
 
 [tool.hatch.build.targets.wheel]
 include = ["src/madrigal_predictor"]

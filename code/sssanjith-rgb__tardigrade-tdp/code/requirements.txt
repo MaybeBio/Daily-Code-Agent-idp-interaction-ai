@@ -1,0 +1,15 @@
+# Tardigrade TDP pipeline, Python 3.12, stdlib first
+# Core analysis uses only the standard library plus numpy/pandas/matplotlib/seaborn,
+# which are already installed on this VM (Debian packages).
+# pytest is installed with pip below for the test suite.
+# torch / transformers are NOT required. Real ESM-2 embeddings are
+# attempted only if torch fits in RAM; see src/esm_embeddings.py.
+# If torch is absent, the pipeline uses the 5D physicochemical proxy
+# and labels it esm_proxy, never ESM-2.
+numpy>=1.26
+pandas>=2.1
+matplotlib>=3.6
+seaborn>=0.13
+scipy>=1.11
+pytest>=8.0
+requests>=2.31

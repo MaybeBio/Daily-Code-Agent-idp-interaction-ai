@@ -1,0 +1,180 @@
+# =============================================================================
+# FXR1 Opisthokonta Orthologs: Conservation & Amyloidogenicity Pipeline
+# =============================================================================
+# Configuration file — adjust paths, parameters, and thresholds as needed.
+
+# -- Input -------------------------------------------------------------------
+input:
+  # FASTA file with EggNOG Opisthokonta FXR1 orthologs
+  fasta: "/mnt/disk/xsukhanova/projects/fxr1/data/fxr1_opisthokonta_orthologs.fasta"
+  # Optional: curated reference FXR1 sequences for reciprocal validation
+  reference_fxr1: "/mnt/disk/xsukhanova/projects/fxr1/data/reference/reference_fxr1.fasta"
+  # Optional: HMM profile for FXR1 family (Pfam PF12235 / PF00076 etc.)
+  hmm_profile: "/mnt/disk/xsukhanova/dbs/hmms/fxr1_pfam_domains.hmm"
+  cds_fasta: "/mnt/disk/xsukhanova/projects/fxr1/data/cds/fxr1_cds.fasta"
+# -- Output root -------------------------------------------------------------
+outdir: "/mnt/disk/xsukhanova/projects/fxr1/results"
+
+# -- Scripts root -------------------------------------------------------------
+pipe_dir: "/mnt/disk/xsukhanova/tools/pipelines/fxr1/fxr1_pipeline"
+
+# -- System parameters ------------------------------------------------
+params:
+  docker:
+    uid: 1007
+    gid: 1008
+
+# -- QC & Ortholog Validation ------------------------------------------------
+qc:
+  # Minimum sequence length (aa) to retain
+  min_length: 200
+  # Maximum fraction of X/ambiguous residues allowed
+  max_ambiguous_frac: 0.05
+  # Reciprocal BLAST e-value threshold for orthology confirmation
+  blast_evalue: 1e-10
+  # Minimum query coverage for reciprocal best hit
+  min_coverage: 0.50
+  # Paralog family members to explicitly exclude (regex on headers)
+  exclude_patterns:
+    - "FMR1"
+    - "FXR2"
+    - "FMRP"
+  # CD-HIT redundancy removal threshold (1.0 = keep all, 0.95 = 95% identity)
+  cdhit_identity: 0.9
+
+# -- Multiple Sequence Alignment ---------------------------------------------
+msa:
+  tools:
+    - "mafft"
+    - "muscle"
+    - "clustalo"
+  mafft:
+    strategy: "--localpair --maxiterate 1000"   # L-INS-i for accuracy
+  muscle:
+    extra: "-perturb 0 -perm abc"
+  clustalo:
+    extra: "--iterations=3 --full --full-iter"
+  # Trimming
+  trimming:
+    tool: "trimal"
+    strategy: "-automated1"                     # heuristic trimming
+    gap_threshold: 0.8                          # alt: remove columns with >80% gaps
+  # TCS quality (T-Coffee transitive consistency score)
+  evaluate_tcs: true
+
+# -- Amyloidogenicity Prediction ---------------------------------------------
+prediction:
+  # Tools to run (local = installable; remote = web-only, no standalone binary)
+  #
+  # Local tools require installation:
+  #   crossbeta_predictor: git clone https://github.com/Valentin-Gonay/cross-beta-predictor
+  #                        Requires IUPred3 in its utils/ folder. Set $CROSSBETA_PATH.
+  #   path_tool:           git clone https://github.com/KubaWojciechowski/PATH
+  #                        Requires PyRosetta + Modeller. SLOW. Set $PATH_TOOL_DIR.
+  #                        Consider running on representative subset only.
+  #   archcandy:           Standalone binary if available. Set on $PATH.
+  #   appnn:               R package. Requires R + appnn + Biostrings.
+  #
+  # Remote tools are web-form-based (no public REST API):
+  #   Wrappers use requests + BeautifulSoup. May need Selenium for
+  #   servers with JS-rendered results or CSRF protection.
+  #   Integrate with existing AmyloidBench scrapers where available.
+  tools:
+    local:
+      - "crossbeta_predictor"
+      - "archcandy"
+      - "appnn"           # R-based
+      # - "path_tool"     # uncomment if PyRosetta+Modeller installed; very slow
+    remote:
+      - "foldamyloid"     # web-only: http://antares.protres.ru/fold-amyloid/
+      - "waltz"
+      - "pasta2"
+      - "aggrescan"
+      - "metamyl"
+      - "amypred_frl"
+  archcandy_dir: "/mnt/disk/xsukhanova/tools/amyloids/ArchCandy_01.09.2014.jar"
+  crossbeta_dir: "/mnt/disk/xsukhanova/tools/amyloid/cross-beta-predictor"
+  path_dir: "/mnt/disk/xsukhanova/tools/amyloids/PATH"
+  # Disorder predictors (co-mapped with amyloidogenicity)
+  disorder_tools:
+    - "iupred3"
+    - "fldpnn"
+  # Consensus scoring
+  consensus:
+    # Minimum number of tools that must agree for a residue to be called APR
+    min_tools_agree: 3
+    # Sliding window for smoothing per-residue scores
+    window_size: 7
+    # Per-protein z-score normalization before cross-species comparison
+    normalize_zscore: true
+  # Minimum APR length (residues)
+  min_apr_length: 5
+
+# -- Conservation Analysis ---------------------------------------------------
+conservation:
+  # Shannon entropy vs Jensen-Shannon divergence
+  method: "jsd"        # "shannon" or "jsd"
+  # Background distribution for JSD (Blosum62 or uniform)
+  jsd_background: "blosum62"
+  # Phylogenetic weighting to correct for taxonomic sampling bias
+  phylo_weighting: true
+  # Rate4Site for per-site evolutionary rate
+  run_rate4site: true
+  # Selection analysis on APR regions
+  selection:
+    run_paml: true
+    run_hyphy: false        # FEL/MEME — heavier, optional
+    paml_models: ["M1a", "M2a", "M7", "M8"]
+
+# -- Functional & Structural Annotation --------------------------------------
+annotation:
+  databases:
+    - "interpro"
+    - "pfam"
+    - "mobidb"
+    - "disprot"
+    - "uniprot_features"
+  # AlphaFold2 pLDDT as structural confidence proxy
+  use_alphafold_plddt: true
+  # Gatekeeper residue definition
+  gatekeeper:
+    residues: ["R", "K", "D", "E", "P"]
+    flank_window: 5          # residues flanking APR boundaries
+  interproscan:
+      image: "interpro/interproscan:5.77-108.0"
+      data_dir: "/mnt/disk/xsukhanova/dbs/interproscan-5.77-108.0/data"
+      applications: "Pfam,PANTHER,Gene3D,Hamap,PRINTS,ProSiteProfiles,SMART,SUPERFAMILY,CDD,PIRSF"
+      extra: "--goterms --iprlookup --pathways"
+      memory_limit: "32g"    # Hard RAM cap — container killed if exceeded
+      cpus: 16               # CPU limit for InterProScan inside container
+    
+# -- Phylogenetic Analysis ---------------------------------------------------
+phylogeny:
+  # Tree inference
+  tool: "iqtree3"
+  iqtree2:
+    extra: "-m MFP -bb 1000 -alrt 1000"    # ModelFinder + ultrafast bootstrap
+  # Rooting strategy
+  rooting: "midpoint"        # or specify outgroup taxon
+  outgroup: null
+  # Ancestral sequence reconstruction
+  run_asr: true
+  asr_tool: "iqtree3"       # IQ-TREE built-in ASR
+  # Visualization
+  tree_viz: "itol"           # "itol" or "ggtree"
+
+# -- Statistics & Reporting --------------------------------------------------
+statistics:
+  # Correlation method for feature associations
+  correlation: "spearman"
+  # Phylogenetic independent contrasts
+  run_pic: true
+  # Permutation tests for APR enrichment
+  n_permutations: 10000
+  # FDR correction method
+  fdr_method: "fdr_bh"
+
+# -- Cluster / Resource Defaults ---------------------------------------------
+resources:
+  threads: 8
+  mem_mb: 16000

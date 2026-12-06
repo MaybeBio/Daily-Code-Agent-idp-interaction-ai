@@ -15,8 +15,10 @@ the [tutorial](https://github.com/lauricella/openmm-lbm/blob/HEAD/docs/user_guid
 | [cocomo/diffusion.py](https://github.com/lauricella/openmm-lbm/blob/HEAD/examples/cocomo/diffusion.py) | diffusion of a protein (COCOMO2): the folded SOD1 (110 beads) or a disordered one, with and without the fluid | $`30^3`$ nodes, 2000 steps (`--preset smoke`) to 2e7 steps (200 ns) | 2 s (smoke), 30 min (200 ns) | 25 s (smoke) |
 | [cocomo/kick.py](https://github.com/lauricella/openmm-lbm/blob/HEAD/examples/cocomo/kick.py) | a peptide, ubiquitin or SOD1 kicked in the fluid | $`100^3`$ nodes, 2000 steps | 10 s | 20 s with `--nodes 30` |
 | [cocomo/shear.py](https://github.com/lauricella/openmm-lbm/blob/HEAD/examples/cocomo/shear.py) | SOD1 in a double Couette flow between two open faces moving in opposite directions: drift, rotation, profile of the fluid | 60 x 60 x 100 nodes, 1e6 steps (10 ns) | 11 min on an NVIDIA A30 | 20 s with `--box 10 10 --height 12 --steps 1000` |
+| [cocomo/poiseuille.py](https://github.com/lauricella/openmm-lbm/blob/HEAD/examples/cocomo/poiseuille.py) | SOD1 in a Poiseuille flow, a channel between two walls driven by a uniform acceleration: drift, rotation, profile of the fluid | 60 x 60 x 100 nodes, 1e6 steps (10 ns) | - | 22 s with `--box 10 10 --height 12 --steps 1000` |
 | [cocomo/msd.py](https://github.com/lauricella/openmm-lbm/blob/HEAD/examples/cocomo/msd.py) | mean square displacement and diffusion coefficient of the centre of mass | - | - | seconds |
 | [cocomo/surface.py](https://github.com/lauricella/openmm-lbm/blob/HEAD/examples/cocomo/surface.py) | solvent accessible surface of each residue of an all-atom structure, the input of the exposure scaling | - | - | 2 s (159 residues) |
+| [opep/main.py](https://github.com/lauricella/openmm-lbm/blob/HEAD/examples/opep/main.py), model in [opep/opep8.py](https://github.com/lauricella/openmm-lbm/blob/HEAD/examples/opep/opep8.py) | a protein with the OPEP8 model (one particle per residue, folded domains and disordered regions) in the fluid, from an all-atom or a coarse-grained PDB file | $`40^3`$ nodes, 1000 steps | - | 28 s (SOD1, 110 particles) |
 
 The times include the start of Python and OpenMM. The thermal example reads the velocities and writes the
 temperature at every step, which costs more than the step itself on a GPU.
@@ -38,17 +40,47 @@ The output files are written in the current directory. Options common to the sim
 - `--platform NAME`: `Reference`, `CUDA`, `OpenCL` or `HIP`. Without it the script takes CUDA, then
   OpenCL, then Reference, the first that is available.
 - `--precision single|mixed|double`: precision on CUDA, OpenCL and HIP (default `mixed`).
-- `--drag Explicit|Centered`: drag scheme of the coupling (default `Explicit`, `Centered` in `cocomo/shear.py`; see
+- `--drag Explicit|Centered`: drag scheme of the coupling (default `Explicit`, `Centered` in `cocomo/shear.py` and
+  `cocomo/poiseuille.py`; see
   [choosing the drag](https://github.com/lauricella/openmm-lbm/blob/HEAD/docs/user_guide/lattice.md#choosing-the-drag)); not in `fluid/initial_state.py`,
   which has no particles.
 - `--viscosity NU`: kinematic viscosity in nm²/ps, in physical units. The plugin converts it to the relaxation time
   $`\tau = 3\nu\Delta t/\Delta x^2 + \tfrac12`$ of the lattice with the lattice spacing and the time step, and the
   script prints $`\tau`$ ([relaxation time](https://github.com/lauricella/openmm-lbm/blob/HEAD/docs/user_guide/lattice.md#relaxation-time)).
+- `--stencil NearestNode|Trilinear|ThreePoint|Keys`: interpolation stencil of the coupling (default `NearestNode`;
+  see [interpolation stencils](https://github.com/lauricella/openmm-lbm/blob/HEAD/docs/user_guide/interpolation.md)), in the COCOMO2 and OPEP8 scripts
+  (`cocomo/diffusion.py`, `cocomo/kick.py`, `cocomo/shear.py`, `cocomo/poiseuille.py`, `opep/main.py`). With a
+  stencil other than `NearestNode` the default prefix of `cocomo/diffusion.py` ends with its name in lower case, for
+  example `sod1_lb_on_centered_threepoint`.
+- `--density RHO`: density of the fluid in kg/m³, in the same scripts (default 1000, 993 in `cocomo/kick.py`, 993.3
+  in `opep/main.py`, water at 310 K). At the start these scripts print the lattice spacing, the time step,
+  $`\tau`$, the density and the stencil that the plugin uses, in a line that starts with `Lattice:`.
+- `--restrain I [I ...]`, `--restrain-file FILE`, `--restrain-k K`: in the same scripts, hold the particles `I`,
+  numbered from 1 in the whole structure, near their starting positions (the structure centred in the box) with a
+  harmonic restraint $`k d^2/2`$, where $`d`$ is the distance from the anchor in the periodic box (`periodicdistance`,
+  so that a particle that crosses a face of the box is pulled back through it) and $`k`$ is `--restrain-k` in
+  kJ/mol/nm² (default 1000: about 0.05 nm along each axis at 310 K). `--restrain-file` adds the numbers written in a
+  file, separated by spaces or new lines (`#` starts a comment), for many particles, for example those that tie a
+  protein or a condensate to a membrane. A number outside the structure or given twice is an error. The restrained
+  particles stay coupled to the fluid
+  ([Particles held in place](https://github.com/lauricella/openmm-lbm/blob/HEAD/docs/user_guide/api_reference.md#particles-held-in-place)), and the scripts print a
+  line that starts with `Restraints:`. With `--restart` give the same options: the anchors come again from the
+  structure and the box, and the restart stops if they have changed (`<prefix>_inputs.json`, see
+  [the reference structure](#the-reference-structure-of-the-folded-domains), Restart). The functions are
+  `restrained_particles()` and `restraint_force()` of `cocomo2.py` and `opep8.py`; in `opep/main.py` the restraints
+  are in force group 4, apart from the energies of the model printed around the minimization.
+- `--reference FILE`: in the same scripts, an all-atom structure of reference for the folded domains, for example the
+  crystal structure of the protein: the elastic network takes its distances from it, mapped as the model of the run
+  maps a structure, and in COCOMO2, unless `--surface` is given, the exposure scaling takes the surfaces of its atoms,
+  while the starting positions still come from the structure. The scripts check that it holds the residues of the
+  structure one by one and print a line that starts with `Reference`. See
+  [the reference structure of the folded domains](#the-reference-structure-of-the-folded-domains).
 - `--temperature T`: temperature in K. Every simulation script has it, also those that run without noise by
   default. At $`T = 0`$ there is nothing stochastic, no random force on the particles and no thermal fluctuations of
   the fluid, but the drag stays: particles and fluid exchange momentum without a thermostat (the same as the coupling
   scheme `NVE`). The default is 0 in the kick and uniform-flow examples and in `fluid/initial_state.py`, 300 K in
-  `particle/thermal.py` and 298 K in `cocomo/diffusion.py` and `cocomo/shear.py`.
+  `particle/thermal.py`, 298 K in `cocomo/diffusion.py`, `cocomo/shear.py` and `cocomo/poiseuille.py`, and 310 K in
+  `opep/main.py`.
 - `--steps N`: number of steps. Every other parameter has an option too: see `--help`.
 
 ## The examples
@@ -123,15 +155,14 @@ python $EX/cocomo/diffusion.py --preset sod1-g30 --drag Centered --fluid-fluctua
 # --vtk 10000 writes the fluid and the beads every 10000 steps for ParaView: open sod1_lb_on.pvd
 ```
 
-- `--preset sod1` reproduces the runs of the DragOpenMM project with the folded protein SOD1 (box 15 nm, friction
+- `--preset sod1` runs the folded protein SOD1 (box 15 nm, friction
   10/ps, 298 K, $`\Delta t`$ 10 fs, $`\nu = 5.0175`$ nm²/ps, five times the viscosity of water at 20 °C, removal of the
   fluid momentum at every step);
   `--preset sod1-g30` a larger box (30 nm) with friction 30/ps for 50 ns.
 - `--preset rlp` is an intrinsically disordered protein of 166 residues, without elastic network (box 20 nm,
-  friction 100/ps, $`\Delta t`$ 2 fs, $`\nu = 1.0035`$ nm²/ps, water at 20 °C, 10 ns), from the thermal-diffusion
-  example of the DragOpenMM plugin. Its full-step temperature stays at about 260 K, 13% below 298 K: with this large
-  friction the fluid, which has no thermal fluctuations of its own without `--fluid-fluctuations`, takes a large part
-  of the momentum of the beads (docs/validation.md, T2 and T6). The DragOpenMM plugin gives the same value.
+  friction 100/ps, $`\Delta t`$ 2 fs, $`\nu = 1.0035`$ nm²/ps, water at 20 °C, 10 ns). Its full-step temperature
+  stays at about 260 K, 13% below 298 K: with this large friction the fluid, which has no thermal fluctuations of its
+  own without `--fluid-fluctuations`, takes a large part of the momentum of the beads (docs/validation.md, T2 and T6).
 - The script writes the trajectory (DCD, positions in Å as in every DCD file, wrapped into the box), the energies
   (OpenMM's log), the temperature of the beads and the centre of mass of the protein (`<prefix>_com.txt`, in nm, not
   wrapped into the box), which `msd.py` reads.
@@ -146,8 +177,7 @@ python $EX/cocomo/diffusion.py --preset sod1-g30 --drag Centered --fluid-fluctua
   without fluctuations the fluid is cold and the beads are 16% below $`T`$ with the centred drag, 0.7% with the
   explicit one; the explicit drag with a fluctuating fluid makes them 20% too hot (numbers in
   [validation.md](https://github.com/lauricella/openmm-lbm/blob/HEAD/docs/validation.md#temperature-of-sod1-with-a-fluctuating-fluid-examplescocomodiffusionpy-cuda-nvidia-a100)).
-- **Viscosity.** The presets `sod1` and `sod1-g30` use five times the viscosity of water, as the runs of the
-  DragOpenMM project. For a protein in water pass the viscosity of water at the temperature of the run, in nm²/ps:
+- **Viscosity.** The presets `sod1` and `sod1-g30` use five times the viscosity of water. For a protein in water pass the viscosity of water at the temperature of the run, in nm²/ps:
   `--viscosity 0.893` at 298 K, `--viscosity 0.696 --temperature 310` at 310 K; the plugin converts it to the
   relaxation time. With the preset `sod1-g30`, the centred drag and the fluctuating fluid the temperatures are right
   at this viscosity as well, and the protein diffuses 3 to 6 times faster: 11 to 22 Å²/ns instead of 3 to 4 Å²/ns
@@ -157,13 +187,22 @@ python $EX/cocomo/diffusion.py --preset sod1-g30 --drag Centered --fluid-fluctua
   fluid included, in `<prefix>.chk`. If the run stops, for example at the time limit of a job, the same
   command with `--restart` continues it from the last checkpoint up to `--steps`, exactly as an
   uninterrupted run: the text files are cut at the checkpoint and continued, and the trajectory continues in
-  `<prefix>_<step>.dcd`. See [saving and continuing a simulation](https://github.com/lauricella/openmm-lbm/blob/HEAD/docs/user_guide/restart.md).
+  `<prefix>_<step>.dcd`. See [saving and continuing a simulation](https://github.com/lauricella/openmm-lbm/blob/HEAD/docs/user_guide/restart.md). The restart stops
+  if the input files, the System or the integrator differ from those that the run recorded at its start in
+  `<prefix>_inputs.json` (the same in `shear.py`, `poiseuille.py` and `opep/main.py`; see
+  [the reference structure](#the-reference-structure-of-the-folded-domains), Restart).
 - `--domain FIRST LAST` chooses the folded domain (residues counted from 1, both included): the residues whose
   nonbonded terms are scaled by their solvent exposure and, unless `--enm-domain` is also given, the residues
-  joined by the elastic network. A folded domain normally has both, so `--domain` alone is the safe choice for a
-  new protein. The SOD1 presets keep two ranges, 1-108 for the exposure and 2-109 for the elastic network: that is
-  what the original scripts did with their option `-d 1 109`, because of an offset of one residue in their loops,
-  and the presets reproduce those runs. With `--domain` alone both ranges become the same.
+  joined by the elastic network. The defaults of every preset and the rules of these options, the same in the four
+  COCOMO2 scripts, are in [folded domains in the scripts](#folded-domains-in-the-scripts).
+- `--pdb` and `--surface` run another structure with the parameters of the preset (its structure, surface and
+  domains are then not used; a structure without domain options is a disordered protein), also one with several
+  proteins, each with its own folded domains (`--domains FILE`): see
+  [several proteins in one structure](#several-proteins-in-one-structure). `--all-atom FILE` instead of `--pdb`
+  reads an all-atom structure, with a bead at the alpha carbon of every residue (see
+  [the structure files](#the-structure-files-all-atom-and-one-bead-per-residue)). `--reference FILE` takes the elastic
+  network of the folded domains, and their surfaces unless `--surface` is given, from an all-atom structure of
+  reference ([the reference structure](#the-reference-structure-of-the-folded-domains)).
 
 ### cocomo/kick.py
 
@@ -189,10 +228,8 @@ fluid is never removed, so the protein ends at the velocity of the whole system,
       --equilibration 5000 --repeats 100 --output kick_sod1_300K.txt
   ```
 
-Compared with the original scripts, the centre of mass is weighted by the masses (the original used
-the plain mean of the positions), and the elastic network of ubiquitin covers the whole chain: the
-original command line gave one-residue domains and therefore no elastic bonds. The exposure threshold
-is the lambda = 0.7 of COCOMO2 (`--lam`; the original command used 0.9).
+The centre of mass is weighted by the masses, and the elastic network of ubiquitin covers the whole chain. The
+exposure threshold is the lambda = 0.7 of COCOMO2 (`--lam`).
 
 ### cocomo/shear.py
 
@@ -219,7 +256,7 @@ python $EX/cocomo/shear.py --velocity 0.5 --steps 1000000 --output shear
   adds to the flow a thermal velocity of standard deviation $`\sqrt{k_BT/(\rho\Delta x^3)}`$ per node and component,
   0.18 nm/ps at 298 K, and its largest values on the lattice reach about five times that. Faces moving at 1 nm/ps
   keep the fluid at the temperature of the run on every plane, the planes of the faces included
-  ([validation.md](https://github.com/lauricella/openmm-lbm/blob/HEAD/docs/validation.md#fluctuating-fluid-testslbmfluctuationsh-all-platforms)).
+  ([validation.md](https://github.com/lauricella/openmm-lbm/blob/HEAD/docs/validation.md#fluctuating-fluid-teststestlbmfluctuationsh-all-platforms)).
 - **Shear rate.** The shear rates within reach are those of molecular dynamics: $`v`$ = 0.5 nm/ps over 50 nm gives
   $`\dot\gamma = 2\cdot10^{10}`$ /s. With a rotation time of SOD1 in water of about 7 ns (Stokes-Einstein-Debye with
   a hydrodynamic radius of 2 nm) the Weissenberg number $`\dot\gamma\tau_r`$ is about 140, and about 30 at
@@ -230,11 +267,24 @@ python $EX/cocomo/shear.py --velocity 0.5 --steps 1000000 --output shear
   other way: the coupling wraps the positions into the periodic box of OpenMM, and the faces are not a Lees-Edwards
   boundary. `--box LX LY` gives the sides along $`x`$ and $`y`$: the protein interacts through the fluid with its
   periodic images at that distance.
+- **Wall potential.** The faces neither reflect the beads nor push them back. `--wall-potential wca` or `hertz` adds a
+  repulsive potential of the two faces on every bead, an OpenMM `CustomExternalForce` (`wall_potential()` in the
+  script), with $`d`$ the distance of the bead from the face, $`z + \Delta x/2`$ from `ZMin` and
+  $`(n_z - 1/2)\Delta x - z`$ from `ZMax`:
+  - `wca`: $`U(d) = 4\varepsilon[(\sigma/d)^{12} - (\sigma/d)^6] + \varepsilon`$ for $`d < 2^{1/6}\sigma`$, zero beyond:
+    impenetrable;
+  - `hertz`: $`U(d) = \varepsilon\,\max(0, 1 - d/\sigma)^{5/2}`$: soft, at most $`\varepsilon`$ at the face, so a
+    bead pushed hard can still cross it.
+
+  `--wall-epsilon` gives $`\varepsilon`$ in kJ/mol (default 2.5 for `wca`, about $`k_BT`$ at 300 K, and 125 for
+  `hertz`, about $`50\,k_BT`$) and `--wall-sigma` gives $`\sigma`$ in nm (default 0.5, one lattice spacing). The
+  force is along $`z`$ only: along the faces the protein slides freely, and only the fluid drags it. The default,
+  `none`, gives the runs without the potential. A run continued with `--restart` needs the same options.
 - **Output.** `<prefix>_motion.txt` has, every `--report` steps, the centre of mass (not wrapped into the box), the
   velocity of the imposed flow at its height, the rotation of the protein from its starting structure as a
   quaternion (best fit weighted by the masses) and the angle of rotation about $`y`$ accumulated since the start.
   `<prefix>_profile.txt` has the mean velocity $`u_x`$ of the fluid on each plane of nodes, every `--profile`
-  reports. The trajectory, the temperature of the beads, the checkpoints and `--restart` work as in `diffusion.py`;
+  steps (default 10000, 100 ps). The trajectory, the temperature of the beads, the checkpoints and `--restart` work as in `diffusion.py`;
   the accumulated angle is written with all its digits, so that a restarted run continues it exactly.
 - **ParaView.** `--vtk N` writes every N steps the fluid, density and velocity on the nodes, and the beads, with
   their positions, velocities and masses, in VTK files in OpenMM units (`openmmlbm.LBMVTKReporter`, as in
@@ -254,6 +304,222 @@ python $EX/cocomo/shear.py --velocity 0.5 --steps 1000000 --output shear
   the rate come from the shape, not from the noise. The beads were at 299.5 K: the temperature of
   `<prefix>_temperature.txt` includes the velocity of the flow at the beads.
 
+### cocomo/poiseuille.py
+
+SOD1 in a Poiseuille flow, the companion of `shear.py`: a channel between two walls, driven along $`x`$ by a
+uniform acceleration $`g`$ of the fluid (`setBodyAcceleration()`), the force of a pressure gradient $`\rho g`$. The
+plane of nodes $`k = 0`$ is solid, with bounce-back walls, and the lattice is periodic, so the plane bounds the channel
+on both sides: the walls lie halfway between the solid plane and the first fluid planes, at $`z = \Delta x/2`$ and
+$`z = (n_z - 1/2)\Delta x`$, the channel is $`H = (n_z - 1)\Delta x`$ wide and its centre line is the middle of the
+box. The steady profile is the parabola
+$`u_x(z) = g/(2\nu)\,(z - \Delta x/2)\,((n_z - 1/2)\Delta x - z)`$ plus the uniform slip of the bounce-back walls,
+$`g\Delta x^2(16\Lambda - 3)/(24\nu)`$ with $`\Lambda = (\tau - 1/2)/2`$, the exact solution of the scheme
+([theory.md](https://github.com/lauricella/openmm-lbm/blob/HEAD/docs/theory.md#solid-nodes-and-walls)), $`-7\cdot10^{-5}`$ of the centre-line speed with the
+defaults. The script takes the speed at the centre line (`--velocity`, default 0.5 nm/ps) and computes
+$`g = 8\nu v/H^2`$; the fluid starts with the steady profile and the beads with the flow at their height. The
+protein starts on the centre line, or `--position` nm away from it (negative below), and nothing holds it.
+
+```bash
+python $EX/cocomo/poiseuille.py                       # SOD1 on the centre line, v = 0.5 nm/ps, 10 ns
+python $EX/cocomo/poiseuille.py --position -10        # 10 nm below the centre line
+```
+
+- **What to expect.** On the centre line the shear rate is zero: the protein is carried along $`x`$ at about the
+  centre-line speed and does not turn on average. The curvature of the profile makes it lag slightly behind the fluid
+  at its centre of mass ($`a^2 g/(6\nu)`$ for a sphere of radius $`a`$, Faxen's law). Away from the centre line it
+  turns about $`y`$ with the local vorticity, at about half the local shear rate, $`(g/2\nu)(z_c - z)`$, in opposite
+  directions on the two sides of the centre line. The end of the run prints the mean velocity of the centre of mass
+  along $`x`$ and the mean flow at its height, and the mean rate of rotation.
+- **Speed.** As in `shear.py`: the script refuses a centre line faster than Mach 0.1 (2.9 nm/ps), and 1 nm/ps or
+  less (Mach 0.035) is recommended. With $`v`$ = 0.5 nm/ps in a channel of 49.5 nm, $`g = 1.5\cdot10^{-3}`$ nm/ps²
+  (a pressure gradient of $`1.5\cdot10^{15}`$ Pa/m), the shear rate is 0.04/ps at the walls and 0.004/ps at 2.5 nm
+  from the centre line, and the Reynolds number of the channel, $`vH/\nu`$, is 28.
+- **Walls.** A coupled bead whose nearest node is solid and that moves into the wall has its velocity reversed
+  ([coupled particles](https://github.com/lauricella/openmm-lbm/blob/HEAD/docs/user_guide/api_reference.md#coupled-particles), Walls): unlike the open faces of
+  `shear.py`, nothing crosses the walls. Bounce-back walls keep the fluctuating fluid at equilibrium up to the wall.
+  The script refuses a `--position` that puts a bead within one spacing of a wall. `--wall-potential wca` or `hertz`,
+  with `--wall-epsilon` and `--wall-sigma`, adds the repulsive potential of `shear.py` on the wall planes
+  $`z = \Delta x/2`$ and $`(n_z - 1/2)\Delta x`$, which keeps the beads off the walls before they reach the solid
+  nodes; the reflection stays.
+- **Temperature.** `<prefix>_temperature.txt` has the temperature of the beads from their velocities relative to the
+  imposed flow at the height of each bead: the translation with the flow, 0.5 nm/ps on the centre line, would add
+  about 1000 K to the temperature of `openmmlbm.LBMTemperatureReporter`.
+- **Output.** The other files are those of `shear.py`: motion (centre of mass, flow at its height, rotation),
+  profile of the fluid every `--profile` steps (the solid plane has zero velocity), trajectory, checkpoints with
+  `--restart`, and `--vtk N` for ParaView. `poiseuille.py` takes the reporters from `shear.py`, which must stay next
+  to it.
+
+### Several proteins in one structure
+
+`cocomo/diffusion.py`, `cocomo/kick.py`, `cocomo/shear.py` and `cocomo/poiseuille.py` run any coarse-grained
+structure (`--pdb`) or all-atom structure (`--all-atom`), also one with several proteins, or several copies of one,
+each folded protein held by its own elastic network.
+
+- **The PDB file.** One bead per residue, as `cocomo2.read_beads()` reads it: the residue name in columns 18-20 and
+  the position in Å in columns 31-54. The chain of a bead is its segment identifier (columns 73-76) or, without it,
+  its chain identifier (column 22). Consecutive beads with the same identifier form one chain, and bonds and angles
+  join them. **Give every protein its own identifier**: two proteins that follow each other with the same identifier
+  are one chain, bonded at the junction. The chains are numbered 1, 2, ... in the order of the file.
+- **The folded domains of every chain** are given by `--domains FILE`, a text file with one line per chain, in the
+  order of the chains:
+
+  ```text
+  # one line per chain, in the order of the PDB file
+  1 108            # chain 1: one folded domain, residues 1 to 108 of the chain
+  10 60, 70 150    # chain 2: two folded domains
+  -                # chain 3: no folded domain (a disordered protein)
+  ```
+
+  - On each line, pairs `FIRST LAST` separated by commas: residue numbers counted from 1 inside the chain (the
+    position of the bead in its chain, not the residue number written in the PDB file), both included, in increasing
+    order and without overlaps.
+  - `-` alone: a chain without folded domain.
+  - `#` starts a comment; empty lines are skipped.
+  - The file must have exactly one line per chain. The script stops with an error that names the file, the line and
+    the chain for a wrong number of lines, a domain outside its chain, overlapping domains or a malformed pair.
+
+  The script converts the domains to the numbering of the whole structure (`cocomo2.read_domains()`) and prints them
+  at the start of the run. For chains of 100, 150 and 200 beads, the lines `10 12, 20 23`, `2 10` and
+  `1 5, 13 34, 38 42` become the domains 10-12, 20-23, 102-110, 251-255, 263-284 and 288-292 of the structure.
+- **What a domain does.** In a folded domain the nonbonded terms are scaled by the solvent exposure of each residue,
+  and the elastic network joins the beads at least three residues apart and closer than 0.9 nm in the starting
+  structure, or in the reference structure of `--reference` ([cocomo2.py](#cocomococomo2py)). The network joins only
+  beads of the same domain: each folded structure is held on its own, and two chains are never joined, nor two
+  domains of one chain (give one range to hold a whole chain). Springs between proteins, to hold a complex together,
+  are not part of the model here: they would be an extra force of the System, for example a `HarmonicBondForce`
+  between chosen beads.
+- **Elastic network and exposure apart.** `--enm-domains FILE`, in the same format, gives the domains of the elastic
+  network when they differ from those of the exposure (as the SOD1 presets, 1-108 and 2-109). Without it,
+  `--domains` sets both. `--domain FIRST LAST` and `--enm-domain FIRST LAST` remain for one range in the numbering
+  of the whole structure; ranges and files cannot be mixed.
+- **Surfaces.** `--surface` takes one file with the surface of every residue of the structure, or one file per chain
+  in the order of the chains, with `-` in place of the file of a chain without folded domain. Each file has one value
+  per residue, in nm² (`surface.py` writes it from the all-atom structure of the protein). A folded domain on a chain
+  given `-` is an error. With `--reference` and without `--surface` the surfaces come from the atoms of the reference,
+  chain by chain ([the reference structure](#the-reference-structure-of-the-folded-domains)).
+- **Output by chain.** With more than one chain, `diffusion.py` also writes `<prefix>_com_<k>.txt`, the centre of
+  mass of chain $`k`$, which `msd.py` reads like `<prefix>_com.txt`; `shear.py` and `poiseuille.py` write
+  `<prefix>_motion_<k>.txt`, the motion and rotation of chain $`k`$, instead of `<prefix>_motion.txt`. `kick.py`
+  kicks every bead and writes the motion of all the beads together. The structure is centred as a whole: in the box
+  (`diffusion.py`, `kick.py`), on the plane where the flow is at rest (`shear.py`) or on the centre line, moved by
+  `--position` (`poiseuille.py`).
+- **Box.** Make the box large enough for all the proteins, with the distances that the structure gives them: the
+  scripts do not move the proteins apart (the energy minimization at the start removes small clashes).
+
+For example, two copies of SOD1, the second with two domains, and a disordered peptide in one structure:
+
+```bash
+cat > three.domains <<'END'
+1 108
+2 50, 60 109
+-
+END
+python $EX/cocomo/diffusion.py --preset sod1-g30 --pdb three.pdb --surface sod1.surface sod1.surface - \
+    --domains three.domains --output three
+python $EX/cocomo/msd.py three_com_1.txt
+python $EX/cocomo/shear.py --pdb three.pdb --surface $EX/cocomo/data/sod1.surface $EX/cocomo/data/sod1.surface - \
+    --domains three.domains --height 60 --wall-potential wca
+```
+
+`diffusion.py` looks for a `--pdb`, `--all-atom`, `--surface` or `--reference` file that is not in the working
+directory in `cocomo/data/`; the other scripts take the paths as given.
+
+### The structure files: all-atom and one bead per residue
+
+The COCOMO2 scripts and `opep/main.py` read a structure in two forms, given by two options that exclude each other:
+- `--all-atom FILE`, an all-atom PDB file, reduced to one particle per residue by the mapping of the model:
+  COCOMO2 puts it at the alpha carbon (`cocomo2.alpha_carbon_beads()`), OPEP8 at the geometric centre of the heavy
+  atoms of the side chain, or at the alpha carbon for GLY, ALA and PRO (`opep8.side_chain_beads()`). Only the ATOM
+  records of the first model are read, with the first alternate location. A residue is a chain identifier (or segment
+  identifier) with a residue number and an insertion code; a residue whose records come back after those of other
+  residues, as in two chains with the same identifier one after the other, is an error, and so is a file with one
+  record per residue, which is not all-atom (it is read with `--pdb`).
+- `--pdb FILE`, one particle per residue from any source, whatever the name of its atoms (`read_beads()`): the
+  positions are used as they are. A file with more than one record for a residue (same chain, residue number and
+  insertion code), as an all-atom file, stops the script with a pointer to `--all-atom`; a residue number that comes
+  back after other residues of its chain is also an error. Records without residue numbers are not checked.
+
+`--write-beads FILE` (in `cocomo/diffusion.py` and `opep/main.py`) writes the particles, centred in the box, to a
+file that `--pdb` of both models reads: one ATOM record per residue named CA, numbered from 1 in each chain, with
+the chain as chain identifier (its first character) and segment identifier (its first four characters), after a
+line that names the model and its mapping, for example
+`REMARK   1 openmm-lbm beads: COCOMO2, alpha carbons`. Two different chains one after the other with the same
+first four characters, or a chain of more than 9999 residues, cannot be written so that they are read back: they
+are an error.
+
+A file of one model given to the other with `--pdb` keeps its positions, and the script prints a warning: the two
+models place their particles differently (in ubiquitin, 1UBQ, 0.26 nm apart for the median residue with a side
+chain, 0.19-0.36 nm for 80 % of them, 0 for GLY, ALA and PRO), and from alpha carbons the side chains cannot be
+rebuilt. This is meant to continue a configuration, for example an equilibrated condensate, with
+the other model, followed by a minimization and an equilibration. Without `--reference` the elastic network of the
+folded domains then takes its distances from these positions, those of the other model, and the exposure of COCOMO2
+needs the surface of the all-atom structure (`--surface`); with `--reference` the folded domains keep the geometry
+of an all-atom structure, mapped by the model of the run (next section). For a new protein start from the all-atom
+file.
+
+### The reference structure of the folded domains
+
+The elastic network of a folded domain holds it near a reference geometry, and in COCOMO2 the exposure scaling takes
+the solvent accessible surface of every residue in that geometry. By default the reference is the starting structure
+(`--pdb` or `--all-atom`), with the surfaces of `--surface`. `--reference FILE`, in the four COCOMO2 scripts and in
+`opep/main.py`, takes it from another structure, all-atom, for example the crystal structure of the protein, while
+the starting positions still come from `--pdb` or `--all-atom`. The two are then independent: a configuration that
+does not hold the native geometry in the mapping of the model of the run, a condensate or a run of the other model,
+keeps that geometry in its folded domains.
+
+- **Mapping.** The reference is reduced to one particle per residue as `--all-atom` reduces a structure in the model
+  of the run: at the alpha carbons in COCOMO2, at the centres of the side chains (alpha carbons for GLY, ALA and PRO)
+  in OPEP8. The elastic network takes its distances from these positions, with the rules of the model (which pairs,
+  cutoff, constant). Functions `read_reference()` and `map_residues()` of `cocomo2.py` and `opep8.py`.
+- **Surfaces (COCOMO2).** The surface of every residue is computed from the heavy atoms of the reference as
+  `surface.py` computes it (Shrake and Rupley, the radii of Bondi, a probe of 0.14 nm, 960 points per atom), each
+  chain alone, the other chains left out as with `surface.py --chain`: the exposure describes the folded structure of
+  each protein, and the contacts between proteins are the nonbonded terms of the model (`residue_surfaces()`). Only
+  the chains with a folded domain are computed. On 1UBQ the surfaces are those of `surface.py`, value by value.
+  `--surface`, if given, gives the surfaces instead, while the elastic network still comes from the reference: for
+  example the surfaces of a complex, computed by `surface.py` with all its chains, whose contacts then hide part of
+  the surface.
+- **Checks.** The reference must hold the residues of the structure one by one: the same chains in the same order,
+  with the same identifiers (segment identifier, or chain identifier) and the same lengths, the same amino acid at
+  every position, and every residue with its heavy atoms, by their names in the PDB, and no others but the second
+  oxygen of the C-terminal residue. The C-terminal oxygens may also have the names of CHARMM (OT1, OT2) or of
+  GROMACS (OC1, OC2), and CD1 of ILE the name CD of CHARMM (`HEAVY_ATOMS`, `TERMINAL_OXYGENS`). A file with one
+  record per residue is refused. Every folded domain, of the exposure and of the elastic network, must lie inside one
+  chain (this holds without `--reference` too). Otherwise the script stops and says where (`check_reference()`,
+  `check_domains()`). Residue numbers are not
+  compared, since `--write-beads` numbers the residues from 1 in each chain. A reference with missing residues, for
+  example the disordered tails that a crystal structure lacks, or with missing atoms, must be completed first.
+- **Several proteins.** The reference holds every chain of the structure. Since the elastic network and the surfaces
+  are computed chain by chain, where the chains sit in the reference does not matter: for a condensate of many copies
+  of a protein, the native structure repeated once per copy, with the identifiers of the structure, is a reference.
+- **Output.** The scripts print a line that starts with `Reference`, with the mapping and, for every domain of the
+  elastic network, the RMSD between the starting structure and the reference after the best superposition
+  (`domain_rmsd()`; the mean and the largest for more than three domains). It includes the difference of the mappings:
+  ubiquitin started from the beads of the other model gives 0.264 nm over the domain 1-72.
+- **Restart.** The System is built again from the same files: give `--restart` the same `--reference`. The anchors
+  of the restraints are the starting positions, not the reference. `diffusion.py`, `shear.py`, `poiseuille.py` and
+  `opep/main.py` write at the start of a run `<prefix>_inputs.json`, with the SHA-256 of the input files (`--pdb`,
+  `--all-atom`, `--reference`, `--surface`, `--domains`, `--enm-domains`, `--restrain-file`), of the System,
+  serialized without the version of OpenMM, and of the integrator; a restart stops when a file, the System or the
+  integrator differs, so that a reference, a surface, a domain, the anchors of the restraints or the time step (and,
+  with `--no-lb`, the temperature, the friction and the seed of the Langevin dynamics, which are in the integrator,
+  not in the System) cannot change silently between the jobs of a run. Without the record, a run started before it
+  existed, the restart only warns. The comparison is exact, without tolerance: the distances of the elastic network
+  and the surfaces are computed by the script, and on another machine, or with another version of NumPy, they may
+  differ in their last digits; the restart then stops, so continue a run on the machine where it started.
+- Without `--reference` the runs are those of before, file by file.
+
+For example, ubiquitin with the beads of COCOMO2 (at the alpha carbons, `ubq_cocomo.pdb`, from a COCOMO2 run) continued
+with OPEP8, and the reverse, with the elastic network of 1UBQ in the mapping of the model of the run:
+
+```bash
+python $EX/opep/main.py --pdb ubq_cocomo.pdb --domain 1 72 --reference $EX/opep/data/1ubq.pdb --box 10 --steps 2000
+python $EX/cocomo/diffusion.py --preset smoke --pdb ubq_opep.pdb --domain 1 72 --reference $EX/opep/data/1ubq.pdb
+```
+
+In the first run OPEP8 builds 266 elastic bonds from the side chains of 1UBQ; from the alpha carbons of the starting
+structure it would build 315.
+
 ### cocomo/cocomo2.py
 
 The COCOMO2 model (Jussupow, Bartley, Lapidus, Feig, J. Chem. Theory Comput. 21, 2095 (2025)) written
@@ -261,16 +527,19 @@ for these examples from the description in the article: bonds, angles, elastic n
 short-range potential with cation-pi and pi-pi terms, Debye-Hueckel electrostatics, scaling of the
 nonbonded terms by the solvent exposure. The text at the top of the file gives every term and
 parameter. `read_beads()`, `exposure()`, `elastic_network()` and `create_system()` can be used for other
-proteins. On SOD1 its energies and forces are equal, term by term, to those of the COCOMO2 script used
-in the DragOpenMM project (energies identical to the last digit, forces within 1e-16 relative, also
-away from the reference structure).
+proteins, and `chain_ranges()`, `read_domains()`, `read_surfaces()` and `folded_domains()` for structures with
+several chains ([several proteins in one structure](#several-proteins-in-one-structure)). `restrained_particles()`
+and `restraint_force()` give the restraints of `--restrain` (see [running an example](#running-an-example)), which
+are not part of the model; `create_system()` adds them when it is given particles to hold. `read_reference()`,
+`residue_surfaces()` and `domain_rmsd()` give the reference structure of `--reference`
+([the reference structure](#the-reference-structure-of-the-folded-domains)).
 
 The surface file given to `exposure()` holds, for each residue, its solvent accessible surface area in nm²,
 computed from the all-atom structure of the protein with atomic radii, as in COCOMO2: the reference surfaces
 of the residues in `cocomo2.RESIDUES` are of the same kind. `ubiquitin.surface` is such a file. `sod1.surface`,
 instead, was computed from the coarse-grained structure `sod1.pdb`, with one sphere of radius 0.2 nm per bead
-(the default radius of Biopython for an atom that is not a chemical element) and a probe of 0.14 nm; it is the
-file of the original runs of the DragOpenMM project, and the SOD1 presets keep it to reproduce them.
+(the default radius of Biopython for an atom that is not a chemical element) and a probe of 0.14 nm; the SOD1
+presets use it.
 
 `surface.py` writes such a file from an all-atom PDB file, by the method of Shrake and Rupley with the van der
 Waals radii of Bondi and a probe of 0.14 nm, one area per residue in nm², in the order of the residues:
@@ -285,35 +554,143 @@ of a surface. The coarse-grained model must have one bead for each residue of th
 the default 960 points per atom the error on the area of an atom is 0.14 % of its sphere on average, at most
 0.7 %; on dihydrofolate reductase (OpenMM's `5dfr_minimized.pdb`, 159 residues) the total is 89.8 nm².
 
+#### Folded domains in the scripts
+
+`diffusion.py`, `kick.py`, `shear.py` and `poiseuille.py` choose the folded domains with the same options and rules.
+A folded domain has two parts: the exposure scaling of its nonbonded terms, and the elastic network that holds it
+folded. Each script prints, at the start of the run, the domains of both in the numbering of the whole structure:
+check them there.
+
+Default domains, those of the default structures:
+
+| Script and structure | Exposure scaling | Elastic network |
+|---|---|---|
+| `diffusion.py --preset sod1`, `sod1-g30`, `smoke` (SOD1, 110 beads) | 1-108 | 2-109 |
+| `diffusion.py --preset rlp` (disordered, 166 beads) | none | none |
+| `kick.py --preset sod1` | 1-108 | 2-109 |
+| `kick.py --preset ubiquitin` (76 beads) | 1-76 | 1-76 |
+| `kick.py --preset peptide` (GRGDSPYS, 8 beads) | none | none |
+| `shear.py`, `poiseuille.py` (SOD1 by default) | 1-108 | 2-109 |
+| any script with `--pdb` | none | none |
+
+Options:
+
+- **One range of the whole structure** (residues counted from 1 in the whole structure, both included):
+  - `--domain FIRST LAST` alone sets both parts to that range;
+  - `--domain` and `--enm-domain` set each part to its range;
+  - `--enm-domain FIRST LAST` alone sets the elastic network and keeps the default exposure scaling (1-108 for
+    SOD1; none for a structure given with `--pdb`).
+- **A file with the domains of every chain** (residues counted from 1 inside each chain, one line per chain,
+  [several proteins in one structure](#several-proteins-in-one-structure)):
+  - `--domains FILE` sets both parts;
+  - `--domains` and `--enm-domains` set each part from its file;
+  - `--enm-domains FILE` alone sets the elastic network only, without exposure scaling: the files replace the
+    default domains of the structure.
+- Ranges and files cannot be mixed. With `--pdb` nothing comes from the default structure: a structure without domain
+  options is a disordered protein (no exposure scaling, no elastic network), and a structure with folded domains
+  needs `--surface` or `--reference`.
+- Every domain, a range or a line of a file, must lie inside one chain of the structure: a range that crosses from
+  one chain to the next, or goes beyond the structure, stops the script (`check_domains()`).
+- SOD1 has two different default ranges, 1-108 for the exposure and 2-109 for the elastic network; `--domain 1 110`
+  gives one range of the whole chain to both.
+
+In their first versions on `main`, `shear.py` and `poiseuille.py` did not follow these rules: `--domain` alone left
+the elastic network on 2-109, and `--enm-domain` alone removed the exposure scaling. Now the four scripts behave the
+same; the runs with the default domains have not changed.
+
+### opep/main.py and opep/opep8.py
+
+The OPEP8 coarse-grained model of proteins, with one particle per residue, and a short run of a protein in the
+fluid. The folded domains follow OPEPv7 (S. Timr, S. Melchionna, P. Derreumaux, F. Sterpone, J. Phys. Chem. B 127,
+3616 (2023)); OPEP8 adds the disordered regions, with their own types of residue. `opep8.py` holds the model: the
+text at the top of the file gives every term and parameter, and the parameters are in the file. It stands alone: the
+functions that read the structure and the domains, and those of the restraints, are the same as in `cocomo2.py`,
+copied into it. `main.py` runs the model in the fluid.
+
+```bash
+python $EX/opep/main.py --all-atom protein.pdb --domains protein.domains --write-beads protein_opep.pdb
+python $EX/opep/main.py --pdb protein_opep.pdb --domains protein.domains --steps 100000 --dcd protein.dcd
+```
+
+- **Structure.** `--all-atom` reads an all-atom PDB file and puts one particle per residue at the geometric centre of
+  the heavy atoms of the side chain, or at the alpha carbon for GLY, ALA and PRO. The side chain is every heavy atom
+  but N, CA, C, O and the C-terminal oxygens, OXT, or OT1 and OT2 in the files of CHARMM, OC1 and OC2 in those of
+  GROMACS. Only the ATOM records of the first
+  model are read; hydrogens and alternate locations other than the first are left out. Missing residues are not
+  detected: the particles on the two sides of a gap are bonded. `--write-beads` writes the particles, centred in the
+  box, to a PDB file that `--pdb` reads back with `read_beads()`, the same as in `cocomo2.py`. The chains follow the
+  same rules as in the COCOMO2 scripts ([several proteins in one structure](#several-proteins-in-one-structure)), and
+  the files as in [the structure files](#the-structure-files-all-atom-and-one-bead-per-residue).
+- **Reference structure.** `--reference FILE` takes the elastic network of the folded domains from an all-atom
+  structure of reference, with its particles at the centres of the side chains, instead of the starting structure:
+  [the reference structure](#the-reference-structure-of-the-folded-domains).
+- **Folded domains.** `--domain FIRST LAST` gives one domain in the numbering of the whole structure, `--domains
+  FILE` the domains of every chain, in the format of the COCOMO2 scripts. A residue inside a domain has the type of
+  its amino acid; outside the domains it has the type of a disordered region (DARG, DASP, ...), except GLY, ALA and
+  PRO. Without a domain the whole protein is disordered.
+- **Model.**
+  - An elastic network holds each folded domain: every pair of the domain closer than 0.8 nm in the starting
+    structure, or in the reference structure of `--reference`, consecutive residues included, with
+    k = 2092 kJ/mol/nm² (5 kcal/mol/Å²).
+  - Harmonic bonds of 0.38 nm, k = 1000 kJ/mol/nm², join the consecutive residues of a chain that do not both lie
+    in the same domain: along the disordered regions and at their junctions with the domains.
+  - There are no angles and no dihedrals.
+  - The nonbonded terms have three forms, 12-6, opep and opem, chosen by the pair of types, with a periodic cutoff at
+    1 nm. 12-6 is shifted to zero at the cutoff; opep and opem are switched off between 0.9 and 1 nm with the
+    switching function of CHARMM, a polynomial in r², written in the expression of the `CustomNonbondedForce` (it is
+    not the switching function of OpenMM).
+  - Only the pairs joined by a bond or by the elastic network are excluded.
+- **Masses.** The masses of the parameter set are 55.04 Da for GLY, ALA and PRO, 75.07-75.22 Da for the other
+  residues and 102.14 Da for CYS. They are not the masses of the amino acids.
+- **Run.** `main.py` minimizes the energy, sets the velocities at the temperature and runs `--steps` steps with
+  the `VerletIntegrator`; LBMForce is the thermostat. With `--no-lb` there is no fluid and the
+  `LangevinMiddleIntegrator` runs at the same friction and temperature. It prints the energy of the bonds, of the
+  elastic network and of the nonbonded terms before and after the minimization, then step, potential energy and
+  temperature every `--report` steps. Defaults: 310 K, friction 10/ps, viscosity 0.696 nm²/ps and density
+  993.3 kg/m³ (water at 310 K and 1 atm), lattice spacing 0.5 nm, time step 10 fs, box 20 nm, 1000 steps.
+- **Parameter sets.** `--preset ubiquitin` runs ubiquitin, from the all-atom structure of the PDB entry 1UBQ
+  (`opep/data/1ubq.pdb`), with the folded domain 1-72 and the flexible C-terminal tail 73-76, in a box of 20 nm for
+  100 ns; `--preset smoke` runs it in a box of 10 nm for 2000 steps. Of the four residues of the tail, LEU 73 and
+  ARG 74 take a disordered type and the two GLY keep theirs: the run has folded and disordered residues, and the
+  pairs between them with the parameters of the disordered regions. Options on the command line take the place of
+  those of the preset, and a structure given with `--pdb` or `--all-atom` replaces that of the preset with its
+  domain.
+- **Files**, as in `cocomo/diffusion.py`, with the prefix given by `--output` (default `<preset>_lb_on`, or
+  `opep8_lb_on` without a preset, then `_centered`, `_fluct` and the stencil as in `cocomo/diffusion.py`;
+  `_lb_off` with `--no-lb`): the trajectory `<prefix>.dcd` (or the file given by `--dcd`), `<prefix>.log`,
+  `<prefix>_temperature.txt`, `<prefix>_com.txt` and, with several chains, `<prefix>_com_<k>.txt`, the input of
+  `cocomo/msd.py`; `<prefix>_fluid_temperature.txt` with a fluctuating fluid; the final state in
+  `<prefix>_final.xml` and `<prefix>_fluid.npz`; the checkpoint `<prefix>.chk` every `--checkpoint` steps (default
+  100 reports); `<prefix>_inputs.json`, the SHA-256 of the input files, of the System and of the integrator, which
+  a restart checks; with `--vtk N` the fluid and the particles for ParaView.
+- **Restart.** The same command with `--restart` continues from the last checkpoint up to `--steps`, as an
+  uninterrupted run would: the text files are cut at the step of the checkpoint and continued, and the trajectory
+  continues in `<prefix>_<step>.dcd`. The restart stops if the input files, the System or the integrator differ
+  from those recorded at the start in `<prefix>_inputs.json`
+  ([the reference structure](#the-reference-structure-of-the-folded-domains), Restart).
+- **Starting structure.** The particles of a crystal structure overlap where side chains are in contact; for the SOD1
+  dimer of the PDB entry 4XCR the nonbonded energy starts near 2e4 kJ/mol. The minimization removes it.
+- **Functions.** The functions of `opep8.py`, `side_chain_beads()`, `read_beads()`, `write_beads()`,
+  `chain_ranges()`, `read_domains()`, `centred()`, `residue_types()`, `chain_bonds()`, `elastic_network()`,
+  `read_reference()`, `pair_parameters()`, `nonbonded_force()` and `create_system()`, can be used in other scripts.
+  `create_system()` puts the bonds, the elastic network and the nonbonded terms in force groups 0, 1 and 2.
+
+For example, SOD1 from the coarse-grained file of the COCOMO2 examples, held by an elastic network over the whole
+chain (its particles are those of the COCOMO2 model, not the centres of the side chains that `--all-atom` computes,
+which is enough for a check):
+
+```bash
+python $EX/opep/main.py --pdb $EX/cocomo/data/sod1.pdb --domain 1 110 --box 10 --steps 2000
+```
+
 ### Data
 
 | File | Content | Source |
 |---|---|---|
 | `cocomo/data/sod1.pdb` | SOD1 coarse grained with one bead per residue (110 beads, positions in Angstrom) | prepared by the IBPC group (L. E. Coronas-Serna, F. Sterpone) for the thermal-diffusion runs of SOD1 with COCOMO2 |
 | `cocomo/data/sod1.surface` | solvent accessible surface of each residue of `sod1.pdb`, in nm², computed from the coarse-grained structure (see cocomo2.py above) | same |
-| `cocomo/data/GRGDSPYS.pdb` | the peptide GRGDSPYS, one bead per residue | kick examples of the DragOpenMM plugin (IBPC group) |
-| `cocomo/data/ubiquitin.pdb`, `cocomo/data/ubiquitin.surface` | ubiquitin, one bead per residue at the C-alpha positions (`ubione.min.pdb` of the original example), and the solvent accessible surface of each residue in nm² | same |
-| `cocomo/data/rlp.pdb` | an intrinsically disordered protein of 166 residues, one bead per residue | thermal-diffusion example of the DragOpenMM plugin (IBPC group) |
+| `cocomo/data/GRGDSPYS.pdb` | the peptide GRGDSPYS, one bead per residue | IBPC group |
+| `cocomo/data/ubiquitin.pdb`, `cocomo/data/ubiquitin.surface` | ubiquitin, one bead per residue at the C-alpha positions, and the solvent accessible surface of each residue in nm² | same |
+| `cocomo/data/rlp.pdb` | an intrinsically disordered protein of 166 residues, one bead per residue | IBPC group |
+| `opep/data/1ubq.pdb` | ubiquitin, all-atom structure at 1.8 Å resolution | PDB entry 1UBQ (S. Vijay-Kumar, C. E. Bugg, W. J. Cook, J. Mol. Biol. 194, 531 (1987)), from the RCSB Protein Data Bank, CC0 |
 
-## Comparison with the DragOpenMM plugin
-
-These scripts are ports of the examples of the DragOpenMM plugin (the reference CUDA library of the
-project), with the Euler-Maruyama coupling of openmm-lbm instead of OpenMM's Langevin integrator. With
-the same parameters, the DragOpenMM plugin in double precision gives the same trajectories:
-
-| Example | Platform of openmm-lbm | Largest difference from DragOpenMM |
-|---|---|---|
-| kick, bead, 2000 steps | CUDA double and mixed | velocity 1e-13 of $`v_0`$, position 1e-11 of the distance |
-| kick, bead, 2000 steps | CUDA single | velocity 5e-8 of $`v_0`$ |
-| kick, alanine, 100 steps | Reference | 7e-14 of $`v_0`$ |
-| thermal, 300 K, 20000 steps, same seed | CUDA double and mixed | 3e-11 of the largest velocity, including the random force |
-| thermal, 300 K, 20000 steps, same seed | CUDA single, OpenCL | 2e-6 and 5e-6 |
-| uniform flow, 400 steps | CUDA double | equal to the 6 digits printed |
-| protein kick, peptide (COCOMO2), 2000 steps | CUDA double | velocity of the centre of mass 1e-13 of $`v_0`$; positions equal to the printed digits |
-| SOD1 diffusion, `--preset sod1`, three runs of 200 ns | CUDA mixed | apparent diffusion coefficient of the centre of mass 2.3-2.9 Å²/ns at lag times from 0.1 to 18 ns, against 2.3-2.6 in three runs of the DragOpenMM plugin (spread between runs 1.9-3.4 at 18 ns); $`k_BT/(M\gamma) = 2.26`$ Å²/ns |
-| `--preset rlp`, 10 ns | CUDA mixed | full-step temperature 259.1 K and half-step 293.6 K at 298 K, against 259.9 K and 294.7 K for the DragOpenMM plugin (0.2 ns, double precision) |
-| `--preset sod1-g30`, 50 ns | CUDA mixed | 0.89-1.0 Å²/ns between 0.1 and 1 ns, against 0.86 for a run of the DragOpenMM plugin (explicit drag); $`k_BT/(M\gamma) = 0.75`$ Å²/ns |
-
-The thermal run can be compared step by step because both plugins draw their random numbers from
-OpenMM's generator in the same order. OpenCL generates them with slightly different rounding from
-CUDA, hence the 5e-6.

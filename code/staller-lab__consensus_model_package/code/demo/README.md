@@ -1,7 +1,8 @@
 # Demo
 
 A small, self-contained demo that runs in about ten seconds on a normal desktop
-computer, with no GPU. Everything it needs is in this folder.
+computer, with no GPU. Everything it needs ships inside the installed package,
+so nothing has to be downloaded and this repository does not have to be cloned.
 
 It scores sixteen *Saccharomyces cerevisiae* transcription factors (12,981 total
 residues) and reports the activation domains the model predicts in each. The
@@ -11,7 +12,15 @@ model was never trained on these sequences.
 
 Install the package first — see
 [Installation guide](https://github.com/staller-lab/consensus_model_package/blob/HEAD/README.md#2-installation-guide) in the main README.
-Then, from the repository root:
+Then simply:
+
+```
+madrigal-demo
+```
+
+`madrigal-demo` is installed together with the package, and needs nothing from
+this folder. If you have the repository checked out, the following is
+equivalent, from the repository root:
 
 ```
 python demo/run_demo.py
@@ -26,21 +35,27 @@ PyTorch and loading the model, which is only 13 KB.
 ## Expected output
 
 Predicted domains are printed to the terminal and written to
-`demo/output/predicted_ADs.csv`, one row per domain with its protein, start and
-end coordinates (1-based, inclusive), length and sequence.
+`madrigal_demo_output/predicted_ADs.csv` in the current working directory, one
+row per domain with its protein, start and end coordinates (1-based,
+inclusive), length and sequence.
 
 A correct run reports **17 predicted activation domains across 12 of the 16
 proteins**, scored at the package's default threshold of 0.6.
 
 That figure is not the whole of the model's output. On these sixteen proteins
-the package returns **52** runs above the threshold, and `run_demo.py` lists
-only the 17 that are at least 10 aa long. The other 35 are too short to be real
-domains: 19 are single residues, 6 are 2 aa, 6 are 3 aa, and the rest are 6–9 aa.
+the package returns **52** runs above the threshold, and the demo lists only the
+17 that are at least 10 aa long. The other 35 are too short to be real domains:
+19 are single residues, 6 are 2 aa, 6 are 3 aa, and the rest are 6–9 aa.
 The shortest domain listed is 11 aa and the longest is 62 aa.
 
-This filter belongs to the demo script, not to the package.
-`madrigal-predictor` has no minimum-length setting and returns every run above
-the threshold. Set `MIN_LENGTH = 1` at the top of `run_demo.py` to list all 52.
+This filter belongs to the demo, not to the package. `madrigal-predictor` has
+no minimum-length setting and returns every run above the threshold. To list
+all 52:
+
+```python
+from madrigal_predictor.demo import main
+main(min_length=1)
+```
 
 The output begins:
 
@@ -73,14 +88,24 @@ If those hold, the installation is working correctly.
 
 ## Parameters
 
-Both are set at the top of `run_demo.py`:
+Both are defaults of `madrigal_predictor.demo.main()`, and can be overridden by
+calling it directly, e.g. `main(threshold=0.8, min_length=1)`:
 
 | Setting | Value | Meaning |
 |---|---|---|
-| `THRESHOLD` | 0.6 | Passed to `madrigal-predictor`. A residue is called part of an activation domain when the predicted consensus — the fraction of the six source predictors expected to call it — is at or above this. 0.6 is the package default. |
-| `MIN_LENGTH` | 10 | Used by this script only, after the model has run. Domains shorter than this are left out of the printed listing and the CSV. The package itself applies no length filter. Set to 1 to list everything. |
+| `threshold` | 0.6 | Passed to `madrigal-predictor`. A residue is called part of an activation domain when the predicted consensus — the fraction of the six source predictors expected to call it — is at or above this. 0.6 is the package default. |
+| `min_length` | 10 | Used by the demo only, after the model has run. Domains shorter than this are left out of the printed listing and the CSV. The package itself applies no length filter. Set to 1 to list everything. |
 
 ## Input file
 
 `demo_seqs.fasta` — the sixteen yeast transcription factors of the held-out
-test set.
+test set. It ships inside the installed package, at
+`madrigal_predictor/demo/demo_seqs.fasta`. To get a path to it in your own
+code:
+
+```python
+from madrigal_predictor.demo import demo_fasta
+
+with demo_fasta() as path:
+    ...
+```

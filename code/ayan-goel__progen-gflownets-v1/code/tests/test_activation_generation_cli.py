@@ -114,6 +114,97 @@ def synthetic_adhunter_process(command, check):
 
 
 class GenerationCliTests(unittest.TestCase):
+    def test_root_constrained_preflight_does_not_start_a_study(self):
+        from stability_gfn.__main__ import main
+
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "config.json"
+            config.write_text('{"synthetic": true}')
+            with (
+                patch(
+                    "sys.argv",
+                    [
+                        "stability_gfn",
+                        "activation-constrained",
+                        "--check-only",
+                        "--config",
+                        str(config),
+                    ],
+                ),
+                patch(
+                    "stability_gfn.activation.generation_data.preflight",
+                    return_value={"status": "ready"},
+                ) as preflight,
+                patch.object(generation_cli, "run_study") as run,
+            ):
+                main()
+                preflight.assert_called_once_with({"synthetic": True})
+                run.assert_not_called()
+
+    def test_root_new_and_legacy_commands_use_their_own_entrypoints(self):
+        from stability_gfn.__main__ import main
+        from stability_gfn.activation.assets import ROOT
+
+        for command, module, function, config in (
+            (
+                "activation-study",
+                "generation_cli",
+                "run_study",
+                "activation-generation.json",
+            ),
+            (
+                "activation-constrained",
+                "constrained_experiment",
+                "run_constrained_study",
+                "activation-constrained.json",
+            ),
+        ):
+            with (
+                self.subTest(command=command),
+                patch(
+                    "sys.argv",
+                    ["stability_gfn", command, "--output", "runs/unused-fixture"],
+                ),
+                patch(
+                    f"stability_gfn.activation.{module}.{function}",
+                    return_value="synthetic report",
+                ) as run,
+            ):
+                main()
+                run.assert_called_once_with(
+                    ROOT / "configs" / config, ROOT / "runs/unused-fixture", "cuda"
+                )
+
+    def test_root_constrained_evaluation_routes_frozen_recovery(self):
+        from stability_gfn.__main__ import main
+        from stability_gfn.activation.assets import ROOT
+
+        with (
+            patch(
+                "sys.argv",
+                [
+                    "stability_gfn",
+                    "evaluate-activation-constrained",
+                    "--run",
+                    "runs/unused-fixture",
+                    "--output",
+                    "runs/unused-fixture/evaluation-retry",
+                    "--device",
+                    "cpu",
+                ],
+            ),
+            patch(
+                "stability_gfn.activation.constrained_experiment.evaluate_constrained_run",
+                return_value="synthetic report",
+            ) as evaluate,
+        ):
+            main()
+            evaluate.assert_called_once_with(
+                ROOT / "runs/unused-fixture",
+                ROOT / "runs/unused-fixture/evaluation-retry",
+                "cpu",
+            )
+
     def test_train_child_does_not_precreate_output_and_finishes_before_evaluation(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)

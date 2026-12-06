@@ -25,8 +25,23 @@ GFN scores lower on withheld ADhunter than weighted supervision in all three
 repeats (mean −0.774 versus −0.691; higher is better). GFN improves predicted
 disorder, but no activation-strength advantage is established. The
 [results and diagnosis](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/activation_generation_2026-11-24.md#completed-results--24-november-2026)
-identify imperfect target fitting and an activation/disorder tradeoff on saved
-prior samples. No additional run is selected. No wet-lab study is planned.
+show that accurately matching the fixed target would likely approach supervised
+activation performance, without a convincing substantial advantage. The next
+design question was objective alignment, not just improving the TB fit.
+
+**The constrained activation comparison is also complete.** GFN again trails
+supervision in all three repeats: mean raw ADhunter −0.688 versus −0.645.
+GFN reaches 86.5% predicted disorder eligibility, below the declared 95% target.
+All three repeats fail the prospective development screen. See the
+[audited results](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/activation_constrained_2026-11-24.md#completed-results--25-november-2026).
+The [uncertainty-aware calibration study](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/activation_uncertainty_calibration_2026-11-28.md#results-reviewed--29-november-2026)
+is complete: all eight prompts pass independent validation of the frozen reward
+target. The [matched retention comparison is also complete](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/activation_retention_2026-11-29.md#completed-results--30-november-2026):
+archive replay improves supervised raw predicted strength much more than GFN,
+and neither trained method meets the 95% disorder-quality requirement. No
+GFN-specific score or diversity advantage is established. No further experiment
+is selected; [current status](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/status.md#current-step) owns the next decision.
+No wet-lab study is planned.
 
 Completed stability experiments established accurate local reward-target sampling
 and showed how reward errors limit biological utility. They remain the foundation
@@ -40,30 +55,20 @@ immediate objective.
 - [Completed experiment records](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/README.md)
 - [Existing commands](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/runbook.md)
 
-## Reproduce the activation comparison
+## Completed constrained activation comparison
 
-Generate 53-residue IDR candidates using the existing final-block/head approach,
-with a fixed PADDLE activation-strength reward replacing the charge target.
-Use 1,600 updates and three paired seeds. Evaluate that same strength
-with the quantitative ADhunter ensemble, kept out of training and selection;
-PADDLE is only the reward/development diagnostic. Also measure disorder, distinct
-noncopy yield, reference similarity and cost. TADA/MADRIGAL domain annotations
-are supplementary; they do not replace the strength endpoint or training reward.
+`runs/activation-constrained-v1` contains all three paired 1,600-update fits and
+both evaluation reports. The training-only calibration passed its sampled
+quality/prior/support checks, but those constraints did not ensure that the
+trained generator met the desired quality. Both methods received the same
+revised reward and scored examples; supervision retained its practical advantage.
 
-For optional reproduction in a fresh output directory, select your GPU with
-`CUDA_VISIBLE_DEVICES`, then run:
-
-```bash
-source .venv/bin/activate
-scripts/run.sh activation-study --output runs/activation-generation-reproduction --device cuda
-```
-
-The command trains, saves final candidates for every repeat, then runs withheld
-ADhunter evaluation. It preserves your GPU selection; PADDLE runs in a separate
-CPU process. See the [runbook](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/runbook.md#activation-guided-generation) for
-input checks and evaluation recovery, and the [protocol](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/activation_generation_2026-11-24.md)
-for scientific choices. Predictor agreement supports computational transfer,
-not confirmation of biological activity.
+The [protocol and results](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/experiments/activation_constrained_2026-11-24.md)
+retain the design, per-repeat outcome and limitations. The
+[runbook](https://github.com/ayan-goel/progen-gflownets-v1/blob/HEAD/docs/runbook.md#constrained-activation-comparison) keeps commands for
+deliberate reproduction in a new directory and evaluation recovery. No restart
+is needed. The separate retention result is linked above. Earlier inspected ADhunter
+outcomes make this development evidence, not independent biological confirmation.
 
 ## Completed experiment: stronger success reward
 

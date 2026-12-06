@@ -1,0 +1,72 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "thermoidp"
+version = "0.1.0"
+description = "Zero-parameter statistical-mechanical free-energy scoring and zero-shot pLM fusion for intrinsically disordered proteins and amyloid nucleation."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [
+    { name = "Chimdindu Denalex Orakwue" },
+]
+keywords = [
+    "bioinformatics",
+    "biophysics",
+    "intrinsically-disordered-proteins",
+    "amyloid",
+    "proteingym",
+    "protein-language-models",
+    "variant-effect-prediction",
+    "statistical-mechanics",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+fast = ["thermoidp-rs>=0.1.0"]
+cg = ["thermoidp-rs>=0.1.0"]
+numpy = ["numpy>=1.22"]
+dev = ["pytest>=7.0", "numpy>=1.22"]
+
+[project.scripts]
+thermoidp = "thermoidp.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ChimdinduDenalexOrakwue/thermoidp"
+Repository = "https://github.com/ChimdinduDenalexOrakwue/thermoidp"
+Documentation = "https://doi.org/10.5281/zenodo.24708774"
+"Evaluation Artifacts" = "https://github.com/ChimdinduDenalexOrakwue/thermoidp/releases/tag/v0.1.0-eval-artifacts"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/thermoidp"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src/thermoidp",
+    "/tests",
+    "/README.md",
+    "/LICENSE",
+    "/pyproject.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

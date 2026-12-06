@@ -121,7 +121,7 @@ function restore_trial_state!(sys, eem::ElectronegativityEqualizationMethod, sna
     eem.state.q_backup .= snapshot.q_backup
     eem.state.history_count = snapshot.history_count
     eem.state.last_history_step = snapshot.last_history_step
-    write_charges!(sys, eem.state.q, get_backend(sys.coords))
+    write_charges!(sys, eem.state.q)
     return nothing
 end
 
@@ -1367,7 +1367,6 @@ function charge_equilibration!(
     # rz should be non-negative
     if !isfinite(rz) || rz < -QEq_tolerance
         eem.state.q .= eem.state.q_backup
-        synchronize(backend)
         error("EEM QEq failed at step $step_n, iteration 0: rz=$rz, squared tolerance=$QEq_tolerance")
     end
     rz = max(rz, zero(QT))     # small negative value within tolerance assumed to be floating point roundoff and converged
@@ -1451,13 +1450,11 @@ function charge_equilibration!(
         if !isfinite(rz)
             dHd = scalar_getindex(eem.state.buffers, 4)
             eem.state.q .= eem.state.q_backup
-            synchronize(backend)
             error("EEM QEq failed at step $step_n, iteration $iter: rz=$rz, rz_old=$rz_old, dHd=$dHd, squared tolerance=$QEq_tolerance")
         end
 
         if rz < -QEq_tolerance
             eem.state.q .= eem.state.q_backup
-            synchronize(backend)
             error("EEM QEq failed at step $step_n, iteration $iter: rz=$rz, squared tolerance=$QEq_tolerance")
         end
 
@@ -1481,7 +1478,6 @@ function charge_equilibration!(
 
     if iter == eem.max_iterations && rz > QEq_tolerance
         eem.state.q .= eem.state.q_backup
-        synchronize(backend)
         error("EEM QEq did not converge at step $step_n after $iter iterations: rz=$rz, squared tolerance=$QEq_tolerance")
     end
 
@@ -1518,9 +1514,8 @@ end
     )
 end
 
-function write_charges!(sys, q, backend)
+function write_charges!(sys, q)
     sys.atoms .= write_atom_charge.(sys.atoms, q)
-    synchronize(backend)
     return nothing
 end
 
@@ -1548,7 +1543,7 @@ end
 AtomsCalculators.@generate_interface function AtomsCalculators.potential_energy(sys, eem::ElectronegativityEqualizationMethod; neighbors, step_n::Integer=0, n_threads::Integer=Threads.nthreads(), kwargs...)
     backend = get_backend(sys.coords)
     charge_equilibration!(eem, sys, neighbors, step_n, backend; n_threads=n_threads)
-    write_charges!(sys, eem.state.q, backend)
+    write_charges!(sys, eem.state.q)
 
     QT = typeof(eem.tolerance)
 
@@ -1567,7 +1562,7 @@ end
 AtomsCalculators.@generate_interface function AtomsCalculators.forces!(fs, sys, eem::ElectronegativityEqualizationMethod; neighbors, step_n::Integer=0, n_threads::Integer=Threads.nthreads(), kwargs...)
     backend = get_backend(sys.coords)
     charge_equilibration!(eem, sys, neighbors, step_n, backend; n_threads=n_threads)
-    write_charges!(sys, eem.state.q, backend)
+    write_charges!(sys, eem.state.q)
 
     return fs
 end

@@ -12,13 +12,18 @@ below-threshold stretches as the fourth value, which did not line up with the
 activation domains whenever a sequence began below threshold.
 """
 
+from importlib.resources import files
 from pathlib import Path
 
 from madrigal_predictor import analyze_fasta_file, read_sequence
 from madrigal_predictor.package_script import sanitize
 
 HERE = Path(__file__).resolve().parent
-FASTA = HERE.parent / "demo" / "demo_seqs.fasta"
+# The demo sequences ship inside the package, at
+# madrigal_predictor/demo/demo_seqs.fasta, so that the demo works from a plain
+# `pip install` without the repository. Resolve them from the package rather
+# than from a path relative to this file.
+FASTA = Path(str(files("madrigal_predictor.demo").joinpath("demo_seqs.fasta")))
 
 
 def _records(path):

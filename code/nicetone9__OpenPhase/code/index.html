@@ -4,176 +4,251 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OpenPhase</title>
-<meta name="description" content="OpenPhase: condition-aware exploration of biomolecular phase separation. Interactive maps of LLPS experiments, tool proteins, negatives and unlabelled proteins.">
+<meta name="description" content="OpenPhase: an atlas of biomolecular phase-separation experiments. Interactive map of 11,439 records, the data behind it, and the analyses built on it.">
+<meta property="og:title" content="OpenPhase: an atlas of biomolecular phase separation">
+<meta property="og:description" content="An interactive map of 11,439 phase-separation experiments, the data behind it, and the analyses built on it.">
+<meta property="og:image" content="https://nicetone9.github.io/OpenPhase/assets/openphase-main.webp">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
 <style>
-:root{
-  --bg:#F3F6F9; --panel:#FFFFFF; --ink:#17212B; --mute:#5A6877; --line:#D9E1E8; --accent:#146DB5; --accent-ink:#FFFFFF;
-  --chip:#E8EEF3; --mid:#F1F4F7; --teal:#3E6760; --gold:#E0B060;
-  --font-ui:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-data:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0D1217; --panel:#151C24; --ink:#E6ECF2; --mute:#93A1B0; --line:#26313C; --accent:#4DB4F2; --accent-ink:#08131C;
-    --chip:#1C2530; --mid:#222C37; --teal:#7FB5AB; color-scheme:dark;
+  html{ scroll-padding-top:60px; }
+  .bar{ position:sticky; top:0; z-index:20; background:var(--panel); border-bottom:1px solid var(--line); }
+  .bar-in{ max-width:1180px; margin-inline:auto; padding:0 16px; height:52px; display:flex; align-items:center; gap:22px; }
+  .brand{ display:flex; align-items:center; flex:none; }
+  .brand img{ height:28px; width:auto; display:block; }
+  :root[data-theme="dark"] .brand img{ filter:brightness(1.9) saturate(0.85); }
+  .tabs{ display:flex; gap:4px; height:100%; }
+  .tabs a{ display:flex; align-items:center; padding:0 14px; color:var(--mute); text-decoration:none; font-size:0.92rem; font-weight:500; border-bottom:2px solid transparent; margin-bottom:-1px; }
+  .tabs a:hover{ color:var(--ink); }
+  .tabs a.on{ color:var(--ink); border-bottom-color:var(--accent); }
+  .grow{ flex:1; }
+  .ext{ color:var(--mute); text-decoration:none; font-size:0.84rem; } .ext:hover{ color:var(--accent); }
+  .theme{ font:inherit; font-size:0.95rem; line-height:1; color:var(--ink); background:var(--chip); border:1px solid var(--line); border-radius:99px; padding:6px 11px; cursor:pointer; }
+  .theme:hover{ border-color:var(--accent); }
+  .page{ max-width:1180px; margin-inline:auto; padding:18px 16px 0; }
+  .page[hidden]{ display:none; }
+  .subnav{ display:grid; grid-template-columns:repeat(var(--n, 4), minmax(0, 1fr)); margin:0 0 16px; background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .subnav button{ font:inherit; text-align:left; color:var(--ink); background:none; border:0; border-left:1px solid var(--line); padding:12px 18px; cursor:pointer; display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .subnav button:first-child{ border-left:0; }
+  .subnav button:hover{ background:var(--mid); }
+  .subnav b{ font-size:0.95rem; font-weight:600; }
+  .subnav span{ font-size:0.78rem; color:var(--mute); line-height:1.3; }
+  .subnav button.on{ background:var(--accent); color:var(--accent-ink); }
+  .subnav button.on span{ color:inherit; opacity:0.85; }
+  @media (max-width:760px){ .subnav{ grid-template-columns:repeat(2, minmax(0, 1fr)); } .subnav button:nth-child(odd){ border-left:0; } .subnav button:nth-child(n+3){ border-top:1px solid var(--line); } }
+  .frame{ display:block; width:100%; border:0; background:transparent; }
+  .frame.fill{ height:calc(100vh - 116px); min-height:640px; }
+  #p-data .frame.fill{ height:calc(100vh - 168px); }
+  .hero{ margin:0 0 12px; padding:0; overflow:hidden; }                   /* the image runs edge to edge of the page width */
+  .hero img{ display:block; width:100%; height:auto; }
+  .hero-map{ position:relative; }
+  .hs{ position:absolute; display:block; border-radius:10px; outline:2px solid transparent; outline-offset:-2px; transition:background .12s, outline-color .12s; }
+  .hs:hover, .hs:focus-visible{ background:rgba(20,109,181,0.08); outline-color:var(--accent); }
+  .hero-cap{ margin:0; padding:8px 16px; border-top:1px solid var(--line); background:var(--panel); color:var(--mute); font-size:0.82rem; min-height:36px; }
+  .hero-cap b{ color:var(--ink); font-weight:600; }
+  footer{ max-width:1180px; margin:26px auto 0; padding:14px 16px 28px; border-top:1px solid var(--line); color:var(--mute); font-size:0.78rem; display:flex; flex-wrap:wrap; gap:4px 18px; }
+  footer a{ color:var(--mute); }
+  .tabs a{ white-space:nowrap; }
+  @media (max-width:900px){ .tabs a{ padding:0 10px; } .bar-in{ gap:14px; } }
+  @media (max-width:640px){
+    .bar{ position:static; }
+    .bar-in{ flex-wrap:wrap; height:auto; gap:0 10px; padding-top:8px; }
+    .brand{ order:1; } .grow{ order:2; } .theme{ order:3; } .ext{ display:none; }
+    .tabs{ order:4; flex:1 0 100%; height:40px; min-width:0; overflow-x:auto; scrollbar-width:none; }
+    .tabs::-webkit-scrollbar{ display:none; }
+    .tabs a{ padding:0 8px 0 0; margin-right:2px; font-size:0.85rem; }
   }
-}
-:root[data-theme="dark"]{
-  --bg:#0D1217; --panel:#151C24; --ink:#E6ECF2; --mute:#93A1B0; --line:#26313C; --accent:#4DB4F2; --accent-ink:#08131C;
-  --chip:#1C2530; --mid:#222C37; --teal:#7FB5AB; color-scheme:dark;
-}
-*{ box-sizing:border-box; }
-[hidden]{ display:none !important; }
-body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-ui); line-height:1.5; }
-.app{ max-width:1180px; margin-inline:auto; padding:16px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); }
-.top{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; margin-bottom:16px; }
-.logo{ height:38px; width:auto; display:block; }
-:root[data-theme="dark"] .logo{ filter:brightness(1.9) saturate(0.85); }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .logo{ filter:brightness(1.9) saturate(0.85); } }
-.sub{ margin:0; color:var(--mute); font-size:0.9rem; min-width:0; flex:1 1 260px; }
-.links{ display:flex; flex-wrap:wrap; gap:6px 14px; font-size:0.84rem; align-items:center; }
-.links a{ color:var(--mute); text-decoration:none; } .links a:hover{ color:var(--accent); }
-.theme{ font:inherit; font-size:0.95rem; line-height:1; color:var(--ink); background:var(--chip); border:1px solid var(--line); border-radius:99px; padding:6px 11px; cursor:pointer; }
-.theme:hover{ border-color:var(--accent); }
-a:focus-visible, button:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
-.hero{ margin:0 0 22px; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#F4EEDD; }
-.hero img{ display:block; width:100%; height:auto; }
-h2{ margin:26px 0 6px; font-size:1.05rem; font-weight:600; letter-spacing:-0.005em; }
-.lead{ margin:0 0 12px; color:var(--mute); font-size:0.88rem; max-width:80ch; }
-.cards{ display:grid; gap:14px; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); }
-.card{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; display:flex; flex-direction:column; gap:8px; min-width:0; }
-.tag{ align-self:flex-start; font-family:var(--font-data); font-size:0.78rem; font-weight:500; border-radius:99px; padding:2px 11px; background:var(--chip); border:1px solid var(--line); }
-.card h3{ margin:0; font-size:1.08rem; font-weight:600; }
-.card p{ margin:0; color:var(--mute); font-size:0.88rem; }
-.stats{ display:flex; flex-wrap:wrap; gap:4px 16px; font-family:var(--font-data); font-size:0.8rem; color:var(--ink); }
-.stats span{ white-space:nowrap; }
-.acts{ display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; padding-top:6px; }
-.btn{ display:inline-block; font-size:0.86rem; text-decoration:none; color:var(--ink); background:var(--chip); border:1px solid var(--line); border-radius:8px; padding:7px 14px; }
-.btn:hover{ border-color:var(--accent); }
-.btn.primary{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
-.paper{ position:relative; background:#FFFFFF; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
-.paper img{ display:block; width:100%; height:auto; }
-.hs{ position:absolute; display:block; border-radius:8px; outline:2px solid transparent; outline-offset:-2px; transition:background-color .12s, outline-color .12s; }
-.hs.round{ border-radius:50%; }
-a.hs:hover, a.hs:focus-visible{ background:rgba(20,109,181,0.12); outline-color:#146DB5; z-index:3; }
-.hs::after{ content:attr(data-label); position:absolute; left:50%; top:8px; transform:translateX(-50%); white-space:nowrap; background:#17212B; color:#fff; font-size:0.74rem; line-height:1.2; padding:4px 9px; border-radius:6px; opacity:0; pointer-events:none; transition:opacity .12s; z-index:5; }
-a.hs:hover::after, a.hs:focus-visible::after, .hs.off:hover::after{ opacity:1; }
-.hs.off{ cursor:not-allowed; }
-.hs.off:hover{ background:rgba(90,104,119,0.10); outline-color:#8A97A5; }
-body.debug .hs{ outline:1px dashed #E4002B; background:rgba(228,0,43,0.08); }
-.chips{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 0; }
-.chip{ font-size:0.8rem; text-decoration:none; color:var(--ink); background:var(--chip); border:1px solid var(--line); border-radius:99px; padding:3px 11px; }
-.chip:hover{ border-color:var(--accent); }
-.chip.off{ color:var(--mute); border-style:dashed; cursor:not-allowed; }
-.cap{ margin:8px 2px 0; color:var(--mute); font-size:0.8rem; }
-footer{ margin-top:34px; padding-top:14px; border-top:1px solid var(--line); color:var(--mute); font-size:0.78rem; display:flex; flex-wrap:wrap; gap:4px 18px; }
-footer a{ color:var(--mute); }
 </style>
 </head>
 <body>
-<div class="app">
-  <header class="top">
-    <img class="logo" src="assets/openphase-wordmark.webp" alt="OpenPhase" width="2172" height="724">
-    <p class="sub">Condition-aware exploration of biomolecular phase separation</p>
-    <nav class="links" aria-label="Links">
-      <a href="records_space/">Explorer (P)</a>
-      <a href="records_space/#mode=systems">Multi-protein systems</a>
-      <a href="records_space/#mode=guidance">Guidance (Task 3)</a>
-      <a href="records_space/negatives/">Negatives and unlabelled (N + U)</a>
-      <a href="https://github.com/nicetone9/OpenPhase">GitHub</a>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="#/atlas" aria-label="OpenPhase"><img src="assets/openphase-wordmark.webp" alt="OpenPhase"></a>
+    <nav class="tabs" id="tabs" aria-label="Sections">
+      <a href="#/atlas" data-tab="atlas">Atlas</a>
+      <a href="#/prediction" data-tab="prediction">Prediction</a>
+      <a href="#/phase" data-tab="phase">Phase diagrams</a>
+      <a href="#/design" data-tab="design">Design</a>
+      <a href="#/data" data-tab="data">Data</a>
     </nav>
-    <button id="themeBtn" class="theme" type="button" aria-label="Switch light or dark mode">&#9790;</button>
-  </header>
+    <span class="grow"></span>
+    <a class="ext" href="https://github.com/nicetone9/OpenPhase">GitHub</a>
+    <button class="theme" id="themeBtn" type="button" aria-label="Switch light or dark mode">&#9790;</button>
+  </div>
+</header>
 
-  <figure class="hero"><img src="assets/openphase-main.webp" alt="OpenPhase: from a system and its conditions to prediction, phase diagram and generation" width="1672" height="941"></figure>
-
-  <section aria-labelledby="h-systems">
-    <h2 id="h-systems">Three maps</h2>
-    <p class="lead">One map holds the single-protein experiments and the proteins the tools list as positives; one holds the systems with two or more proteins; one holds the negatives and unlabelled proteins. They are kept apart on purpose.</p>
-    <div class="cards">
-      <article class="card">
-        <span class="tag">P</span>
-        <h3>Records and the protein universe</h3>
-        <p>Every single-protein experiment in the dataset in one map, with the proteins that the tools list as positives but that have no record drawn as hollow rings. Colour by protein, conditions, readout or source; try your own sequence and conditions.</p>
-        <div class="stats"><span>11,439 records</span><span>419 papers and datasets</span><span>6,338 tool proteins without conditions</span></div>
-        <div class="acts"><a class="btn primary" href="records_space/">Open the explorer</a><a class="btn" href="records_space/#lens=umap_universe">Protein universe view</a><a class="btn" href="records_space/#mode=guidance">Guidance tab</a></div>
-      </article>
-      <article class="card">
-        <span class="tag">P</span>
-        <h3>Systems with two or more proteins</h3>
-        <p>The Systems mode of the same explorer. Pick a system type in the bar on top: single-protein types filter the records map, the others open their own map, one dot per unique system, placed by the ESMC embeddings of its components. Colour by the most frequent component, system type, the share of labelled records that phase-separate, or the number of records.</p>
-        <div class="stats"><span>1,258 systems</span><span>5,499 records</span><span>7 maps</span></div>
-        <div class="acts"><a class="btn primary" href="records_space/#mode=systems">Open the system maps</a></div>
-      </article>
-      <article class="card">
-        <span class="tag">N + U</span>
-        <h3>Negatives and unlabelled proteins</h3>
-        <p>The training negatives of ten tools and PPMC against a Swiss-Prot reference sample, in the same protein space. No positives and no conditions on this page; shade the negatives by how many sets list them.</p>
-        <div class="stats"><span>35,107 proteins</span><span>23,433 negatives in 12 sets</span><span>11,674 unlabelled</span></div>
-        <div class="acts"><a class="btn primary" href="records_space/negatives/">Open the map</a></div>
-      </article>
-    </div>
+<main>
+  <!-- Atlas: the overall page and the interactive map -->
+  <section class="page" id="p-atlas" hidden>
+    <figure class="hero fig" id="hero">
+      <div class="hero-map">
+        <img src="assets/graphical-abstract.png" alt="OpenPhase: an atlas of biomolecular phase separation. Experimental records, the Atlas of 11,439 single-protein records from 419 publications, and the analyses built on it.">
+        <a class="hs" href="#/data/coverage" data-t="<b>Experimental records</b> &middot; open Coverage" style="left:2.5%;top:19.5%;width:27%;height:65.5%" aria-label="Experimental records: open Coverage"></a>
+        <a class="hs" href="#/atlas" data-scroll="1" data-t="<b>OpenPhase Atlas</b> &middot; go to the map" style="left:35.6%;top:19.5%;width:22.8%;height:65.5%" aria-label="OpenPhase Atlas: go to the map"></a>
+        <a class="hs" href="#/atlas/protein=FUS" data-t="<b>FUS</b> &middot; highlight on the map" style="left:38.8%;top:78.5%;width:5.6%;height:5.5%" aria-label="Highlight FUS on the map"></a>
+        <a class="hs" href="#/prediction" data-t="<b>Predict phase outcomes</b> &middot; open Prediction" style="left:67.2%;top:31%;width:30.3%;height:13.5%" aria-label="Predict phase outcomes: open Prediction"></a>
+        <a class="hs" href="#/phase" data-t="<b>Infer phase diagrams</b> &middot; open Phase diagrams" style="left:67.2%;top:49.8%;width:30.3%;height:13.5%" aria-label="Infer phase diagrams: open Phase diagrams"></a>
+        <a class="hs" href="#/design" data-t="<b>Design sequences</b> &middot; open Design" style="left:67.2%;top:68.5%;width:30.3%;height:13.5%" aria-label="Design sequences: open Design"></a>
+      </div>
+      <figcaption class="hero-cap" id="heroCap" aria-live="polite"></figcaption>
+    </figure>
+    <h2 id="exploreHead" style="margin-top:22px">Explore the Atlas</h2>
+    <p class="lead">Each dot is one experiment. Colour, filter and search the map, or place your own experiment on it.</p>
+    <iframe class="frame fill" id="f-atlas" title="Interactive Atlas" loading="lazy"></iframe>
+    <iframe class="frame" id="f-records" style="margin-top:6px" title="Records by system and source" src="pages/atlas/records.html" loading="lazy"></iframe>
   </section>
 
-  <section aria-labelledby="h-p1">
-    <h2 id="h-p1">Browse by system</h2>
-    <p class="lead">Single-protein systems, protein(1). Click a part of the figure to open the explorer on it: a panel in the lower row filters the explorer to that system, a circle highlights that source, FUS jumps to FUS.</p>
-    <div class="paper">
-      <img src="assets/fig-protein1-systems.webp" alt="Records of the protein(1) systems: circles by source and protein, FUS, and four t-SNE panels by system type" width="2000" height="1793">
-      <a class="hs" style="left:2.60%;top:64.58%;width:22.70%;height:26.99%" href="records_space/#na=none&csat=hide&by=system" data-label="protein(1): protein only, 7,490 records → open" aria-label="protein(1): protein only, 7,490 records"></a>
-      <a class="hs" style="left:26.65%;top:64.58%;width:22.70%;height:26.99%" href="records_space/#na=RNA&csat=hide&by=system" data-label="protein(1) + RNA, 2,511 records → open" aria-label="protein(1) + RNA, 2,511 records"></a>
-      <a class="hs" style="left:50.65%;top:64.58%;width:22.70%;height:26.99%" href="records_space/#na=DNA&csat=hide&by=system" data-label="protein(1) + DNA, 662 records → open" aria-label="protein(1) + DNA, 662 records"></a>
-      <a class="hs" style="left:74.65%;top:64.58%;width:22.70%;height:26.99%" href="records_space/#csat=only&by=system" data-label="protein(1), Csat pool, 776 records → open" aria-label="protein(1), Csat pool, 776 records"></a>
-      <a class="hs" style="left:66.75%;top:8.37%;width:26.75%;height:30.67%" href="records_space/#protein=FUS&by=system" data-label="FUS: 836 records, 46 papers → open" aria-label="FUS: 836 records, 46 papers"></a>
-      <a class="hs round" style="left:21.65%;top:10.76%;width:17.20%;height:19.19%" href="records_space/#hl=llpsdb&na=none&csat=hide&by=system" data-label="LLPSDB v2, protein only → open" aria-label="LLPSDB v2, protein only"></a>
-      <a class="hs round" style="left:39.65%;top:18.57%;width:7.50%;height:8.37%" href="records_space/#hl=phasepdb3&na=none&by=system" data-label="PhaSepDB 3 (pilot), protein only → open" aria-label="PhaSepDB 3 (pilot), protein only"></a>
-      <a class="hs round" style="left:35.25%;top:26.49%;width:9.50%;height:10.60%" href="records_space/#hl=llpsense&na=none&by=system" data-label="LLPSense → open" aria-label="LLPSense"></a>
-      <a class="hs round" style="left:42.75%;top:34.58%;width:12.50%;height:13.94%" href="records_space/#hl=llpsdb&na=RNA&by=system" data-label="LLPSDB v2, + RNA → open" aria-label="LLPSDB v2, + RNA"></a>
-      <a class="hs round" style="left:55.75%;top:38.48%;width:5.50%;height:6.13%" href="records_space/#hl=phasepdb3&na=RNA&by=system" data-label="PhaSepDB 3 (pilot), + RNA → open" aria-label="PhaSepDB 3 (pilot), + RNA"></a>
-      <a class="hs round" style="left:51.75%;top:45.01%;width:11.50%;height:12.83%" href="records_space/#hl=rnapsec&by=system" data-label="RNAPSEC → open" aria-label="RNAPSEC"></a>
-      <a class="hs round" style="left:25.00%;top:42.50%;width:10.00%;height:11.15%" href="records_space/#hl=llpsdb&na=DNA&by=system" data-label="LLPSDB v2, + DNA → open" aria-label="LLPSDB v2, + DNA"></a>
-      <a class="hs round" style="left:32.90%;top:51.31%;width:5.20%;height:5.80%" href="records_space/#hl=phasepdb3&na=DNA&by=system" data-label="PhaSepDB 3 (pilot), + DNA → open" aria-label="PhaSepDB 3 (pilot), + DNA"></a>
-      <a class="hs round" style="left:54.35%;top:11.43%;width:8.50%;height:9.48%" href="records_space/#hl=ausserwoger&csat=only&by=system" data-label="Ausserwöger 2025, Csat → open" aria-label="Ausserwöger 2025, Csat"></a>
-      <a class="hs round" style="left:56.35%;top:22.14%;width:6.80%;height:7.59%" href="records_space/#hl=bremer&csat=only&by=system" data-label="Bremer 2022, Csat → open" aria-label="Bremer 2022, Csat"></a>
-    </div>
-    <div class="chips" aria-label="Shortcuts"><a class="chip" href="records_space/#na=none&csat=hide&by=system">Protein only</a><a class="chip" href="records_space/#na=RNA&csat=hide&by=system">+ RNA</a><a class="chip" href="records_space/#na=DNA&csat=hide&by=system">+ DNA</a><a class="chip" href="records_space/#csat=only&by=system">Csat pool</a><a class="chip" href="records_space/#protein=FUS&by=system">FUS</a><a class="chip" href="records_space/#hl=llpsdb&by=system">LLPSDB v2</a><a class="chip" href="records_space/#hl=llpsense&by=system">LLPSense</a><a class="chip" href="records_space/#hl=rnapsec&by=system">RNAPSEC</a><a class="chip" href="records_space/#hl=phasepdb3&by=system">PhaSepDB 3</a><a class="chip" href="records_space/#hl=bremer&csat=only&by=system">Bremer 2022</a><a class="chip" href="records_space/#hl=ausserwoger&csat=only&by=system">Ausserwöger 2025</a></div>
-    <p class="cap">Circles: one source and one system type (area follows the number of records). Lower row: the same embedding in all four panels.</p>
+  <!-- Prediction: phase outcome classification and C_sat regression -->
+  <section class="page" id="p-prediction" hidden>
+    <nav class="subnav" id="predNav" style="--n:2" aria-label="Prediction views">
+      <button type="button" data-sub="outcome"><b>Phase outcome</b><span>classification against published predictors</span></button>
+      <button type="button" data-sub="csat"><b>Saturation concentration</b><span>C<sub>sat</sub> regression with and without conditions</span></button>
+    </nav>
+    <iframe class="frame" id="f-prediction" title="Prediction" loading="lazy"></iframe>
   </section>
 
-  <section aria-labelledby="h-multi">
-    <h2 id="h-multi">Multi-protein systems</h2>
-    <p class="lead">Systems with two or more proteins, with or without nucleic acids, and complexes. Click a panel to open the map of that system type: one dot per unique system.</p>
-    <div class="paper">
-      <img src="assets/fig-multi-protein-systems.webp" alt="Maps of the multi-protein systems: protein(2), protein(3), protein(4 or more), with RNA, with DNA, with nucleic acid, and complexes" width="2000" height="1475">
-      <a class="hs" style="left:1.50%;top:11.19%;width:24.50%;height:37.63%" href="records_space/#mode=systems&g=p2" data-label="protein(2): 953 systems, 4,406 records → open" aria-label="protein(2): 953 systems, 4,406 records"></a>
-      <a class="hs" style="left:26.00%;top:11.19%;width:24.00%;height:37.63%" href="records_space/#mode=systems&g=p3" data-label="protein(3): 114 systems, 547 records → open" aria-label="protein(3): 114 systems, 547 records"></a>
-      <a class="hs" style="left:50.00%;top:11.19%;width:24.00%;height:37.63%" href="records_space/#mode=systems&g=p4" data-label="protein(≥4): 47 systems, 167 records → open" aria-label="protein(≥4): 47 systems, 167 records"></a>
-      <a class="hs" style="left:74.00%;top:11.19%;width:24.25%;height:37.63%" href="records_space/#mode=systems&g=p2r" data-label="protein(2) + RNA: 88 systems, 313 records → open" aria-label="protein(2) + RNA: 88 systems, 313 records"></a>
-      <a class="hs" style="left:1.50%;top:51.86%;width:24.50%;height:37.63%" href="records_space/#mode=systems&g=p2d" data-label="protein(2) + DNA: 24 systems, 38 records → open" aria-label="protein(2) + DNA: 24 systems, 38 records"></a>
-      <a class="hs" style="left:26.00%;top:51.86%;width:24.00%;height:37.63%" href="records_space/#mode=systems&g=p3na" data-label="protein(3) + NA: 21 systems, 156 records → open" aria-label="protein(3) + NA: 21 systems, 156 records"></a>
-      <a class="hs" style="left:50.00%;top:51.86%;width:24.00%;height:37.63%" href="records_space/#mode=systems&g=cx" data-label="With complex: 15 systems, 57 records → open" aria-label="With complex: 15 systems, 57 records"></a>
-    </div>
-    <div class="chips" aria-label="Shortcuts to the multi-protein maps"><a class="chip" href="records_space/#mode=systems&g=p2">protein(2)</a><a class="chip" href="records_space/#mode=systems&g=p3">protein(3)</a><a class="chip" href="records_space/#mode=systems&g=p4">protein(≥4)</a><a class="chip" href="records_space/#mode=systems&g=p2r">protein(2) + RNA</a><a class="chip" href="records_space/#mode=systems&g=p2d">protein(2) + DNA</a><a class="chip" href="records_space/#mode=systems&g=p3na">protein(3) + NA</a><a class="chip" href="records_space/#mode=systems&g=cx">With complex</a></div>
-    <p class="cap">Each panel is its own t-SNE of ESMC-600M component embeddings; axes are not comparable across panels.</p>
+  <!-- Phase diagrams: R1 to R90 -->
+  <section class="page" id="p-phase" hidden>
+    <iframe class="frame" id="f-phase" title="Phase diagrams" loading="lazy"></iframe>
   </section>
 
-  <footer>
-    <span>The pages run entirely in your browser; nothing is sent anywhere. Fonts come from Google Fonts.</span>
-    <span>Source resources have different licences; see the <a href="https://github.com/nicetone9/OpenPhase/tree/main/records_space">records_space README</a>.</span>
-    <span>Version 2026-10-30</span>
-  </footer>
-</div>
+  <!-- Data: sources, coverage, systems, fields, negatives -->
+  <section class="page" id="p-data" hidden>
+    <nav class="subnav" id="dataNav" aria-label="Data views">
+      <button type="button" data-sub="coverage"><b>Coverage</b><span>temperature and salt, by source and system family</span></button>
+      <button type="button" data-sub="fields"><b>Fields</b><span>colour the Atlas by any record field</span></button>
+      <button type="button" data-sub="systems"><b>Multi-protein systems</b><span>maps of systems with two or more proteins</span></button>
+      <button type="button" data-sub="negatives"><b>Negatives &amp; unlabelled</b><span>proteins without a positive label</span></button>
+    </nav>
+    <iframe class="frame" id="f-data" title="Data" loading="lazy"></iframe>
+  </section>
+
+  <!-- Design: guided sampling on the map -->
+  <section class="page" id="p-design" hidden>
+    <iframe class="frame" id="f-design" title="Design" loading="lazy"></iframe>
+  </section>
+</main>
+
+<footer>
+  <span>Code: MIT. The source resources of the data have different licences, see <a href="https://github.com/nicetone9/OpenPhase/tree/main/data">data/</a>.</span>
+  <span>The pages run in your browser; nothing is sent anywhere.</span>
+</footer>
+
 <script>
 (function () {
-  var root = document.documentElement, KEY = "openphase-theme", btn = document.getElementById("themeBtn");
-  var sys = function () { return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; };
-  var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
-  function show(t) { btn.textContent = t === "dark" ? "☀" : "☾"; btn.title = t === "dark" ? "Switch to light mode" : "Switch to dark mode"; btn.setAttribute("aria-label", btn.title); }
-  var cur = (saved === "light" || saved === "dark") ? saved : (root.getAttribute("data-theme") || sys());
-  root.setAttribute("data-theme", cur); show(cur);
-  btn.addEventListener("click", function () { var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark"; root.setAttribute("data-theme", next); show(next); try { localStorage.setItem(KEY, next); } catch (e) {} });
-  if (/[?&]debug\b/.test(location.search)) document.body.classList.add("debug");
+  var $ = function (id) { return document.getElementById(id); };
+  var TABS = ["atlas", "prediction", "phase", "design", "data"];
+  var LABEL = { atlas: "Atlas", prediction: "Prediction", phase: "Phase diagrams", design: "Design", data: "Data" };
+  var PRED = { outcome: true, csat: true };   // views of the Prediction tab
+  // pages of the Data tab: url, and whether the frame fills the window (explorer pages) or follows its content
+  // views of the Data tab; explorer pages fill the window, the others follow their content
+  var SUBS = {
+    coverage:  { url: "pages/data/coverage.html", fill: false },
+    fields:    { url: "pages/data/fields.html", fill: false },
+    systems:   { url: "records_space/?embed=systems", fill: true, hash: "mode=systems&" },
+    negatives: { url: "records_space/negatives/?embed=1", fill: true }
+  };
+  var frames = { atlas: $("f-atlas"), records: $("f-records"), prediction: $("f-prediction"), phase: $("f-phase"), data: $("f-data"), design: $("f-design") };
+  var loaded = {};   // frame -> url (without hash) currently loaded
+  var keepTop = false;
+
+  function sizeData(fill) {
+    var f = frames.data;
+    f.classList.toggle("fill", fill);
+    if (fill) f.style.height = ""; // CSS height
+  }
+
+  // put a url (+ hash) into a frame; only the hash changes -> no reload
+  function load(frame, url, hash) {
+    if (loaded[frame.id] !== url) {
+      loaded[frame.id] = url;
+      frame.src = url + (hash ? "#" + hash : "");
+    } else if (hash !== undefined) {
+      try { frame.contentWindow.location.hash = hash || ""; } catch (e) { frame.src = url + (hash ? "#" + hash : ""); }
+    }
+  }
+
+  function route() {
+    var h = (location.hash || "").replace(/^#\/?/, "");
+    var parts = h.split("/"), tab = parts[0] || "atlas", rest = parts.slice(1).join("/");
+    var prevTab = document.body.getAttribute("data-tab");
+    if (TABS.indexOf(tab) < 0) { tab = "atlas"; rest = ""; }
+    TABS.forEach(function (t) { $("p-" + t).hidden = t !== tab; });
+    if (prevTab !== tab) { document.body.setAttribute("data-tab", tab); window.scrollTo(0, 0); }
+    Array.prototype.forEach.call(document.querySelectorAll("#tabs a"), function (a) { a.classList.toggle("on", a.dataset.tab === tab); });
+    document.title = "OpenPhase" + (tab === "atlas" ? "" : " · " + LABEL[tab]);
+
+    if (tab === "atlas") {
+      keepTop = !rest;     // a plain visit starts at the top; a link with a filter lands on the map
+      load(frames.atlas, "records_space/?embed=atlas", rest);
+      if (rest) setTimeout(function () { frames.atlas.scrollIntoView({ block: "start" }); }, 80);
+    } else if (tab === "design") {
+      load(frames.design, "pages/design/design.html", rest);
+    } else if (tab === "prediction") {
+      var pv = rest.split("/")[0], view = PRED[pv] ? pv : "outcome";
+      Array.prototype.forEach.call(document.querySelectorAll("#predNav button"), function (b) { b.classList.toggle("on", b.dataset.sub === view); });
+      if (document.body.getAttribute("data-view") !== view) { document.body.setAttribute("data-view", view); window.scrollTo(0, 0); }
+      load(frames.prediction, "pages/prediction/prediction.html", view);
+    } else if (tab === "phase") {
+      load(frames.phase, "pages/phase/phase.html", rest);   // #/phase/R6 selects a region
+    } else {
+      var sp = rest.split("/"), name = sp[0], extra = sp.slice(1).join("/");
+      if (name === "overview" || name === "records") { location.replace("#/atlas"); return; }   // the overview is on the Atlas page
+      var sub = SUBS[name] ? name : "coverage";
+      Array.prototype.forEach.call(document.querySelectorAll("#dataNav button"), function (b) { b.classList.toggle("on", b.dataset.sub === sub); });
+      var s = SUBS[sub];
+      if (document.body.getAttribute("data-sub") !== sub) { document.body.setAttribute("data-sub", sub); window.scrollTo(0, 0); }
+      sizeData(s.fill);
+      load(frames.data, s.url, s.hash ? s.hash + extra : extra);
+    }
+  }
+
+  // the embedded pages ask the shell to navigate and tell it how tall their content is
+  window.addEventListener("message", function (e) {
+    var d = e.data;
+    if (!d || !d.openphase) return;
+    if (d.openphase === "goto" && typeof d.route === "string") { location.hash = d.route; }
+    else if (d.openphase === "height" && typeof d.h === "number") {
+      [frames.data, frames.records, frames.design, frames.prediction, frames.phase].forEach(function (f) {
+        if (e.source === f.contentWindow && !f.classList.contains("fill")) f.style.height = Math.max(120, d.h) + "px";
+      });
+    }
+  });
+
+  // sub-navigation of the Data and Prediction tabs
+  $("dataNav").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-sub]"); if (b) location.hash = "#/data/" + b.dataset.sub;
+  });
+  $("predNav").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-sub]"); if (b) location.hash = "#/prediction/" + b.dataset.sub;
+  });
+
+  // theme: the shell owns the toggle and tells the frames
+  var btn = $("themeBtn");
+  function showTheme() {
+    var t = OP.theme(); btn.textContent = t === "dark" ? "☀" : "☾";
+    btn.title = t === "dark" ? "Switch to light mode" : "Switch to dark mode"; btn.setAttribute("aria-label", btn.title);
+    Object.keys(frames).forEach(function (k) { try { frames[k].contentWindow.postMessage({ openphase: "theme", theme: t }, "*"); } catch (e) {} });
+  }
+  btn.addEventListener("click", function () { OP.setTheme(OP.theme() === "dark" ? "light" : "dark"); });
+  window.addEventListener("openphase-theme", showTheme);
+  Object.keys(frames).forEach(function (k) { frames[k].addEventListener("load", showTheme); });
+  frames.atlas.addEventListener("load", function () { if (keepTop) setTimeout(function () { window.scrollTo(0, 0); }, 60); });
+
+  // the figure on top is a map of the site: each panel opens the page it stands for
+  var cap = $("heroCap"), CAP0 = "Click a panel to open it.";
+  cap.textContent = CAP0;
+  Array.prototype.forEach.call(document.querySelectorAll("#hero .hs"), function (a) {
+    var on = function () { cap.innerHTML = a.getAttribute("data-t"); }, off = function () { cap.textContent = CAP0; };
+    a.addEventListener("mouseenter", on); a.addEventListener("focus", on);
+    a.addEventListener("mouseleave", off); a.addEventListener("blur", off);
+    if (a.getAttribute("data-scroll")) a.addEventListener("click", function (e) { e.preventDefault(); $("exploreHead").scrollIntoView({ behavior: "smooth", block: "start" }); });
+  });
+
+  window.addEventListener("hashchange", route);
+  showTheme(); route();
 })();
 </script>
 </body>

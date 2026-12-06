@@ -1,9 +1,9 @@
-# Records space
+# Atlas
 
-An interactive map of 11,439 single-protein LLPS experiment records (10,663 binary records and 776 csat records).
+An interactive map of 11,439 single-protein LLPS experiment records (10,663 binary records and 776 C<sub>sat</sub> records).
 Each dot is one experiment: a protein, an optional nucleic acid, and the conditions it was tested under.
 
-**Open the explorer:** <https://nicetone9.github.io/OpenPhase/records_space/>
+**[Open the interactive Atlas](https://nicetone9.github.io/OpenPhase/records_space/)**
 (or download [`index.html`](https://github.com/nicetone9/OpenPhase/blob/HEAD/records_space/index.html) and open it in a browser; it is one self-contained file and runs entirely in the page, nothing is sent anywhere. Only the fonts are loaded from Google Fonts.)
 
 ## How the map is built
@@ -12,37 +12,37 @@ Distance between two records is a weighted sum of four blocks:
 
 | block | weight | content |
 |---|---|---|
-| protein | 0.40 | ESMC-600M layer-18 embedding of the sequence (z-score, PCA to 64 dimensions, cosine) |
+| protein | 0.40 | ESM-C 600M layer-18 embedding of the sequence (z-score, PCA to 64 dimensions, cosine) |
 | nucleic acid | 0.15 | none vs present, class (RNA/DNA), name classes, length, concentration, ratio, sequence and fold features |
 | conditions | 0.35 | protein concentration, pH, temperature, salts, crowders |
 | buffer and additives | 0.10 | buffer family and additive families |
 
-A value that is not reported counts as its own state; it is not imputed. Labels, csat values and source are not inputs; they only colour the dots.
+A value that is not reported counts as its own state; it is not imputed. Labels, C<sub>sat</sub> values and source are not inputs; they only colour the dots.
 The map is a t-SNE of this distance (UMAP views are alternatives). The weights and the missing-value penalty were not tuned.
 
 ## What the explorer does
 
 * **Explore:** colour by protein, conditions, readout or source; filters; three map styles (solid blobs, soft glow, dots only); outline styles (light edge, coloured edge, dashed edge, contour rings, whole-map outline, soft halo).
-* **Highlight tool entries:** the entries of LLPSense, Droppler (the LLPSDB experiments in its supplementary Table S2) and RNAPSEC, plus LLPSDB v2, PhaSepDB 3 (LLM pilot), Bremer 2022 and Ausserwöger 2025, are highlighted with saturated dots.
+* **Highlight tool entries:** the entries of LLPSense, Droppler (the LLPSDB experiments in its supplementary Table S2) and RNAPSEC, plus LLPSDB v2, PhaSepDB 3, Bremer 2022 and Ausserwöger 2025, are highlighted with saturated dots.
   Tools that only take a protein (the PPMC benchmark set and the training sets of catGRANULE 2.0, FuzDrop, LLPhyScore, LLPS-predict, OptPredLLPS, PPT-taskA, ProtGPS, PSAP, PScalpel, PSPHunter and PSPire) highlight the records of the same proteins with light dots and are marked "no conditions". Their proteins that are not in the map are drawn in the protein universe view (next bullet).
 * **Protein universe:** the *Map* menu has a *Protein universe (UMAP)* view. The 6,338 proteins that the tools mention but that have no record in the map (the PPMC drivers and clients, the LTP and HTP benchmark sets and the training positives of the 11 predictors above) are drawn as **hollow rings** in the same ESMC protein space; records, which have conditions, are **filled dots**. Highlighting a protein-only tool switches to this view. A ring gives the protein, its length and organism, the tools that list it and the closest protein with records, and one click loads it into *Try your own experiment* (its stored embedding is used; the neighbours come from the protein alone).
-  Sequences were fetched from UniProt (156 entries that no longer exist in UniProtKB were taken from UniParc; 5 could not be found), embedded with ESMC-600M and projected into the dataset's protein space with the dataset's own z-score and PCA, then laid out with UMAP together with the dataset sequences. Negatives and unlabelled proteins are not in this view.
+  Sequences were fetched from UniProt (156 entries that no longer exist in UniProtKB were taken from UniParc; 5 could not be found), embedded with ESM-C 600M and projected into the dataset's protein space with the dataset's own z-score and PCA, then laid out with UMAP together with the dataset sequences. Negatives and unlabelled proteins are not in this view.
 * **Try your own experiment:** paste a sequence, describe the conditions in words or fill the boxes, or load an entry from a tool. The page parses the conditions with the rules of the dataset's own parser, computes the distance to all records and shows the nearest records, how well that region is covered and the label share among the 15 nearest.
-  It does **not** predict phase separation: neighbours from the same paper share the label (AUROC 0.84), neighbours from other papers and proteins barely do (0.50 with protein similarity, 0.59 with conditions only).
+  It does **not** predict phase separation: label sharing among the 15 nearest records has AUROC 0.84 over all neighbours, 0.53 without same-paper neighbours, 0.57 without same-protein neighbours and 0.50 without both.
   New sequences get an exact ESMC embedding only when they are in the dataset or are one of the built-in examples; any other pasted sequence gets a rough in-browser approximation (composition and dipeptide regression), and the page says so.
-* **Systems:** a bar under the title lists the 16 system types of the colour table (protein(1) to protein(≥4), RNA only and the RNA types, DNA only and the DNA types, Other, C<sub>sat</sub> pool), each in its own colour. The four single-protein types filter the map of records and colour it by system type (a second click clears the filter). The multi-protein types open **Systems mode**, described below; RNA only and DNA only have no protein sequence and are listed as tables.
+* **Systems:** a bar under the title lists the 16 system types of the colour table (protein(1) to protein(≥4), RNA only and the RNA types, DNA only and the DNA types, Other, protein(1) · C<sub>sat</sub>), each in its own colour. The four single-protein types filter the map of records and colour it by system type (a second click clears the filter). The multi-protein types open **Systems mode**, described below; RNA only and DNA only have no protein sequence and are listed as tables.
 * **Guidance:** the methods of guided sampling on the map (score field, iso-line, in-region) and four main results as interactive maps (hover a point for start, end, neighbouring records, sequence change and predictions); more examples as GIF rows. Described below.
 
 ## Negatives and unlabelled proteins (`negatives/`)
 
-A second page, [`negatives/index.html`](https://github.com/nicetone9/OpenPhase/blob/HEAD/records_space/negatives/index.html), shows only negatives and unlabelled proteins (no positives) in one ESMC-600M space, with no conditions anywhere:
+A second page, [`negatives/index.html`](https://github.com/nicetone9/OpenPhase/blob/HEAD/records_space/negatives/index.html), shows only negatives and unlabelled proteins (no positives) in one ESM-C 600M space, with no conditions anywhere:
 35,107 proteins, 23,433 of them in at least one negative set (the training negatives of ten predictors and PPMC NP / ND) and 11,674 unlabelled proteins from a Swiss-Prot reference sample (12,000 random + 4,000 human proteins).
 The page is grey and light grey-blue throughout. Pick a negative set to highlight it, colour the negatives by the number of sets that list them (17,194 of them are in two or more), show densities, search by UniProt, gene or name, and click a protein for the sets it belongs to. A ring marks proteins that also have records with conditions in the main explorer.
 Proteins were embedded as described above (UniProt, UniParc for entries that no longer exist) and laid out with UMAP using only these proteins; UMAP keeps neighbourhoods, not distances. The Swiss-Prot sample is a background, not a set of verified negatives, and training negatives are mostly proteins that were not listed as phase-separating. The set memberships come from the published training sets as collected in a benchmarking project; check each source's licence before reusing them.
 
 ## System type and representative colourings
 
-*Color by → System type* colours the records by the four system types of Fig. 1: protein(1) (7,490 records), protein(1) + RNA (2,511), protein(1) + DNA (662) and protein(1) · C<sub>sat</sub> (776; saturation-concentration records, kept as a system of their own). The colours come from the system colour table, a fill and a point colour for each of the 16 system types (protein(1) to protein(≥4), RNA only and the RNA types, DNA only and the DNA types, Other, C<sub>sat</sub> pool); the explorer draws the points in the point colour.
+*Colour by → System type* colours the records by the four system types of Fig. 1: protein(1) (7,490 records), protein(1) + RNA (2,511), protein(1) + DNA (662) and protein(1) · C<sub>sat</sub> (776; saturation-concentration records, kept as a system of their own). The colours come from the system colour table, a fill and a point colour for each of the 16 system types (protein(1) to protein(≥4), RNA only and the RNA types, DNA only and the DNA types, Other, protein(1) · C<sub>sat</sub>); the explorer draws the points in the point colour.
 
 An entry with no record has no system, so the page infers one:
 
@@ -53,9 +53,9 @@ An entry with no record has no system, so the page infers one:
 
 ## Systems mode (multi-protein systems)
 
-Fig. S1 inside the explorer: one map per group of system types (protein(2), protein(3), protein(≥4), protein(2) + RNA, protein(2) + DNA, protein(3) + NA, with complex), one dot per unique system (the set of its components, without concentrations), placed by the ESMC-600M embeddings of its components. Pick a type in the bar and the map of its group opens; where a map holds several types, the systems of the picked type are ringed and the others dimmed. Each map is its own t-SNE, so axes are not comparable across maps. Colour by the most frequent named component, system type, positive share of the labelled records or number of records; find every system that contains a component; hover or click a dot for its components (UniProt links), nucleic acid, sources and counts.
+Fig. S1 inside the explorer: one map per group of system types (protein(2), protein(3), protein(≥4), protein(2) + RNA, protein(2) + DNA, protein(3) + NA, Other), one dot per unique system (the set of its components, without concentrations), placed by the ESM-C 600M embeddings of its components. Pick a type in the bar and the map of its group opens; where a map holds several types, the systems of the picked type are ringed and the others dimmed. Each map is its own t-SNE, so axes are not comparable across maps. Colour by the most frequent named component, system type, positive share of the labelled records or number of records; find every system that contains a component; hover or click a dot for its components (UniProt links), nucleic acid, sources and counts.
 
-Systems mode holds system-level information only (components, records, positive and negative counts, sources). Conditions are not part of it, and the multi-protein records are not in the map of single-protein records. Four systems whose records all come from laboratory notebooks are left out, as those records are not in the published tables. `scripts/rs21_build_systems.py` builds the table from `data/systems/`, a filtered copy of the project's system tables that is not part of this repository; the interface is `systems_page/sy_pane.{js,css,html}`, which `scripts/rs05_build_explorer.py` embeds in the explorer. An earlier stand-alone page (`records_space/systems/`) was merged into the explorer, and its address now redirects to Systems mode.
+Systems mode holds system-level information only (components, records, positive and negative counts, sources). Conditions are not part of it, and the multi-protein records are not in the map of single-protein records. Four systems whose records all come from the laboratory subset are left out, as those records are not in the published tables. `scripts/rs21_build_systems.py` builds the table from `data/systems/`, a filtered copy of the project's system tables that is not part of this repository; the interface is `systems_page/sy_pane.{js,css,html}`, which `scripts/rs05_build_explorer.py` embeds in the explorer. An earlier stand-alone page (`records_space/systems/`) was merged into the explorer, and its address now redirects to Systems mode.
 
 ## Guidance tab
 
@@ -71,17 +71,17 @@ Limits stated on the page: the field has no condition c as input (a (y, c) set o
 
 ## Site and links
 
-The pages are served by GitHub Pages from this repository: `index.html` (home, with the two system figures), `records_space/` (the explorer, with its Systems and Guidance modes) and `records_space/negatives/` (negatives and unlabelled proteins). The home page is built by `scripts/rs17_build_site.py` from `home_page/home_template.html`. Each page has a light / dark switch; the choice is remembered in the browser and shared by the three pages.
+The pages are served by GitHub Pages from this repository. `index.html` at the root is the site, one page with the tabs Atlas, Data and Design; it embeds this explorer (`records_space/`, started with `?embed=atlas`, `?embed=systems` or `?embed=design`), the negatives and unlabelled proteins page (`records_space/negatives/`) and the pages in `pages/`. Each page has a light / dark switch; the choice is remembered in the browser and shared by all pages.
 
 The explorer takes its starting state from the address, so a link can open it on a system or a source:
 
 | parameter | values | example |
 |---|---|---|
 | `na` | `none`, `RNA`, `DNA` | `#na=RNA` |
-| `csat` | `only` (csat records), `hide` (binary records only) | `#na=RNA&csat=hide` |
+| `csat` | `only` (C<sub>sat</sub> records), `hide` (binary records only) | `#na=RNA&csat=hide` |
 | `hl` | a tool or database: `llpsense`, `droppler`, `rnapsec`, `llpsdb`, `phasepdb3`, `bremer`, `ausserwoger`, or a protein-only set | `#hl=rnapsec` |
 | `protein` | a protein name from the colour legend | `#protein=FUS` |
-| `by` | what to colour by: `system` (system type), `protein`, `ps`, `source`, `na_class`, … (the keys of the *Color by* menu) | `#by=system` |
+| `by` | what to colour by: `system` (system type), `protein`, `ps`, `source`, `na_class`, … (the keys of the *Colour by* menu) | `#by=system` |
 | `q` | text for the find box | `#q=P35637` |
 | `lens` | `tsne_full`, `umap_full`, `umap_prot`, `umap_cond`, `umap_fullM`, `umap_universe` | `#lens=umap_universe` |
 | `mode` | `systems` (Systems mode), `try` (Try your own experiment) | `#mode=systems` |
@@ -107,9 +107,9 @@ figs/                 static figures of the map
 
 ## Data notes
 
-The records come from LLPSDB v2, LLPSense, RNAPSEC, PhaSepDB 3 (LLM pilot), Bremer 2022 and Ausserwöger 2025.
+The records come from LLPSDB v2, LLPSense, RNAPSEC, PhaSepDB 3, Bremer 2022 and Ausserwöger 2025.
 The page holds, for each record, the protein name, UniProt number, paper or entry identifier, label and conditions, plus, for the dataset sequences, ESMC-derived embeddings and sampled 5-mer hash sketches (a fingerprint used to recognise a pasted sequence, not the sequence itself). It holds no protein sequence text except six UniProt examples and, for the Guidance tab, a text file with the alignments of decoded tau, SARS-CoV-2 N and TDP-43 variants (`guidance/points_alignments.txt`).
-Protein names and organisms of the universe proteins come from UniProt (CC BY 4.0). ESMC-600M has its own licence terms and the page holds embeddings derived from it.
+Protein names and organisms of the universe proteins come from UniProt (CC BY 4.0). ESM-C 600M has its own licence terms and the page holds embeddings derived from it.
 The source resources have different licences (LLPSDB v2 states none; LLPSense lists GPL-3.0 and non-commercial no-derivatives terms), so check them before reusing the underlying records.
 The full per-record tables (`out/rs_plot_table.tsv`, `out/rs_coords.tsv`) that `scripts/rs05_build_explorer.py` reads are not included, so the page cannot be rebuilt from this folder alone.
 

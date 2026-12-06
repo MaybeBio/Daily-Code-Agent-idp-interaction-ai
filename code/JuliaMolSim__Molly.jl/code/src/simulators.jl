@@ -2566,7 +2566,8 @@ step on the schedule of the neighbor finder, after the coordinates are updated a
 the interactions evaluated once per outer step.
 Interactions evaluated more often then use these neighbors throughout the next outer
 step, so if any pairwise interactions are evaluated more than once per outer step the
-neighbor finder should use a skin sufficient to cover atomic motion over an outer step.
+neighbor finder should use a buffer distance sufficient to cover atomic motion over
+an outer step.
 
 # Arguments
 - `dt::T`: the outer time step of the simulation.
@@ -2624,7 +2625,8 @@ step on the schedule of the neighbor finder, after the coordinates are updated a
 the interactions evaluated once per outer step.
 Interactions evaluated more often then use these neighbors throughout the next outer
 step, so if any pairwise interactions are evaluated more than once per outer step the
-neighbor finder should use a skin sufficient to cover atomic motion over an outer step.
+neighbor finder should use a buffer distance sufficient to cover atomic motion over
+an outer step.
 
 # Arguments
 - `dt::T`: the outer time step of the simulation.
@@ -3417,6 +3419,23 @@ end
 
 function set_gpu_device!(gpu_id, ::Val{false})
     return nothing
+end
+
+check_gpu_device(gpu_id, ::Val{false}) = nothing
+
+# gpu_devices is chosen on the host but used on a worker, and a worker only sees the devices its
+# process was started with. Checked here so the failure names the worker and what it can see,
+# rather than surfacing as the backend's "invalid device ordinal" from inside the setup call
+function check_gpu_device(gpu_id, uses_gpu::Val{true})
+    devices = get_gpu_devices(uses_gpu)
+    if gpu_id isa Integer ? (0 <= gpu_id < length(devices)) : (gpu_id in devices)
+        return nothing
+    end
+    throw(ArgumentError("worker $(myid()) was told to use GPU $(gpu_id) but can see only " *
+            "$(length(devices)) of them, $(devices); if each worker was started with its own " *
+            "CUDA_VISIBLE_DEVICES then every worker's single device is its local index 0, so " *
+            "gpu_devices should be zeros(Int, n_workers), and if the workers see every device " *
+            "then gpu_devices names them globally, one per worker"))
 end
 
 # The replica system whose state systems the workers hold, so that later `simulate_remd!` calls

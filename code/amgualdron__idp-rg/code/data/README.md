@@ -126,8 +126,8 @@ Commands that need the frame store take `--frames PATH`, or read the `IDPRG_FRAM
 
 ## Test-split log
 
-The test split was opened five times in total. The last two openings concern the models in this repository; the
-earlier ones scored development versions.
+The test split was opened six times in total. The last three openings concern models in this repository; the earlier
+ones scored development versions.
 
 | date | model scored |
 |---|---|
@@ -136,8 +136,10 @@ earlier ones scored development versions.
 | 2026-10-25 | an earlier 24-parameter two-exponent closed form |
 | 2026-10-27 | **the released network**: `model/network.eqx` (SHA-256 `bd757251…`), and the 24-parameter closed form (`f1ea4ca1…`), scored once with `idprg evaluate --set test` |
 | 2026-10-31 | **the released closed form**: the 21-parameter `model/closed_form.json` (`3f7f7061…`), frozen beforehand and scored once with `idprg evaluate --model closed-form --set test`; the network was not rescored |
+| 2026-11-01 | **the released network**: retrained with the mean hydropathy in place of SHD as an input, `model/network.eqx` (SHA-256 `9c28d97c…`), frozen beforehand and scored once with `idprg evaluate --model network --set test`; the closed form was not rescored |
 
 The released models' scores are in `results/metrics.json` under `test` and, per protein, in
 `results/network_test.csv` and `results/closed_form_test.csv`. The 21-parameter form was chosen on cross-validation and the
-extrapolation sets after the 24-parameter form's test score was known, so it is not entirely blind. Nothing was fitted or
-selected after the last opening, and the test split is not to be scored again.
+extrapolation sets after the 24-parameter form's test score was known, so it is not entirely blind. The network's change of
+input was judged on validation and the extrapolation sets (`experiments/hydro_input/`) after the SHD network's test score was
+known, so it is not entirely blind either. Nothing was fitted or selected after the last opening, and the test split is not to be scored again.

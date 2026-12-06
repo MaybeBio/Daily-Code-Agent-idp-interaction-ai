@@ -1,0 +1,56 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "thermoidp-rs"
+version = "0.1.0"
+description = "Native Rust statistical-mechanical accelerator and CALVADOS-2 coarse-grained Langevin MD/FEP engine for ThermoIDP."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [
+    { name = "Chimdindu Denalex Orakwue" },
+]
+keywords = [
+    "bioinformatics",
+    "biophysics",
+    "intrinsically-disordered-proteins",
+    "amyloid",
+    "calvados2",
+    "proteingym",
+    "variant-effect-prediction",
+    "rust",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/ChimdinduDenalexOrakwue/thermoidp"
+Repository = "https://github.com/ChimdinduDenalexOrakwue/thermoidp"
+Documentation = "https://doi.org/10.5281/zenodo.24708774"
+
+[tool.maturin]
+module-name = "thermoidp_rs"
+bindings = "pyo3"
+features = ["extension-module", "abi3-py39", "parallel"]
+strip = true
+exclude = ["dist/*", "target/*"]
+
+[tool.maturin.sbom]
+rust = false

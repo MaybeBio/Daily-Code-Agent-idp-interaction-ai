@@ -1,0 +1,180 @@
+# Workflow for the whole project: raw data -> results.
+# Run from the project folder:  pixi run reproduce   (= snakemake --cores all)
+# Each rule runs one existing script. Snakemake reruns a step only when its output is
+# missing or older than its inputs (incl. the script itself); everything else is skipped.
+# config/config.yaml is NOT an input (a config edit would rerun everything): after changing
+# a setting, rerun the affected step with  snakemake --cores all --forcerun <rule>.
+# Runtimes of the heavy steps are recorded in results/benchmarks/ (Snakemake "benchmark").
+import csv
+
+SOURCES = [r["file"] for r in csv.DictReader(open("metadata/sources.tsv"), delimiter="\t")]
+CATH = "data/raw/cath/"
+BENCH = "results/benchmarks/"
+
+
+rule all:
+    input:
+        "results/pipeline_test/1mbn_network.png",
+        "results/evaluation/results.tsv",
+        "results/evaluation/length_sensitivity.tsv",
+        "results/tmalign/comparison.tsv",
+        "results/figures",
+        "reports/report.html",
+        "reports/report.pdf",
+
+
+
+# ---- data and tools
+rule download:
+    input: "metadata/sources.tsv", "scripts/download.py"
+    output: SOURCES
+    shell: "python scripts/download.py"
+
+rule setup_orca:
+    input: "scripts/setup_orca.py"
+    output: "tools/orca/orca"
+    shell: "python scripts/setup_orca.py"
+
+rule test_pipeline:
+    input: "scripts/test_pipeline.py", "data/raw/1MBN.pdb", "data/raw/2HHB.pdb", "tools/orca/orca"
+    output: "results/pipeline_test/1mbn_network.png"
+    shell: "python scripts/test_pipeline.py"
+
+
+# ---- dataset (CATH v4.4.0 S40)
+rule select_dataset:
+    input:
+        "scripts/select_dataset.py",
+        CATH + "cath-dataset-nonredundant-S40-v4_4_0.list",
+        CATH + "cath-domain-list-v4_4_0.txt",
+        CATH + "cath-names-v4_4_0.txt",
+    output: "metadata/domain_candidates.tsv", "results/dataset/fold_counts.tsv"
+    shell: "python scripts/select_dataset.py"
+
+rule extract_domains:
+    input:
+        "scripts/extract_domains.py",
+        "metadata/domain_candidates.tsv",
+        CATH + "cath-dataset-nonredundant-S40-v4_4_0.pdb.tgz",
+    output: directory(CATH + "domains")
+    shell: "python scripts/extract_domains.py"
+
+# metadata/pdb_methods.tsv (experimental method per PDB entry, RCSB) is a committed snapshot,
+# used as input; refresh it with  pixi run fetch-methods  (needs internet).
+
+rule finalize_domains:
+    input:
+        "scripts/finalize_domains.py", "scripts/psn.py",
+        "metadata/domain_candidates.tsv", "metadata/pdb_methods.tsv", CATH + "domains",
+    output: "metadata/domains.tsv", "metadata/domains_rejected.tsv"
+    shell: "python scripts/finalize_domains.py"
+
+
+# ---- networks and features
+rule build_networks:
+    input: "scripts/build_networks.py", "scripts/psn.py", "metadata/domains.tsv"
+    output: "results/networks/network_summary.tsv", directory("data/processed/networks")
+    benchmark: BENCH + "build_networks.tsv"
+    shell: "python scripts/build_networks.py"
+
+rule count_graphlets:
+    input: "scripts/count_graphlets.py", "tools/orca/orca", "results/networks/network_summary.tsv"
+    output: directory("data/processed/graphlets")
+    benchmark: BENCH + "count_graphlets.tsv"
+    threads: workflow.cores
+    shell: "python scripts/count_graphlets.py"
+
+rule count_ordered_graphlets:
+    input: "scripts/count_ordered_graphlets.py", "results/networks/network_summary.tsv"
+    output: directory("data/processed/ordered_graphlets")
+    benchmark: BENCH + "count_ordered_graphlets.tsv"
+    threads: workflow.cores
+    shell: "python scripts/count_ordered_graphlets.py --jobs {threads}"
+
+rule network_measures:
+    input: "scripts/network_measures.py", "results/networks/network_summary.tsv"
+    output: directory("data/processed/network_measures")
+    benchmark: BENCH + "network_measures.tsv"
+    threads: workflow.cores
+    shell: "python scripts/network_measures.py"
+
+
+# ---- evaluation (GRAFENE)
+FEATURES = ["data/processed/graphlets", "data/processed/ordered_graphlets",
+            "data/processed/network_measures"]
+
+rule evaluate:
+    input: "scripts/evaluate.py", "metadata/domains.tsv", "results/networks/network_summary.tsv", FEATURES
+    output: "results/evaluation/results.tsv"
+    benchmark: BENCH + "evaluate.tsv"
+    shell: "python scripts/evaluate.py"
+
+rule length_sensitivity:
+    input: "scripts/length_sensitivity.py", "scripts/evaluation_lib.py", "results/evaluation/results.tsv"
+    output: "results/evaluation/length_sensitivity.tsv"
+    shell: "python scripts/length_sensitivity.py"
+
+
+# ---- comparison with TM-align (bounded subset)
+rule tmalign_subset:
+    input: "scripts/tmalign_subset.py", "scripts/psn.py", "metadata/domains.tsv", CATH + "domains"
+    output: "results/tmalign/subset.tsv", "results/tmalign/pairs.tsv"
+    benchmark: BENCH + "tmalign_subset.tsv"
+    threads: workflow.cores
+    shell: "python scripts/tmalign_subset.py"
+
+rule compare_tmalign:
+    input:
+        "scripts/compare_tmalign.py", "scripts/evaluation_lib.py",
+        "results/tmalign/subset.tsv", "results/tmalign/pairs.tsv",
+        FEATURES,
+    output: "results/tmalign/comparison.tsv", "results/tmalign/difference.tsv", "results/tmalign/agreement.tsv", "results/tmalign/runtime.tsv"
+    shell: "python scripts/compare_tmalign.py"
+
+# ---- figures for the report and slides
+rule make_figures:
+    input:
+        "scripts/make_figures.py", "scripts/figstyle.py",
+        "results/evaluation/results.tsv",
+        "results/evaluation/length_sensitivity.tsv",
+        "results/tmalign/comparison.tsv",
+    output: directory("results/figures")
+    shell: "python scripts/make_figures.py"
+
+# ---- report (HTML for the demo, PDF for submission)
+rule report:
+    input:
+        "reports/report.qmd", "reports/references.bib", "_quarto.yml", "results/figures",
+        "results/networks/network_summary.tsv", "metadata/domains_rejected.tsv",
+        "results/evaluation/length_sensitivity.tsv",
+        "results/tmalign/agreement.tsv", "results/tmalign/runtime.tsv",
+    output: "reports/report.html", "reports/report.pdf"
+    shell: "quarto render reports/report.qmd --to html && quarto render reports/report.qmd --to typst"
+
+# ---- extension: intrinsic disorder (DisProt + AlphaFold models)
+# Not in rule all yet; run with:  pixi run snakemake --cores all extension
+rule extension:
+    input: "results/extension/predictors.tsv"
+
+rule select_idp_proteins:
+    # queries the AlphaFold DB API; model URL, version and sha256 are recorded
+    input: "scripts/select_idp_proteins.py", "data/raw/disprot/disprot_2026_06_consensus.json"
+    output: "metadata/idp_proteins.tsv", "metadata/alphafold_models.tsv", directory("data/raw/alphafold")
+    shell: "python scripts/select_idp_proteins.py"
+
+rule extension_residues:
+    input:
+        "scripts/extension_residues.py", "scripts/psn.py", "tools/orca/orca",
+        "metadata/idp_proteins.tsv", "data/raw/alphafold",
+    output: directory("data/processed/extension"), "results/extension/proteins.tsv"
+    shell: "python scripts/extension_residues.py"
+
+rule extension_analysis:
+    input: "scripts/extension_analysis.py", "scripts/figstyle.py", "metadata/idp_proteins.tsv", "data/processed/extension"
+    output:
+        "results/extension/predictors.tsv", "results/extension/differences.tsv",
+        "results/extension/cond_folded.tsv", "results/extension/coefficients.tsv",
+        "results/extension/degree_control.tsv", "results/extension/degree_profiles.tsv",
+        "results/extension/fig_ext_predictors.png", "results/extension/fig_ext_cond_folded.png",
+        "results/extension/fig_ext_degree_control.png",
+    shell: "python scripts/extension_analysis.py"

@@ -24,8 +24,14 @@ with SOURCES.open() as f:
         path.parent.mkdir(parents=True, exist_ok=True)
         if not path.exists():
             print(f"downloading {path}")
-            urllib.request.urlretrieve(row["url"], path)
-        sha = hashlib.sha256(path.read_bytes()).hexdigest()
+            tmp = path.with_name(path.name + ".part")   # only complete downloads get the real name
+            urllib.request.urlretrieve(row["url"], tmp)
+            tmp.rename(path)
+        h = hashlib.sha256()
+        with path.open("rb") as fh:                      # chunked: works for large files
+            for block in iter(lambda: fh.read(1 << 20), b""):
+                h.update(block)
+        sha = h.hexdigest()
         name = path.as_posix()
         if name in known and known[name] != sha:
             raise SystemExit(f"checksum mismatch: {name} (file changed since it was recorded)")

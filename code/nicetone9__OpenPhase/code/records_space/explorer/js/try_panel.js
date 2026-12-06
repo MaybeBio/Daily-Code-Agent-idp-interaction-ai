@@ -133,7 +133,7 @@ function initTryPanel(ctx) {
       if (p >= 0) {
         const m = SP.seqMeta[p];
         T.zn = SP.zn(p); T.seqInfo = { cls: "exact", length: m.length, mw: null, seq: null, exact: p, similarSeqs: [] }; T.similar = [p]; T.exactIdx = p;
-        box.appendChild(el("p", "muted", I.name[T.entry.rec] + (I.uni[T.entry.rec] ? " (" + I.uni[T.entry.rec] + ")" : "") + " · " + m.length + " aa · from a " + tl.label + " entry."));
+        box.appendChild(elSub("p", "muted", I.name[T.entry.rec] + (I.uni[T.entry.rec] ? " (" + I.uni[T.entry.rec] + ")" : "") + " · " + m.length + " aa · from a " + tl.label + " entry."));
         box.appendChild(el("p", "muted", "Protein part: the dataset's exact ESMC embedding. The sequence itself is not stored in this page."));
       } else box.appendChild(el("p", "muted", "This entry has no sequence in the dataset: the protein part stays unknown."));
       return;
@@ -250,8 +250,8 @@ function initTryPanel(ctx) {
     const list = el("div", "nlist");
     R.nn.full.slice(0, 8).forEach((j, r) => {
       const b = el("button", "nbr"); b.type = "button";
-      const lab = I.csat[j] ? ["csat", "csat"] : I.lab[j] === "phase separation" ? ["PS", "ps"] : I.lab[j] === "no phase separation" ? ["no PS", "nps"] : [I.lab[j], "oth"];
-      const l1 = el("div", "l1"); l1.append(el("b", null, String(r + 1)), el("span", "nm", nm(j)), el("span", "pill " + lab[1], lab[0]));
+      const lab = I.csat[j] ? ["C_sat", "csat"] : I.lab[j] === "phase separation" ? ["PS", "ps"] : I.lab[j] === "no phase separation" ? ["no PS", "nps"] : [I.lab[j], "oth"];
+      const l1 = el("div", "l1"); l1.append(el("b", null, String(r + 1)), el("span", "nm", nm(j)), elSub("span", "pill " + lab[1], lab[0]));
       const bits = [I.T[j] != null ? I.T[j] + " °C" : (I.tstate[j] === "room temp. only" ? "RT" : null), I.pH[j] != null ? "pH " + I.pH[j] : null, I.NaCl[j] != null ? fmt(I.NaCl[j]) + " mM NaCl" : null, I.paper[j], "d " + R.dist.full[j].toFixed(3)].filter(Boolean);
       b.append(l1, el("div", "l2", bits.join(" · "))); b.addEventListener("click", () => showRecord(j)); list.appendChild(b);
     });
@@ -261,8 +261,8 @@ function initTryPanel(ctx) {
     const bar = el("div", "sbar"); [[pos, "ps"], [neg, "nps"], [oth, "oth"]].forEach(([n, c]) => { if (n) { const i = el("i", c); i.style.flex = String(n); bar.appendChild(i); } });
     out.appendChild(bar);
     const [lo, hi] = wilson(pos, pos + neg);
-    out.appendChild(el("p", "muted", "Of the 15 nearest: " + pos + " phase-separating, " + neg + " not" + (oth ? ", " + oth + " csat" : "") + (pos + neg ? " (" + Math.round(100 * pos / (pos + neg)) + "% PS, 95% interval " + Math.round(100 * lo) + "–" + Math.round(100 * hi) + "%)" : "") + " · " + papers.size + " paper(s), " + prots.size + " protein(s)."));
-    out.appendChild(el("p", "warn", "Not a prediction. Neighbours from the same paper share the label (AUROC 0.84); neighbours from other papers and proteins barely do (0.50 with protein similarity, 0.59 with conditions only)."));
+    out.appendChild(elSub("p", "muted", "Of the 15 nearest: " + pos + " phase-separating, " + neg + " not" + (oth ? ", " + oth + " C_sat" : "") + (pos + neg ? " (" + Math.round(100 * pos / (pos + neg)) + "% PS, 95% interval " + Math.round(100 * lo) + "–" + Math.round(100 * hi) + "%)" : "") + " · " + papers.size + " paper(s), " + prots.size + " protein(s)."));
+    out.appendChild(el("p", "warn", "Not a prediction. Label sharing among the 15 nearest records has AUROC 0.84 over all neighbours, 0.53 without same-paper neighbours, 0.57 without same-protein neighbours and 0.50 without both."));
     const at = (c, p) => c.arr[c.q.indexOf(p)].toFixed(3);
     const dt = el("details", "more"); dt.appendChild(el("summary", null, "How to read this"));
     const ul = el("ul"); [
@@ -296,11 +296,11 @@ function initTryPanel(ctx) {
     const p = I.rid[j].split(":").slice(1).join(":");
     return /^\d+$/.test(p) ? "row " + p + " · " + I.paper[j] : (p.length > 26 ? p.slice(0, 25) + "…" : p);
   };
-  const labShort = (j) => (I.csat[j] ? "csat" : I.lab[j] === "phase separation" ? "PS" : I.lab[j] === "no phase separation" ? "no PS" : "");
+  const labShort = (j) => (I.csat[j] ? "C_sat" : I.lab[j] === "phase separation" ? "PS" : I.lab[j] === "no phase separation" ? "no PS" : "");
   const condBits = (j) => [I.T[j] != null ? I.T[j] + " °C" : null, I.pH[j] != null ? "pH " + I.pH[j] : null].filter(Boolean).join(" ");
   const uniText = (k) => (UV.name[k] || UV.acc[k]) + " · " + UV.acc[k];
   const entryText = (j, tl) => nm(j) + " · " + tagOf(j, tl) + (tl.kind === "prot" ? "" : " · " + labShort(j) + (condBits(j) ? " · " + condBits(j) : ""));
-  const recLabel = (j) => { if (I.csat[j]) { const y = D.cont.y_csat.vals[j]; return "csat" + (y != null ? " " + fmt(Math.pow(10, y)) + " µM" : "") + " (" + I.csat[j] + ")"; } return I.lab[j]; };
+  const recLabel = (j) => { if (I.csat[j]) { const y = D.cont.y_csat.vals[j]; return "C_sat" + (y != null ? " " + fmt(Math.pow(10, y)) + " µM" : "") + " (" + String(I.csat[j]).replace(/^csat_/, "") + ")"; } return I.lab[j]; };
   function fillEntryList(tid) {
     X.entryList.textContent = ""; entryMap = new Map(); X.entry.value = ""; X.entryNote.textContent = "";
     const tl = TOOLS.find((t) => t.id === tid); X.entry.hidden = !tl;
@@ -343,7 +343,7 @@ function initTryPanel(ctx) {
   function highlightSections() {
     for (const sc of [secP, secC]) { sc.classList.remove("hl", "light", "nocond"); sc.style.removeProperty("--hl"); const old = sc.querySelector(".sidenote"); if (old) old.remove(); }
     if (!T.entry) return;
-    const tl = TOOLS[T.entry.tool], note = (sc, txt) => sc.querySelector("h4").appendChild(el("span", "sidenote", txt));
+    const tl = TOOLS[T.entry.tool], note = (sc, txt) => sc.querySelector("h4").appendChild(elSub("span", "sidenote", txt));
     secP.classList.add("hl"); secP.style.setProperty("--hl", tl.color);
     if (tl.kind === "prot") { secP.classList.add("light"); note(secP, "from " + tl.label); secC.classList.add("nocond"); note(secC, "no conditions in this tool's entries"); }
     else { note(secP, "from a " + tl.label + " entry"); secC.classList.add("hl"); secC.style.setProperty("--hl", tl.color); note(secC, "from the same entry"); }
@@ -358,7 +358,7 @@ function initTryPanel(ctx) {
     d.style.setProperty("--hl", tl.color);
     if (T.entry.u >= 0) { d.append(el("b", null, tl.label + ": "), document.createTextNode("a protein-level entry with no conditions, and no record in this map has this protein. The neighbours are found from the protein alone; every condition counts as unknown, so they show which neighbourhood of the dataset it resembles, nothing more.")); return d; }
     if (tl.kind === "prot") d.append(el("b", null, tl.label + ": "), document.createTextNode("a protein-level entry with no conditions. The neighbours are found from the protein alone; every condition counts as unknown."));
-    else d.append(el("b", null, "Entry from " + tl.label + ": "), document.createTextNode("dataset label " + recLabel(j) + " · " + I.paper[j] + ". This record itself is left out of the neighbours."));
+    else d.append(elSub("b", null, "Entry from " + tl.label + ": "), elSub("span", null, "dataset label " + recLabel(j) + " · " + I.paper[j] + ". This record itself is left out of the neighbours."));
     return d;
   }
   function loadEntry(j, ti) {
@@ -406,7 +406,7 @@ function initTryPanel(ctx) {
   });
   X.req.addEventListener("click", () => {
     const f = Object.fromEntries(Object.entries(T.f).filter(([, v]) => v !== "" && v !== false && v !== "none"));
-    const req = "Please place this experiment in the records space with an exact ESMC-600M embedding.\nSequence:\n" + (T.seqInfo ? T.seqInfo.seq : "(none)") + "\nConditions: " + JSON.stringify(f) + (T.add.size ? "\nAdditives: " + Array.from(T.add).join(", ") : "") + (T.text ? "\nOriginal text: " + T.text : "");
+    const req = "Please place this experiment in the Atlas with an exact ESM-C 600M embedding.\nSequence:\n" + (T.seqInfo ? T.seqInfo.seq : "(none)") + "\nConditions: " + JSON.stringify(f) + (T.add.size ? "\nAdditives: " + Array.from(T.add).join(", ") : "") + (T.text ? "\nOriginal text: " + T.text : "");
     const done = () => { X.req.textContent = "Copied. Paste it to Claude."; setTimeout(() => { X.req.textContent = "Copy request for an exact ESMC placement"; }, 2500); };
     const fallback = (t) => { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e2) { X.req.textContent = "Copy failed"; } document.body.removeChild(ta); };
     try { navigator.clipboard.writeText(req).then(done, () => fallback(req)); } catch (e) { fallback(req); }

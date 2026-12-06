@@ -1,9 +1,9 @@
 % Captions of the figures in figures/, made by make_figures.py. Every number quoted here is in figure_metrics.json;
 % if a figure changes, update both. Notation as in closed_form.tex.
-% "Validation proteins": the 695 validation proteins of the cluster split (MMseqs2 clusters at 30% identity and 80%
+% "Validation proteins": the 695 validation proteins of the clusHter split (MMseqs2 clusters at 30% identity and 80%
 % coverage; no validation protein shares a cluster with a training protein). MD: HPS1 simulations throughout.
 
-\begin{figure}
+\begin{figure}  
 \centering
 \includegraphics[width=\columnwidth]{fig0_intro_example}
 \caption{\textbf{The network predicts the full distribution of the radius of gyration.}
@@ -16,7 +16,7 @@ Predicted $P(R_g)$ of a validation protein ($N=95$); dashed line: its mean $\lan
 \centering
 \includegraphics[width=\columnwidth]{fig0b_intro_pair}
 \caption{\textbf{The network predicts the full distribution of the radius of gyration.}
-Predicted $P(R_g)$ of two validation proteins with the same mean, $\langle R_g\rangle=4.00$ and 4.03\,nm (MD: 3.97 and
+Predicted $P(R_g)$ of two validation proteins with the same mean, $\langle R_g\rangle=4.00$ and 4.02\,nm (MD: 3.97 and
 3.99\,nm; dotted line), but different exponents $\nu$: the longer chain ($N=189$, $\nu=0.59$) has a broader,
 more skewed distribution than the shorter one ($N=96$, $\nu=0.73$).}
 \label{fig:intro_pair}
@@ -49,7 +49,7 @@ validation proteins. Dashed line: equality. $R^2$ and mean absolute error (MAE) 
 validation proteins, as a percentage of the MD $\langle R_g\rangle$ ($W_1$ is the area between the two cumulative
 distributions); median 1.5\%. Red lines: the proteins in \textbf{b}--\textbf{e}.
 \textbf{b}--\textbf{e},~MD frames (histogram) and the network's $P(R_g)$ of the proteins at the 25th (0.9\%), 50th
-(1.5\%) and 75th (2.5\%) percentiles of $W_1$, and of the protein with the largest $W_1$ (14.6\%, a compact chain).}
+(1.5\%) and 75th (2.5\%) percentiles of $W_1$, and of the protein with the largest $W_1$ (14.1\%, a compact chain).}
 \label{fig:val_distributions}
 \end{figure}
 
@@ -59,7 +59,7 @@ distributions); median 1.5\%. Red lines: the proteins in \textbf{b}--\textbf{e}.
 \caption{\textbf{Predicted distributions of the benchmark proteins.}
 The benchmark: 122 proteins with a SAXS $R_g$ and an HPS1 trajectory, none used in training or model selection.
 \textbf{a},~$W_1$ between the network's $P(R_g)$ and the distribution of each protein's HPS1 trajectory, as a percentage of
-its MD $\langle R_g\rangle$ (median 1.6\%, 90th percentile 3.4\%, largest 7.9\%). Solid lines mark the proteins shown in
+its MD $\langle R_g\rangle$ (median 1.7\%, 90th percentile 3.3\%, largest 7.4\%). Solid lines mark the proteins shown in
 \textbf{b--e}; dashed line: the median.
 \textbf{b--e},~Proteins at the 10th, 50th and 90th percentile and the largest $W_1$: histogram of the MD frames and the
 network's prediction.}
@@ -85,7 +85,7 @@ Dashed line: equality.}
 Validation proteins at the median (\textbf{a}) and 95th percentile (\textbf{b}) of the Kullback--Leibler divergence
 $\mathrm{KL}(p_\mathrm{network}\,\|\,p_\mathrm{closed\,form})$ over the 695 validation proteins, and the protein with the
 largest divergence (\textbf{c}): MD frames (histogram), network (solid) and closed form (dashed). The largest divergence is
-a compact chain that both miss: MD $\langle R_g\rangle=3.05$\,nm, network 2.68\,nm, closed form 2.39\,nm.}
+a compact chain that both miss: MD $\langle R_g\rangle=3.05$\,nm, network 2.66\,nm, closed form 2.39\,nm.}
 \label{fig:cf_examples}
 \end{figure*}
 
@@ -95,7 +95,7 @@ a compact chain that both miss: MD $\langle R_g\rangle=3.05$\,nm, network 2.68\,
 \caption{\textbf{How closely the closed form reproduces the network.}
 \textbf{a--c},~As Fig.~\ref{fig:cf_examples}.
 \textbf{d},~$\mathrm{KL}(p_\mathrm{network}\,\|\,p_\mathrm{closed\,form})$ over the 695 validation proteins: median 0.0019
-nats, 95th percentile 0.031, 99th percentile 0.12; the last bin collects the 31 proteins with $\mathrm{KL}\geq0.04$.
+nats, 95th percentile 0.035, 99th percentile 0.11; the last bin collects the 26 proteins with $\mathrm{KL}\geq0.06$.
 \textbf{e},~The exponent $\nu$ of the two-exponent distribution: fitted by maximum likelihood to each protein's MD frames
 (filled), predicted by the network (solid) and by the closed form (dashed). Against the fitted values, $R^2=0.72$ for the
 network and 0.67 for the closed form. The closed form's $\nu$ spans 0.41--0.89, the same range as the fitted values and wider
@@ -138,13 +138,13 @@ $\langle\lambda\rangle=0.766$, $\langle R_g\rangle$ $-6\%$, $\nu=0.603$, $A=3.13
 predicts which.}
 Pairs of validation proteins whose MD $\langle R_g\rangle$ agree within 1\%, regardless of chain length (3{,}558 pairs).
 In 1{,}177 of these pairs the MD skewness differs by at least 0.2; the network orders the two skewnesses correctly in
-96\% of them (closed form: 96\%). Shown are the four of those pairs whose MD distributions differ most (Wasserstein-1
+97\% of them (closed form: 96\%). Shown are the four of those pairs whose MD distributions differ most (Wasserstein-1
 distance 6.1--6.5\% of $\langle R_g\rangle$), with no protein used twice; the pairs were selected from the MD data alone.
 In each panel the less skewed protein is drawn upward (blue) and the other downward (orange, mirrored): histogram of its
 MD frames and the density the network predicts from its sequence. Dashed line: the mean of the two MD
 $\langle R_g\rangle$. Labels: chain length $N$, the network's exponent $\nu$, and the MD standard deviation $\sigma$ and
 skewness, with the network's values in parentheses. In every pair a short, expanded chain ($\nu=0.71$--$0.82$) is
-matched with a longer, more compact one ($\nu=0.44$--$0.60$).}
+matched with a longer, more compact one ($\nu=0.44$--$0.61$).}
 \label{fig:shape_pairs}
 \end{figure*}
 
@@ -153,11 +153,12 @@ matched with a longer, more compact one ($\nu=0.44$--$0.60$).}
 \includegraphics[width=\textwidth]{fig25_family_heads}
 \caption{\textbf{The two-exponent output against free mixture densities.}
 The network retrained with only its output head changed: log-normal mixtures with $K$ components (blue circles) and
-two-exponent forms (red squares), same inputs, NLL only, last epoch. Numbers in parentheses: free output parameters per
-protein; the released head (bottom row, dotted line) has 2, with six global coefficients for $A$. Networks are
+two-exponent forms (red squares), NLL only, last epoch. All of these networks use the earlier inputs, with SHD in place of
+$\langle\lambda\rangle$. Numbers in parentheses: free output parameters per
+protein; the released form of the head (bottom row, dotted line) has 2, with six global coefficients for $A$. Networks are
 $512\times2$ unless stated; the open circle is the earlier recipe, with moment penalties and checkpoint selection on
 validation. Mean and sd over three seeds (open circle on the sticky split: two seeds).
-\textbf{a}, Validation NLL: the released head has 1.1524, the $K=3$ network at $512\times3$ 1.1508.
+\textbf{a}, Validation NLL: the released form of the head has 1.1524, the $K=3$ network at $512\times3$ 1.1508.
 \textbf{b}, Mean Wasserstein-1 distance on the sticky split, sequences more contact-prone than any used in training
 (5.96\% against 6.67\% for that network).
 \textbf{c}, The same distance against network size (labels: width $\times$ hidden layers). At $64\times2$ the mixture

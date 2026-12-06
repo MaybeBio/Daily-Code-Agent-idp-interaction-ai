@@ -147,14 +147,14 @@ function initSystems(api) {
       card.appendChild(t);
       const noSeqRec = g.all_records - g.records - g.hid_rec, notes = [];
       if (g.no_seq) notes.push(g.no_seq + (g.no_seq === 1 ? " system has" : " systems have") + " no protein sequence and " + (g.no_seq === 1 ? "is" : "are") + " not drawn (" + fmtn(noSeqRec) + (noSeqRec === 1 ? " record" : " records") + ").");
-      if (g.hid_n) notes.push(g.hid_n + (g.hid_n === 1 ? " system whose" : " systems whose") + " records all come from laboratory notebooks " + (g.hid_n === 1 ? "is" : "are") + " not shown (" + fmtn(g.hid_rec) + " records); those notebooks are not part of the published tables.");
+      if (g.hid_n) notes.push(g.hid_n + (g.hid_n === 1 ? " system whose" : " systems whose") + " records all come from the laboratory subset " + (g.hid_n === 1 ? "is" : "are") + " not shown (" + fmtn(g.hid_rec) + " records); that subset is not part of the published tables.");
       if (g.key === "cx" && (D.lists.Other || []).length) notes.push((D.lists.Other.length) + " system with no component at all is not on the map (" + fmtn(D.lists.Other.reduce((s, r) => s + r.rec, 0)) + " records).");
       if (notes.length) { card.appendChild(el("h2", null, "Not drawn")); notes.forEach((n) => card.appendChild(el("p", null, n))); }
       card.appendChild(el("h2", null, "How to read"));
       const ul = el("ul");
-      for (const x of ["One dot is one unique system: the set of its components, without concentrations. Position is a t-SNE of the ESMC-600M embeddings of the components; each map has its own t-SNE, so axes and distances are not comparable across maps.",
+      for (const x of ["One dot is one unique system: the set of its components, without concentrations. Position is a t-SNE of the ESM-C 600M embeddings of the components; each map has its own t-SNE, so axes and distances are not comparable across maps.",
         "Colour by the most frequent named component: the six most frequent named components of the group get a colour, every other system is grey. Or colour by system type (the colour table), by the share of labelled records that phase-separate, or by the number of records.",
-        "A record is one experimental condition of the system. Systems from phase-diagram sources have many records; some sources give a quantitative readout and no binary label. The conditions themselves are not on these maps: the single-protein records, with conditions, are in the other mode.",
+        "A record is one experimental condition of the system. Systems from phase-diagram sources have many records; some sources give a quantitative readout and no binary label. The conditions themselves are not on these maps: the single-protein records, with conditions, are in the Atlas.",
         "Hover a dot to read it, click to pin it, search a component to find every system that contains it."]) ul.appendChild(el("li", null, x));
       card.appendChild(ul);
       return;
@@ -217,7 +217,7 @@ function initSystems(api) {
     S.list = -1; S.g = gi; S.t = G[gi].types.length > 1 ? ti : -1; if (!keepView) { S.k = 1; S.tx = 0; S.ty = 0; }
     $("syWrap").hidden = false; $("syList").hidden = true;
     const g = cur();
-    $("syNote").textContent = "This map is its own t-SNE of ESMC-600M component embeddings; axes and distances are not comparable across maps." + (S.t >= 0 ? " " + T.name + " systems are ringed; the other types of this map are dimmed." : "");
+    $("syNote").textContent = "This map is its own t-SNE of ESM-C 600M component embeddings; axes and distances are not comparable across maps." + (S.t >= 0 ? " " + T.name + " systems are ringed; the other types of this map are dimmed." : "");
     applyQuery(); buildLegend(); buildCard(); resize();
   }
   function applyParams(P) {

@@ -1,0 +1,45 @@
+[package]
+name = "thermoidp-rs"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+authors = ["Chimdindu Denalex Orakwue"]
+description = "Native Rust statistical-mechanical accelerator and CALVADOS-2 coarse-grained Langevin MD/FEP engine for ThermoIDP."
+readme = "README.md"
+homepage = "https://github.com/ChimdinduDenalexOrakwue/thermoidp"
+repository = "https://github.com/ChimdinduDenalexOrakwue/thermoidp"
+documentation = "https://doi.org/10.5281/zenodo.24708774"
+keywords = [
+    "bioinformatics",
+    "biophysics",
+    "idp",
+    "amyloid",
+    "calvados",
+]
+categories = ["science"]
+exclude = ["dist/*", "target/*", ".github/*"]
+
+[lib]
+name = "thermoidp_rs"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "thermoidp-rs"
+path = "src/bin/thermoidp.rs"
+
+[features]
+default = ["parallel"]
+parallel = ["dep:rayon"]
+python = ["dep:pyo3"]
+extension-module = ["python", "pyo3/extension-module"]
+abi3-py39 = ["python", "pyo3/abi3-py39"]
+
+[dependencies]
+rayon = { version = "1.12", optional = true }
+pyo3 = { version = "0.30", optional = true }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

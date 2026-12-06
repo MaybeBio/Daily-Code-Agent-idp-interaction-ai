@@ -1,28 +1,27 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/nicetone9/OpenPhase
-- 快照日期: 2026-11-15
-- 快照 commit: [`fdedb4baae4e`](https://github.com/nicetone9/OpenPhase/commit/fdedb4baae4e45572bfb7f417a501fdca288aa6f)
+- 快照日期: 2026-12-06
+- 快照 commit: [`349634cfbaea`](https://github.com/nicetone9/OpenPhase/commit/349634cfbaeaac70c13b83920c794bb38bed41f2)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (107 个文件, 985.0 KB)
+## 保留 (88 个文件, 994.3 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 100 | 948.8 KB |
-| README | 4 | 27.9 KB |
+| 源码 | 79 | 956.5 KB |
+| README | 7 | 30.0 KB |
 | 文档 | 2 | 7.8 KB |
-| 构建/配置 | 1 | 556 B |
 
-按后缀: `.py` 78 (625.7 KB)、`.js` 5 (153.6 KB)、`.html` 7 (137.9 KB)、`.md` 5 (34.6 KB)、`.css` 2 (16.5 KB)、`.sh` 8 (15.1 KB)、`无后缀` 1 (1.0 KB)、`.yaml` 1 (556 B)
+按后缀: `.py` 50 (411.4 KB)、`.html` 12 (353.1 KB)、`.js` 6 (156.1 KB)、`.md` 8 (36.8 KB)、`.css` 3 (20.8 KB)、`.sh` 8 (15.1 KB)、`无后缀` 1 (1.0 KB)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (109 个文件, 78.4 MB)
+## 省略 (107 个文件, 80.8 MB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 107 | 67.0 MB |
+| 后缀不在白名单 | 105 | 69.4 MB |
 | 超过大小上限 | 2 | 11.4 MB |
 
 体积最大的省略文件:

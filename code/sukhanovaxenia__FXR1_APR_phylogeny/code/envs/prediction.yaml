@@ -1,0 +1,19 @@
+name: fxr1_prediction
+channels:
+  - bioconda
+  - conda-forge
+  - defaults
+dependencies:
+  - python>=3.10
+  - biopython>=1.81
+  - pandas>=2.0
+  - numpy>=1.24
+  - scipy>=1.11
+  - requests>=2.31
+  - selenium>=4.10
+  - beautifulsoup4>=4.12
+  - r-base>=4.3
+  - r-appnn              # APPNN R package
+  - jinja2>=3.1
+  - plotly>=5.15
+  - matplotlib>=3.7

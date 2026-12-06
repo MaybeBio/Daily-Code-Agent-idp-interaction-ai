@@ -13,6 +13,7 @@ import time
 import torch
 
 from .data import ALPHABET
+from .idiom_backbone import LastBlockIDiom
 from .lastblock_backbone import LastBlockProGen
 from .lastblock_training import _check_reference, trajectory_terms
 
@@ -61,8 +62,10 @@ def _check_models(policies, heads, normalizer, optimizers):
         raise ValueError(
             "Policies, heads and optimizers must contain both objective arms"
         )
-    if any(not isinstance(policies[arm], LastBlockProGen) for arm in ARMS):
-        raise ValueError("Both objective policies must adapt a ProGen final block")
+    if any(
+        not isinstance(policies[arm], (LastBlockProGen, LastBlockIDiom)) for arm in ARMS
+    ):
+        raise ValueError("Both objective policies must adapt a supported final block")
     reference = policies["gfn"].reference
     if policies["supervised"].reference is not reference:
         raise ValueError("Both policies must share the original frozen reference")

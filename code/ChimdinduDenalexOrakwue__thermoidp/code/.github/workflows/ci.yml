@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python ${{ matrix.python-version }} (stdlib + NumPy)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv python install ${{ matrix.python-version }}
+      - name: Pure-stdlib pytest suite (zero dependencies)
+        run: uv run --isolated --no-project --python ${{ matrix.python-version }} --with-editable . --with pytest pytest -v tests/
+      - name: NumPy-accelerated parity suite
+        if: matrix.python-version == '3.12'
+        run: uv run --isolated --no-project --python ${{ matrix.python-version }} --with-editable . --with pytest --with numpy pytest -v tests/
+      - name: Build wheel and smoke-test CLI
+        if: matrix.python-version == '3.12'
+        run: |
+          uv build
+          uv run --isolated --no-project --with dist/*.whl thermoidp --version
+          uv run --isolated --no-project --with dist/*.whl thermoidp score --preset A4_HUMAN E22G I31D
+
+  rust:
+    name: Rust test & clippy
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Run cargo test --release
+        run: cargo test --release
+      - name: Run cargo clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+  web:
+    name: Web cross-language parity & production build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - name: TS-vs-Python parity (< 1e-12)
+        run: npm run test:parity
+      - name: TypeScript & Vite production build
+        run: npm run build

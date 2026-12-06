@@ -1,0 +1,77 @@
+# =============================================================================
+# FXR1 Opisthokonta Orthologs: Conservation & Amyloidogenicity Pipeline
+# =============================================================================
+# Main Snakefile — imports modular rule files for each analysis block.
+#
+# Usage:
+#   snakemake --use-conda --cores 8 --configfile config.yaml
+#   snakemake --use-conda --cores 8 -n          # dry-run
+#   snakemake --dag | dot -Tpdf > dag.pdf        # visualize DAG
+# =============================================================================
+
+import os
+from pathlib import Path
+
+configfile: "config.yaml"
+
+OUTDIR = config["outdir"]
+
+# Tools for MSA
+MSA_TOOLS = config["msa"]["tools"]
+
+# Prediction tool lists
+LOCAL_PRED_TOOLS = config["prediction"]["tools"]["local"]
+REMOTE_PRED_TOOLS = config["prediction"]["tools"]["remote"]
+ALL_PRED_TOOLS = LOCAL_PRED_TOOLS + REMOTE_PRED_TOOLS
+DISORDER_TOOLS = config["prediction"]["disorder_tools"]
+
+
+# =============================================================================
+# Target rule — defines the final deliverables
+# =============================================================================
+rule all:
+    input:
+        # QC
+        f"{OUTDIR}/qc/orthologs_validated.fasta",
+        f"{OUTDIR}/qc/qc_report.html",
+        # MSA
+        f"{OUTDIR}/msa/best_alignment.fasta",
+        f"{OUTDIR}/msa/best_alignment_trimmed.fasta",
+        f"{OUTDIR}/msa/msa_quality_report.html",
+        # Amyloidogenicity predictions
+        f"{OUTDIR}/prediction/consensus_scores.tsv",
+        f"{OUTDIR}/prediction/apr_regions.tsv",
+        f"{OUTDIR}/prediction/prediction_report.html",
+        # Disorder co-mapping
+        f"{OUTDIR}/prediction/disorder_scores.tsv",
+        # Conservation
+        f"{OUTDIR}/conservation/positional_conservation.tsv",
+        f"{OUTDIR}/conservation/apr_conservation_scores.tsv",
+        f"{OUTDIR}/conservation/conservation_report.html",
+        # Selection analysis (conditional)
+        f"{OUTDIR}/conservation/selection_results.tsv"
+            if config["conservation"]["selection"]["run_paml"] else [],
+        # Annotation
+        f"{OUTDIR}/annotation/annotated_regions.tsv",
+        f"{OUTDIR}/annotation/gatekeeper_analysis.tsv",
+        f"{OUTDIR}/annotation/annotation_report.html",
+        # Phylogeny
+        f"{OUTDIR}/phylogeny/fxr1.treefile",
+        f"{OUTDIR}/phylogeny/tree_with_scores.pdf",
+        f"{OUTDIR}/phylogeny/asr_results.tsv"
+            if config["phylogeny"]["run_asr"] else [],
+        # Statistics & final report
+        f"{OUTDIR}/statistics/correlation_matrix.tsv",
+        f"{OUTDIR}/statistics/final_report.html",
+
+
+# =============================================================================
+# Include modular rule files
+# =============================================================================
+include: "rules/qc.smk"
+include: "rules/msa.smk"
+include: "rules/prediction.smk"
+include: "rules/conservation.smk"
+include: "rules/annotation.smk"
+include: "rules/phylogeny.smk"
+include: "rules/statistics.smk"

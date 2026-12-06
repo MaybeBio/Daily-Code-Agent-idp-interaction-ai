@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/AtharvaTilewale/boltz2-notebook
-- 快照日期: 2026-11-01
-- 快照 commit: [`1b2e299f238c`](https://github.com/AtharvaTilewale/boltz2-notebook/commit/1b2e299f238cd8724546d72f76c937daad22db47)
+- 快照日期: 2026-12-06
+- 快照 commit: [`6612f420aa53`](https://github.com/AtharvaTilewale/boltz2-notebook/commit/6612f420aa53442248023d2730da9250d89db3c0)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (123 个文件, 1.0 MB)
+## 保留 (129 个文件, 1.1 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 105 | 932.4 KB |
-| 文档 | 8 | 63.3 KB |
-| README | 4 | 29.2 KB |
+| 源码 | 111 | 1003.8 KB |
+| 文档 | 8 | 66.2 KB |
+| README | 4 | 29.5 KB |
 | 构建/配置 | 6 | 11.5 KB |
 
-按后缀: `.py` 82 (530.2 KB)、`.js` 8 (121.4 KB)、`.html` 4 (107.5 KB)、`.css` 5 (90.6 KB)、`.md` 10 (88.7 KB)、`.ipynb` 6 (82.7 KB)、`setup.py` 3 (7.2 KB)、`.yml` 2 (2.8 KB)、`.bib` 1 (2.7 KB)、`pyproject.toml` 1 (1.5 KB)、`无后缀` 1 (1.0 KB)
+按后缀: `.py` 88 (574.3 KB)、`.js` 8 (121.4 KB)、`.ipynb` 6 (109.9 KB)、`.html` 4 (107.6 KB)、`.md` 10 (92.0 KB)、`.css` 5 (90.6 KB)、`setup.py` 3 (7.2 KB)、`.yml` 2 (2.8 KB)、`.bib` 1 (2.7 KB)、`pyproject.toml` 1 (1.5 KB)、`无后缀` 1 (1.0 KB)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

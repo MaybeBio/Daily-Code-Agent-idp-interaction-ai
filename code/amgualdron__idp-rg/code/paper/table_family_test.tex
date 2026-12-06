@@ -1,0 +1,71 @@
+% Family-head test, distilled for the paper. Needs \input{numbers.tex}; every number is a \val key
+% (results/family_heads.csv, results/family_heads_resolution.json, results/family_heads_paired_w1.json; paper/make_numbers.py).
+% Single-column layout: heads are columns, metrics are rows (about 227pt wide at \footnotesize). Every row is relative to
+% the two-exponent head; its own column is the reseeding baseline (two seeds of that head against each other).
+\begin{table}[t]
+\centering
+\caption{Choice of output family. Each network is retrained with only its output head changed (same inputs, NLL
+only, seeds 42--44). Two-exponent: the Victor--Lhuillier head of the released model; $K=1$ is a single log-normal.
+$p$: free output parameters per protein. Every row is a difference from the two-exponent head at the same width and
+seed, averaged over the three seeds. The last column is the reseeding baseline: the same quantity between two seeds of
+the two-exponent head, as an absolute value (its sign is arbitrary) averaged over the three seed pairs. One seed pair
+carries about $\sqrt3$ times the seed noise of the three-seed means in the other columns. $\Delta$NLL: validation NLL
+minus that of the two-exponent head, $10^{-3}$ nats per frame, with cluster-robust SE over
+\val{fam.res.mix3_512x3.n} proteins; negative favours the mixture. Resolved: proteins on which a likelihood-ratio test
+on that protein's own MD frames separates the two networks at $2\sigma$
+($n_{\mathrm{eff}}=\val{fam.res.mix3_512x3.n_eff_median}$ independent frames per protein, calibrated on replicate
+simulations), mean over seed pairs. The test responds to a gap relative to its spread over frames, not to its size:
+two seeds of the two-exponent head differ per protein by less than $K=3$ at $512\times3$ does (median
+\val{fam.res.reseed_law2_512x2.per_protein_abs_gap_median_1e3} against
+\val{fam.res.mix3_512x3.per_protein_abs_gap_median_1e3}${}\times10^{-3}$ nats), but almost uniformly across frames
+(median frame sd \val{fam.res.reseed_law2_512x2.frame_sd_median_1e3} against
+\val{fam.res.mix3_512x3.frame_sd_median_1e3}${}\times10^{-3}$), so they are separated more often. $\Delta W_1$: paired
+difference in mean $W_1$ (\% of $\mRg$; points of \%, SE over proteins), positive favouring the two-exponent head; for
+scale, that head's own mean $W_1$ is \pct{fam.law2_512x2.length.w1_mean_pct} on length and
+\pct{fam.law2_512x2.sticky.w1_mean_pct} on sticky. Length: fit on $N\le200$, scored on $N\ge300$
+(\val{data.length.n_eval} proteins). Sticky: fit on $\mathrm{CE}\le q_{75}$, scored on $\mathrm{CE}\ge q_{90}$
+(\val{data.sticky.n_eval}), with CE the loop-weighted contact energy and the quantiles those of the training split.
+The last row repeats the sticky test with $64\times2$ networks (\val{fam.mix3_64x2.val.n_parameters} and
+\val{fam.law2_64x2.val.n_parameters} weights), against the two-exponent head at $64\times2$.}\label{tab:family_test}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+& \multicolumn{3}{c}{log-normal mixture} & two-exp.\\
+\cmidrule(lr){2-4}
+& $K{=}3$ & $K{=}3$ & $K{=}1$ & reseeded\\
+network & $512{\times}3$ & $512{\times}2$ & $512{\times}2$ & $512{\times}2$\\
+\midrule
+$p$ & 8 & 8 & 2 & 2\\
+\addlinespace[2pt]
+\multicolumn{5}{@{}l}{\emph{validation}}\\
+\quad$\Delta$NLL
+  & \val{fam.res.mix3_512x3.dnll_1e3}$\pm$\val{fam.res.mix3_512x3.dnll_se_1e3}
+  & \val{fam.res.mix3_512x2.dnll_1e3}$\pm$\val{fam.res.mix3_512x2.dnll_se_1e3}
+  & \val{fam.res.mix1_512x2.dnll_1e3}$\pm$\val{fam.res.mix1_512x2.dnll_se_1e3}
+  & \val{fam.res.reseed_law2_512x2.dnll_abs_1e3}$\pm$\val{fam.res.reseed_law2_512x2.dnll_se_1e3}\\
+\quad resolved
+  & \pct{fam.res.mix3_512x3.resolved_pair_pct} & \pct{fam.res.mix3_512x2.resolved_pair_pct}
+  & \pct{fam.res.mix1_512x2.resolved_pair_pct} & \pct{fam.res.reseed_law2_512x2.resolved_pair_pct}\\
+\addlinespace[2pt]
+\multicolumn{5}{@{}l}{\emph{length}}\\
+\quad$\Delta W_1$
+  & \val{fam.mix3_512x3.length.dw1_mean_pct}$\pm$\val{fam.mix3_512x3.length.dw1_se_pct}
+  & \val{fam.mix3_512x2.length.dw1_mean_pct}$\pm$\val{fam.mix3_512x2.length.dw1_se_pct}
+  & \val{fam.mix1_512x2.length.dw1_mean_pct}$\pm$\val{fam.mix1_512x2.length.dw1_se_pct}
+  & \val{fam.pw.reseed_law2_512x2.length.dw1_abs_pct}$\pm$\val{fam.pw.reseed_law2_512x2.length.dw1_se_pct}\\
+\addlinespace[2pt]
+\multicolumn{5}{@{}l}{\emph{sticky}}\\
+\quad$\Delta W_1$
+  & \val{fam.mix3_512x3.sticky.dw1_mean_pct}$\pm$\val{fam.mix3_512x3.sticky.dw1_se_pct}
+  & \val{fam.mix3_512x2.sticky.dw1_mean_pct}$\pm$\val{fam.mix3_512x2.sticky.dw1_se_pct}
+  & \val{fam.mix1_512x2.sticky.dw1_mean_pct}$\pm$\val{fam.mix1_512x2.sticky.dw1_se_pct}
+  & \val{fam.pw.reseed_law2_512x2.sticky.dw1_abs_pct}$\pm$\val{fam.pw.reseed_law2_512x2.sticky.dw1_se_pct}\\
+\quad$\Delta W_1$, $64{\times}2$
+  & --
+  & \val{fam.pw.mix3_64x2_vs_law2_64x2.sticky.dw1_mean_pct}$\pm$\val{fam.pw.mix3_64x2_vs_law2_64x2.sticky.dw1_se_pct}
+  & --
+  & \val{fam.pw.reseed_law2_64x2.sticky.dw1_abs_pct}$\pm$\val{fam.pw.reseed_law2_64x2.sticky.dw1_se_pct}\\
+\bottomrule
+\end{tabular}
+\end{table}

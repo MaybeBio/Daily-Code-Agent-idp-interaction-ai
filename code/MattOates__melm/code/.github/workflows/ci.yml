@@ -1,0 +1,141 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Cancel superseded runs on the same branch or pull request
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # BioPerl's optional XML/DB backends need these headers to build
+  BIOPERL_APT_DEPS: libxml2-dev libexpat1-dev libdb-dev
+
+jobs:
+  test:
+    name: Perl ${{ matrix.perl }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        # 5.20 is the minimum supported version (signatures, postfix deref)
+        perl: ['5.20', '5.26', '5.32', '5.36', '5.42']
+        include:
+          - os: macos-latest
+            perl: '5.42'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y $BIOPERL_APT_DEPS
+
+      - uses: shogo82148/actions-setup-perl@v1
+        with:
+          perl-version: ${{ matrix.perl }}
+          install-modules-with: cpanm
+          install-modules-args: --notest
+          enable-modules-cache: true
+
+      - name: Run tests
+        run: prove -lr t
+
+  author:
+    name: Author tests (POD, MANIFEST) and coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system libraries
+        run: sudo apt-get update && sudo apt-get install -y $BIOPERL_APT_DEPS
+
+      - uses: shogo82148/actions-setup-perl@v1
+        with:
+          perl-version: '5.42'
+          install-modules-with: cpanm
+          install-modules-args: --notest --with-develop
+          enable-modules-cache: true
+
+      - name: Run tests with coverage
+        env:
+          RELEASE_TESTING: 1
+          # Propagates into the bin/melm subprocesses started by the CLI tests
+          PERL5OPT: -MDevel::Cover=-silent,1,-select,^(lib|bin)/,-ignore,^t/
+        run: prove -lr t
+
+      - name: Upload coverage to Coveralls
+        env:
+          # Devel::Cover::Report::Coveralls accepts the workflow token on GitHub Actions
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: cover -report coveralls
+
+  fatpack:
+    # The single-file melm attached to releases, smoke tested with only core Perl
+    uses: ./.github/workflows/fatpack.yml
+
+  rust:
+    name: Rust melm (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
+      - name: Format, lint and unit tests
+        working-directory: rust
+        run: |
+          cargo fmt --check
+          cargo clippy --release --all-targets -- -D warnings
+          cargo test --release
+
+      - name: Build
+        working-directory: rust
+        run: cargo build --release
+
+      - name: Download, mask and assign end to end
+        run: dev/exercise-melm.sh rust/target/release/melm
+
+  rust-parity:
+    name: Rust melm matches the Perl melm
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system libraries
+        run: sudo apt-get update && sudo apt-get install -y $BIOPERL_APT_DEPS
+
+      - uses: shogo82148/actions-setup-perl@v1
+        with:
+          perl-version: '5.42'
+          install-modules-with: cpanm
+          install-modules-args: --notest
+          enable-modules-cache: true
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
+      - name: Build
+        working-directory: rust
+        run: cargo build --release
+
+      - name: Compare with the Perl melm
+        run: dev/compare-perl-rust.sh

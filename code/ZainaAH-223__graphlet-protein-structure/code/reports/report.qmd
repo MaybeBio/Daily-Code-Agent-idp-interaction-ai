@@ -1,0 +1,306 @@
+---
+title: "Can graphlets recognise protein structural similarity without structural alignment?"
+subtitle: "CBIO7205 Project 28"
+author:
+  - name: Zaina Alhemeiri
+    orcid: 0009-0004-8008-1935
+    affiliation: MBZUAI
+date: today
+bibliography: references.bib
+execute:
+  echo: false
+  warning: false
+format:
+  html:
+    toc: true
+    embed-resources: true
+    fig-width: 10
+  typst:
+    papersize: a4
+    margin:
+      x: 2cm
+      y: 2cm
+    fontsize: 10pt
+    section-numbering: "1.1"
+    fig-width: 10
+---
+
+```{python}
+# Every number in this report is read from the pipeline's result files when the
+# report is rendered (pixi run reproduce), so text and results cannot disagree.
+import csv
+from pathlib import Path
+
+import yaml
+from IPython.display import Markdown
+
+R = Path("../results")
+cfg = yaml.safe_load(open("../config/config.yaml"))
+MAIN = float(cfg["network"]["cutoff"])
+ev = cfg["evaluation"]
+K = ev["main_K"]
+SCALE = str((ev["pca_scale"] if isinstance(ev["pca_scale"], list) else [ev["pca_scale"]])[0])
+
+
+def tsv(path):
+    with open(path) as f:
+        return list(csv.DictReader(f, delimiter="\t"))
+
+
+def table(header, rows, align=None):
+    """Markdown table from a header list and a list of row lists."""
+    align = align or ["l"] + ["r"] * (len(header) - 1)
+    sep = ["---:" if a == "r" else ":---" for a in align]
+    lines = ["| " + " | ".join(header) + " |", "| " + " | ".join(sep) + " |"]
+    lines += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
+    return Markdown("\n".join(lines))
+
+
+NAMES = {"Existing-all": "Network statistics (Existing-all)",
+         "Graphlet-3-4": "Graphlets", "NormGraphlet-3-4": "Normalised graphlets",
+         "OrderedGraphlet-3-4": "Ordered graphlets",
+         "NormOrderedGraphlet-3-4": "Normalised ordered graphlets", "TM-align": "TM-align"}
+LEVELS = ["class", "fold", "fold_nohomology"]
+
+domains = tsv("../metadata/domains.tsv")
+rejected = tsv("../metadata/domains_rejected.tsv")
+folds = sorted({d["fold"] for d in domains})
+classes = sorted({d["class"] for d in domains})
+per_fold = len(domains) // len(folds)
+net = tsv(R / "networks/network_summary.tsv")
+res = tsv(R / "evaluation/results.tsv")
+main = [r for r in res if r["dataset"] == "main" and float(r["cutoff"]) == MAIN
+        and r["pca_scale"] == SCALE]
+sweep_n = [r for r in res if r["dataset"] == "sweep"][0]["n_domains"]
+
+
+def best(level, name, rows=main):
+    """Row of a feature set at one level; ordered sets at the fixed long-range K (main_K)."""
+    k = str(K) if name.startswith(("Ordered", "NormOrdered")) else ""
+    return next(r for r in rows if r["level"] == level and r["feature_set"] == name and r["K"] == k)
+
+
+nb = {lv: best(lv, "NormOrderedGraphlet-3-4") for lv in LEVELS}
+tm = {r["level"] + r["method"]: r for r in tsv(R / "tmalign/comparison.tsv")}
+rt = tsv(R / "tmalign/runtime.tsv")[0]
+agree = {r["method"]: r for r in tsv(R / "tmalign/agreement.tsv")}
+ls = {(r["level"], r["feature_set"]): r for r in tsv(R / "evaluation/length_sensitivity.tsv")}
+```
+
+# Introduction
+
+<!-- TODO (Zaina), ~0.75 page. Rubric: objectives, scope, biological context (2 points).
+- Why compare protein structures: function transfer, evolution, fold classification (CATH).
+- Alignment-based comparison (TM-align) is accurate but slow: cost grows with the number of pairs.
+- Alternative: turn each structure into a residue-contact network and compare networks
+  with graphlets (GR-Align, GRAFENE). Explain graphlets and why residue order matters.
+- State RQ1 (how much fold information survives the conversion to a network) and
+  RQ2 (does residue order help), and what is and is not in scope.
+- One sentence on the disorder extension. -->
+
+Comparing protein structures underlies function prediction and fold classification. Structural
+aligners such as TM-align [@zhang2005] compare atomic coordinates directly; alignment-free
+approaches instead represent each structure as a residue-contact network and compare the
+networks with graphlets, small connected subgraphs [@przulj2007; @malod2014; @faisal2017].
+
+This project asks two questions:
+
+1. **RQ1.** How much fold information survives the conversion of a 3D structure into a
+   residue-contact network?
+2. **RQ2.** Does incorporating residue (sequence) order improve structural comparison?
+
+# Data and methods
+
+## Dataset
+
+```{python}
+by_class = {c: sum(d["class"] == c for d in domains) for c in classes}
+reasons = {}
+for r in rejected:
+    key = r["reason"].split(":")[0]
+    reasons[key] = reasons.get(key, 0) + 1
+```
+
+Protein domains were taken from the CATH v4.4.0 S40 non-redundant set
+[@sillitoe2015], so no two domains share more than 40% sequence identity. Domains were kept if
+they were X-ray structures with resolution ≤ `{python} cfg["dataset"]["max_resolution"]` Å
+[@wang2003] and ≥ `{python} cfg["dataset"]["min_length"]` residues [@newaz2020]. Following
+GRAFENE, a fold (CATH topology) was used only if it had at least
+`{python} cfg["dataset"]["min_per_category"]` such domains [@faisal2017]. To keep the classes
+balanced, the same number of folds was taken from each class that qualified, and
+`{python} per_fold` domains were drawn per fold in a seeded random order (seed
+`{python} cfg["seed"]`), giving **`{python} len(domains)` domains in `{python} len(folds)`
+folds** from classes `{python} ", ".join(classes)`. Domains were replaced by the next
+candidate of the same fold if they failed a check
+(`{python} len(rejected)` rejected; @tbl-rejected).
+
+```{python}
+#| label: tbl-rejected
+#| tbl-cap: "Candidate domains rejected during selection, by reason."
+table(["Reason", "Domains"], sorted(reasons.items(), key=lambda kv: -kv[1]))
+```
+
+<!-- TODO (Zaina): one sentence on why class 4 was dropped (no fold with >= 30 domains). -->
+
+## Residue-contact networks
+
+<!-- TODO (Zaina): 3-4 sentences. Nodes = residues (Cα), edge if Cα–Cα <= cutoff;
+sequence neighbours kept; sequence position = PDB residue number. Filters: connected,
+>= 100 nodes, diameter >= 6 [@faisal2017; @newaz2020]. Main cutoff 7.5 Å (GR-Align default),
+sweep 6–10 Å. -->
+
+```{python}
+#| label: tbl-networks
+#| tbl-cap: "Residue-contact networks at each Cα cutoff: mean degree and domains failing the network filters."
+rows = []
+for c in sorted({float(r["cutoff"]) for r in net}):
+    at = [r for r in net if float(r["cutoff"]) == c]
+    deg = sum(float(r["mean_degree"]) for r in at) / len(at)
+    disc = sum(r["connected"] == "False" for r in at)
+    fail = sum(r["passes"] == "False" for r in at)
+    rows.append([f"{c:g}" + (" (main)" if c == MAIN else ""), f"{deg:.2f}", disc, fail])
+table(["Cutoff (Å)", "Mean degree", "Disconnected", "Fail filters"], rows)
+```
+
+## Features and comparison
+
+<!-- TODO (Zaina): describe the five GRAFENE feature sets [@faisal2017]:
+Existing-all (7 network measures), Graphlet-3-4 (G1–G8, counted with ORCA [@hocevar2014]),
+ordered graphlets (42 types; ESU enumeration [@wernicke2006]), long-range K, and the
+normalised versions (count / total). Comparison: PCA (r >= 2 components, >= 90% variance),
+distance = 1 − cosine. Evaluation: AUPR/AUROC over all pairs for same class, same fold,
+and same fold but different superfamily (no homology; [@lindahl2000]).
+TM-align [@zhang2005] on a bounded subset (first 10 domains per fold), TM-score normalised
+by the shorter domain, distance = 1 − TM-score. -->
+
+# Results
+
+## Which features recover CATH similarity (RQ1, RQ2)
+
+![AUPR of each feature set over all `{python} main[0]["n_domains"]` domains at `{python} f"{MAIN:g}"` Å; ordered sets at long-range K = `{python} K`. Dashed line: random (fraction of positive pairs).](../results/figures/fig1_feature_sets.png){#fig-sets fig-alt="Bar charts of AUPR for four feature sets at CATH class and topology level, with a dashed line for random; normalised ordered graphlets have the highest bars at both levels."}
+
+```{python}
+#| label: tbl-sets
+#| tbl-cap: "AUPR (AUROC) of each feature set; ordered sets at the fixed long-range K. Random AUPR in the last row."
+rows = []
+for name in ["Existing-all", "Graphlet-3-4", "NormGraphlet-3-4", "OrderedGraphlet-3-4",
+             "NormOrderedGraphlet-3-4"]:
+    row = [NAMES[name]]
+    for lv in LEVELS:
+        b = best(lv, name)
+        k = f", K={b['K']}" if b["K"] else ""
+        row.append(f"{float(b['aupr']):.3f} ({float(b['auroc']):.3f}{k})")
+    rows.append(row)
+rows.append(["Random"] + [best(lv, "Existing-all")["random_aupr"] for lv in LEVELS])
+table(["Feature set", "Class", "Fold", "Fold, no homology"], rows)
+```
+
+<!-- TODO (Zaina): describe @fig-sets / @tbl-sets. Key facts: normalised ordered graphlets
+are best at every level; fold AUPR {python} nb["fold"]["aupr"] vs random
+{python} nb["fold"]["random_aupr"]; without homology {python} nb["fold_nohomology"]["aupr"]. -->
+
+## Long-range K
+
+![AUPR vs long-range K for the ordered graphlet sets.](../results/figures/fig2_long_range_K.png){#fig-K fig-alt="Line chart of topology AUPR against long-range K for raw and normalised ordered graphlets; the normalised curve peaks near K = 5 to 6 and then declines, while the raw curve stays low."}
+
+<!-- TODO (Zaina): fold recognition peaks at K = 4–10 and drops for K >= 20. Interpretation:
+K >= 4–5 removes local helical contacts (i→i+3, i→i+4) and keeps tertiary contacts.
+Agrees with the GRAFENE correction (K >= 2 better than K = 1). -->
+
+## Sensitivity to the contact cutoff
+
+![AUPR vs Cα contact cutoff on the `{python} sweep_n` domains that pass the network filters at every cutoff.](../results/figures/fig3_cutoff.png){#fig-cutoff fig-alt="Line chart of AUPR against the C-alpha contact cutoff from 6 to 10 angstrom for each feature set."}
+
+## Sensitivity to protein length
+
+![Left: Spearman correlation between each distance and the difference in length. Right: fold AUPR relative to random over all pairs and over length-matched pairs only (|Δ length| ≤ `{python} ev["length_match"]` residues).](../results/figures/fig4_length.png){#fig-length fig-alt="Left: bar chart of the correlation between feature distance and length difference, lowest for normalised ordered graphlets. Right: topology AUPR relative to random over all pairs and over length-matched pairs."}
+
+<!-- TODO (Zaina): raw graphlet counts mostly track size (ρ ≈ 0.71); normalisation removes
+this (ρ ≈ {python} ls[("fold","NormOrderedGraphlet-3-4")]["spearman_vs_dlen"]), and
+normalised ordered graphlets still recognise folds on length-matched pairs. -->
+
+## Comparison with TM-align
+
+![Graphlets (K = `{python} K`) and TM-align on the same `{python} f"{int(rt['pairs']):,}"` pairs; error bars: 95% CI from bootstrapping domains.](../results/figures/fig5_tmalign.png){#fig-tmalign fig-alt="Bar charts with 95% confidence intervals comparing normalised ordered graphlets and TM-align; similar at class level, TM-align higher at topology level."}
+
+```{python}
+#| label: tbl-tmalign
+#| tbl-cap: "AUPR [95% CI] on the same subset of pairs; Spearman ρ between TM-score and graphlet similarity."
+rows = []
+for m in ["TM-align", "NormOrderedGraphlet-3-4", "Existing-all"]:
+    row = [NAMES[m]] + [f"{float(tm[lv + m]['aupr']):.3f}"
+                        + (f" [{float(tm[lv + m]['aupr_lo']):.3f}–{float(tm[lv + m]['aupr_hi']):.3f}]"
+                           if tm[lv + m].get("aupr_lo") else "") for lv in LEVELS]
+    row.append(agree[m]["spearman_rho"] if m in agree else "")
+    rows.append(row)
+table(["Method", "Class", "Fold", "Fold, no homology", "ρ with TM-score"], rows)
+```
+
+TM-align took `{python} f"{float(rt['seconds_per_pair']) * 1000:.0f}"` ms per pair
+(`{python} rt["tmalign_cpu_hours"]` CPU hours for this subset); all
+`{python} f"{int(rt['all_pairs']):,}"` pairs of the full dataset would take about
+`{python} rt["tmalign_cpu_hours_all_pairs"]` CPU hours.
+
+<!-- TODO (Zaina): graphlet counting time from results/benchmarks/ (counted once per protein,
+so it grows with the number of proteins, not pairs). -->
+
+# Discussion
+
+*To be written for the final report (14 December).*
+
+<!-- TODO (Zaina), ~1 page. Rubric: critical discussion (part of 2 points), interpretation (3).
+- RQ1: substantial fold information survives (well above random, also without homology),
+  but much less than with alignment (TM-align fold AUPR far higher).
+- RQ2: residue order is essential: unordered graphlets ≈ simple statistics ≈ length.
+- Class level: no difference from TM-align at fixed K (difference CI includes 0).
+- Use case: fast pre-filter before alignment.
+- Limitations: one cutoff definition (Cα only), CATH-40 subset, 3 classes, AUPR on
+  imbalanced pairs, PCA fitted on the evaluated set, TM-align only on a subset. -->
+
+# Extension: intrinsic disorder in contact networks
+
+*To be written for the final report (14 December).*
+
+<!-- TODO (Zaina): DisProt 2026_06 + AlphaFold models, pLDDT and FoldIndex labels,
+per-residue graphlets, degree-controlled comparison. -->
+
+# Reproducibility
+
+All data are public and downloaded by scripts; URLs, versions, licences and SHA-256 checksums
+are in `metadata/sources.tsv`. The software environment is fixed by `pixi.lock`, ORCA is
+built from a pinned commit, all parameters are in `config/config.yaml`, and a Snakemake
+workflow [@molder2021] rebuilds every result, figure and this report with
+
+```bash
+pixi install --locked
+pixi run reproduce
+```
+
+A GitHub Action runs this on a fresh clone for every push.
+Code: <https://github.com/ZainaAH-223/graphlet-protein-structure>.
+
+```{python}
+#| label: tbl-versions
+#| tbl-cap: "Software versions used to render this report."
+import importlib.metadata as md, platform, re, subprocess
+rows = [("Python", platform.python_version()),
+        ("Quarto", subprocess.run(["quarto", "--version"], capture_output=True, text=True).stdout.strip())]
+for pkg in ["numpy", "pandas", "scikit-learn", "networkx", "biopython", "matplotlib", "tmtools", "snakemake"]:
+    rows.append((pkg, md.version(pkg)))
+orca = re.search(r'COMMIT = "([0-9a-f]+)"', open("../scripts/setup_orca.py").read()).group(1)
+rows.append(("ORCA (commit)", orca[:7]))
+table(["Software", "Version"], rows)
+```
+
+# Use of AI tools
+
+I used Claude (Anthropic) as an assistant throughout this project (Nov–Dec 2026): to plan the pipeline and brainstorm the extension, to draft and debug code (Python scripts, Snakemake rules, the Quarto report), and to help with figure design and wording.
+
+I chose the project, the extension and all methods, reviewed and ran every script, checked the outputs (smoke test, reruns, comparison with published results), and made all analysis decisions. All results and interpretations are my own responsibility.
+
+::: {.content-visible when-format="html"}
+# References {.unnumbered}
+:::
+
+::: {#refs}
+:::
