@@ -1,0 +1,134 @@
+[
+  {
+    "full_name": "google-deepmind/gemma",
+    "who": [
+      "PrabhatSadhak"
+    ],
+    "event": "mixed",
+    "stars": 5907,
+    "language": "Python",
+    "description": "Gemma open-weight LLM library, from Google DeepMind",
+    "url": "https://github.com/google-deepmind/gemma"
+  },
+  {
+    "full_name": "google-deepmind/mujoco_warp",
+    "who": [
+      "jack60612"
+    ],
+    "event": "pr",
+    "stars": 1680,
+    "language": "Python",
+    "description": "GPU-optimized version of the MuJoCo physics simulator, designed for NVIDIA hardware.",
+    "url": "https://github.com/google-deepmind/mujoco_warp"
+  },
+  {
+    "full_name": "google-deepmind/formal-conjectures",
+    "who": [
+      "Aydin-codes",
+      "YuguangTong",
+      "alpalbayrak91-boop",
+      "codrut3",
+      "gyeonghun642",
+      "wiseguy325"
+    ],
+    "event": "mixed",
+    "stars": 1459,
+    "language": "Lean",
+    "description": "A collection of formalized statements of conjectures in Lean.",
+    "url": "https://github.com/google-deepmind/formal-conjectures"
+  },
+  {
+    "full_name": "google-deepmind/robotics-antigravity-plugin",
+    "who": [
+      "yingjie-zheng98"
+    ],
+    "event": "star",
+    "stars": 520,
+    "language": "Python",
+    "description": "GDM Robotics Skills for agentic robotics workflows across simulation and real robots.",
+    "url": "https://github.com/google-deepmind/robotics-antigravity-plugin"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers",
+    "who": [
+      "XdieselX",
+      "XiaoFeng7418",
+      "aeordanadriel",
+      "bluefantasy728",
+      "brianretford",
+      "etnperlong",
+      "ghostpepper108",
+      "gp187",
+      "hubayirp",
+      "kidahatsu",
+      "lilychou1004",
+      "lin72h",
+      "ljleb",
+      "m-ow",
+      "sguzman",
+      "shnarazk",
+      "wwwroot",
+      "zhangyuetong"
+    ],
+    "event": "mixed",
+    "stars": 265,
+    "language": "Lean",
+    "description": "Open collection of machine-checked mathematical and computer science formalizations in Lean 4",
+    "url": "https://github.com/google-deepmind/formal-papers"
+  },
+  {
+    "full_name": "THGLab/HiQBind",
+    "who": [
+      "georgeegreat"
+    ],
+    "event": "star",
+    "stars": 92,
+    "language": "Jupyter Notebook",
+    "description": "Workflow to clean up and fix structural problems in protein-ligand binding datasets",
+    "url": "https://github.com/THGLab/HiQBind"
+  },
+  {
+    "full_name": "lucidrains/PENNe-pytorch",
+    "who": [
+      "Zuricho"
+    ],
+    "event": "star",
+    "stars": 12,
+    "language": "Python",
+    "description": "Implementation of PENNe, Enabling Quantum-Mechanical Accuracy at Biomolecular Scale",
+    "url": "https://github.com/lucidrains/PENNe-pytorch"
+  },
+  {
+    "full_name": "THGLab/DynamICE",
+    "who": [
+      "georgeegreat"
+    ],
+    "event": "star",
+    "stars": 2,
+    "language": "Python",
+    "description": "A generative-reinforcement model (RL-GRNN) to generate new IDP conformer ensembles biased towards experimental data.",
+    "url": "https://github.com/THGLab/DynamICE"
+  },
+  {
+    "full_name": "holehouse-lab/idpseminars.github.io",
+    "who": [
+      "alexholehouse"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "JavaScript",
+    "description": "Github Pages for IDPSeminars website",
+    "url": "https://github.com/holehouse-lab/idpseminars.github.io"
+  },
+  {
+    "full_name": "BioComputingUP/BioComp_resource_monitor",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions",
+    "url": "https://github.com/BioComputingUP/BioComp_resource_monitor"
+  }
+]
