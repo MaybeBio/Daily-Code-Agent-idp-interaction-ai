@@ -1,0 +1,129 @@
+[
+  {
+    "full_name": "thu-ml/tianshou",
+    "who": [
+      "Trinkle23897"
+    ],
+    "event": "push",
+    "stars": 11066,
+    "language": "Python",
+    "description": "An elegant PyTorch deep reinforcement learning library.",
+    "url": "https://github.com/thu-ml/tianshou"
+  },
+  {
+    "full_name": "google-deepmind/science-skills",
+    "who": [
+      "zachcp"
+    ],
+    "event": "star",
+    "stars": 3727,
+    "language": "Python",
+    "description": "GDM Science Skills to speed up agentic scientific workflows with better grounding and higher token efficiency. Integrate insights from AlphaGenome, AFDB, UniProt and 30+ other databases and tools.",
+    "url": "https://github.com/google-deepmind/science-skills"
+  },
+  {
+    "full_name": "google-deepmind/concordia",
+    "who": [
+      "AnimaFoundry"
+    ],
+    "event": "star",
+    "stars": 1963,
+    "language": "Python",
+    "description": "A library for generative social simulation",
+    "url": "https://github.com/google-deepmind/concordia"
+  },
+  {
+    "full_name": "google-deepmind/formal-conjectures",
+    "who": [
+      "DRAG0NM",
+      "Michborowsky",
+      "mrmario2202",
+      "synsis"
+    ],
+    "event": "mixed",
+    "stars": 1480,
+    "language": "Lean",
+    "description": "A collection of formalized statements of conjectures in Lean.",
+    "url": "https://github.com/google-deepmind/formal-conjectures"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers",
+    "who": [
+      "GavinMilbank",
+      "KyeongJeKim",
+      "MrPoteete",
+      "Shawn09890",
+      "Yqcca",
+      "h959",
+      "jsyzlbw",
+      "mickeyjoes",
+      "mrishi",
+      "sbhorshy",
+      "skemmak-design",
+      "tahafkh",
+      "tonylakeqqq-story",
+      "zianyan233"
+    ],
+    "event": "mixed",
+    "stars": 916,
+    "language": "Lean",
+    "description": "Open collection of machine-checked mathematical and computer science formalizations in Lean 4",
+    "url": "https://github.com/google-deepmind/formal-papers"
+  },
+  {
+    "full_name": "google-deepmind/cryptids",
+    "who": [
+      "TomZahavy"
+    ],
+    "event": "pr",
+    "stars": 78,
+    "language": "Lean",
+    "description": "Some Cryptids and Lean proofs",
+    "url": "https://github.com/google-deepmind/cryptids"
+  },
+  {
+    "full_name": "lucidrains/PENNe-pytorch",
+    "who": [
+      "Zuricho"
+    ],
+    "event": "star",
+    "stars": 15,
+    "language": "Python",
+    "description": "Implementation of PENNe, Enabling Quantum-Mechanical Accuracy at Biomolecular Scale",
+    "url": "https://github.com/lucidrains/PENNe-pytorch"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-2024",
+    "who": [
+      "Galaxy-0",
+      "google-cla"
+    ],
+    "event": "mixed",
+    "stars": 7,
+    "language": "Lean",
+    "description": "",
+    "url": "https://github.com/google-deepmind/formal-papers-2024"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-2019",
+    "who": [
+      "DavidMichaelRoberts"
+    ],
+    "event": "issue",
+    "stars": 1,
+    "language": "Lean",
+    "description": "",
+    "url": "https://github.com/google-deepmind/formal-papers-2019"
+  },
+  {
+    "full_name": "BioComputingUP/BioComp_resource_monitor",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions",
+    "url": "https://github.com/BioComputingUP/BioComp_resource_monitor"
+  }
+]
