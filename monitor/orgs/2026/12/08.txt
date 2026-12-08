@@ -1,0 +1,7 @@
+Fetching events for target(s): holehouse-lab, Pappulab, BioComputingUP, THGLab, idptools...
+
+2026-12-07 23:03:26 | 🚀 ryanemenecker pushed to idptools/goose
+    - [e0a5504] (expanded) made metapredict use CPU by default as new 3.1 moved to mps by default and slowed things down.
+2026-12-07 21:35:41 | ⭐️ adukhan99 starred Pappulab/LASSI
+2026-12-07 03:55:33 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [6249e0f] (expanded) monitor data 2026-12-06

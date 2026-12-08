@@ -1,0 +1,303 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "push",
+    "stars": 257693,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
+    "full_name": "google-deepmind/mujoco",
+    "who": [
+      "qipeitao",
+      "wonderseen"
+    ],
+    "event": "star",
+    "stars": 18805,
+    "language": "C++",
+    "description": "Multi-Joint dynamics with Contact. A general purpose physics simulator.",
+    "url": "https://github.com/google-deepmind/mujoco"
+  },
+  {
+    "full_name": "thu-ml/tianshou",
+    "who": [
+      "Trinkle23897"
+    ],
+    "event": "other",
+    "stars": 11069,
+    "language": "Python",
+    "description": "An elegant PyTorch deep reinforcement learning library.",
+    "url": "https://github.com/thu-ml/tianshou"
+  },
+  {
+    "full_name": "google-deepmind/mujoco_menagerie",
+    "who": [
+      "gloria-zhang1",
+      "loosf"
+    ],
+    "event": "star",
+    "stars": 4524,
+    "language": "Python",
+    "description": "A collection of high-quality models for the MuJoCo physics engine, curated by Google DeepMind.",
+    "url": "https://github.com/google-deepmind/mujoco_menagerie"
+  },
+  {
+    "full_name": "google-deepmind/science-skills",
+    "who": [
+      "H-Dw"
+    ],
+    "event": "star",
+    "stars": 3759,
+    "language": "Python",
+    "description": "GDM Science Skills to speed up agentic scientific workflows with better grounding and higher token efficiency. Integrate insights from AlphaGenome, AFDB, UniProt and 30+ other databases and tools.",
+    "url": "https://github.com/google-deepmind/science-skills"
+  },
+  {
+    "full_name": "google-deepmind/formal-conjectures",
+    "who": [
+      "CraigVG",
+      "KonghaYao",
+      "Viking78Bot",
+      "boraberk",
+      "github-actions",
+      "google-cla",
+      "skyho0526"
+    ],
+    "event": "mixed",
+    "stars": 1497,
+    "language": "Lean",
+    "description": "A collection of formalized statements of conjectures in Lean.",
+    "url": "https://github.com/google-deepmind/formal-conjectures"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers",
+    "who": [
+      "KonghaYao",
+      "WHY-Op109",
+      "cyx2015s",
+      "jbapple",
+      "newzl730",
+      "offline0x33",
+      "uwagjaynoi",
+      "zhangnjsd"
+    ],
+    "event": "mixed",
+    "stars": 1318,
+    "language": "Lean",
+    "description": "Open collection of machine-checked mathematical and computer science formalizations in Lean 4",
+    "url": "https://github.com/google-deepmind/formal-papers"
+  },
+  {
+    "full_name": "google-deepmind/gbench",
+    "who": [
+      "hawkins00"
+    ],
+    "event": "star",
+    "stars": 341,
+    "language": "Python",
+    "description": "Evaluation, serving performance, and release-readiness benchmark harness for Gemma and open-weights LLMs.",
+    "url": "https://github.com/google-deepmind/gbench"
+  },
+  {
+    "full_name": "r-lib/httr2",
+    "who": [
+      "hadley"
+    ],
+    "event": "push",
+    "stars": 273,
+    "language": "R",
+    "description": "Make HTTP requests and process their responses. A modern reimagining of httr.",
+    "url": "https://github.com/r-lib/httr2"
+  },
+  {
+    "full_name": "tyang816/Awesome-TCM-LLM",
+    "who": [
+      "tyang816"
+    ],
+    "event": "push",
+    "stars": 151,
+    "language": "Python",
+    "description": "开源AI中医大模型、数据、新闻、专利、导师、学习资料合集 (Open-source Traditional Chinese Medical Large Language Models, Datasets, News and Patents hub.)",
+    "url": "https://github.com/tyang816/Awesome-TCM-LLM"
+  },
+  {
+    "full_name": "PDB-REDO/alphafill",
+    "who": [
+      "dependabot"
+    ],
+    "event": "pr",
+    "stars": 127,
+    "language": "C++",
+    "description": "AlphaFill is an algorithm based on sequence and structure similarity that “transplants” missing compounds to the AlphaFold models. By adding the molecular context to the protein structures, the models can be more easily appreciated in terms of function and structure integrity.",
+    "url": "https://github.com/PDB-REDO/alphafill"
+  },
+  {
+    "full_name": "YuLab-SMU/fanyi",
+    "who": [
+      "hadley"
+    ],
+    "event": "mixed",
+    "stars": 60,
+    "language": "R",
+    "description": "Translate Words or Sentences via Online Translators",
+    "url": "https://github.com/YuLab-SMU/fanyi"
+  },
+  {
+    "full_name": "kepano/interoperable",
+    "who": [
+      "Zuricho"
+    ],
+    "event": "star",
+    "stars": 51,
+    "language": "HTML",
+    "description": "Interoperability requires no permission.",
+    "url": "https://github.com/kepano/interoperable"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-2023",
+    "who": [
+      "OrganeticSphere"
+    ],
+    "event": "issue",
+    "stars": 49,
+    "language": "Lean",
+    "description": "",
+    "url": "https://github.com/google-deepmind/formal-papers-2023"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-2026",
+    "who": [
+      "ispnp"
+    ],
+    "event": "pr",
+    "stars": 36,
+    "language": "Lean",
+    "description": "",
+    "url": "https://github.com/google-deepmind/formal-papers-2026"
+  },
+  {
+    "full_name": "lukakoning/shinyOAuth",
+    "who": [
+      "hadley"
+    ],
+    "event": "other",
+    "stars": 30,
+    "language": "R",
+    "description": "R package to add OAuth 2.0/OIDC authorization/authentication to Shiny applications ",
+    "url": "https://github.com/lukakoning/shinyOAuth"
+  },
+  {
+    "full_name": "idptools/goose",
+    "who": [
+      "ryanemenecker"
+    ],
+    "event": "push",
+    "stars": 28,
+    "language": "Python",
+    "description": "A python package for generating disordered sequences and disorder sequence variants.",
+    "url": "https://github.com/idptools/goose"
+  },
+  {
+    "full_name": "shiyiwang958/Scalable-Beckmann-Maps",
+    "who": [
+      "Junjie-Zhu"
+    ],
+    "event": "star",
+    "stars": 21,
+    "language": "Python",
+    "description": "Codebase for paper: Scalable Beckmann Maps Improves One Step Generation. Website for the paper is below:",
+    "url": "https://github.com/shiyiwang958/Scalable-Beckmann-Maps"
+  },
+  {
+    "full_name": "Pappulab/LASSI",
+    "who": [
+      "adukhan99"
+    ],
+    "event": "star",
+    "stars": 21,
+    "language": "C",
+    "description": "LASSI - Lattice Simulation Engine For Stickers And Spacer Interactions",
+    "url": "https://github.com/Pappulab/LASSI"
+  },
+  {
+    "full_name": "rockeymen/biomacromolecule-3d",
+    "who": [
+      "Immortals-33"
+    ],
+    "event": "star",
+    "stars": 11,
+    "language": "Python",
+    "description": "A Codex skill for interactive 3D science models from RCSB PDB: proteins, DNA, RNA and complexes.",
+    "url": "https://github.com/rockeymen/biomacromolecule-3d"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-1500s",
+    "who": [
+      "adityavs"
+    ],
+    "event": "star",
+    "stars": 6,
+    "language": "Lean",
+    "description": "",
+    "url": "https://github.com/google-deepmind/formal-papers-1500s"
+  },
+  {
+    "full_name": "decodermu/decodermu.github.io",
+    "who": [
+      "decodermu"
+    ],
+    "event": "push",
+    "stars": 2,
+    "language": "HTML",
+    "description": "Personal website for Junxi Mu",
+    "url": "https://github.com/decodermu/decodermu.github.io"
+  },
+  {
+    "full_name": "BioComputingUP/BioComp_resource_monitor",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions",
+    "url": "https://github.com/BioComputingUP/BioComp_resource_monitor"
+  },
+  {
+    "full_name": "arxiv/2608.17417",
+    "who": [
+      "OrganeticSphere"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": ""
+  },
+  {
+    "full_name": "arxiv/2307.04479",
+    "who": [
+      "OrganeticSphere"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": ""
+  },
+  {
+    "full_name": "hadley/shinyOAuth",
+    "who": [
+      "hadley"
+    ],
+    "event": "branch",
+    "stars": 0,
+    "language": "",
+    "description": "R package to add OAuth 2.0/OIDC authorization/authentication to Shiny applications ",
+    "url": "https://github.com/hadley/shinyOAuth"
+  }
+]

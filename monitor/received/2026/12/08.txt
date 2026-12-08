@@ -1,0 +1,55 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-12-08 14:57:40 | 🍴 WHY-Op109 forked google-deepmind/formal-papers
+2026-12-08 14:49:50 | ⭐️ loosf starred google-deepmind/mujoco_menagerie
+2026-12-08 14:45:36 | 💬 google-cla created issue 'feat(Arxiv/2406.10319): link Lean proof of pittel_hyperbola_threshold' in google-deepmind/formal-conjectures
+2026-12-08 14:45:30 | 🔀 skyho0526 opened PR in google-deepmind/formal-conjectures
+2026-12-08 14:45:18 | 🍴 skyho0526 forked google-deepmind/formal-conjectures
+2026-12-08 14:40:17 | ⭐️ jbapple starred google-deepmind/formal-papers
+2026-12-08 14:38:55 | ⭐️ uwagjaynoi starred google-deepmind/formal-papers
+2026-12-08 14:35:41 | ⭐️ H-Dw starred google-deepmind/science-skills
+2026-12-08 14:33:27 | ⭐️ gloria-zhang1 starred google-deepmind/mujoco_menagerie
+2026-12-08 14:29:34 | ⭐️ newzl730 starred google-deepmind/formal-papers
+2026-12-08 14:28:30 | 💬 boraberk created issue 'feat(WrittenOnTheWallII): add 7 2-domination conjectures (6 open, 392b solved)' in google-deepmind/formal-conjectures
+2026-12-08 14:20:28 | 🍴 KonghaYao forked google-deepmind/formal-papers
+2026-12-08 14:20:25 | ⭐️ zhangnjsd starred google-deepmind/formal-papers
+2026-12-08 14:17:44 | ⭐️ KonghaYao starred google-deepmind/formal-papers
+2026-12-08 14:17:19 | ⭐️ hawkins00 starred google-deepmind/gbench
+2026-12-08 14:17:07 | ⭐️ KonghaYao starred google-deepmind/formal-conjectures
+2026-12-08 14:15:53 | ⭐️ qipeitao starred google-deepmind/mujoco
+2026-12-08 14:08:25 | 💬 OrganeticSphere created issue 'arxiv/2301.00032: record the source bytes behind the `BL_DI_v1.tex` line anchors' in google-deepmind/formal-papers-2023
+2026-12-08 14:08:25 | 🐛 OrganeticSphere opened issue in google-deepmind/formal-papers-2026: 'arxiv/2608.17417: source withdrawn by arXiv on 24 Sep 2026'
+2026-12-08 14:08:23 | 🐛 OrganeticSphere opened issue in google-deepmind/formal-papers-2023: 'arxiv/2307.04479: the source is withdrawn on arXiv; the stated reason matches the formalization's refutations'
+2026-12-08 14:08:22 | 🔀 ispnp opened PR in google-deepmind/formal-papers-2026
+2026-12-08 14:05:58 | 🔀 github-actions unlabeled PR in google-deepmind/formal-conjectures
+2026-12-08 14:05:58 | 💬 Viking78Bot created issue 'feat(ErdosProblems/1052): add Subbarao-Warren classification variant' in google-deepmind/formal-conjectures
+2026-12-08 14:00:06 | ⭐️ wonderseen starred google-deepmind/mujoco
+2026-12-08 13:59:02 | ⭐️ cyx2015s starred google-deepmind/formal-papers
+2026-12-08 13:58:25 | 🔀 CraigVG opened PR in google-deepmind/formal-conjectures
+2026-12-08 13:53:45 | 🍴 offline0x33 forked google-deepmind/formal-papers
+2026-12-08 13:50:58 | ⭐️ adityavs starred google-deepmind/formal-papers-1500s
+2026-12-08 13:23:03 | 🔹 Trinkle23897 performed PullRequestReviewCommentEvent on thu-ml/tianshou
+2026-12-08 13:23:03 | 🔹 Trinkle23897 performed PullRequestReviewCommentEvent on thu-ml/tianshou
+2026-12-08 11:20:48 | 🔀 hadley merged PR in YuLab-SMU/fanyi
+2026-12-08 08:06:13 | 🔹 hadley performed PullRequestReviewEvent on lukakoning/shinyOAuth
+2026-12-08 08:06:11 | 🔹 hadley performed PullRequestReviewCommentEvent on lukakoning/shinyOAuth
+2026-12-08 08:00:14 | 🔀 hadley opened PR in YuLab-SMU/fanyi
+2026-12-08 07:59:50 | 🍴 hadley forked YuLab-SMU/fanyi
+2026-12-08 04:28:59 | ⭐️ Zuricho starred kepano/interoperable
+2026-12-08 02:33:36 | 🔀 dependabot labeled PR in PDB-REDO/alphafill
+2026-12-08 02:33:36 | 🔀 dependabot labeled PR in PDB-REDO/alphafill
+2026-12-08 02:33:36 | 🔀 dependabot labeled PR in PDB-REDO/alphafill
+2026-12-08 02:33:36 | 🔀 dependabot labeled PR in PDB-REDO/alphafill
+2026-12-08 02:33:36 | 🔀 dependabot opened PR in PDB-REDO/alphafill
+2026-12-08 00:07:21 | 🚀 torvalds pushed to torvalds/linux
+    - [13781ef] (expanded) ath10: set 'hw_restart_disconnect' for qca6174 hw3.2
+2026-12-07 22:58:20 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [b76d44c] (expanded) Add verified TCM policy, papers, and open courses
+2026-12-07 22:15:55 | 🚀 hadley pushed to r-lib/httr2
+    - [7a51f2c] (expanded) Check revdeps
+2026-12-07 22:01:14 | 🔹 hadley performed PullRequestReviewCommentEvent on lukakoning/shinyOAuth
+2026-12-07 15:26:50 | ⭐️ Immortals-33 starred rockeymen/biomacromolecule-3d
+2026-12-07 13:25:13 | 🚀 decodermu pushed to decodermu/decodermu.github.io
+    - [0fe3c4f] (expanded) Fix publication links and site interactions
+2026-12-07 01:41:33 | 🆕 hadley created branch 'faster-jwe-decrypt-tests' at hadley/shinyOAuth
+2026-12-07 01:27:33 | 🆕 hadley created branch 'faster-connection-fingerprint' at hadley/shinyOAuth
