@@ -1,0 +1,46 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-12-09 13:18:12 | 🔹 bocowgill performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-09 13:16:45 | 🔀 Arav-Bhandari opened PR in google-deepmind/formal-conjectures
+2026-12-09 13:16:28 | 🐛 Arav-Bhandari opened issue in google-deepmind/formal-conjectures: 'Add the proper hat guessing number of K_n minus an edge from arXiv 2603.04909'
+2026-12-09 13:15:58 | 🔹 bocowgill performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-09 13:15:53 | 🔹 bocowgill performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-09 13:15:42 | 🔹 bocowgill performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-09 13:13:43 | 💬 CodersAcademy006 created issue 'Set the step limit in the ITER hybrid example' in google-deepmind/torax
+2026-12-09 13:09:30 | 🔹 bocowgill performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-09 13:08:57 | 🔹 bocowgill performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-09 13:08:45 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-09 13:08:45 | 💬 bocowgill created issue 'feat(Wikipedia): add the strongly regular geodetic graph questions' in google-deepmind/formal-conjectures
+2026-12-09 13:08:30 | 🔹 bocowgill performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-09 13:08:17 | 🔹 bocowgill performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-09 13:06:37 | 💬 CodersAcademy006 created issue 'Fix nested dataclass check in StaticDataclass' in google-deepmind/torax
+2026-12-09 13:06:03 | 🐛 rajasekharporeddy labeled issue in google-deepmind/optax: 'kl_divergence_with_logits: large errors for bfloat16 / float16 inputs'
+2026-12-09 13:03:03 | ⭐️ sdk070 starred google-deepmind/formal-papers-2020
+2026-12-09 13:02:09 | ⭐️ ruandrade starred google-deepmind/mujoco
+2026-12-09 12:59:43 | 🔹 bocowgill performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-09 12:59:26 | 🔹 bocowgill performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-09 12:59:12 | 🔹 bocowgill performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-09 12:58:21 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-09 12:58:21 | 💬 bocowgill created issue 'feat(GreensOpenProblems/35): link verified Lean 4 proof for green_35.lower' in google-deepmind/formal-conjectures
+2026-12-09 12:58:02 | 🔹 Trinkle23897 performed PullRequestReviewEvent on thu-ml/tianshou
+2026-12-09 12:57:59 | 🔹 Trinkle23897 performed PullRequestReviewCommentEvent on thu-ml/tianshou
+2026-12-09 12:57:59 | 🔹 Trinkle23897 performed PullRequestReviewCommentEvent on thu-ml/tianshou
+2026-12-09 12:57:52 | 🔹 bocowgill performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-09 12:57:03 | 🍴 xgbtxy forked google-deepmind/formal-papers-2026
+2026-12-09 12:57:03 | 🔹 bocowgill performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-09 12:56:47 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-09 12:47:40 | 🔹 judyhe19 performed PullRequestReviewCommentEvent on google-deepmind/optax
+2026-12-09 10:00:47 | 🔀 hadley merged PR in databrickslabs/brickster
+2026-12-09 06:51:54 | 🔀 RyanVarghese14 opened PR in PDB-REDO/dssp
+2026-12-09 06:51:27 | 🍴 RyanVarghese14 forked PDB-REDO/dssp
+2026-12-09 05:55:55 | 💬 hadley created issue 'Avoid UBSAN bounds errors on data[1] struct-hack arrays' in WizardMac/ReadStat
+2026-12-09 05:53:27 | 🔀 hadley opened PR in WizardMac/ReadStat
+2026-12-08 23:28:13 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [74bccaf] (expanded) Add verified national TCM integration plan and open courses
+2026-12-08 08:02:20 | 🚀 hadley pushed to hadley/ollama-r
+    - [d0d0ec2] (expanded) Extract repeated streaming loop into `perform_stream()` helper
+2026-12-08 05:49:54 | 🆕 hadley created branch 'httr2-req-perform-connection' at hadley/tidyllm
+2026-12-08 05:11:57 | 🚀 torvalds pushed to torvalds/linux
+    - [36727e3] (expanded) myri10ge: fix arm64 build error
+2026-12-08 00:13:22 | 🚀 hadley pushed to hadley/iah-wait-time
+    - [3592ff3] (expanded) Oops; actually install packages

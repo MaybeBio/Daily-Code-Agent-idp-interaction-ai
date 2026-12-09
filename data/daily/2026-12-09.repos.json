@@ -1,0 +1,281 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "push",
+    "stars": 257816,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
+    "full_name": "google-deepmind/mujoco",
+    "who": [
+      "ruandrade"
+    ],
+    "event": "star",
+    "stars": 18828,
+    "language": "C++",
+    "description": "Multi-Joint dynamics with Contact. A general purpose physics simulator.",
+    "url": "https://github.com/google-deepmind/mujoco"
+  },
+  {
+    "full_name": "thu-ml/tianshou",
+    "who": [
+      "Trinkle23897"
+    ],
+    "event": "other",
+    "stars": 11071,
+    "language": "Python",
+    "description": "An elegant PyTorch deep reinforcement learning library.",
+    "url": "https://github.com/thu-ml/tianshou"
+  },
+  {
+    "full_name": "google-deepmind/optax",
+    "who": [
+      "judyhe19",
+      "rajasekharporeddy"
+    ],
+    "event": "mixed",
+    "stars": 2380,
+    "language": "Python",
+    "description": "Optax is a gradient processing and optimization library for JAX.",
+    "url": "https://github.com/google-deepmind/optax"
+  },
+  {
+    "full_name": "google-deepmind/formal-conjectures",
+    "who": [
+      "Arav-Bhandari",
+      "bocowgill",
+      "github-actions"
+    ],
+    "event": "mixed",
+    "stars": 1499,
+    "language": "Lean",
+    "description": "A collection of formalized statements of conjectures in Lean.",
+    "url": "https://github.com/google-deepmind/formal-conjectures"
+  },
+  {
+    "full_name": "google-deepmind/torax",
+    "who": [
+      "CodersAcademy006"
+    ],
+    "event": "issue",
+    "stars": 763,
+    "language": "Python",
+    "description": "TORAX: Tokamak transport simulation in JAX",
+    "url": "https://github.com/google-deepmind/torax"
+  },
+  {
+    "full_name": "WizardMac/ReadStat",
+    "who": [
+      "hadley"
+    ],
+    "event": "mixed",
+    "stars": 311,
+    "language": "C",
+    "description": "Command-line tool (+ C library) for converting SAS, Stata, and SPSS files 💾",
+    "url": "https://github.com/WizardMac/ReadStat"
+  },
+  {
+    "full_name": "PDB-REDO/dssp",
+    "who": [
+      "RyanVarghese14"
+    ],
+    "event": "mixed",
+    "stars": 280,
+    "language": "C++",
+    "description": "Application to assign secondary structure to proteins",
+    "url": "https://github.com/PDB-REDO/dssp"
+  },
+  {
+    "full_name": "tyang816/Awesome-TCM-LLM",
+    "who": [
+      "tyang816"
+    ],
+    "event": "push",
+    "stars": 153,
+    "language": "Python",
+    "description": "开源AI中医大模型、数据、新闻、专利、导师、学习资料合集 (Open-source Traditional Chinese Medical Large Language Models, Datasets, News and Patents hub.)",
+    "url": "https://github.com/tyang816/Awesome-TCM-LLM"
+  },
+  {
+    "full_name": "kepano/interoperable",
+    "who": [
+      "Zuricho"
+    ],
+    "event": "star",
+    "stars": 99,
+    "language": "JavaScript",
+    "description": "Interoperability requires no permission.",
+    "url": "https://github.com/kepano/interoperable"
+  },
+  {
+    "full_name": "databrickslabs/brickster",
+    "who": [
+      "hadley"
+    ],
+    "event": "pr",
+    "stars": 87,
+    "language": "R",
+    "description": "R Toolkit for Databricks",
+    "url": "https://github.com/databrickslabs/brickster"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-2026",
+    "who": [
+      "xgbtxy"
+    ],
+    "event": "fork",
+    "stars": 40,
+    "language": "Lean",
+    "description": "",
+    "url": "https://github.com/google-deepmind/formal-papers-2026"
+  },
+  {
+    "full_name": "NVIDIA-BioNeMo/nvSubquadratic",
+    "who": [
+      "Junjie-Zhu"
+    ],
+    "event": "star",
+    "stars": 28,
+    "language": "Python",
+    "description": "NVIDIA's PyTorch-native library for subquadratic alternatives to attention on multi-dimensional data, with optimized FFT-convolution CUDA kernels.",
+    "url": "https://github.com/NVIDIA-BioNeMo/nvSubquadratic"
+  },
+  {
+    "full_name": "idptools/goose",
+    "who": [
+      "ryanemenecker"
+    ],
+    "event": "push",
+    "stars": 28,
+    "language": "Python",
+    "description": "A python package for generating disordered sequences and disorder sequence variants.",
+    "url": "https://github.com/idptools/goose"
+  },
+  {
+    "full_name": "THGLab/IDPForge",
+    "who": [
+      "praveenchinthakindi",
+      "zormanmarlo"
+    ],
+    "event": "mixed",
+    "stars": 26,
+    "language": "Python",
+    "description": "Disordered protein ensemble prediction",
+    "url": "https://github.com/THGLab/IDPForge"
+  },
+  {
+    "full_name": "shiyiwang958/Scalable-Beckmann-Maps",
+    "who": [
+      "Junjie-Zhu"
+    ],
+    "event": "star",
+    "stars": 22,
+    "language": "Python",
+    "description": "Codebase for paper: Scalable Beckmann Maps Improves One Step Generation. Website for the paper is below:",
+    "url": "https://github.com/shiyiwang958/Scalable-Beckmann-Maps"
+  },
+  {
+    "full_name": "NiklasTR/pbg",
+    "who": [
+      "Junjie-Zhu"
+    ],
+    "event": "star",
+    "stars": 18,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/NiklasTR/pbg"
+  },
+  {
+    "full_name": "THGLab/LinkLlama",
+    "who": [
+      "praveenchinthakindi"
+    ],
+    "event": "star",
+    "stars": 16,
+    "language": "Python",
+    "description": "Official Code Repo for LinkLlama",
+    "url": "https://github.com/THGLab/LinkLlama"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-2020",
+    "who": [
+      "sdk070"
+    ],
+    "event": "star",
+    "stars": 3,
+    "language": "Lean",
+    "description": "",
+    "url": "https://github.com/google-deepmind/formal-papers-2020"
+  },
+  {
+    "full_name": "hadley/iah-wait-time",
+    "who": [
+      "hadley"
+    ],
+    "event": "push",
+    "stars": 2,
+    "language": "HTML",
+    "description": "Scraping IAH security wait times",
+    "url": "https://github.com/hadley/iah-wait-time"
+  },
+  {
+    "full_name": "hadley/tidyllm",
+    "who": [
+      "hadley"
+    ],
+    "event": "branch",
+    "stars": 1,
+    "language": "",
+    "description": "An tidy interface to large language model APIs for R",
+    "url": "https://github.com/hadley/tidyllm"
+  },
+  {
+    "full_name": "BioComputingUP/BioComp_resource_monitor",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions",
+    "url": "https://github.com/BioComputingUP/BioComp_resource_monitor"
+  },
+  {
+    "full_name": "holehouse-lab/g4hunterpy3",
+    "who": [
+      "katerinantk"
+    ],
+    "event": "fork",
+    "stars": 0,
+    "language": "Python",
+    "description": "Python 3 implementation of G4 hunter, with associated CLI and API",
+    "url": "https://github.com/holehouse-lab/g4hunterpy3"
+  },
+  {
+    "full_name": "BioComputingUP/dome-tracking",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and code-activity tracking for the DOME ecosystem: DOME Registry, DOME-ML, DOME Copilot, OSAI, DOME Observatory",
+    "url": "https://github.com/BioComputingUP/dome-tracking"
+  },
+  {
+    "full_name": "hadley/ollama-r",
+    "who": [
+      "hadley"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "",
+    "description": "R library to run Ollama language models",
+    "url": "https://github.com/hadley/ollama-r"
+  }
+]
