@@ -1,0 +1,45 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-12-10 17:08:02 | 💬 Debyte404 created issue 'Skip implicit Euler damping when the model has no damping' in google-deepmind/mujoco_warp
+2026-12-10 17:06:36 | ⭐️ zhthree3 starred google-deepmind/mujoco_menagerie
+2026-12-10 17:03:33 | 🐛 Paul-Lez closed issue in google-deepmind/formal-conjectures: 'Erdős 1063: add solved lower-bound variants with Lean proof links'
+2026-12-10 17:03:31 | 🔀 Paulee314 merged PR in google-deepmind/formal-conjectures
+2026-12-10 17:01:47 | 🔹 wcysai performed PullRequestReviewEvent on google-deepmind/formal-papers-2026
+2026-12-10 17:01:46 | 💬 wcysai created issue 'Formalize arXiv:2608.08616: A Counting and Sampling Lovász Local Lemma' in google-deepmind/formal-papers-2026
+2026-12-10 17:01:45 | 🔹 wcysai performed PullRequestReviewEvent on google-deepmind/formal-papers-2026
+2026-12-10 17:01:41 | 🔹 wcysai performed PullRequestReviewEvent on google-deepmind/formal-papers-2026
+2026-12-10 17:01:41 | 🔹 wcysai performed PullRequestReviewEvent on google-deepmind/formal-papers-2026
+2026-12-10 17:01:40 | 🔹 wcysai performed PullRequestReviewEvent on google-deepmind/formal-papers-2026
+2026-12-10 17:01:36 | 🔹 wcysai performed PullRequestReviewEvent on google-deepmind/formal-papers-2026
+2026-12-10 17:01:35 | 🔹 wcysai performed PullRequestReviewEvent on google-deepmind/formal-papers-2026
+2026-12-10 17:01:33 | 🔹 wcysai performed PullRequestReviewEvent on google-deepmind/formal-papers-2026
+2026-12-10 17:01:32 | 🔹 wcysai performed PullRequestReviewEvent on google-deepmind/formal-papers-2026
+2026-12-10 17:01:32 | 🔹 wcysai performed PullRequestReviewEvent on google-deepmind/formal-papers-2026
+2026-12-10 17:01:32 | 🔹 wcysai performed PullRequestReviewEvent on google-deepmind/formal-papers-2026
+2026-12-10 17:00:13 | ⭐️ nicholasduffy starred google-deepmind/dm_control
+2026-12-10 16:59:41 | ⭐️ nicholasduffy starred google-deepmind/mujoco
+2026-12-10 16:57:44 | ⭐️ mapjx starred google-deepmind/mujoco
+2026-12-10 16:50:58 | ⭐️ partha-ghosh starred google-deepmind/formal-papers
+2026-12-10 16:50:53 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-10 16:50:53 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-10 16:50:53 | 🔀 AItoBit opened PR in google-deepmind/formal-conjectures
+2026-12-10 16:49:29 | ⭐️ zhangyuan0102 starred google-deepmind/mujoco
+2026-12-10 16:47:32 | 🔀 github-actions unlabeled PR in google-deepmind/formal-conjectures
+2026-12-10 16:47:32 | 💬 boraberk created issue 'feat(WrittenOnTheWallII): add well totally dominated conjecture 326 (solved)' in google-deepmind/formal-conjectures
+2026-12-10 16:44:08 | ⭐️ homalozoa starred google-deepmind/mujoco
+2026-12-10 16:41:40 | 🔀 anotb merged PR in google-deepmind/formal-conjectures
+2026-12-10 15:37:29 | ⭐️ Zuricho starred Supermedo/bloodborne_pc
+2026-12-09 22:58:28 | ⭐️ Immortals-33 starred peymanvahidi/nanoplm
+2026-12-09 21:49:53 | ⭐️ sirius777coder starred peymanvahidi/nanoplm
+2026-12-09 21:49:20 | ⭐️ sirius777coder starred sokrypton/colabfold-cuda
+2026-12-09 17:51:54 | ⭐️ chengwilliamlin starred KULL-Centre/_2023_Tesei_IDRome
+2026-12-09 14:59:21 | ⭐️ Zuricho starred sokrypton/colabfold-cuda
+2026-12-09 14:57:11 | ⭐️ Immortals-33 starred sokrypton/colabfold-cuda
+2026-12-09 07:33:06 | 🚀 delalamo pushed to delalamo/SAbR
+    - [2451f31] (expanded) Merge branch 'main' into refactor/remove-reduced-reference-numbering
+2026-12-09 07:19:04 | 🚀 delalamo pushed to delalamo/SAbR
+    - [721b3ec] (expanded) Validate mmCIF missing-residue column lengths (#255)
+2026-12-09 06:51:54 | 🔀 RyanVarghese14 opened PR in PDB-REDO/dssp
+2026-12-09 06:51:27 | 🍴 RyanVarghese14 forked PDB-REDO/dssp
+2026-12-09 02:06:04 | 🚀 torvalds pushed to torvalds/linux
+    - [a881f0a] (expanded) Merge tag 'erofs-for-7.4-rc7-fixes' of git://git.kernel.org/pub/scm/linux/kernel/git/xiang/erofs

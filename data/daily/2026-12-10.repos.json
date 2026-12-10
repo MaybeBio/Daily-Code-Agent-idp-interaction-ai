@@ -1,0 +1,236 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "push",
+    "stars": 257665,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
+    "full_name": "google-deepmind/mujoco",
+    "who": [
+      "homalozoa",
+      "mapjx",
+      "nicholasduffy",
+      "zhangyuan0102"
+    ],
+    "event": "star",
+    "stars": 18883,
+    "language": "C++",
+    "description": "Multi-Joint dynamics with Contact. A general purpose physics simulator.",
+    "url": "https://github.com/google-deepmind/mujoco"
+  },
+  {
+    "full_name": "Supermedo/bloodborne_pc",
+    "who": [
+      "Zuricho"
+    ],
+    "event": "star",
+    "stars": 5925,
+    "language": "C++",
+    "description": "Bloodborne running natively on Windows 10/11: launcher in 13 languages, DLSS, FSR 3.1/4, unlocked FPS, cheats, mods, one-click updates.",
+    "url": "https://github.com/Supermedo/bloodborne_pc"
+  },
+  {
+    "full_name": "google-deepmind/dm_control",
+    "who": [
+      "nicholasduffy"
+    ],
+    "event": "star",
+    "stars": 4748,
+    "language": "Python",
+    "description": "Google DeepMind's software stack for physics-based simulation and Reinforcement Learning environments, using MuJoCo.",
+    "url": "https://github.com/google-deepmind/dm_control"
+  },
+  {
+    "full_name": "google-deepmind/mujoco_menagerie",
+    "who": [
+      "zhthree3"
+    ],
+    "event": "star",
+    "stars": 4547,
+    "language": "Python",
+    "description": "A collection of high-quality models for the MuJoCo physics engine, curated by Google DeepMind.",
+    "url": "https://github.com/google-deepmind/mujoco_menagerie"
+  },
+  {
+    "full_name": "google-deepmind/mujoco_warp",
+    "who": [
+      "Debyte404"
+    ],
+    "event": "issue",
+    "stars": 1688,
+    "language": "Python",
+    "description": "GPU-optimized version of the MuJoCo physics simulator, designed for NVIDIA hardware.",
+    "url": "https://github.com/google-deepmind/mujoco_warp"
+  },
+  {
+    "full_name": "google-deepmind/formal-conjectures",
+    "who": [
+      "AItoBit",
+      "Paul-Lez",
+      "Paulee314",
+      "anotb",
+      "boraberk",
+      "github-actions"
+    ],
+    "event": "mixed",
+    "stars": 1507,
+    "language": "Lean",
+    "description": "A collection of formalized statements of conjectures in Lean.",
+    "url": "https://github.com/google-deepmind/formal-conjectures"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers",
+    "who": [
+      "partha-ghosh"
+    ],
+    "event": "star",
+    "stars": 1492,
+    "language": "Lean",
+    "description": "Open collection of machine-checked mathematical and computer science formalizations in Lean 4",
+    "url": "https://github.com/google-deepmind/formal-papers"
+  },
+  {
+    "full_name": "PDB-REDO/dssp",
+    "who": [
+      "RyanVarghese14"
+    ],
+    "event": "mixed",
+    "stars": 280,
+    "language": "C++",
+    "description": "Application to assign secondary structure to proteins",
+    "url": "https://github.com/PDB-REDO/dssp"
+  },
+  {
+    "full_name": "sokrypton/colabfold-cuda",
+    "who": [
+      "Immortals-33",
+      "Junjie-Zhu",
+      "Zuricho",
+      "sirius777coder"
+    ],
+    "event": "star",
+    "stars": 114,
+    "language": "Cuda",
+    "description": "LocalFold's native CUDA ports (AF2, the AF3 lineage, ESMFold2, BioEmu2, RFD4-Proteina) and their training, standalone",
+    "url": "https://github.com/sokrypton/colabfold-cuda"
+  },
+  {
+    "full_name": "THGLab/HiQBind",
+    "who": [
+      "MerlinHermes"
+    ],
+    "event": "star",
+    "stars": 93,
+    "language": "Jupyter Notebook",
+    "description": "Workflow to clean up and fix structural problems in protein-ligand binding datasets",
+    "url": "https://github.com/THGLab/HiQBind"
+  },
+  {
+    "full_name": "KULL-Centre/_2023_Tesei_IDRome",
+    "who": [
+      "chengwilliamlin"
+    ],
+    "event": "star",
+    "stars": 51,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/KULL-Centre/_2023_Tesei_IDRome"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-2026",
+    "who": [
+      "wcysai"
+    ],
+    "event": "mixed",
+    "stars": 43,
+    "language": "Lean",
+    "description": "",
+    "url": "https://github.com/google-deepmind/formal-papers-2026"
+  },
+  {
+    "full_name": "THGLab/IDPForge",
+    "who": [
+      "cbotmun",
+      "sakana-yang",
+      "zormanmarlo"
+    ],
+    "event": "mixed",
+    "stars": 28,
+    "language": "Python",
+    "description": "Disordered protein ensemble prediction",
+    "url": "https://github.com/THGLab/IDPForge"
+  },
+  {
+    "full_name": "delalamo/SAbR",
+    "who": [
+      "delalamo"
+    ],
+    "event": "push",
+    "stars": 17,
+    "language": "Python",
+    "description": "Structure-based antibody renumbering",
+    "url": "https://github.com/delalamo/SAbR"
+  },
+  {
+    "full_name": "peymanvahidi/nanoplm",
+    "who": [
+      "Immortals-33",
+      "sirius777coder"
+    ],
+    "event": "star",
+    "stars": 16,
+    "language": "Python",
+    "description": "Train your own protein language model, easier than ever!",
+    "url": "https://github.com/peymanvahidi/nanoplm"
+  },
+  {
+    "full_name": "holehouse-lab/idpseminars.github.io",
+    "who": [
+      "alexholehouse"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "JavaScript",
+    "description": "Github Pages for IDPSeminars website",
+    "url": "https://github.com/holehouse-lab/idpseminars.github.io"
+  },
+  {
+    "full_name": "Junjie-Zhu/SurPass",
+    "who": [
+      "Junjie-Zhu"
+    ],
+    "event": "branch",
+    "stars": 0,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/Junjie-Zhu/SurPass"
+  },
+  {
+    "full_name": "BioComputingUP/BioComp_resource_monitor",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions",
+    "url": "https://github.com/BioComputingUP/BioComp_resource_monitor"
+  },
+  {
+    "full_name": "BioComputingUP/dome-tracking",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and code-activity tracking for the DOME ecosystem: DOME Registry, DOME-ML, DOME Copilot, OSAI, DOME Observatory",
+    "url": "https://github.com/BioComputingUP/dome-tracking"
+  }
+]
