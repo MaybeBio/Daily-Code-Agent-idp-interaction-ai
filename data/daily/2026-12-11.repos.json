@@ -1,0 +1,257 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "mixed",
+    "stars": 257758,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
+    "full_name": "google-deepmind/mujoco",
+    "who": [
+      "BakingBrains"
+    ],
+    "event": "star",
+    "stars": 18913,
+    "language": "C++",
+    "description": "Multi-Joint dynamics with Contact. A general purpose physics simulator.",
+    "url": "https://github.com/google-deepmind/mujoco"
+  },
+  {
+    "full_name": "thu-ml/tianshou",
+    "who": [
+      "Trinkle23897"
+    ],
+    "event": "push",
+    "stars": 11079,
+    "language": "Python",
+    "description": "An elegant PyTorch deep reinforcement learning library.",
+    "url": "https://github.com/thu-ml/tianshou"
+  },
+  {
+    "full_name": "Supermedo/bloodborne_pc",
+    "who": [
+      "Zuricho"
+    ],
+    "event": "star",
+    "stars": 5937,
+    "language": "C++",
+    "description": "Bloodborne running natively on Windows 10/11: launcher in 13 languages, DLSS, FSR 3.1/4, unlocked FPS, cheats, mods, one-click updates.",
+    "url": "https://github.com/Supermedo/bloodborne_pc"
+  },
+  {
+    "full_name": "google-deepmind/mujoco_warp",
+    "who": [
+      "adenzler-nvidia",
+      "thowell"
+    ],
+    "event": "mixed",
+    "stars": 1697,
+    "language": "Python",
+    "description": "GPU-optimized version of the MuJoCo physics simulator, designed for NVIDIA hardware.",
+    "url": "https://github.com/google-deepmind/mujoco_warp"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers",
+    "who": [
+      "mrA-inc"
+    ],
+    "event": "star",
+    "stars": 1531,
+    "language": "Lean",
+    "description": "Open collection of machine-checked mathematical and computer science formalizations in Lean 4",
+    "url": "https://github.com/google-deepmind/formal-papers"
+  },
+  {
+    "full_name": "google-deepmind/formal-conjectures",
+    "who": [
+      "codrut3",
+      "mo271"
+    ],
+    "event": "mixed",
+    "stars": 1517,
+    "language": "Lean",
+    "description": "A collection of formalized statements of conjectures in Lean.",
+    "url": "https://github.com/google-deepmind/formal-conjectures"
+  },
+  {
+    "full_name": "ZallaxDev/emerald-3ds",
+    "who": [
+      "kennethreitz"
+    ],
+    "event": "star",
+    "stars": 863,
+    "language": "Python",
+    "description": "Native Pokémon Emerald port for Nintendo 3DS, featuring dual-screen gameplay, stereoscopic 3D, and a fully 3D world.",
+    "url": "https://github.com/ZallaxDev/emerald-3ds"
+  },
+  {
+    "full_name": "Nycolazs/LASRecomp-Android-Plus",
+    "who": [
+      "kennethreitz"
+    ],
+    "event": "star",
+    "stars": 265,
+    "language": "C",
+    "description": "LAS Recomp for Android: Link's Awakening (Switch) statically recompiled to native ARM64 for Android phones - touch controls, 60 fps frame generation, set up from your own game on the phone",
+    "url": "https://github.com/Nycolazs/LASRecomp-Android-Plus"
+  },
+  {
+    "full_name": "hmty-CHEN/AlphaDefect-Public",
+    "who": [
+      "Zuricho"
+    ],
+    "event": "star",
+    "stars": 205,
+    "language": "Python",
+    "description": "Reinforcement-learning agents for Slay the Spire 2 at Ascension 10: code, networks, seeds, per-seed results and records behind the AlphaDefect paper",
+    "url": "https://github.com/hmty-CHEN/AlphaDefect-Public"
+  },
+  {
+    "full_name": "jakobkhansen/SilksongAndroid",
+    "who": [
+      "kennethreitz"
+    ],
+    "event": "star",
+    "stars": 188,
+    "language": "C#",
+    "description": "Hollow Knight: Silksong Dual-Screen Android port (+Steam integration)",
+    "url": "https://github.com/jakobkhansen/SilksongAndroid"
+  },
+  {
+    "full_name": "KULL-Centre/CALVADOS",
+    "who": [
+      "francescobellina"
+    ],
+    "event": "star",
+    "stars": 110,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/KULL-Centre/CALVADOS"
+  },
+  {
+    "full_name": "THGLab/HiQBind",
+    "who": [
+      "MerlinHermes"
+    ],
+    "event": "star",
+    "stars": 93,
+    "language": "Jupyter Notebook",
+    "description": "Workflow to clean up and fix structural problems in protein-ligand binding datasets",
+    "url": "https://github.com/THGLab/HiQBind"
+  },
+  {
+    "full_name": "ChrisHayduk/nanoFold-Competition",
+    "who": [
+      "Junjie-Zhu"
+    ],
+    "event": "star",
+    "stars": 69,
+    "language": "Python",
+    "description": "10k protein structures, no time limit, best val loss wins",
+    "url": "https://github.com/ChrisHayduk/nanoFold-Competition"
+  },
+  {
+    "full_name": "ropensci/webmockr",
+    "who": [
+      "hadley"
+    ],
+    "event": "pr",
+    "stars": 50,
+    "language": "R",
+    "description": "Stub and set expectations on HTTP requests",
+    "url": "https://github.com/ropensci/webmockr"
+  },
+  {
+    "full_name": "THGLab/IDPForge",
+    "who": [
+      "cbotmun"
+    ],
+    "event": "star",
+    "stars": 28,
+    "language": "Python",
+    "description": "Disordered protein ensemble prediction",
+    "url": "https://github.com/THGLab/IDPForge"
+  },
+  {
+    "full_name": "KULL-Centre/BME",
+    "who": [
+      "francescobellina"
+    ],
+    "event": "star",
+    "stars": 28,
+    "language": "Jupyter Notebook",
+    "description": "Integrating Molecular Simulation and Experimental Data",
+    "url": "https://github.com/KULL-Centre/BME"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-2025",
+    "who": [
+      "formal-papers-bot"
+    ],
+    "event": "other",
+    "stars": 11,
+    "language": "Lean",
+    "description": "",
+    "url": "https://github.com/google-deepmind/formal-papers-2025"
+  },
+  {
+    "full_name": "CSSB-SNU/foldjet-engine",
+    "who": [
+      "Junjie-Zhu"
+    ],
+    "event": "star",
+    "stars": 4,
+    "language": "Cuda",
+    "description": "",
+    "url": "https://github.com/CSSB-SNU/foldjet-engine"
+  },
+  {
+    "full_name": "tiwarylab/IDPAnneal",
+    "who": [
+      "Junjie-Zhu"
+    ],
+    "event": "star",
+    "stars": 2,
+    "language": "Python",
+    "description": "End-to-end framework for predicting temperature-dependent conformational ensembles of intrinsically disordered proteins (IDPs).",
+    "url": "https://github.com/tiwarylab/IDPAnneal"
+  },
+  {
+    "full_name": "DPmooncake/zero-burial-bgref",
+    "who": [
+      "Junjie-Zhu"
+    ],
+    "event": "star",
+    "stars": 1,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/DPmooncake/zero-burial-bgref"
+  },
+  {
+    "full_name": "BioComputingUP/BioComp_resource_monitor",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions",
+    "url": "https://github.com/BioComputingUP/BioComp_resource_monitor"
+  },
+  {
+    "full_name": "BioComputingUP/dome-tracking",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and code-activity tracking for the DOME ecosystem: DOME Registry, DOME-ML, DOME Copilot, OSAI, DOME Observatory",
+    "url": "https://github.com/BioComputingUP/dome-tracking"
+  }
+]
