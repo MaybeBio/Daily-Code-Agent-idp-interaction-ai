@@ -1,4 +1,4 @@
-import argparse, datetime as dt, os, sys
+import argparse, datetime as dt, os, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scripts import common, agent, gh, archive  # noqa: E402
@@ -32,7 +32,11 @@ def _window(date, window_days):
 # README 全文喂给 card,但超大 README(awesome-list 类可上万行)设一个宽松上限,防止撑爆上下文/成本。
 _README_CAP = 40000
 
-def _card_context(row, fetch, fetch_tree, fetch_deps):
+# 每完成这么多张 Card 就落盘一次:weekly 步骤被 timeout-minutes 杀掉时,已生成部分不会丢。
+SAVE_EVERY = 25
+_now = time.monotonic
+
+def _card_context(row, fetch, fetch_tree, fetch_deps, tree=""):
     try:
         readme = fetch(row["full_name"]) or ""
     except Exception:
@@ -41,10 +45,11 @@ def _card_context(row, fetch, fetch_tree, fetch_deps):
     readme = full_readme
     if len(readme) > _README_CAP:
         readme = readme[:_README_CAP] + "\n...(README 过长,已截断)"
-    try:
-        tree = fetch_tree(row["full_name"]) or ""
-    except Exception:
-        tree = ""
+    if not tree:                         # 目录树可能已由 archive.tree_text 取过,别重复调 tree API
+        try:
+            tree = fetch_tree(row["full_name"]) or ""
+        except Exception:
+            tree = ""
     try:
         deps = fetch_deps(row["full_name"]) if tree else ""
     except Exception:
@@ -81,26 +86,56 @@ def run(cfg, date, client=None, fetch=None, fetch_tree=None, fetch_deps=None, ca
         keepers = [r for r in scored if common.has_source(r, "watchlist")]
         keepers.sort(key=lambda r: r.get("stars") or 0, reverse=True)
 
-    def work(row):
+    card_cfg = cfg.get("cards", {}) or {}
+    max_seconds = float(card_cfg.get("max_seconds", 0) or 0)
+    deadline = _now() + max_seconds if max_seconds > 0 else None
+    save_every = max(1, int(card_cfg.get("checkpoint_every", SAVE_EVERY)))
+    breaker = agent.CircuitBreaker(int((cfg.get("llm") or {}).get(
+        "connect_fail_limit", agent.DEFAULT_CONNECT_FAIL_LIMIT)))
+    out_path = common.data_dir("cards", f"{date}.json")
+    out = [card_record(r, "", window=window) for r in keepers]
+    done, lock = 0, threading.Lock()
+
+    def work(i, row):
+        nonlocal done
         readme = ""
         tree = ""
-        try:
-            tree = tree_fn(row["full_name"]) or ""
-            if enabled:
-                text, readme = _card_context(row, fetch, fetch_tree, fetch_deps)
-                if not text.strip():
-                    return card_record(row, "", readme=readme, tree=tree, window=window)
-                card = card_fn(client, model, prompts, text).get("card", "")
-            else:
-                readme = fetch(row["full_name"]) or ""
-                card = ""
-        except Exception as e:
-            print(f"[card failed] {row['full_name']}: {e}", file=sys.stderr)
-            card = ""
-        return card_record(row, card, readme=readme, tree=tree, window=window)
+        if deadline is not None and _now() >= deadline:
+            res = card_record(row, "", window=window)
+        else:
+            try:
+                if enabled:
+                    breaker.check()     # 熔断后连 README/tree 都不用抓
+                tree = tree_fn(row["full_name"]) or ""
+                if enabled:
+                    text, readme = _card_context(row, fetch, fetch_tree, fetch_deps, tree=tree)
+                    if not text.strip():
+                        res = card_record(row, "", readme=readme, tree=tree, window=window)
+                    else:
+                        kw = {"breaker": breaker} if card_fn is agent.build_code_card else {}
+                        card = card_fn(client, model, prompts, text, **kw).get("card", "")
+                        res = card_record(row, card, readme=readme, tree=tree, window=window)
+                else:
+                    readme = fetch(row["full_name"]) or ""
+                    res = card_record(row, "", readme=readme, tree=tree, window=window)
+            except agent.LLMUnavailable:
+                res = card_record(row, "", readme=readme, tree=tree, window=window)
+            except Exception as e:
+                print(f"[card failed] {row['full_name']}: {e}", file=sys.stderr)
+                res = card_record(row, "", readme=readme, tree=tree, window=window)
+        with lock:
+            out[i] = res
+            done += 1
+            if done % 50 == 0 or done == len(keepers):
+                print(f"[cards] {done}/{len(keepers)}", flush=True)
+            if done % save_every == 0:
+                common.dump_json(out_path, out)
+
     with ThreadPoolExecutor(max_workers=int(cfg.get("llm", {}).get("concurrency", 8))) as ex:
-        out = list(ex.map(work, keepers))
-    common.dump_json(common.data_dir("cards", f"{date}.json"), out)
+        futures = [ex.submit(work, i, row) for i, row in enumerate(keepers)]
+        for f in futures:
+            f.result()
+    common.dump_json(out_path, out)
     return out
 
 def main():

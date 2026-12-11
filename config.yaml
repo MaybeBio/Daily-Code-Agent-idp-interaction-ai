@@ -10,7 +10,8 @@ window_days: 7
 ingest:
   mode: weekly
   # 仅 daily 模式使用:weekly 聚合时最多补跑几个缺失日期。
-  max_backfill_days: 2
+  # 单日补跑约 1 小时;补 2 天可能把 weekly 顶到步骤上限,默认只留 1 天。
+  max_backfill_days: 1
 site_base_url: https://MaybeBio.github.io/Daily-Code-Agent-idp-interaction-ai
 # 本模板仓库的 owner/name + 默认分支,用于构造 wiki 快照的 GitHub blob 链接
 # (指向 code/{repo}/wikis/{date}/{source}/llms.txt)。
@@ -29,11 +30,17 @@ llm:
   # 参与 LLM 打分的来源:search(默认)|all|watchlist。
   # search 只打搜索命中的仓库,避免给关注流噪声白花配额。
   score_sources: search
+  # 打分墙钟预算(秒)。到点后剩余仓库标记 [llm budget exhausted] 并立即落盘。
+  # 按 candidates / (60 / MIN_REQUEST_INTERVAL) 估算,8 次/分钟下 3900s ≈ 520 个。
+  # ⚠️ weekly 模式封顶的是整周打分:单周候选 >520 时请切 ingest.mode=daily。
+  max_seconds: 3900
+  # 连续连接失败达到此次数即熔断,剩余仓库直接跳过并标记 [llm unavailable]。
+  connect_fail_limit: 12
 issue:
   # 周报 Issue 的显示范围:
-  #   all  = 列出全部候选(默认)
-  #   high = 只列 score >= llm.min_score 的仓库(与归档/Code Card 同口径)
-  show: all
+  #   high = 只列 score >= llm.min_score 的仓库(默认,与归档/Code Card 同口径)
+  #   all  = 列出全部候选(仅适合候选 < ~300 的课题)
+  show: high
 archive:
   # 高分仓库落盘方式:code=只保留代码语料(源码/构建配置/README/文档;数据、
   # 图片、权重、二进制、通用 txt/log/csv/json/xml 不留,普通源码>2 MB、文档/构建>1 MB 不留,README/ipynb 不设限),省略
@@ -42,6 +49,16 @@ archive:
   # degit + repowiki-cli 的网络并发数。串行太慢(55 仓库 ~4h),太高会触发
   # repowiki(deepwiki/zread)限流 —— 实测串行时仍有 47/55 wiki 失败,故取低并发。
   concurrency: 4
+  # 可导出的 wiki 源。codewiki 在蛋白结构实例中 526 个仓库只有 1 个能导出,
+  # 默认关闭;按课题实测,某源长期 not_indexed 就把它去掉。
+  wiki_sources: [deepwiki, zread]
+  # 归档墙钟预算(秒)+ 落盘间隔。到点后剩余仓库标记 skipped,已完成部分照常提交。
+  max_seconds: 7200
+  checkpoint_every: 25
+cards:
+  # Code Card 生成墙钟预算(秒)+ 落盘间隔。8 次/分钟下 4200s ≈ 560 张。
+  max_seconds: 4200
+  checkpoint_every: 25
 daily:
   enable_repo_table: true
   watchlists:
@@ -77,10 +94,10 @@ search:
     # topic: 是「仓库标签」精确匹配(非子串),是补充召回最稳的一路。但只能用全称 topic ——
     # 缩写 topic 被别的含义占满(topic:idp=Identity Provider、topic:idr=印尼盾/Image Data
     # Resource、topic:idps=入侵检测系统),加进来全是噪声。(具体命中数见 2026-10-06 探测。)
-    - 'topic:intrinsically-disordered-proteins'   # 18
-    - 'topic:intrinsically-disordered-regions'    # 4
-    - 'topic:disordered-proteins'                 # 6
-    - 'topic:protein-disorder'                    # 10
-    - 'topic:biomolecular-condensates'            # 7
-    - 'topic:llps'                                # 8
-    - 'topic:phase-separation'                    # 19(含少量软物质物理,由打分阶段过滤)
+    # - 'topic:intrinsically-disordered-proteins'   # 18
+    # - 'topic:intrinsically-disordered-regions'    # 4
+    # - 'topic:disordered-proteins'                 # 6
+    # - 'topic:protein-disorder'                    # 10
+    # - 'topic:biomolecular-condensates'            # 7
+    # - 'topic:llps'                                # 8
+    # - 'topic:phase-separation'                    # 19(含少量软物质物理,由打分阶段过滤)

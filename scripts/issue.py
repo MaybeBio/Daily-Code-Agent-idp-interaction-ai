@@ -9,6 +9,10 @@ CSV_COLS_NOAI = ["repo", "url", "language", "stars", "last_commit"]
 MD_COLS = ["repo", "language", "stars", "last_commit", "score", "one_liner"]
 MD_COLS_NOAI = ["repo", "language", "stars", "last_commit"]
 
+# GitHub Issue 正文硬上限 65536 字符;留一点余量给标题/换行。
+# 526 条高分仓库约 6 万字符,不截断会让 gh issue create 直接报错。
+MAX_BODY = 60000
+
 
 def _cols(enabled, md):
     if md:
@@ -59,9 +63,8 @@ def _section(heading, rows, cols):
 
 def build_weekly_issue(scored, cfg, start, end, enabled=True):
     cols = _cols(enabled, md=True)
-    # issue.show=high 时只列高分仓库(与 archive/cards 的 threshold 同口径);
-    # 默认 all 保持原行为。
-    if enabled and str((cfg.get("issue") or {}).get("show", "all")).lower() == "high":
+    # 默认只列高分仓库(与 archive/cards 的 threshold 同口径);显式 show=all 才全列。
+    if enabled and str((cfg.get("issue") or {}).get("show", "high")).lower() == "high":
         min_score = int(cfg.get("llm", {}).get("min_score", 5))
         scored = [r for r in scored
                   if r.get("score") is not None and r["score"] >= min_score]
@@ -70,9 +73,30 @@ def build_weekly_issue(scored, cfg, start, end, enabled=True):
     else:
         rows = sorted(scored, key=lambda r: r.get("stars") or 0, reverse=True)
     title = f"\U0001F50D 每周仓库发现 {end} · {len(rows)} 个"
-    body = [f"# {title}", "", f"- 窗口:{start} → {end}", f"- 课题:{cfg.get('topic','')}", ""]
-    body += _section("候选仓库", rows, cols)
-    return title, "\n".join(body) + "\n"
+    head = [f"# {title}", "", f"- 窗口:{start} → {end}", f"- 课题:{cfg.get('topic','')}", ""]
+    section = _section("候选仓库", rows, cols)
+    text = "\n".join(head + section) + "\n"
+    if len(text) > MAX_BODY:
+        text = _truncated(head, section, rows, cols)
+    return title, text
+
+
+def _truncated(head, section, rows, cols):
+    """按行截断表格,保证正文不超过 GitHub 上限;完整列表看 CSV。"""
+    header = section[:4]                      # 标题、空行、表头、分隔行
+    note_worst = (f"> 已截断:正文超过 GitHub 65536 字符上限,仅显示前 {len(rows)}/{len(rows)} 条;"
+                  f"完整列表见 data/weekly/ 下同日期 CSV。")
+    room = MAX_BODY - len("\n".join(head + header)) - len(note_worst) - 4
+    kept = []
+    for r in rows:
+        line = _row(r, cols)
+        if len(line) + 1 > room:
+            break
+        kept.append(line)
+        room -= len(line) + 1
+    note = (f"> 已截断:正文超过 GitHub 65536 字符上限,仅显示前 {len(kept)}/{len(rows)} 条;"
+            f"完整列表见 data/weekly/ 下同日期 CSV。")
+    return "\n".join(head + header + kept + ["", note, ""]) + "\n"
 
 
 def main():

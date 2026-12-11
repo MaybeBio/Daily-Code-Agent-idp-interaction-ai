@@ -1,0 +1,54 @@
+name: weekly-backfill
+on:
+  # 手动回填:weekly 因超时没跑到 cards 的历史周次,补出 Code Card 后触发 Pages 部署。
+  # 只重算 aggregate + cards;archive 数据当时已经跑完,不重复那 2 小时。
+  workflow_dispatch:
+    inputs:
+      dates:
+        description: "逗号分隔的日期(YYYY-MM-DD),按顺序跑 aggregate→cards"
+        required: true
+        default: "2026-11-22,2026-11-29,2026-12-06"
+concurrency: {group: weekly-backfill, cancel-in-progress: false}
+permissions: {contents: write}
+env:
+  TZ: Asia/Shanghai
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    # 三个周次约 1415 张 Card,8 次/分钟限速下 ≈177 分钟;cards.max_seconds 每日封顶 70 分钟。
+    # 步骤 330,留余量给 checkout/commit。
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: '3.11'}
+      - run: pip install ghresearcher -r requirements.txt
+      - name: backfill
+        timeout-minutes: 330
+        run: bash scripts/backfill_weekly.sh "${{ inputs.dates }}"
+        env:
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_MODEL: ${{ vars.LLM_MODEL || secrets.LLM_MODEL }}
+      - name: commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "backfill: weekly cards"
+            for attempt in 1 2 3; do
+              git pull --rebase --autostash
+              if git push; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                exit 1
+              fi
+              sleep $((attempt * 5))
+            done
+          fi

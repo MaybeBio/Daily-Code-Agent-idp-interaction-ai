@@ -90,6 +90,77 @@ def test_run_missing_scored_yields_empty(monkeypatch, tmp_path):
                       wiki=lambda s, fn, d: calls.append(s) or True)
     assert out == [] and calls == []
 
+def test_run_budget_skips_remaining(monkeypatch, tmp_path):
+    """墙钟预算到点后剩余仓库标记 skipped 并落盘。"""
+    monkeypatch.setattr(archive.common, "ROOT", str(tmp_path))
+    archive.common.dump_json(
+        str(tmp_path / "data" / "scored" / "2026-10-05.json"),
+        [{"full_name": n, "score": 8, "one_liner": "x"} for n in ("a/b", "c/d", "e/f")])
+    ticks = iter([0.0, 0.0, 5.0, 5.0])
+    monkeypatch.setattr(archive, "_now", lambda: next(ticks, 5.0))
+    copy_calls = []
+    out = archive.run({"llm": {"min_score": 5},
+                       "archive": {"concurrency": 1, "max_seconds": 2}},
+                      "2026-10-05",
+                      copy=lambda fn, d: copy_calls.append(fn) or True,
+                      wiki=lambda s, fn, d: "ok")
+    assert copy_calls == ["a/b"]
+    assert len(out) == 3
+    assert out[1]["wikis"]["deepwiki"] == "skipped"
+    saved = archive.common.load_json(
+        str(tmp_path / "data" / "archive" / "2026-10-05.json"))
+    assert saved[1]["wikis"]["deepwiki"] == "skipped"
+
+
+def test_run_checkpoints_partial_results(monkeypatch, tmp_path):
+    """跑一半被杀时,已完成的归档记录必须已经落盘。"""
+    monkeypatch.setattr(archive.common, "ROOT", str(tmp_path))
+    archive.common.dump_json(
+        str(tmp_path / "data" / "scored" / "2026-10-05.json"),
+        [{"full_name": n, "score": 8, "one_liner": "x"} for n in ("a/b", "c/d")])
+    seen = {}
+    def fake_copy(fn, d):
+        if fn == "c/d":
+            seen["saved"] = archive.common.load_json(
+                str(tmp_path / "data" / "archive" / "2026-10-05.json"))
+        return True
+    archive.run({"llm": {"min_score": 5},
+                 "archive": {"concurrency": 1, "checkpoint_every": 1}},
+                "2026-10-05", copy=fake_copy, wiki=lambda s, fn, d: "ok")
+    assert seen["saved"][0]["copy_ok"] is True
+    assert seen["saved"][1]["wikis"]["deepwiki"] == "pending"
+
+
+def test_run_respects_configured_wiki_sources(monkeypatch, tmp_path):
+    """codewiki 实测 99.8% 不可导出,配置里可以关掉它。"""
+    monkeypatch.setattr(archive.common, "ROOT", str(tmp_path))
+    archive.common.dump_json(
+        str(tmp_path / "data" / "scored" / "2026-10-05.json"),
+        [{"full_name": "a/b", "score": 8, "one_liner": "x"}])
+    calls = []
+    out = archive.run({"llm": {"min_score": 5},
+                       "archive": {"wiki_sources": ["zread"]}},
+                      "2026-10-05", copy=lambda fn, d: True,
+                      wiki=lambda s, fn, d: calls.append(s) or "ok")
+    assert calls == ["zread"]
+    assert out[0]["wikis"] == {"zread": "ok"}
+
+
+def test_run_accepts_scalar_wiki_sources(monkeypatch, tmp_path):
+    """配置写成 wiki_sources: zread 时不能被当成字符列表。"""
+    monkeypatch.setattr(archive.common, "ROOT", str(tmp_path))
+    archive.common.dump_json(
+        str(tmp_path / "data" / "scored" / "2026-10-05.json"),
+        [{"full_name": "a/b", "score": 8, "one_liner": "x"}])
+    calls = []
+    out = archive.run({"llm": {"min_score": 5},
+                       "archive": {"wiki_sources": "zread"}},
+                      "2026-10-05", copy=lambda fn, d: True,
+                      wiki=lambda s, fn, d: calls.append(s) or "ok")
+    assert calls == ["zread"]
+    assert out[0]["wikis"] == {"zread": "ok"}
+
+
 def test_clone_repo_command(monkeypatch):
     captured = {}
     def fake_run(cmd, **kw):

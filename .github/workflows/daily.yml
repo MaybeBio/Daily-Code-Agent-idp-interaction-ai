@@ -15,25 +15,40 @@ env:
 jobs:
   run:
     runs-on: ubuntu-latest
-    # 本课题是 ingest.mode=weekly,daily 只跑 monitor + commit(ingest 步骤直接 no-op),几分钟内结束。
-    # 设 60 是安全网:撞到 60 说明某步卡死,让它失败留日志,而不是耗尽 GitHub 默认的 360 分钟。
-    timeout-minutes: 60
+    # 正常日 = 搜索 + 打分(llm.max_seconds 封顶)。110/85 是按 8 次/分钟限速、
+    # 约 500 个候选估算的默认值;按项目实测的候选量调整,并保持
+    # llm.max_seconds + 搜索 < ingest 步骤 timeout < job timeout。
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: {python-version: '3.11'}
       - run: pip install ghresearcher -r requirements.txt
+      - name: llm doctor
+        # 只做诊断,不阻断。打印脱敏后的端点、DNS/TCP/HTTP 结果和错误底层原因,
+        # 端点不可达时能在日志第一屏看到是地址写错、DNS 还是网络不通。
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python scripts/llm_doctor.py
+        env:
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_MODEL: ${{ vars.LLM_MODEL || secrets.LLM_MODEL }}
       - run: python scripts/daily.py --config config.yaml --issue-body /tmp/issue.md --issue-title /tmp/issue.title
       # 仅当 config.yaml 的 ingest.mode=daily 时才真正执行;weekly 模式下脚本直接退出。
       # 负责把「昨天」的搜索+打分增量做完,weekly 只聚合,避免一次打分几千个仓库超时。
       - name: daily ingest
         # 失败不阻断后面的 commit:当日 feed 仍要落库;缺失的 scored 由 weekly 聚合补跑。
         continue-on-error: true
+        # 必须小于 job timeout:步骤超时会让 job 继续走 commit,而 job 超时会杀掉
+        # 整个 job、commit 直接 skipped,当天数据全丢。
+        # score.py 每 50 个仓库落盘一次,这里被杀也只损失未完成部分。
+        timeout-minutes: 85
         run: python scripts/ingest_daily.py --config config.yaml
         env:
           LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
-          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL || secrets.LLM_MODEL }}
       - name: commit
         run: |
           git config user.name "github-actions[bot]"

@@ -60,9 +60,10 @@ def run(cfg: dict, date: str, *, window_days: int | None = None,
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default=os.path.join(common.ROOT, "config.yaml"))
+    ap.add_argument("--date", default=None)     # 输出文件名日期;weekly 跨午夜时与 RUN_DATE 对齐
     a = ap.parse_args()
     cfg = common.load_config(a.config)
-    print(f"candidates={len(run(cfg, common.today()))}")
+    print(f"candidates={len(run(cfg, a.date or common.today()))}")
 
 if __name__ == "__main__":
     main()

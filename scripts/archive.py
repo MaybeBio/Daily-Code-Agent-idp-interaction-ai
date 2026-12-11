@@ -1,4 +1,4 @@
-import argparse, base64, datetime as dt, json, os, posixpath, random, re, shutil, subprocess, sys, time
+import argparse, base64, datetime as dt, json, os, posixpath, random, re, shutil, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote, unquote
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -104,6 +104,10 @@ _PERMANENT_MARKERS = _NOT_INDEXED_MARKERS + (
 # (实测 codewiki facebook/react >120s),所以不能设太紧;但必须设,
 # 否则一个挂住的调用会占死线程直到整个 weekly 撞 timeout-minutes。
 NET_TIMEOUT_SECONDS = 300
+
+# 每完成这么多条归档就落盘一次:步骤被杀时,已完成的仓库不会丢。
+SAVE_EVERY = 25
+_now = time.monotonic
 
 def threshold(scored, min_score):
     keep = [r for r in scored if r.get("score") is not None and r["score"] >= min_score]
@@ -666,7 +670,9 @@ def _make_copy(mode, date):
 
 # ── 归档主流程 ──────────────────────────────────────────────────────
 
-def archive_one(row, copy, wiki, date, stat_date=None, in_week=None):
+def archive_one(row, copy, wiki, date, stat_date=None, in_week=None,
+                sources=None):
+    sources = list(sources or WIKI_SOURCES)
     full_name = row["full_name"]
     base = repo_dir(full_name)
     os.makedirs(base, exist_ok=True)
@@ -674,7 +680,7 @@ def archive_one(row, copy, wiki, date, stat_date=None, in_week=None):
     shutil.rmtree(code_dir, ignore_errors=True)   # 语料每次重建,不叠加旧文件
     copy_ok = copy(full_name, code_dir)
     wikis = {}
-    for s in WIKI_SOURCES:
+    for s in sources:
         dest = _wiki_dest(base, s, date)
         if stat_date is not None and in_week is not None:
             d = stat_date(s, full_name)
@@ -687,14 +693,16 @@ def archive_one(row, copy, wiki, date, stat_date=None, in_week=None):
     return {"full_name": full_name, "score": row.get("score"),
             "one_liner": row.get("one_liner", ""), "copy_ok": copy_ok, "wikis": wikis}
 
-def _safe_archive_one(row, copy, wiki, date, stat_date=None, in_week=None):
+def _safe_archive_one(row, copy, wiki, date, stat_date=None, in_week=None,
+                      sources=None):
+    sources = list(sources or WIKI_SOURCES)
     try:
-        return archive_one(row, copy, wiki, date, stat_date, in_week)
+        return archive_one(row, copy, wiki, date, stat_date, in_week, sources=sources)
     except Exception as e:
         print(f"[archive failed] {row['full_name']}: {e}", file=sys.stderr)
         return {"full_name": row["full_name"], "score": row.get("score"),
                 "one_liner": row.get("one_liner", ""), "copy_ok": False,
-                "wikis": {s: "failed" for s in WIKI_SOURCES}}
+                "wikis": {s: "failed" for s in sources}}
 
 def run(cfg, date, copy=None, wiki=None, stat_date=None, in_week=None):
     wiki = wiki or export_wiki
@@ -712,15 +720,47 @@ def run(cfg, date, copy=None, wiki=None, stat_date=None, in_week=None):
         # noagent:没有打分,归档/wiki 只留 watchlist 来源;搜索仓库不进站点/wiki。
         keep = [r for r in scored if common.has_source(r, "watchlist")]
         keep.sort(key=lambda r: r.get("stars") or 0, reverse=True)
+    arch_cfg = cfg.get("archive", {}) or {}
+    # wiki 源可配置:codewiki 实测 526 个仓库只有 1 个能导出,默认从 config 里关掉。
+    raw_sources = arch_cfg.get("wiki_sources")
+    if isinstance(raw_sources, str):
+        raw_sources = [raw_sources]
+    sources = list(raw_sources or WIKI_SOURCES)
+    max_seconds = float(arch_cfg.get("max_seconds", 0) or 0)
+    deadline = _now() + max_seconds if max_seconds > 0 else None
+    save_every = max(1, int(arch_cfg.get("checkpoint_every", SAVE_EVERY)))
+    out_path = common.data_dir("archive", f"{date}.json")
+    out = [{"full_name": r["full_name"], "score": r.get("score"),
+            "one_liner": r.get("one_liner", ""), "copy_ok": False,
+            "wikis": {s: "pending" for s in sources}, "copy": mode} for r in keep]
+    done, lock = 0, threading.Lock()
+
+    def work(i, row):
+        nonlocal done
+        if deadline is not None and _now() >= deadline:
+            rec = {"full_name": row["full_name"], "score": row.get("score"),
+                   "one_liner": row.get("one_liner", ""), "copy_ok": False,
+                   "wikis": {s: "skipped" for s in sources}, "copy": mode}
+        else:
+            rec = _safe_archive_one(row, copy, wiki, date, stat_date, in_week,
+                                    sources=sources)
+            rec["copy"] = mode
+        with lock:
+            out[i] = rec
+            done += 1
+            if done % 50 == 0 or done == len(keep):
+                print(f"[archive] {done}/{len(keep)}", flush=True)
+            if done % save_every == 0:
+                common.dump_json(out_path, out)
+
     # 低并发:网络工具(tree API/degit/repowiki-cli)串行太慢,但太高会触发 repowiki 限流。
-    workers = max(1, int(cfg.get("archive", {}).get("concurrency", 4)))
+    workers = max(1, int(arch_cfg.get("concurrency", 4)))
     with ThreadPoolExecutor(max_workers=workers) as ex:
-        archived = list(ex.map(
-            lambda r: _safe_archive_one(r, copy, wiki, date, stat_date, in_week), keep))
-    for r in archived:
-        r["copy"] = mode
-    common.dump_json(common.data_dir("archive", f"{date}.json"), archived)
-    return archived
+        futures = [ex.submit(work, i, row) for i, row in enumerate(keep)]
+        for f in futures:
+            f.result()
+    common.dump_json(out_path, out)
+    return out
 
 def main():
     ap = argparse.ArgumentParser()

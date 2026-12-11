@@ -13,8 +13,10 @@ env:
 jobs:
   run:
     runs-on: ubuntu-latest
-    # weekly 模式下这是 search+score+archive 的总预算;daily 模式下只剩聚合+归档,通常更短。
-    timeout-minutes: 120
+    # weekly 步骤 = 聚合(或 search+merge+score) + archive.max_seconds +
+    # cards.max_seconds。步骤 300 / job 320 是默认上限:按 config 里的预算重算,
+    # 并保持各阶段预算之和 < 步骤 timeout < job timeout。
+    timeout-minutes: 320
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -22,14 +24,27 @@ jobs:
       - run: pip install ghresearcher pyrepowiki-cli -r requirements.txt
       - run: npm install -g degit
       - run: command -v repowiki-cli && command -v degit
+      - name: llm doctor
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python scripts/llm_doctor.py
+        env:
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_MODEL: ${{ vars.LLM_MODEL || secrets.LLM_MODEL }}
       - name: weekly
+        # 步骤超时而不是让 job 超时:job 被杀会跳过下面的 open issue / commit。
+        # archive/cards 各有墙钟预算和增量落盘,到点会自行截断并提交;
+        # 下面两步用 if: always() 保证失败/超时后仍落库,同时保留红色失败信号。
+        timeout-minutes: 300
         run: bash scripts/run_weekly.sh
         env:
           LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
-          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL || secrets.LLM_MODEL }}
           ZREAD_TOKEN: ${{ secrets.ZREAD_TOKEN }}
       - name: open issue
+        if: always()
         run: |
           : > data/latest_issue.txt
           if [ -s /tmp/issue.md ]; then
@@ -42,6 +57,7 @@ jobs:
             echo "::warning::/tmp/issue.md 为空,未创建周报 Issue"
           fi
       - name: commit
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

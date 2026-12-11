@@ -1,7 +1,7 @@
 name: deploy-pages
 on:
   workflow_run:
-    workflows: ["weekly-discovery"]
+    workflows: ["weekly-discovery", "weekly-backfill"]
     types:
       - completed
   workflow_dispatch: {}

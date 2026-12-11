@@ -1,3 +1,5 @@
+import sys
+
 import pytest
 from scripts import search
 
@@ -5,6 +7,24 @@ from scripts import search
 def _no_sleep(monkeypatch):
     # 查询间隔只为避开 GitHub 限流,单测里别真等
     monkeypatch.setattr(search.time, "sleep", lambda _s: None)
+
+def test_main_passes_date(monkeypatch, tmp_path):
+    """weekly 模式跨午夜时,输出文件必须和 archive/cards 用同一个 RUN_DATE。"""
+    cfg_path = tmp_path / "c.yaml"
+    cfg_path.write_text("topic: t\n", encoding="utf-8")
+    seen = {}
+    def fake(cfg, date, since, until):
+        seen.update(date=date, since=since, until=until)
+        return []
+    monkeypatch.setattr(search, "run", fake)
+    monkeypatch.setattr(sys, "argv", ["search", "--config", str(cfg_path),
+                                      "--since", ">=2026-12-01",
+                                      "--until", "2026-12-07",
+                                      "--date", "2026-12-07"])
+    search.main()
+    assert seen == {"date": "2026-12-07", "since": ">=2026-12-01",
+                    "until": "2026-12-07"}
+
 
 def _qcfg(tmp_path, text="item_type: repos\nlimit: 500\n"):
     qdir = tmp_path / "queries"

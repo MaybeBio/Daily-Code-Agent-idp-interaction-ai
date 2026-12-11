@@ -63,9 +63,10 @@ def main():
     ap.add_argument("--config", default=os.path.join(common.ROOT, "config.yaml"))
     ap.add_argument("--since", required=True)   # e.g. ">=2026-09-27"
     ap.add_argument("--until", default=None)    # e.g. "2026-10-03"(窗口上界,不含运行当天)
+    ap.add_argument("--date", default=None)     # 输出文件名日期;weekly 跨午夜时与 RUN_DATE 对齐
     a = ap.parse_args()
     cfg = common.load_config(a.config)
-    print(len(run(cfg, common.today(), a.since, a.until)))
+    print(len(run(cfg, a.date or common.today(), a.since, a.until)))
 
 if __name__ == "__main__":
     main()

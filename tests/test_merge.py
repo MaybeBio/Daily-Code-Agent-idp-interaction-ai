@@ -1,4 +1,20 @@
+import sys
+
 from scripts import merge
+
+def test_main_passes_date(monkeypatch, tmp_path):
+    cfg_path = tmp_path / "c.yaml"
+    cfg_path.write_text("topic: t\n", encoding="utf-8")
+    seen = {}
+    def fake(cfg, date):
+        seen["date"] = date
+        return []
+    monkeypatch.setattr(merge, "run", fake)
+    monkeypatch.setattr(sys, "argv", ["merge", "--config", str(cfg_path),
+                                      "--date", "2026-12-07"])
+    merge.main()
+    assert seen["date"] == "2026-12-07"
+
 
 def test_run_unions_dedups_and_sorts(monkeypatch, tmp_path):
     monkeypatch.setattr(merge.common, "ROOT", str(tmp_path))

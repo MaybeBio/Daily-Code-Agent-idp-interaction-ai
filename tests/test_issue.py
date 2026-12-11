@@ -79,8 +79,30 @@ def test_issue_show_high_filters_by_min_score():
     assert "lo/c" not in body and "none/d" not in body
 
 
-def test_issue_show_all_is_default():
+def test_issue_body_is_capped_for_github_limit():
+    """526 条高分仓库会超过 GitHub 65536 字符上限,必须截断而不是让 gh 报错。"""
+    scored = [{"full_name": f"o/r{i}", "url": "u", "language": "Py", "stars": 1,
+               "pushed_at": "t", "score": 8, "one_liner": "x" * 300}
+              for i in range(2000)]
+    cfg = {"topic": "t", "llm": {"min_score": 5}, "issue": {"show": "high"}}
+    title, body = issue.build_weekly_issue(scored, cfg, "2026-09-27", "2026-10-04")
+    assert "2000 个" in title
+    assert len(body) <= issue.MAX_BODY
+    assert "已截断" in body
+    assert "data/weekly" in body
+
+
+def test_issue_show_high_is_default():
+    """没写 issue.show 时默认只列高分,避免大课题 Issue 超长。"""
     title, body = issue.build_weekly_issue(_MIXED, {"topic": "t"}, "2026-09-27", "2026-10-04")
+    assert "2 个" in title
+    assert "hi/a" in body and "edge/b" in body
+    assert "lo/c" not in body and "none/d" not in body
+
+
+def test_issue_show_all_is_opt_in():
+    cfg = {"topic": "t", "issue": {"show": "all"}}
+    title, body = issue.build_weekly_issue(_MIXED, cfg, "2026-09-27", "2026-10-04")
     assert "4 个" in title
     for name in ("hi/a", "edge/b", "lo/c", "none/d"):
         assert name in body
