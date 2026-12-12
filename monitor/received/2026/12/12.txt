@@ -1,0 +1,60 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-12-12 18:49:40 | ⭐️ casadeiloxley-cpu starred google-deepmind/mujoco_warp
+2026-12-12 18:49:12 | ⭐️ casadeiloxley-cpu starred google-deepmind/mujoco_playground
+2026-12-12 18:48:41 | ⭐️ casadeiloxley-cpu starred google-deepmind/mujoco
+2026-12-12 18:48:00 | 🐛 mo271 closed issue in google-deepmind/formal-conjectures: 'Erdős Problem 167'
+2026-12-12 18:47:58 | 🔀 AItoBit merged PR in google-deepmind/formal-conjectures
+2026-12-12 18:42:51 | ⭐️ casadeiloxley-cpu starred google-deepmind/robotics-antigravity-plugin
+2026-12-12 18:41:50 | 🐛 github-actions closed issue in google-deepmind/formal-conjectures: 'Erdős Problem 973: status mismatch (repo=solved, erdosproblems.com=open)'
+2026-12-12 18:41:48 | 💬 github-actions created issue 'Erdős Problem 973: status mismatch (repo=solved, erdosproblems.com=open)' in google-deepmind/formal-conjectures
+2026-12-12 18:41:47 | 🐛 github-actions closed issue in google-deepmind/formal-conjectures: 'Erdős Problem 689: status mismatch (repo=formally solved, erdosproblems.com=open)'
+2026-12-12 18:41:46 | 💬 github-actions created issue 'Erdős Problem 689: status mismatch (repo=formally solved, erdosproblems.com=open)' in google-deepmind/formal-conjectures
+2026-12-12 18:33:17 | ⭐️ ne-Tyr0 starred google-deepmind/mujoco
+2026-12-12 18:30:44 | 🔀 github-actions unlabeled PR in google-deepmind/formal-conjectures
+2026-12-12 18:30:44 | 💬 brandonyee-cs created issue 'feat(ErdosProblems): formalise Erdős Problem 736' in google-deepmind/formal-conjectures
+2026-12-12 18:30:43 | 🔀 github-actions unlabeled PR in google-deepmind/formal-conjectures
+2026-12-12 18:30:43 | 💬 brandonyee-cs created issue 'feat(ErdosProblems): formalise Erdős Problem 1123' in google-deepmind/formal-conjectures
+2026-12-12 18:30:17 | 🐛 zhilu-tang opened issue in google-deepmind/alphaproof-nexus-results: 'Independent re-verification: 69/71 files axiom-clean; README build-to-verify misses 72 sorries in 2 QuantumOptics files; 9 built modules not importable'
+2026-12-12 18:26:55 | 🐛 zhilu-tang opened issue in google-deepmind/formal-conjectures: 'Audit: formal_proof link validity & stability — 5 dead repos, 1 sorried citation target, 127 branch-pinned links vs PROOFS.md'
+2026-12-12 18:16:45 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-12 18:16:45 | 🔀 AItoBit opened PR in google-deepmind/formal-conjectures
+2026-12-12 18:16:06 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-12 18:16:06 | ⭐️ georchu starred google-deepmind/formal-papers-2026
+2026-12-12 18:16:06 | 🔀 AItoBit opened PR in google-deepmind/formal-conjectures
+2026-12-12 18:14:55 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-12 18:14:55 | 🔀 AItoBit opened PR in google-deepmind/formal-conjectures
+2026-12-12 18:10:39 | 🔀 lucianommartins merged PR in google-deepmind/gbench
+2026-12-12 18:09:56 | 🔀 lucianommartins opened PR in google-deepmind/gbench
+2026-12-12 18:09:18 | 💬 Trinkle23897 created issue '新增遥控模式：手机或平板控制电视上的播放' in Trinkle23897/karaoke
+2026-12-12 18:08:49 | ⭐️ Kripu77 starred google-deepmind/deepmind-research
+2026-12-12 18:07:42 | ⭐️ georchu starred google-deepmind/formal-papers
+2026-12-12 17:34:43 | 🍴 Immortals-33 forked blt2114/MotifBench
+2026-12-12 17:08:09 | 🔀 formal-papers-bot labeled PR in google-deepmind/formal-papers-2020
+2026-12-12 05:37:09 | 🚀 torvalds pushed to torvalds/linux
+    - [4ec72f1] (expanded) Merge tag 'pci-v7.4-fixes-2' of git://git.kernel.org/pub/scm/linux/kernel/git/pci/pci
+2026-12-12 03:03:47 | ⭐️ Immortals-33 starred transferable-samplers/replix
+2026-12-12 03:03:46 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [f6ffd2e] (expanded) Fill clinical-norm and research expert refs; cross-list related news in wiki
+2026-12-12 02:09:56 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [1d0dce3] (expanded) Reset incompatible inputs when switching prediction modes
+2026-12-12 02:04:07 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [9a4748c] (expanded) Keep chat and job submissions usable on a local HTTP network
+2026-12-12 01:43:02 | 🚀 torvalds pushed to torvalds/linux
+    - [03b7d7c] (expanded) Merge tag 'block-7.4-20261210' of git://git.kernel.org/pub/scm/linux/kernel/git/axboe/linux
+2026-12-12 01:24:33 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [bc8d167] (expanded) Recognize the configured workspace behind host-rewriting HTTPS proxies
+2026-12-12 00:56:02 | 🚀 torvalds pushed to torvalds/linux
+    - [c283b6c] (expanded) Merge tag 'char-misc-7.4-rc7' of git://git.kernel.org/pub/scm/linux/kernel/git/gregkh/char-misc
+2026-12-11 23:35:47 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [64a8ad8] (expanded) Add verified TCM policy, surveys, and open courses
+2026-12-11 22:17:14 | 🔹 hadley performed PullRequestReviewEvent on posit-dev/open-source-website
+2026-12-11 22:14:46 | 🔹 hadley performed PullRequestReviewCommentEvent on posit-dev/open-source-website
+2026-12-11 18:46:51 | ⭐️ Immortals-33 starred CSSB-SNU/foldjet-engine
+2026-12-11 14:14:08 | 🔀 hadley merged PR in ropensci/webmockr
+2026-12-11 10:35:46 | 🚀 torvalds pushed to torvalds/linux
+    - [b3b75d4] (expanded) Merge tag 'kbuild-fixes-7.4-3' of git://git.kernel.org/pub/scm/linux/kernel/git/kbuild/linux
+2026-12-11 00:38:09 | 🚀 torvalds pushed to torvalds/linux
+    - [15e8f96] (expanded) Merge tag 's390-7.4-4' of git://git.kernel.org/pub/scm/linux/kernel/git/s390/linux
+2026-12-11 00:13:12 | ⭐️ Zuricho starred hmty-CHEN/AlphaDefect-Public
+2026-12-11 00:01:15 | 🔹 torvalds performed DeleteEvent on torvalds/linux

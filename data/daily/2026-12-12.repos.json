@@ -1,0 +1,272 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "mixed",
+    "stars": 257747,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
+    "full_name": "google-deepmind/mujoco",
+    "who": [
+      "casadeiloxley-cpu",
+      "ne-Tyr0"
+    ],
+    "event": "star",
+    "stars": 18930,
+    "language": "C++",
+    "description": "Multi-Joint dynamics with Contact. A general purpose physics simulator.",
+    "url": "https://github.com/google-deepmind/mujoco"
+  },
+  {
+    "full_name": "google-deepmind/deepmind-research",
+    "who": [
+      "Kripu77"
+    ],
+    "event": "star",
+    "stars": 15369,
+    "language": "Jupyter Notebook",
+    "description": "This repository contains implementations and illustrative code to accompany DeepMind publications",
+    "url": "https://github.com/google-deepmind/deepmind-research"
+  },
+  {
+    "full_name": "google-deepmind/mujoco_playground",
+    "who": [
+      "casadeiloxley-cpu"
+    ],
+    "event": "star",
+    "stars": 2393,
+    "language": "Python",
+    "description": "An open-source library for sim and real robot demos curated by the MuJoCo team.",
+    "url": "https://github.com/google-deepmind/mujoco_playground"
+  },
+  {
+    "full_name": "google-deepmind/mujoco_warp",
+    "who": [
+      "casadeiloxley-cpu"
+    ],
+    "event": "star",
+    "stars": 1700,
+    "language": "Python",
+    "description": "GPU-optimized version of the MuJoCo physics simulator, designed for NVIDIA hardware.",
+    "url": "https://github.com/google-deepmind/mujoco_warp"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers",
+    "who": [
+      "georchu"
+    ],
+    "event": "star",
+    "stars": 1564,
+    "language": "Lean",
+    "description": "Open collection of machine-checked mathematical and computer science formalizations in Lean 4",
+    "url": "https://github.com/google-deepmind/formal-papers"
+  },
+  {
+    "full_name": "google-deepmind/formal-conjectures",
+    "who": [
+      "AItoBit",
+      "brandonyee-cs",
+      "github-actions",
+      "mo271",
+      "zhilu-tang"
+    ],
+    "event": "mixed",
+    "stars": 1522,
+    "language": "Lean",
+    "description": "A collection of formalized statements of conjectures in Lean.",
+    "url": "https://github.com/google-deepmind/formal-conjectures"
+  },
+  {
+    "full_name": "google-deepmind/robotics-antigravity-plugin",
+    "who": [
+      "casadeiloxley-cpu"
+    ],
+    "event": "star",
+    "stars": 562,
+    "language": "Python",
+    "description": "GDM Robotics Skills for agentic robotics workflows across simulation and real robots.",
+    "url": "https://github.com/google-deepmind/robotics-antigravity-plugin"
+  },
+  {
+    "full_name": "google-deepmind/gbench",
+    "who": [
+      "lucianommartins"
+    ],
+    "event": "pr",
+    "stars": 350,
+    "language": "Python",
+    "description": "Evaluation, serving performance, and release-readiness benchmark harness for Gemma and open-weights LLMs.",
+    "url": "https://github.com/google-deepmind/gbench"
+  },
+  {
+    "full_name": "ai4protein/VenusFactory2",
+    "who": [
+      "tyang816"
+    ],
+    "event": "push",
+    "stars": 256,
+    "language": "Python",
+    "description": "🏭 AI agent platform with skills for protein engineering, the noob-friendly AI tutorial tool for life science professionals. (ACL Demo2025, arXiv 2026)",
+    "url": "https://github.com/ai4protein/VenusFactory2"
+  },
+  {
+    "full_name": "hmty-CHEN/AlphaDefect-Public",
+    "who": [
+      "Zuricho"
+    ],
+    "event": "star",
+    "stars": 211,
+    "language": "Python",
+    "description": "Reinforcement-learning agents for Slay the Spire 2 at Ascension 10: code, networks, seeds, per-seed results and records behind the AlphaDefect paper",
+    "url": "https://github.com/hmty-CHEN/AlphaDefect-Public"
+  },
+  {
+    "full_name": "Trinkle23897/karaoke",
+    "who": [
+      "Trinkle23897"
+    ],
+    "event": "issue",
+    "stars": 205,
+    "language": "Python",
+    "description": "一个包含地球上所有能唱的歌的免费KTV",
+    "url": "https://github.com/Trinkle23897/karaoke"
+  },
+  {
+    "full_name": "tyang816/Awesome-TCM-LLM",
+    "who": [
+      "tyang816"
+    ],
+    "event": "push",
+    "stars": 156,
+    "language": "Python",
+    "description": "开源AI中医大模型、数据、新闻、专利、导师、学习资料合集 (Open-source Traditional Chinese Medical Large Language Models, Datasets, News and Patents hub.)",
+    "url": "https://github.com/tyang816/Awesome-TCM-LLM"
+  },
+  {
+    "full_name": "blt2114/MotifBench",
+    "who": [
+      "Immortals-33"
+    ],
+    "event": "fork",
+    "stars": 85,
+    "language": "Jupyter Notebook",
+    "description": "A standardized protein design benchmark for motif-scaffolding problems",
+    "url": "https://github.com/blt2114/MotifBench"
+  },
+  {
+    "full_name": "posit-dev/open-source-website",
+    "who": [
+      "hadley"
+    ],
+    "event": "other",
+    "stars": 72,
+    "language": "HTML",
+    "description": "Posit Open Source Website",
+    "url": "https://github.com/posit-dev/open-source-website"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-2026",
+    "who": [
+      "georchu"
+    ],
+    "event": "star",
+    "stars": 50,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from 2026, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-2026"
+  },
+  {
+    "full_name": "ropensci/webmockr",
+    "who": [
+      "hadley"
+    ],
+    "event": "pr",
+    "stars": 50,
+    "language": "R",
+    "description": "Stub and set expectations on HTTP requests",
+    "url": "https://github.com/ropensci/webmockr"
+  },
+  {
+    "full_name": "transferable-samplers/replix",
+    "who": [
+      "Immortals-33"
+    ],
+    "event": "star",
+    "stars": 11,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/transferable-samplers/replix"
+  },
+  {
+    "full_name": "CSSB-SNU/foldjet-engine",
+    "who": [
+      "Immortals-33",
+      "Junjie-Zhu"
+    ],
+    "event": "star",
+    "stars": 5,
+    "language": "Cuda",
+    "description": "",
+    "url": "https://github.com/CSSB-SNU/foldjet-engine"
+  },
+  {
+    "full_name": "THGLab/BioEdaDatabase",
+    "who": [
+      "fnmelo"
+    ],
+    "event": "fork",
+    "stars": 5,
+    "language": "",
+    "description": "EDA database for protein-ligand complexes",
+    "url": "https://github.com/THGLab/BioEdaDatabase"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-2020",
+    "who": [
+      "formal-papers-bot"
+    ],
+    "event": "pr",
+    "stars": 3,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from 2020, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-2020"
+  },
+  {
+    "full_name": "tiwarylab/IDPAnneal",
+    "who": [
+      "Junjie-Zhu"
+    ],
+    "event": "star",
+    "stars": 2,
+    "language": "Python",
+    "description": "End-to-end framework for predicting temperature-dependent conformational ensembles of intrinsically disordered proteins (IDPs).",
+    "url": "https://github.com/tiwarylab/IDPAnneal"
+  },
+  {
+    "full_name": "BioComputingUP/BioComp_resource_monitor",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions",
+    "url": "https://github.com/BioComputingUP/BioComp_resource_monitor"
+  },
+  {
+    "full_name": "69/71",
+    "who": [
+      "zhilu-tang"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": ""
+  }
+]
