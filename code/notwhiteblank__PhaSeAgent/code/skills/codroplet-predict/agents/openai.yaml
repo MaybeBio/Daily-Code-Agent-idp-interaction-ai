@@ -1,0 +1,4 @@
+interface:
+  display_name: "CoDropleT 共同凝聚预测"
+  short_description: "核对作者表示与权重，预测蛋白对共同凝聚并检查逐对结果覆盖"
+  default_prompt: "使用 $codroplet-predict 完成当前分派的科学问题，交付真实结果、来源、覆盖和限制。"

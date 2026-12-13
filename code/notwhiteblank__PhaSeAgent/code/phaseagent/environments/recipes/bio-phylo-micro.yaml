@@ -1,0 +1,26 @@
+name: bio-phylo-micro
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - pip
+  - numpy
+  - scipy
+  - pandas
+  - biopython
+  - biom-format
+  - scikit-bio
+  - sourmash
+  - vsearch
+  - iqtree
+  - fasttree
+  - clipkit
+  - snp-dists
+  - kraken2
+  - spades
+  - infernal
+  - trnascan-se
+  - seqkit
+  - dendropy
+  - ete3

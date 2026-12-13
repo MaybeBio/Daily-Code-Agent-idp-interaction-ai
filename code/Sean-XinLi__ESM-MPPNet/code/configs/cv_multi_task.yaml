@@ -1,0 +1,19 @@
+seed: 34
+folds: 5
+tasks: [ss, rsa, disorder, domain]
+selection_task: total
+loss_weights: {ss: 1.0, rsa: 1.0, disorder: 0.5, domain: 10.0}
+model:
+  embedding_dimension: 2560
+  hidden_layers: [1280, 160, 40]
+  dropout: 0.3
+training:
+  epochs: 50
+  patience: 7
+  residue_batch_size: 200000
+  workers: 8
+paths:
+  feature_dir: outputs/features/esm2_3b/train
+  annotation_dir: data/annotated
+  manifest: data/splits/dataset_manifest.csv
+  output_dir: outputs/cv

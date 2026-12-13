@@ -77,6 +77,19 @@ def dgram_from_positions(positions, config: DistogramFeaturesConfig):
   return dgram
 
 
+def chai1_template_covered(atom_mask):
+  """chai-1's template coverage: the residues the template has any atom for.
+
+  chai_lab's template_mask is `restype != '-'` (templates/context.py), and its
+  hit sequence leaves out every residue with no atoms in the structure
+  (parse_m8_to_template_hits: make_one_letter_sequence excludes unresolved
+  residues), so an aligned residue the template did not resolve reads GAP and is
+  not covered. Our featuriser keeps such a residue's restype with an all-zero
+  atom mask, so coverage is taken from the atoms, never from the restype.
+  Works on one slot (tokens, atoms) or all slots.
+  """
+  return jnp.any(atom_mask > 0, axis=-1)
+
 def make_backbone_rigid(
     positions: geometry.Vec3Array,
     mask: jnp.ndarray,
@@ -277,7 +290,7 @@ class TemplateEmbedding(hk.Module):
     # (model_features._empty_template_gap).
     denom = 1e-7 + num_templates
     if self.global_config.model == 'chai1':
-      present = (templates.atom_mask.reshape(num_templates, -1).sum(-1) > 0)
+      present = chai1_template_covered(templates.atom_mask).any(-1)
       denom = jnp.maximum(present.astype(query_embedding.dtype).sum(), 1.0)
     embedding = summed_template_embeddings / denom
     embedding = jax.nn.relu(embedding)
@@ -398,8 +411,7 @@ class SingleTemplateEmbedding(hk.Module):
         # positions. CHAI1_RESTYPE_PERM maps that onto our index 21, also '-'.
         # AF3 passes templates.aatype straight through, which tells the
         # embedder a residue identity for positions that have no structure.
-        covered = dense_atom_mask.sum(-1) > 0
-        aatype = jnp.where(covered, aatype, 21)
+        aatype = jnp.where(chai1_template_covered(dense_atom_mask), aatype, 21)
       aatype = jax.nn.one_hot(
           aatype,
           residue_names.POLYMER_TYPES_NUM_WITH_UNKNOWN_AND_GAP,
@@ -457,9 +469,15 @@ class SingleTemplateEmbedding(hk.Module):
       # from s 0.999792 / z 0.999562 to s 0.999851 / z 0.999654 -- small, but
       # the same direction on BOTH tracks (tools/oracles/chai1/
       # cmp_trunk_templates.py, TMASK). chai's own mask is
-      # outer(covered_i, covered_j) & same_asym, which is what
-      # pseudo_beta_mask_2d already is here.
-      self._chai1_mask_2d = pseudo_beta_mask_2d
+      # template_mask_i & template_mask_j with template_mask = restype != gap
+      # (chai_lab templates/context.py) - a resolved, aligned residue, the CB or
+      # not - and NO chain term: its trunk graph ANDs template_input_masks with
+      # token_pair_mask only (trunk.pt forward_*: `template_mask =
+      # template_input_masks & token_pair_mask`); the same_asym factor is only
+      # in its template mask FEATURES. Resolved = has atoms: chai's hit sequence
+      # leaves unresolved residues out (parse_m8_to_template_hits).
+      covered = chai1_template_covered(dense_atom_mask).astype(pseudo_beta_mask_2d.dtype)
+      self._chai1_mask_2d = covered[:, None] * covered[None, :]
 
       act = 0
 

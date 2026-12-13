@@ -1,0 +1,22 @@
+name: esm-mppnet
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pytorch>=2.0
+  - numpy>=1.23
+  - scipy>=1.9
+  - scikit-learn>=1.2
+  - pandas>=1.5
+  - openpyxl>=3.1
+  - matplotlib>=3.7
+  - seaborn>=0.12
+  - statsmodels>=0.14
+  - torchvision>=0.15
+  - pyyaml>=6.0
+  - pip
+  - pip:
+      - fair-esm>=2.0.0
+      - -e .

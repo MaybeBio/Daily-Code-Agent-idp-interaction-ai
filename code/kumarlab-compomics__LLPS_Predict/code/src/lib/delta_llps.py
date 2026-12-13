@@ -2,24 +2,26 @@ from src.models.model_ensemble import EnsembleClassifier
 from src.utils.window import compute_llps, compute_llps_window, compute_llps_mean
 
 
+CALIBRATE_SCALE = 96.0
+
+
 def get_delta_llps(
     model, 
     ref_sequence: str, 
     ref_saprot_sequence: str, 
     alt_sequence: str,
     alt_saprot_sequence: str,
-    pos_aa: int,
     mode: str = "protein_level"
 ):
     if not isinstance(model, EnsembleClassifier):
         raise NotImplementedError(f"Only support ensemble model for mutagenesis analysis.")
+    pos_aa = [i for i, (ref, alt) in enumerate(zip(ref_sequence, alt_sequence)) if ref != alt]
     if mode == "protein_level":
-        scale = 100
-        ref_prob = compute_llps(model, ref_sequence, ref_saprot_sequence) * scale
-        alt_prob = compute_llps(model, alt_sequence, alt_saprot_sequence) * scale
+        ref_prob = compute_llps(model, ref_sequence, ref_saprot_sequence) * CALIBRATE_SCALE
+        alt_prob = compute_llps(model, alt_sequence, alt_saprot_sequence) * CALIBRATE_SCALE
     elif mode == "region_level_fast":
-        ref_prob = compute_llps_window(model, ref_sequence, ref_saprot_sequence, pos_aa-1)
-        alt_prob = compute_llps_window(model, alt_sequence, alt_saprot_sequence, pos_aa-1)
+        ref_prob = compute_llps_window(model, ref_sequence, ref_saprot_sequence, pos_aa)
+        alt_prob = compute_llps_window(model, alt_sequence, alt_saprot_sequence, pos_aa)
     else: # mode == "region_level"
         scale = len(ref_sequence)
         ref_prob = compute_llps_mean(model, ref_sequence, ref_saprot_sequence) * scale
@@ -40,17 +42,22 @@ if __name__ == '__main__':
     model = get_llps_model('ensemble', local_files_only=True)
     model = model.to(device)
     # input
-    # sequence: str
-    # saprotseq: str
-    ref_sequence = 'MEELSADEIRRRRLARLAGGQTS'
-    alt_sequence = 'MEELSDDEIRRRRLARLAGGQTS'
+    # ref_sequence: str
+    # alt_sequence: str
+    # ref_saprot_sequence: str
+    # alt_saprot_sequence: str
+    ref_sequence = 'MKFFLLLFTIGFCWAQYSPNTQQGRTSIVHLFEWRWVDIALECERYLAPKGFGGVQVSPPNENVAIHNPFRPWWERYQPVSYKLCTRSGNEDEFRNMVTRCNNVGVRIYVDAVINHMSGNAVSAGTSSTCGSYFNPGSRDFPAVPYSGWDFNDGKCKTGSGDIENYNDATQVRDCRLVGLLDLALEKDYVRSKIAEYMNHLIDIGVAGFRLDASKHMWPGDIKAILDKLHNLNSNWFPAGSKPFIYQEVIDLGGEPIKSSDYFGNGRVTEFKYGAKLGTVIRKWNGEKMSYLKNWGEGWGFMPSDRALVFVDNHDNQRGHGAGGASILTFWDARLYKMAVGFMLAHPYGFTRVMSSYRWPRQFQNGNDVNDWVGPPNNNGVIKEVTINPDTTCGNDWVCEHRWRQIRNMVNFRNVVDGQPFTNWYDNGSNQVAFGRGNRGFIVFNNDDWTFSLTLQTGLPAGTYCDVISGDKINGNCTGIKIYVSDDGKAHFSISNSAEDPFIAIHAESKL'
+    alt_sequence = 'MKFFLLLFTIGFCWAQYSPNTQQGRTSIVHLFEWRWVDIALECERYLAPKGFGGVQVSPPNENVAIHNPFRPWWERYQPVSYKLCTRSGNEDEFRNMVTRCNNVGVRIYVDAVINHMSGNAVSAGTSSTCGSYFNPGSRDFPAVPYSGWDFNDGKCKTGSGDIENYNDATQVRDCRLVGLLDLALEKDYVRSKIAEYMNHLIDIGVAGFRLDASKHMWPGDIKAILDKLHNLNSNWFPAGSKPFIYQEVIDLGGEPIKSSDYFGNGRVTEFKYGAKLGTVIRKWNGEKMSYLKNWGEGWGFMPSDRALVFVDNHDNQRGHGAGGASILTFWDARLYKMAVGFMLAHPYGFTRVMSSYRWPRQFQNGNDVNDWVGPPNNNGVIKEVTINPDTTCGNDWVCEHRWRQIRNMVNFRNVVDGQPFTNWYDNGSNQVAFGRGNRGFIVFNNDDWTFSLTLQTGLPAGTYCDVISADKINGNCTGIKIYVSDDGKAHFSISNSAEDPFIAIHAESKL'
     ref_saprot_sequence = get_saprotseq(ref_sequence)
     alt_saprot_sequence = get_saprotseq(alt_sequence)
-    pos_aa = [i for i, (ref, alt) in enumerate(zip(ref_sequence, alt_sequence)) if ref != alt][0] + 1
+    pos_aa = [i+1 for i, (ref, alt) in enumerate(zip(ref_sequence, alt_sequence)) if ref != alt]
     # inference
-    score = get_delta_llps(model, ref_sequence, ref_saprot_sequence, alt_sequence, alt_saprot_sequence, pos_aa)
+    # mode options: protein_level, region_level, region_level_fast
+    score = get_delta_llps(
+        model, ref_sequence, ref_saprot_sequence, alt_sequence, alt_saprot_sequence, mode="protein_level"
+    )
     print("Sequence length:", len(ref_sequence))
     print("Wild type sequence:", ref_sequence)
     print("Mutant sequence:", alt_sequence)
-    print("Mutation position:", pos_aa)
+    print("Mutation positions:", pos_aa)
     print("Delta LLPS score:", score)

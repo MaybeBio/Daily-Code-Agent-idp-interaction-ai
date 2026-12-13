@@ -1,0 +1,43 @@
+name: bio-core
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - pip
+  - numpy
+  - pandas
+  - scipy
+  - statsmodels
+  - scikit-learn
+  - scikit-survival
+  - xgboost
+  - lightgbm
+  - optuna
+  - matplotlib
+  - seaborn
+  - scikit-image
+  - tifffile
+  - pillow
+  - opencv
+  - lifelines
+  - networkx
+  - pyarrow
+  - duckdb
+  - openpyxl
+  - requests
+  - httpx
+  - lxml
+  - beautifulsoup4
+  - biopython
+  - pyyaml
+  - geoparse
+  - gseapy
+  - bioservices
+  - pybiomart
+  - adjusttext
+  - shap
+  - tableone
+  - pingouin
+  - pip:
+      - mygene

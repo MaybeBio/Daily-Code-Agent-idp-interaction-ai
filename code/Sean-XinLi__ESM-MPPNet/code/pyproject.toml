@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "esm-mppnet"
+version = "0.1.0"
+description = "ESM-2 based multi-task protein property prediction"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Xin Li"}]
+dependencies = [
+  "fair-esm>=2.0.0",
+  "matplotlib>=3.7",
+  "numpy>=1.23",
+  "pandas>=1.5",
+  "pyyaml>=6.0",
+  "openpyxl>=3.1",
+  "scikit-learn>=1.2",
+  "scipy>=1.9",
+  "seaborn>=0.12",
+  "statsmodels>=0.14",
+  "torch>=2.0",
+  "torchvision>=0.15",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4", "ruff>=0.6"]
+
+[project.scripts]
+esm-mppnet = "esm_mppnet.cli:main"
+esm-mppnet-extract = "esm_mppnet.features:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

@@ -5,7 +5,7 @@ export
 @public set_lambda!
 
 ### Checks for hybrid system ###
-# same atoms in environment in both A and B
+# Same atoms in environment in both A and B
 function check_env_alignment(sysA, sysB, env_A, env_B)
     for (iA, iB) in zip(env_A, env_B)
         dA, dB = sysA.atoms_data[iA], sysB.atoms_data[iB]
@@ -212,6 +212,7 @@ lambda_single(interA::Nothing, interB::LennardJones14, scheduler, lj_sc, lj_para
     
 lambda_single_A(inter, scheduler, lj_sc, deleted, lj_params=(;)) =
     lambda_single(inter, nothing, scheduler, lj_sc, lj_params)
+
 function lambda_single_A(inter::LennardJones14, scheduler, lj_sc, deleted, lj_params=(;))
     lj14 = lambda_single(inter, nothing, scheduler, lj_sc, lj_params)
     return deleted ? update_lambda_function(lj14, LennardJones14(inter.σ14_mixed, zero(inter.ϵ14_mixed),
@@ -556,7 +557,7 @@ function RelativeFESystem(sysA::System, sysB::System, global_λ, mapping, core_m
     check_softcores(lj_softcore, coulomb_softcore, lj_softcore_params, coulomb_softcore_params)
     check_scheduler(scheduler, sysA)
     lj_sc = softcore_dic[lj_softcore]
-    # To-do: Currently not implemented a 1-4 intramolecular LJ interaction for single topology that
+    # Currently not implemented: a 1-4 intramolecular LJ interaction for single topology that
     #   is not decoupled
     if !scheduler.dual && scheduler.intraLJ
         throw(ArgumentError("intraLJ=true requires dual topology, " *
@@ -942,7 +943,7 @@ function RelativeFESystem(sysA::System, sysB::System, global_λ, mapping, core_m
     Interactions = merge_interactions(Interactions)
 
     # A pair of atoms is excluded, or special, if it is so in either end state
-    #   Have to take information from neighbourfinder, since constraints drop 
+    #   Have to take information from neighbor finder, since constraints drop 
     #   the interaction from the list of interactions.
     map_A(i) = mapping_A[i]
     map_B(i) = (haskey(mapping_B, i) ? mapping_B[i] : mapping_A[env_BA[i]])
@@ -970,7 +971,7 @@ function RelativeFESystem(sysA::System, sysB::System, global_λ, mapping, core_m
     eligible = SparsePairMatrix(n_atoms, excluded_hybrid; listed=false)
     special  = SparsePairMatrix(n_atoms, special_hybrid; listed=true)
 
-    # The neighbour finder of the end states, as `System` setup picks it
+    # The neighbor finder of the end states, as `System` setup picks it
     nf_A = sysA.neighbor_finder
     if isnothing(nf_A)
         # Without a neighbor finder every pair interacts, including the A and B sides
@@ -983,7 +984,8 @@ function RelativeFESystem(sysA::System, sysB::System, global_λ, mapping, core_m
         nf = nothing
     elseif nf_A isa GPUNeighborFinder && uses_gpu_neighbor_finder(AT) && !grad_safe
         nf = GPUNeighborFinder(dist_cutoff=nf_A.dist_cutoff, eligible=eligible, special=special,
-                               auto_update=nf_A.auto_update, n_steps=nf_A.n_steps, array_type=AT)
+                               auto_update=nf_A.auto_update, n_steps=nf_A.n_steps,
+                               array_type=AT)
     elseif nf_A isa DistanceNeighborFinder &&
                 (AT <: AbstractGPUArray || has_infinite_boundary(Boundary))
         nf = DistanceNeighborFinder(dist_cutoff=nf_A.dist_cutoff, eligible=eligible, special=special,

@@ -1,0 +1,35 @@
+name: bio-scrna
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - pip
+  - numpy
+  - pandas
+  - scipy
+  - scikit-learn
+  - matplotlib
+  - seaborn
+  - scanpy
+  - anndata
+  - harmonypy
+  - scrublet
+  - leidenalg
+  - python-igraph
+  - pydeseq2
+  - gseapy
+  - scirpy
+  - mudata
+  - logomaker
+  - loompy
+  - pip:
+      - celltypist
+      - decoupler
+      - liana
+      - scanorama
+      - bbknn
+      - openai
+      - anthropic
+      - mygene
+      - CASSIA

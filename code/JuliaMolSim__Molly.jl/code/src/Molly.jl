@@ -1,9 +1,11 @@
 """
 Main module for Molly.jl - molecular simulation in Julia.
 
-See https://juliamolsim.github.io/Molly.jl/stable for documentation.
+See [the documentation](https://juliamolsim.github.io/Molly.jl/stable) for more information.
 """
 module Molly
+
+# Come with us now on a journey through time and space
 
 using Reexport
 @reexport using StaticArrays
@@ -17,7 +19,6 @@ import AtomsCalculators
 import BioStructures
 import CellListMap
 import Chemfiles
-using Combinatorics
 using DataStructures
 using Distances
 using Distributions
@@ -31,7 +32,7 @@ using KernelAbstractions
 import KernelInterface as KI
 using NearestNeighbors
 import PeriodicTable
-using PhiloxRNG: randn_f64, randn_f32, philox4x32_10
+using PhiloxRNG
 using ProgressMeter
 using SimpleCrystals
 using SpecialFunctions
@@ -59,7 +60,6 @@ end
 include("types.jl")
 include("sparse_pairs.jl")
 include("parameters.jl")
-include("conversion.jl")
 include("units.jl")
 include("tile_launch_config.jl")
 include("spatial.jl")

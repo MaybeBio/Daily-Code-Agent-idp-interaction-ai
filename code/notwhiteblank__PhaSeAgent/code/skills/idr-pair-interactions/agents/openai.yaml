@@ -1,0 +1,4 @@
+interface:
+  display_name: "成对 IDR 相互作用"
+  short_description: "用 FINCHES 分析连续无序区的化学作用潜力与原蛋白区域映射"
+  default_prompt: "使用 $idr-pair-interactions 完成当前分派的科学问题，交付真实结果、来源、覆盖和限制。"

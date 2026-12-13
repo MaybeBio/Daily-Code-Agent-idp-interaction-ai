@@ -1,0 +1,4 @@
+interface:
+  display_name: "目标体系分配建模"
+  short_description: "审核指定凝聚体的分配测量，开展合格拟合、独立验证与范围内预测"
+  default_prompt: "使用 $target-partition-modeling 完成当前分派的科学问题，交付真实结果、来源、覆盖和限制。"

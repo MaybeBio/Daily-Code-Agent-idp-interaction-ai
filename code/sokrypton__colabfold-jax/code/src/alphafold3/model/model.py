@@ -430,6 +430,7 @@ def _structure_only_results(result, pred_structure, num_tokens, chain_ids,
             'contact_probs': contact_probs,
         },
         metadata={
+            'has_confidence': False,
             'predicted_distance_error': nan,
             'ranking_score': nan,
             'fraction_disordered': fraction_disordered[idx],
@@ -1242,7 +1243,9 @@ class Model(hk.Module):
     # second compile of the trunk -- before reaching the confidence head. That
     # is why scoring appeared to take 31.8 s on a cold T4 while the confidence
     # head itself is 81 ms warm: almost none of it was the head.
-    if stage in ('heads', 'score'):
+    # Conditioning also reuses a supplied trunk; without one, compute it below.
+    if (stage in ('heads', 'score')
+        or (stage == 'diff_cond' and recycle_carry is not None)):
       if recycle_carry is None:
         raise ValueError(f"stage={stage!r} needs the trunk's embeddings")
       embeddings = {**embeddings, **recycle_carry}
@@ -1560,6 +1563,13 @@ class Model(hk.Module):
           np.asarray(result['tmscore_adjusted_pae_global'])[:, :num_tokens, :num_tokens],
           np.asarray(batch.frames.mask)[:num_tokens],  # pyrefly: ignore[missing-attribute]
           np.asarray(asym_ids))
+    if model_name == 'chai1' and 'tmscore_adjusted_pae_others' in result and len(np.unique(asym_ids)) > 1:
+      # chai-lab's ipTM (ranking/ptm.py interface_ptm): d0 from the tokens outside the anchor's chain; the chain-level
+      # scores below keep AF3's definition
+      iptm = confidences.chai_iptm(
+          np.asarray(result['tmscore_adjusted_pae_others'])[:, :num_tokens, :num_tokens],
+          np.asarray(batch.frames.mask)[:num_tokens],  # pyrefly: ignore[missing-attribute]
+          np.asarray(asym_ids))
     ptm_iptm_average = 0.8 * iptm + 0.2 * ptm
 
     if len(np.unique(asym_ids[:num_tokens])) > 1:
@@ -1646,6 +1656,14 @@ class Model(hk.Module):
           executor.map(confidences.fraction_disordered, pred_structures)
       )
 
+    if model_name in ('opendde', 'opendde_v2'):
+      # the reference conformer OpenDDE rebuilds a stray terminal OXT from (opendde_repair_terminal_oxt)
+      ref = batch.ref_structure  # pyrefly: ignore[missing-attribute]
+      chars = np.asarray(ref.atom_name_chars)[:num_tokens]
+      opendde_reference = (
+          np.asarray(ref.positions)[:num_tokens], np.asarray(ref.mask).astype(bool)[:num_tokens],
+          np.vectorize(lambda *cs: ''.join(chr(int(c) + 32) for c in cs if c).strip(), otypes=[str])(
+              *np.moveaxis(chars, -1, 0)))
     for idx, pred_structure in enumerate(pred_structures):
       ranking_score = (
           # helixfold3's ranking_confidence (helixfold/model/utils.py)
@@ -1662,6 +1680,9 @@ class Model(hk.Module):
         pred_structure = confidences.helixfold3_written_atoms(pred_structure)
       if model_name == 'mol1':
         pred_structure = confidences.mol1_rebuild_cterminal_oxygens(pred_structure)
+      if model_name in ('opendde', 'opendde_v2'):
+        pred_structure = confidences.opendde_repair_terminal_oxt(
+            pred_structure, *opendde_reference, asym_ids, res_ids)
       yield InferenceResult(
           predicted_structure=pred_structure,
           numerical_data={
@@ -1696,11 +1717,11 @@ class Model(hk.Module):
               'pae_ichain': pae_metrics['pae_ichain'][idx],
               'pae_xchain': pae_metrics['pae_xchain'][idx],
               'ranking_confidence': ranking_confidence[idx],
-              'ranking_confidence_pae': ranking_confidence_pae[idx],
+              'ranking_confidence_pae': ranking_confidence_pae[idx],  # pyrefly: ignore[bad-assignment]
               'chain_pair_iptm': chain_pair_iptm[idx],
               'iptm_ichain': iptm_ichain[idx],
               'iptm_xchain': iptm_xchain[idx],
-              'token_chain_ids': chain_ids,
+              'token_chain_ids': chain_ids,  # pyrefly: ignore[bad-assignment]
               'token_res_ids': res_ids,
           },
           model_id=result['__identifier__'],

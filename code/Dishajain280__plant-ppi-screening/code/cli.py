@@ -19,6 +19,8 @@ from pathlib import Path
 
 from ppi import batch, curate, metrics, report, results, uniprot
 
+import utils.transport
+import utils.session
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 CANDIDATES = DATA / "candidates.csv"

@@ -1,0 +1,2 @@
+# Zero third-party runtime dependencies are required.
+# All core scripts execute using only the Python 3.8+ standard library.

@@ -21,7 +21,7 @@ LR = 5e-4
 
 DEVICE = "cuda:6" if torch.cuda.is_available() else "cpu"
 
-SAVE_DIR = "hierarchical_protein_model_cs=50_stride=25"
+SAVE_DIR = "hierarchical_protein_model_cs=25_stride=15"
 os.makedirs(SAVE_DIR, exist_ok=True)
 
 # ============================================================

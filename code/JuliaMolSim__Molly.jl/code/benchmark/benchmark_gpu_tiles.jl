@@ -1,6 +1,7 @@
 # Benchmark of the tiled pairwise kernels of GPUNeighborFinder on a GPU backend chosen with
 #   MOLLY_BENCH_GPU, CUDA (the default), AMDGPU, oneAPI or Metal, and the device with
-#   MOLLY_BENCH_DEVICE, starting from 1
+#   MOLLY_BENCH_DEVICE, starting from 1.
+
 const gpu_package = get(ENV, "MOLLY_BENCH_GPU", "CUDA")
 if gpu_package == "CUDA"
     using CUDA
@@ -17,6 +18,7 @@ elseif gpu_package == "Metal"
 else
     error("MOLLY_BENCH_GPU must be CUDA, AMDGPU, oneAPI or Metal, got $gpu_package")
 end
+
 using BenchmarkTools
 using StaticArrays
 using Unitful
@@ -49,7 +51,7 @@ function setup_benchmark_system(n_atoms;
     atoms = [Atom(index=i, mass=atom_mass, charge=T(0.0), σ=σ, ϵ=ϵ) for i in 1:n_atoms]
 
     pairwise_inters = (LennardJones(cutoff=DistanceCutoff(r_cut)),)
-    
+
     sys_gpu = System(
         atoms=AT(atoms),
         coords=AT(coords),
@@ -66,7 +68,7 @@ function setup_benchmark_system(n_atoms;
         force_units=u"kJ * mol^-1 * nm^-1",
         energy_units=u"kJ * mol^-1",
     )
-    
+
     return sys_gpu
 end
 
@@ -74,7 +76,7 @@ function print_profile(name, force_profile, energy_profile)
     force_times = force_profile.times
     stats = force_profile.tile_stats
     @printf(
-        "%-14s tiles=%7d candidates=%7d clean=%7d masked=%7d frac=%7.4f overflow=%d\n",
+        "%-18s tiles=%7d candidates=%7d clean=%7d masked=%7d frac=%7.4f overflow=%d\n",
         name,
         stats.num_tiles,
         stats.num_candidates,
@@ -84,8 +86,8 @@ function print_profile(name, force_profile, energy_profile)
         stats.overflow_count,
     )
     @printf(
-        "  force stages : morton=%7.3f compress=%7.3f reorder=%7.3f bounds=%7.3f tile=%7.3f prune=%7.3f kernel=%7.3f reverse=%7.3f\n",
-        force_times.morton_sort_ms,
+        "  force stages : order=%7.3f compress=%7.3f reorder=%7.3f bounds=%7.3f tile=%7.3f prune=%7.3f kernel=%7.3f reverse=%7.3f\n",
+        force_times.reorder_sort_ms,
         force_times.compress_ms,
         force_times.reorder_ms,
         force_times.bounds_ms,
@@ -96,8 +98,8 @@ function print_profile(name, force_profile, energy_profile)
     )
     energy_times = energy_profile.times
     @printf(
-        "  energy stages: morton=%7.3f compress=%7.3f reorder=%7.3f bounds=%7.3f tile=%7.3f prune=%7.3f kernel=%7.3f\n",
-        energy_times.morton_sort_ms,
+        "  energy stages: order=%7.3f compress=%7.3f reorder=%7.3f bounds=%7.3f tile=%7.3f prune=%7.3f kernel=%7.3f\n",
+        energy_times.reorder_sort_ms,
         energy_times.compress_ms,
         energy_times.reorder_ms,
         energy_times.bounds_ms,
@@ -117,15 +119,16 @@ function run_benchmark()
         (
             name = "dense_f32",
             description = "High-density cutoff regime",
-            sys = setup_benchmark_system(n_atoms; density=1400.0u"kg/m^3", box_multiplier=1.0, seed=42),
+            sys = setup_benchmark_system(n_atoms; density=1400.0u"kg/m^3",
+                                         box_multiplier=1.0, seed=42),
         ),
         (
             name = "sparse_f32",
             description = "Sparse cutoff regime",
-            sys = setup_benchmark_system(n_atoms; density=1400.0u"kg/m^3", box_multiplier=4.0, seed=43),
+            sys = setup_benchmark_system(n_atoms; density=1400.0u"kg/m^3",
+                                         box_multiplier=4.0, seed=43),
         ),
     ]
-
 
     println("Molly GPU Nonbonded Tile Benchmark")
     println("Backend: ", backend, ", device ", Molly.KI.device(backend), ", sub-group width ",
@@ -134,7 +137,7 @@ function run_benchmark()
     println("Benchmark samples per case: ", samples)
     println()
 
-    println(rpad("Case", 14), " | ", rpad("Forces median", 14), " | ", rpad("PE median", 12), " | Interacting tiles")
+    println(rpad("Case", 18), " | ", rpad("Forces median", 14), " | ", rpad("PE median", 12), " | Interacting tiles")
     println("-"^80)
 
     for case in cases
@@ -144,7 +147,7 @@ function run_benchmark()
         println("USING $(blocks_y) blocks")
         buffers_f = Molly.init_buffers!(sys, n_threads)
         buffers_e = Molly.init_buffers!(sys, n_threads, true)
-        
+
         fs = Molly.zero_forces(sys)
         Molly.forces!(fs, sys, nothing, 0, buffers_f, Val(false))
         potential_energy(sys, nothing, 0, buffers_e)
@@ -171,7 +174,7 @@ function run_benchmark()
         end samples=samples evals=1
 
         println(
-            rpad(case.name, 14), " | ",
+            rpad(case.name, 18), " | ",
             @sprintf("%10.3f ms", forces_ms), " | ",
             @sprintf("%8.3f ms", pe_ms), " | ",
             string(energy_profile.tile_stats.num_tiles),

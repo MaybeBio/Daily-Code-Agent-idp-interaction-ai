@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Polymath · 工作流观察台</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="#"><span class="brand-mark">P</span> Polymath <small>LAB</small></a>
+  <div class="side-label">研究工作区</div>
+  <div class="run-card"><span class="run-icon">F</span><div><strong>FUS partner 发现</strong><small>自然语言端到端测试</small></div></div>
+  <div class="side-label">本次输入</div>
+  <p id="prompt" class="prompt">正在载入运行记录…</p>
+  <div class="side-label">观察到的 Faculty</div><div id="faculty-list"></div>
+  <div class="side-label">成功读取的 Skill</div><div id="skill-list"></div>
+  <div class="sidebar-bottom"><span class="local-dot"></span> 本地观察 · 原生事件<br><small>仅展示记录，不控制研究执行</small></div>
+</aside>
+<main>
+  <header><div><div class="eyebrow">RESEARCH / EXECUTION TRACE</div><h1>FUS 相分离 partner 发现</h1></div><div class="live"><i id="live-dot"></i><span id="status">连接中</span><button id="refresh" title="刷新记录" aria-label="刷新记录">↻</button></div></header>
+  <div class="run-meta"><span id="session">—</span><span id="updated">—</span><span id="evidence-state">科研结果待复核</span></div>
+  <p id="outcome" class="outcome" hidden></p>
+  <div class="run-picker"><label for="run-switcher">运行记录</label><select id="run-switcher" aria-label="切换修复前后运行"></select><span>保留原始失败记录，按运行独立核对</span></div>
+  <nav class="tabs" aria-label="视图"><button class="active" data-tab="workflow">执行轨迹</button><button data-tab="conversation">对话</button><button data-tab="artifacts">研究产物 <span id="artifact-count">0</span></button><button data-tab="audit">追溯记录</button></nav>
+  <p class="subtle" id="metrics-scope">统计覆盖本条运行记录中的全部会话；可在下方分别检查诊断尝试和最终验收。</p>
+  <section class="stats" id="stats"></section>
+  <section class="track-panel"><div class="section-line"><h2>执行概览</h2><span>按时间排列 · 点击色块定位事件</span></div><div id="tracks"></div><div class="legend"><span class="purple">模型</span><span class="orange">工具</span><span class="teal">Faculty</span><span class="blue">Skill</span><span class="red">错误 / 请求</span></div></section>
+  <section id="workflow" class="tab-content"><div class="route-line"><span>会话关系</span><div id="route"></div></div><div class="toolbar"><div class="segmented" id="kind-filters"><button class="active" data-kind="all">全部</button><button data-kind="faculty">Faculty</button><button data-kind="skill">Skill</button><button data-kind="tool">工具</button><button data-kind="review">自动审核</button><button data-kind="error">异常 / 请求</button></div><select id="session-filter" aria-label="筛选会话"><option value="">全部会话</option></select><div class="search"><span>⌕</span><input id="search" type="search" placeholder="搜索输入、结果或事件 ID" aria-label="搜索事件"></div></div><div class="event-heading"><span>时间 / 步骤</span><span>执行内容</span><span>Faculty</span><span>状态</span></div><div id="events"></div><div id="empty" class="empty" hidden>没有匹配的事件。</div></section>
+  <section id="conversation" class="tab-content" hidden><div id="messages" class="messages"></div></section>
+  <section id="artifacts" class="tab-content" hidden><p class="subtle">工作目录中实际存在的文本产物。文件存在不代表科学结论已通过验收。</p><div id="files"></div></section>
+  <section id="audit" class="tab-content" hidden><h2>执行与科学验收分开记录</h2><p class="subtle">idle 表示当前没有活动执行，不等于研究完成。Skill 记录表示成功调用 skill 工具或读取 SKILL.md，不代表该流程已完整执行。Faculty 只有收到 handoff.completed 才记为切换生效。</p><div id="alerts"></div><p id="review-summary" class="subtle"></p><div id="review-findings"></div><h2>人工干预与运行边界</h2><div id="interventions"></div><div class="audit-actions"><a href="/api/events" download="events.jsonl" id="export-events">下载脱敏原生事件 JSONL</a><button id="export-snapshot">下载当前快照 JSON</button></div></section>
+  <footer><span id="footer-count">—</span><span>记录事实 · 保留失败 · 区分计划与执行</span></footer>
+</main>
+<aside id="detail" class="detail" hidden><div class="detail-header"><div><small id="detail-kind"></small><h2 id="detail-title"></h2></div><button id="close-detail" aria-label="关闭详情">×</button></div><div id="detail-body"></div></aside>
+<div id="connection-error" class="connection-error" role="status" hidden></div>
+<script src="app.js"></script>
+</body></html>

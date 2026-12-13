@@ -3,7 +3,7 @@ tyk2_dir = LazyArtifacts.ensure_artifact_installed("tyk2_data",
                 normpath(@__DIR__, "..", "Artifacts.toml"))
 
 @testset "Amber OpenMM protein comparison" begin
-    ff = MolecularForceField(joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p_standard.xml"])...)
+    ff = MolecularForceField(joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p.xml"])...)
     show(devnull, ff)
     pme_mesh_dims = (46, 46, 51)
     sys = System(
@@ -170,11 +170,19 @@ tyk2_dir = LazyArtifacts.ensure_artifact_installed("tyk2_data",
     mass_inds = [1, 2, 3, 4, 5, 6, 7, 15952, 15953, 15954]
     expected_hmr_masses = [11.034, 2.0, 2.0, 2.0, 10.026, 2.0, 2.0,
                            14.015324, 2.0, 2.0]u"g/mol"
+    # The hydrogens of rigid water keep their mass
+    expected_hmr_rigid_water_masses = [11.034, 2.0, 2.0, 2.0, 10.026, 2.0, 2.0,
+                                       15.99943, 1.007947, 1.007947]u"g/mol"
     @test masses(sys)[mass_inds] ≈ [14.01, 1.008, 1.008, 1.008, 12.01, 1.008, 1.008,
                                     15.99943, 1.007947, 1.007947]u"g/mol"
     @test masses(sys_hmr)[mass_inds] ≈ expected_hmr_masses
     @test masses(sys_hmr_hbonds)[mass_inds] ≈ expected_hmr_masses
-    @test masses(sys_hmr_rigid_water)[mass_inds] ≈ expected_hmr_masses
+    @test masses(sys_hmr_rigid_water)[mass_inds] ≈ expected_hmr_rigid_water_masses
+    water_inds = findall(ad -> ad.res_name in Molly.water_residue_names, sys.atoms_data)
+    non_water_inds = setdiff(eachindex(sys.atoms_data), water_inds)
+    @test length(water_inds) > 0
+    @test masses(sys_hmr_rigid_water)[water_inds] == masses(sys)[water_inds]
+    @test masses(sys_hmr_rigid_water)[non_water_inds] == masses(sys_hmr_hbonds)[non_water_inds]
     @test sum(masses(sys)) ≈ sum(masses(sys_hmr))
     @test sum(masses(sys)) ≈ sum(masses(sys_hmr_hbonds))
     @test sum(masses(sys)) ≈ sum(masses(sys_hmr_rigid_water))
@@ -310,7 +318,7 @@ tyk2_dir = LazyArtifacts.ensure_artifact_installed("tyk2_data",
 
     # Test with no units
     ff_nounits = MolecularForceField(
-        joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p_standard.xml"])...;
+        joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p.xml"])...;
         units=false,
     )
     sys_nounits = System(
@@ -511,6 +519,41 @@ tyk2_dir = LazyArtifacts.ensure_artifact_installed("tyk2_data",
     end
 end
 
+@testset "Charges from atom types and residue templates" begin
+    # ff99SBildn.xml takes the charges from the residue templates and tip3p.xml gives them in
+    #   its NonbondedForce entry, amber14/tip3p.xml has the same water parameters with the
+    #   charges in the residue templates
+    build(ff_files) = System(joinpath(data_dir, "6mrr_equil.pdb"),
+                             MolecularForceField(joinpath.(ff_dir, ff_files)...))
+    sys = build(["ff99SBildn.xml", "tip3p.xml"])
+    water_inds = findall(ad -> ad.res_name == "HOH", sys.atoms_data)
+    @test length(water_inds) == 14784
+    @test sort(unique(charge.(sys.atoms[water_inds]))) == [-0.834, 0.417]
+    @test isapprox(sum(charge.(sys.atoms)), 0.0; atol=1e-10)
+    for ff_files in (["tip3p.xml", "ff99SBildn.xml"], ["ff99SBildn.xml", "amber14/tip3p.xml"])
+        sys_other = build(ff_files)
+        @test charge.(sys_other.atoms) == charge.(sys.atoms)
+        @test [ad.charge_type for ad in sys_other.atoms_data] ==
+                                                    [ad.charge_type for ad in sys.atoms_data]
+    end
+
+    # The charges of one NonbondedForce entry come from either its atoms or the residue templates
+    ff_dir_tmp = mktempdir()
+    tip3p_xml = read(joinpath(ff_dir, "tip3p.xml"), String)
+    fp_both = joinpath(ff_dir_tmp, "tip3p_both.xml")
+    write(fp_both, replace(tip3p_xml, r"(<NonbondedForce[^>]*>)" =>
+                                      s"\1\n  <UseAttributeFromResidue name=\"charge\"/>"))
+    @test_throws Molly.ForceFieldXMLError MolecularForceField(fp_both)
+
+    # An atom with a charge from neither its atom type nor its residue template
+    h_charge = "type=\"tip3p-H\" charge=\"0.417\" "
+    @test occursin(h_charge, tip3p_xml)
+    fp_no_h = joinpath(ff_dir_tmp, "tip3p_no_h.xml")
+    write(fp_no_h, replace(tip3p_xml, h_charge => "type=\"tip3p-H\" "))
+    ff_no_h = MolecularForceField(joinpath(ff_dir, "ff99SBildn.xml"), fp_no_h)
+    @test_throws ErrorException System(joinpath(data_dir, "water_3mol_cubic.pdb"), ff_no_h)
+end
+
 @testset "Implicit solvent" begin
     ff = MolecularForceField(joinpath.(ff_dir, ["ff99SBildn.xml"])...)
     ff_nounits = MolecularForceField(joinpath(ff_dir, "ff99SBildn.xml"); units=false)
@@ -677,7 +720,7 @@ end
 @testset "GBn2 carboxylate radii" begin
     # Carboxylate O atoms are found from the bonds, so force fields with different
     #   atom type names give the same radii
-    radii = map(["ff99SBildn.xml", "protein.ff19SB.xml"]) do ff_file
+    radii = map(["ff99SBildn.xml", "amber19/protein.ff19SB.xml"]) do ff_file
         ff = MolecularForceField(joinpath(ff_dir, ff_file))
         sys = System(
             joinpath(data_dir, "6mrr_nowater.pdb"),
@@ -804,7 +847,7 @@ end
 
 @testset "Amber14 OpenMM TYK2 comparison" begin
     ff = MolecularForceField(joinpath.(ff_dir, ["amber14/protein.ff14SB.xml", "amber14/tip3p.xml"])..., 
-                                        joinpath(data_dir, "ejm31.xml"))
+                                        joinpath(ff_dir, "testing", "ejm31.xml"))
     show(devnull, ff)
     pme_mesh_dims = (65, 65, 65)  # OpenMM's grid for the 8.0382 nm box, 1 nm cutoff, tol 5e-4
     sys = System(

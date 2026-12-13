@@ -127,7 +127,7 @@ def flatten(sequence_list: list):
 
 
 def compute_llps_window(
-        model, sequence: str, saprot_sequence: str, pos_aa: int
+        model, sequence: str, saprot_sequence: str, pos_aa: list
     ):
     """
     Predict LLPS score for a given window of sequence.
@@ -138,18 +138,22 @@ def compute_llps_window(
     :type sequence: str
     :param saprot_sequence: input SaProt sequence
     :type saprot_sequence: str
-    :param pos_aa: position of the window, must be within range
-    :type pos_aa: int
+    :param pos_aa: mutation positions where the windows are centered.
+        Index starts with 1.
+    :type pos_aa: list
     :return: LLPS score
     :rtype: float
     """
+    if len(pos_aa) == 0:    # no mutation positions provided
+        return 0.0
+    start, end = min(pos_aa), max(pos_aa)
     wt_sequence = [
         get_window(sequence, pos) 
-        for pos in range(pos_aa-HALF_WINDOW_SIZE, pos_aa+HALF_WINDOW_SIZE+1)
+        for pos in range(start-HALF_WINDOW_SIZE, end+HALF_WINDOW_SIZE+1)
     ]
     wt_saprot_sequence = [
         get_saprot_window(saprot_sequence, pos)
-        for pos in range(pos_aa-HALF_WINDOW_SIZE, pos_aa+HALF_WINDOW_SIZE+1)
+        for pos in range(start-HALF_WINDOW_SIZE, end+HALF_WINDOW_SIZE+1)
     ]
     # LLPS score
     model.eval()
@@ -225,7 +229,7 @@ def compute_mutagenesis(model, sequence, saprot_sequence):
     mut_seq_list = get_all_mutant_seq(sequence)
     saprot_mut_seq_list = get_all_saprot_mutant_seq(saprot_sequence)
     prob_ref_list = [
-        compute_llps_window(model, sequence, saprot_sequence, i)
+        compute_llps_window(model, sequence, saprot_sequence, [i])
         for i in range(len(sequence))
     ]
     all_diff = []
@@ -234,7 +238,7 @@ def compute_mutagenesis(model, sequence, saprot_sequence):
     ):
         all_diff_i = []
         for s1, s2 in zip(seq1, seq2):
-            prob = compute_llps_window(model, s1, s2, i)
+            prob = compute_llps_window(model, s1, s2, [i])
             diff_i = prob - prob_ref
             all_diff_i.append(diff_i)
         all_diff.append(all_diff_i)

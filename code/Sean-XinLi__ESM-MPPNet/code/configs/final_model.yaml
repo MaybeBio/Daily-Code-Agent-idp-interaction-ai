@@ -1,0 +1,6 @@
+seed: 34
+tasks: [ss, rsa, disorder, domain]
+loss_weights: {ss: 1.0, rsa: 1.0, disorder: 0.5, domain: 10.0}
+recipe: outputs/analysis/final_recipe.json
+manifest: data/splits/dataset_manifest.csv
+output_dir: outputs/final_model

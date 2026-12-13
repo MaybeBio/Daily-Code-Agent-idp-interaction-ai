@@ -1,0 +1,49 @@
+name: llps-gpu
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - pip
+  - openmm>=8.2,<8.3
+  - cudatoolkit
+  - c-compiler
+  - cxx-compiler
+  - biopython
+  - numpy>=1.26.4,<2.0
+  - pandas
+  - scipy
+  - matplotlib
+  - seaborn
+  - h5py
+  - pyyaml
+  - requests
+  - mdtraj
+  - numba
+  - statsmodels
+  - jinja2
+  - tqdm
+  - pytest
+  - mdanalysis>=2.7
+  - pip:
+      - setuptools>=68.0
+      - wheel
+      - poetry-core>=1.8
+      - importlib-metadata>=7.0
+      - "numpy>=1.26.4,<2.0"
+      - "jax[cuda12]==0.5.3"
+      - dm-haiku==0.0.13
+      - dm-tree>=0.1.8
+      - chex==0.1.86
+      - jmp==0.0.4
+      - ml-collections>=0.1.1
+      - absl-py>=1.4.0
+      - immutabledict
+      - appdirs
+      - "tensorflow-cpu>=2.16.1,<2.20"
+      - localcider==0.1.21
+      - py3Dmol
+      - tabulate
+      # Post-install provisioned by env_manager.py from $PHASEAGENT_HOME/resources/llps-vendor:
+      # colabfold_distmats (patched), alphafold-colabfold, CoDropleT + checkpoint, AF2 model_3_ptm,
+      # CALVADOS 0.7.0 (CALVADOS 2/3, pCALVADOS2, C2RNA, C2PEG), OpenABC 1.0.7 (HPS-KR, HPS-Urry, Mpipi, MOFF).

@@ -128,6 +128,11 @@ jax.tree_util.register_dataclass(
 )
 
 
+# chain_id -> what decides that chain's entity, for the models whose lab does not use AF3's rule (the residue names,
+# so the kind and the modifications both count); process-wide, set per model by model_features.prepare_input
+ENTITY_KEYS = {}
+
+
 def _compute_asym_entity_and_sym_id(
     all_tokens: atom_layout.AtomLayout,
 ) -> Chains:
@@ -151,7 +156,8 @@ def _compute_asym_entity_and_sym_id(
     if chain_id not in seen_chain_ids:
       asym_id = len(seen_chain_ids) + 1
       seen_chain_ids.add(chain_id)
-      seq = ','.join(all_tokens.res_name[all_tokens.chain_id == chain_id])  # pyrefly: ignore[unsupported-operation]
+      seq = ENTITY_KEYS.get(chain_id) or ','.join(
+          all_tokens.res_name[all_tokens.chain_id == chain_id])  # pyrefly: ignore[unsupported-operation]
       if seq not in seq_to_entity_id_sym_id:
         entity_id = len(seq_to_entity_id_sym_id) + 1
         sym_id = 1
@@ -547,19 +553,29 @@ class MSA:
           paired_a3m = paired_msa_by_chain_id[b_chain_id]
         # If we generated the MSA ourselves, it is already deduplicated. If it
         # is user-provided, keep it as is to prevent destroying desired pairing.
-        unpaired_msa = msa_module.Msa.from_a3m(
-            query_sequence=sequence,
-            chain_poly_type=chain_type,
-            a3m=unpaired_a3m,
-            deduplicate=False,
-        )
+        # An alignment whose first row is not the chain or whose rows differ in
+        # aligned width is refused (Msa's own checks), naming the chain.
+        try:
+          unpaired_msa = msa_module.Msa.from_a3m(
+              query_sequence=sequence,
+              chain_poly_type=chain_type,
+              a3m=unpaired_a3m,
+              deduplicate=False,
+          )
+          msa_features = unpaired_msa.featurize()
+        except (ValueError, msa_module.Error) as e:
+          raise ValueError(f'chain {b_chain_id}: unpairedMsa: {e}') from e
 
-        paired_msa = msa_module.Msa.from_a3m(
-            query_sequence=sequence,
-            chain_poly_type=chain_type,
-            a3m=paired_a3m,
-            deduplicate=False,
-        )
+        try:
+          paired_msa = msa_module.Msa.from_a3m(
+              query_sequence=sequence,
+              chain_poly_type=chain_type,
+              a3m=paired_a3m,
+              deduplicate=False,
+          )
+          all_seqs_msa_features = paired_msa.featurize()
+        except (ValueError, msa_module.Error) as e:
+          raise ValueError(f'chain {b_chain_id}: pairedMsa: {e}') from e
       else:
         unpaired_msa = msa_module.Msa.from_empty(
             query_sequence='-' * len(sequence),
@@ -569,9 +585,9 @@ class MSA:
             query_sequence='-' * len(sequence),
             chain_poly_type=mmcif_names.PROTEIN_CHAIN,
         )
+        msa_features = unpaired_msa.featurize()
+        all_seqs_msa_features = paired_msa.featurize()
 
-      msa_features = unpaired_msa.featurize()
-      all_seqs_msa_features = paired_msa.featurize()
       _species_by_row_if_unnamed(all_seqs_msa_features)
 
       msa_features = msa_features | {  # pyrefly: ignore[unsupported-operation]
@@ -790,6 +806,7 @@ class Templates:
       templates_by_chain_id: Mapping[str, Sequence[folding_input.Template]],
       max_templates: int,
       logging_name: str,
+      template_padding_restype: int = 0,
   ) -> Self:
     """Compute the template features."""
 
@@ -819,12 +836,15 @@ class Templates:
       # Don't compute features for chains not included in the crop, or ligands.
       skip_chain = (
           chain_type != mmcif_names.PROTEIN_CHAIN
+          # AlphaFold 3 and Protenix (TemplateFeaturizer.assemble) both give a
+          # chain of four tokens or fewer no template, even one supplied.
           or chain_num_tokens <= 4  # not cache filled
           or chain_id not in nonempty_chain_ids
       )
 
-      if three_letter_sequence in seen_entities:
-        entity_id = seen_entities[three_letter_sequence]
+      entity_key = (three_letter_sequence, tuple(templates_by_chain_id.get(chain_id, ())))
+      if entity_key in seen_entities:
+        entity_id = seen_entities[entity_key]
       else:
         entity_id = len(seen_entities) + 1
 
@@ -861,12 +881,18 @@ class Templates:
               num_res=len(sequences[chain_id]),
           )
 
+        # Preserve aligned residues without coordinates; only absent templates
+        # get the model's padding restype (Chai GAP versus AF3 ALA/zero).
+        if skip_chain or not templates_by_chain_id[chain_id]:
+          template_features['template_aatype'] = np.full_like(
+              template_features['template_aatype'], template_padding_restype)
+
         template_features = _reduce_template_features(
             template_features, max_templates
         )
         polymer_entity_features[skip_chain][entity_id] = template_features
 
-      seen_entities[three_letter_sequence] = entity_id
+      seen_entities[entity_key] = entity_id
       feats = polymer_entity_features[skip_chain][entity_id].copy()
       feats['chain_id'] = chain_id
       np_chains_list.append(feats)
@@ -876,7 +902,8 @@ class Templates:
     # applied so that each chains templates can't see each other.
     for chain in np_chains_list:
       chain['template_aatype'] = _pad_to(
-          chain['template_aatype'], (max_templates, None)
+          chain['template_aatype'], (max_templates, None),
+          constant_values=template_padding_restype,
       )
       chain['template_atom_positions'] = _pad_to(
           chain['template_atom_positions'], (max_templates, None, None, None)
@@ -901,7 +928,8 @@ class Templates:
     # Pad along the token dimension.
     templates_features = Templates(
         aatype=_pad_to(
-            np_example['template_aatype'], (None, padding_shapes.num_tokens)
+            np_example['template_aatype'], (None, padding_shapes.num_tokens),
+            constant_values=template_padding_restype,
         ),
         atom_positions=_pad_to(
             np_example['template_atom_positions'],
@@ -1388,6 +1416,64 @@ def _ccd_bond_orders(
       code = _MMCIF_VALUE_ORDER_TO_BOND_ORDER.get(order, BOND_ORDER_OTHER)
     orders[tuple(sorted((a, b)))] = code
   return orders
+
+
+# the elements RDKit types without a metal: a component holding any other is left to its CCD flags
+_RDKIT_ORGANIC = frozenset(('H', 'D', 'B', 'C', 'N', 'O', 'F', 'SI', 'P', 'S', 'CL', 'AS', 'SE', 'BR', 'TE', 'I'))
+
+
+@functools.lru_cache(maxsize=1024)
+def rdkit_ccd_bond_orders(
+    ccd: chemical_components.Ccd, res_name: str
+) -> Mapping[tuple[str, str], int] | None:
+  """{(atom_a, atom_b) sorted: bond-order code} for one CCD component, as RDKit types it.
+
+  Boltz-2 reads its bond types off an RDKit mol of the component (boltz 2.2.1
+  data/parse/schema.py:766, `bond.GetBondType()` on its mols/), so a bond is
+  AROMATIC where RDKit's aromaticity model says so -- not where the CCD's
+  pdbx_aromatic_flag does, which is N on uracil, guanine's six-membered ring and
+  a pyridone. The mol is built from the CCD's atoms (hydrogens included, as the
+  dictionary lists them), charges and value orders alone and sanitised. None for
+  a component without a CCD entry, with an element outside RDKit's organic set
+  (a metal complex), or that RDKit cannot sanitise: the caller keeps the CCD's
+  flags for those.
+  """
+  from rdkit import Chem
+  ccd_cif = ccd.get(res_name)
+  if not ccd_cif:
+    return None
+  names = ccd_cif.get('_chem_comp_atom.atom_id', ())
+  elements = ccd_cif.get('_chem_comp_atom.type_symbol', ())
+  charges = ccd_cif.get('_chem_comp_atom.charge', ('0',) * len(names))
+  if not names or any(e.upper() not in _RDKIT_ORGANIC for e in elements):
+    return None
+  mol = Chem.RWMol()
+  index = {}
+  for name, element, charge in zip(names, elements, charges, strict=False):
+    symbol = 'H' if element.upper() == 'D' else element.capitalize()
+    atom = Chem.Atom(symbol)
+    try:
+      atom.SetFormalCharge(int(charge))
+    except ValueError:
+      pass
+    atom.SetNoImplicit(True)
+    index[name] = mol.AddAtom(atom)
+  rdkit_order = {'SING': Chem.BondType.SINGLE, 'DOUB': Chem.BondType.DOUBLE,
+                 'TRIP': Chem.BondType.TRIPLE}
+  atom_1 = ccd_cif.get('_chem_comp_bond.atom_id_1', ())
+  atom_2 = ccd_cif.get('_chem_comp_bond.atom_id_2', ())
+  value_order = ccd_cif.get('_chem_comp_bond.value_order', ())
+  for a, b, order in zip(atom_1, atom_2, value_order, strict=False):
+    if a in index and b in index:
+      mol.AddBond(index[a], index[b], rdkit_order.get(order, Chem.BondType.SINGLE))
+  try:
+    Chem.SanitizeMol(mol)
+  except Exception:  # pylint: disable=broad-except
+    return None
+  code = {Chem.BondType.SINGLE: BOND_ORDER_SINGLE, Chem.BondType.DOUBLE: BOND_ORDER_DOUBLE,
+          Chem.BondType.TRIPLE: BOND_ORDER_TRIPLE, Chem.BondType.AROMATIC: BOND_ORDER_AROMATIC}
+  return {tuple(sorted((names[bond.GetBeginAtomIdx()], names[bond.GetEndAtomIdx()]))):
+          code.get(bond.GetBondType(), BOND_ORDER_OTHER) for bond in mol.GetBonds()}
 
 
 def _bond_orders_for_layout(

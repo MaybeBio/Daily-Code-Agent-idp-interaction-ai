@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/nagesh123-geek/IDP_Language_Model
-- 快照日期: 2026-11-22
-- 快照 commit: [`2dda4c8641fb`](https://github.com/nagesh123-geek/IDP_Language_Model/commit/2dda4c8641fbf4f3bc4c6ce2bb330f65a0c810a5)
+- 快照日期: 2026-12-13
+- 快照 commit: [`b50937c1686a`](https://github.com/nagesh123-geek/IDP_Language_Model/commit/b50937c1686af8bdb1a6c4f19b403aa076e8f685)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (16 个文件, 119.9 KB)

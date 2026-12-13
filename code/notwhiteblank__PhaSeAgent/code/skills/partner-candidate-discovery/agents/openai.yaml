@@ -1,0 +1,4 @@
+interface:
+  display_name: "Partner 候选发现"
+  short_description: "整理有来源的伙伴候选与背景，保留身份、条件、筛选依据和缺口"
+  default_prompt: "使用 $partner-candidate-discovery 完成当前分派的科学问题，交付真实结果、来源、覆盖和限制。"

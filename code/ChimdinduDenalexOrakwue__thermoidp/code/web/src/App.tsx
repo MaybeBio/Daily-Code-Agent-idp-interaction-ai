@@ -201,9 +201,6 @@ export default function App() {
               <a href="#try-scorer" className="nav-link active">
                 Scorer
               </a>
-              <a href="#how-it-works" className="nav-link">
-                How it works
-              </a>
               <a href="#benchmarks" className="nav-link">
                 Benchmarks
               </a>
@@ -256,16 +253,9 @@ export default function App() {
           <div className="container">
             <div className="hero-v2-grid">
               <div className="hero-v2-left">
-                <p className="hero-kicker">Free, open-source protein scorer · runs in your browser</p>
                 <h1 className="hero-v2-title">Predict when a mutation makes a protein clump</h1>
-                <p className="hero-v2-body desktop-only-block">
-                  Most proteins fold into one solid 3D shape. Others stay loose and flexible in water, like strands of
-                  wet yarn. A single letter swap can make those loose strands stick together into disease plaques—a
-                  shift AI models often miss. ThermoIDP scores that clumping risk straight from basic chemistry.
-                </p>
-                <p className="hero-v2-body mobile-only-block">
-                  Loose proteins can clump into disease plaques after one letter swap. ThermoIDP predicts that shift
-                  straight from basic chemistry.
+                <p className="hero-v2-body">
+                  First-principles clumping scores for disordered proteins, standalone or paired with AI models.
                 </p>
 
                 <div className="hero-v2-actions desktop-only-flex">
@@ -278,7 +268,7 @@ export default function App() {
                     rel="noreferrer"
                     className="facts-paper-link"
                   >
-                    Read the paper ↗
+                    Paper ↗
                   </a>
                 </div>
               </div>
@@ -288,7 +278,7 @@ export default function App() {
                   <HeroLithographDesktop />
                   <div className="hero-why-row">
                     <InfoTooltip
-                      triggerText="Why does protein clumping matter?"
+                      triggerText="Why clumping?"
                       ariaLabel="Why does protein clumping matter?"
                       align="right"
                       content="Protein clumping drives Alzheimer's, ALS, and Parkinson's. AI models trained on solid 3D folds often miss clumping in loose strands, so ThermoIDP scores them straight from amino-acid chemistry."
@@ -308,10 +298,7 @@ export default function App() {
           <div className="container">
             <div className="workbench-top-row">
               <div>
-                <h2 className="section-title">Try a protein mutation</h2>
-                <p className="section-subcopy desktop-only-block">
-                  Pick a disease protein below, or paste your own sequence. Everything runs right in your browser.
-                </p>
+                <h2 className="section-title">Score mutations</h2>
               </div>
 
               <div className="mode-switch desktop-mode-switch" role="tablist" aria-label="Scoring mode">
@@ -322,7 +309,7 @@ export default function App() {
                   className={`mode-tab${workbenchMode === 'chemistry' ? ' active' : ''}`}
                   onClick={() => setWorkbenchMode('chemistry')}
                 >
-                  Chemistry only
+                  Chemistry
                 </button>
                 <button
                   type="button"
@@ -331,7 +318,7 @@ export default function App() {
                   className={`mode-tab${workbenchMode === 'fusion' ? ' active' : ''}`}
                   onClick={() => setWorkbenchMode('fusion')}
                 >
-                  Combine with AI
+                  AI fusion
                 </button>
               </div>
             </div>
@@ -362,10 +349,10 @@ export default function App() {
                 onClick={() => handleSelectPreset('CUSTOM')}
               >
                 <div className="preset-card-top">
-                  <span className="preset-card-title">+ Custom protein</span>
+                  <span className="preset-card-title">+ Custom</span>
                   {selectedPreset === 'CUSTOM' && <span className="preset-check">✓</span>}
                 </div>
-                <span className="preset-card-meta">Paste any sequence</span>
+                <span className="preset-card-meta">FASTA / sequence</span>
               </button>
             </div>
 
@@ -378,7 +365,7 @@ export default function App() {
                 className={`mode-tab${workbenchMode === 'chemistry' ? ' active' : ''}`}
                 onClick={() => setWorkbenchMode('chemistry')}
               >
-                Chemistry only
+                Chemistry
               </button>
               <button
                 type="button"
@@ -387,7 +374,7 @@ export default function App() {
                 className={`mode-tab${workbenchMode === 'fusion' ? ' active' : ''}`}
                 onClick={() => setWorkbenchMode('fusion')}
               >
-                Combine with AI
+                AI fusion
               </button>
             </div>
 
@@ -395,7 +382,7 @@ export default function App() {
             {selectedPreset === 'CUSTOM' && (
               <div className="custom-fasta-box">
                 <div className="custom-fasta-header">
-                  <span className="plate-title">Paste any protein sequence (FASTA or plain amino-acid letters)</span>
+                  <span className="plate-title">Custom sequence (FASTA or raw)</span>
                   <label style={{ fontSize: 12.5, color: '#47505E', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     Start position:
                     <input
@@ -459,7 +446,6 @@ export default function App() {
                         aria-label="Mutations to score"
                         spellCheck={false}
                       />
-                      <span className="mutation-input-hint desktop-only-inline">Edit</span>
                     </div>
 
                     <div className="quick-panels desktop-only-flex">
@@ -477,7 +463,7 @@ export default function App() {
 
                     <button type="button" className="primary-btn scan-action-btn" onClick={handleToggleHeatmap}>
                       <span className="desktop-only-inline">
-                        {showHeatmap ? 'Hide full scan' : `Scan all ${totalSingles.toLocaleString()} mutations →`}
+                        {showHeatmap ? 'Hide scan' : `Scan all ${totalSingles.toLocaleString()} →`}
                       </span>
                       <span className="mobile-only-inline">{showHeatmap ? 'Hide scan' : 'Scan all'}</span>
                     </button>
@@ -489,7 +475,7 @@ export default function App() {
                       checked={showFullChemistry}
                       onChange={(e) => setShowFullChemistry(e.target.checked)}
                     />
-                    <span>Show full chemistry breakdown</span>
+                    <span>Full breakdown</span>
                   </label>
                 </div>
 

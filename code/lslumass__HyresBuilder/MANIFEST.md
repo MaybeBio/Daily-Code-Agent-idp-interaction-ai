@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/lslumass/HyresBuilder
-- 快照日期: 2026-12-06
-- 快照 commit: [`5be4d3b75b32`](https://github.com/lslumass/HyresBuilder/commit/5be4d3b75b3280f165884b998bdf917ca1e68431)
+- 快照日期: 2026-12-13
+- 快照 commit: [`47dd14d4a7e2`](https://github.com/lslumass/HyresBuilder/commit/47dd14d4a7e273b4dd1bb62693649b81291a9b2b)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (100 个文件, 1.8 MB)

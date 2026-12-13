@@ -99,32 +99,27 @@ export function FullScanHeatmap({
     <div id="heatmap-scan" className="heatmap-section">
       <div className="heatmap-top">
         <h2 className="fusion-state-title heading-with-tip" style={{ marginBottom: 0 }}>
-          <span>Every possible mutation at a glance</span>
+          <span>Full mutational scan</span>
           <InfoTooltip
             ariaLabel="Explain full mutational scan heatmap"
             align="left"
-            content={`Scores every single-letter swap right in your browser (${scan.list.length.toLocaleString()} mutations for ${proteinName}). Each column is one site along the protein, each row tries a new letter, and dots mark the original letters. Click any square to inspect it.`}
+            content={`All ${scan.list.length.toLocaleString()} single substitutions for ${proteinName}. Columns are sequence positions, rows are target amino acids, and dots mark wild-type residues.`}
           />
         </h2>
 
         <div className="heatmap-legend-wrap">
           <div className="heatmap-colorbar-row">
-            <span style={{ color: '#2457C5', fontWeight: 500 }}>Blocks clumping</span>
+            <span style={{ color: '#2457C5', fontWeight: 500 }}>Blocks</span>
             <span className="heatmap-colorbar" />
-            <span style={{ color: '#A63923', fontWeight: 500 }}>Increases clumping</span>
+            <span style={{ color: '#A63923', fontWeight: 500 }}>Clumps</span>
           </div>
           <button type="button" className="primary-btn" onClick={handleDownload}>
-            Download {scan.list.length.toLocaleString()}-row CSV ↓
+            CSV ({scan.list.length.toLocaleString()}) ↓
           </button>
         </div>
       </div>
 
       <div className="plate">
-        {L > 50 && (
-          <div className="heatmap-scroll-hint">
-            Scroll sideways to inspect all {L} positions →
-          </div>
-        )}
         <div className="heatmap-scroll">
           <svg
             width={L <= 50 ? '100%' : svgW}

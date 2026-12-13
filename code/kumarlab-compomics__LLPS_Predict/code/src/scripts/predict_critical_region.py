@@ -1,3 +1,17 @@
+##########
+# Script for predicting region-level LLPS propensity scores.
+#
+# Usage: 
+# cd LLPS_Predict
+# python -m src.scripts.predict_critical_region [--config c] [--data_path d] 
+#   [--score_path s] [--dropout p]
+#
+# Use default parameters if config and command line arguments are not provided.
+# Use config parameters if config is provided.
+# Override config parameters with command line arguments.
+##########
+
+
 # torch
 import torch
 from src.models.model_ensemble import EnsembleClassifier
@@ -13,8 +27,8 @@ import pandas as pd
 
 # default parameters
 DEFAULTS = {
-    'seq_column1': 'Sequence',
-    'seq_column2': 'SaProtSeq',
+    'sqn_column1': 'Sequence',
+    'sqn_column2': 'SaProtSeq',
     'sqn_embed_model1': 'esm2_650m',
     'sqn_embed_model2': 'saprot_650m',
     'sqn_embed_load_local': True,
@@ -93,7 +107,7 @@ for i in tqdm(range(len(df))):
     sequence = df.loc[i, SQN_COLUMN1]
     saprot_sequence = df.loc[i, SQN_COLUMN2]
     prob_list = compute_critical_region(classifier, sequence, saprot_sequence)
-    llps = ';'.join([str(round(p, 2)) for p in prob_list])
+    llps = ';'.join([str(round(p, 8)) for p in prob_list])
     df.loc[i, 'Prediction'] = llps
 
 df2 = df[['Prediction']]

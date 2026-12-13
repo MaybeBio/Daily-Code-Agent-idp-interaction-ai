@@ -1,0 +1,4 @@
+interface:
+  display_name: "相分离蛋白 Partner 任务拆解"
+  short_description: "将伙伴发现分派给对应 Faculty，约定依赖、证据、科学验收与恢复"
+  default_prompt: "使用 $llps-partner-discovery 完成当前分派的科学问题，交付真实结果、来源、覆盖和限制。"

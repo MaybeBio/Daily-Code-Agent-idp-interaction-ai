@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/lauricella/openmm-lbm
-- 快照日期: 2026-12-06
-- 快照 commit: [`cc5304fdbdf3`](https://github.com/lauricella/openmm-lbm/commit/cc5304fdbdf3226169353355259879606942ba76)
+- 快照日期: 2026-12-13
+- 快照 commit: [`0495527fdaea`](https://github.com/lauricella/openmm-lbm/commit/0495527fdaea653f970d3908144f7555b2ed6cac)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (102 个文件, 2.0 MB)
+## 保留 (105 个文件, 2.1 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 64 | 1.2 MB |
-| 文档 | 17 | 691.7 KB |
-| README | 3 | 74.2 KB |
-| 构建/配置 | 18 | 42.0 KB |
+| 源码 | 66 | 1.3 MB |
+| 文档 | 18 | 713.3 KB |
+| README | 3 | 78.1 KB |
+| 构建/配置 | 18 | 42.4 KB |
 
-按后缀: `.md` 19 (763.6 KB)、`.py` 23 (465.4 KB)、`.cpp` 17 (312.6 KB)、`.h` 21 (299.6 KB)、`.cc` 2 (128.6 KB)、`CMakeLists.txt` 12 (32.4 KB)、`.yml` 4 (7.7 KB)、`无后缀` 1 (2.4 KB)、`setup.py` 1 (1.9 KB)、`.cmake` 1 (1.5 KB)、`.ini` 1 (33 B)
+按后缀: `.md` 20 (789.0 KB)、`.py` 25 (533.6 KB)、`.h` 21 (314.5 KB)、`.cpp` 17 (312.6 KB)、`.cc` 2 (128.6 KB)、`CMakeLists.txt` 12 (32.4 KB)、`.yml` 4 (8.1 KB)、`无后缀` 1 (2.4 KB)、`setup.py` 1 (1.9 KB)、`.cmake` 1 (1.5 KB)、`.ini` 1 (33 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

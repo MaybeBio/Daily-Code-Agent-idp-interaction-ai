@@ -1,0 +1,8 @@
+model: esm2_t36_3B_UR50D
+input_fasta: data/splits/train_set.fasta
+annotation_dir: data/annotated
+output_dir: outputs/features/esm2_3b/train
+include: [per_tok]
+representation_layers: [-1]
+tokens_per_batch: 500
+truncation_sequence_length: 10000

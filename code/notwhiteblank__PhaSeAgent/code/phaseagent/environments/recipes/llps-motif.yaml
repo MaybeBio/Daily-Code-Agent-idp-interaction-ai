@@ -1,0 +1,26 @@
+name: llps-motif
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.8
+  - pip
+  - setuptools
+  - wheel
+  - numpy=1.24.*
+  - pandas=2.0.*
+  - scipy=1.10.*
+  - scikit-learn=1.3.1
+  - numba=0.58.1
+  - pynndescent=0.5.11
+  - umap-learn=0.5.5
+  - joblib=1.3.2
+  - matplotlib-base=3.7.*
+  - seaborn=0.13.*
+  - biopython
+  - pytorch>=2.3,<2.5
+  - pyyaml
+  - requests
+  - tqdm
+  # Post-install provisioned by env_manager.py from $PHASEAGENT_HOME/resources/llps-vendor:
+  # PhaseMotif 1.0 (TingtingLiGroup/PhaseMotif commit 4c7c289 + 8.pth & umap_model.joblib).

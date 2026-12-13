@@ -81,7 +81,7 @@ export const PRESETS: Record<PresetOption['id'], PresetOption> = {
     id: 'A4_HUMAN',
     name: 'Amyloid-β42',
     shortLabel: 'Aβ42',
-    cardMeta: "Linked to Alzheimer's plaques",
+    cardMeta: "Alzheimer's",
     dmsId: 'A4_HUMAN_Seuma_2022',
     sequence: 'DAEFRHDSGYEVHHQKLVFFAEDVGSNKGAIIGLMVGGVVIA',
     offset: 1,
@@ -92,76 +92,76 @@ export const PRESETS: Record<PresetOption['id'], PresetOption> = {
     defaultMutations: 'E22G, D23N, K16A, F19P, I31D',
     defaultHeatmapMutant: 'E22G',
     quickPanels: [
-      { label: "Alzheimer's examples", mutations: 'E22G, D23N, E22Q, K16A, A21G, F19P, I31D' },
-      { label: 'Clump-blockers', mutations: 'F19P, F20P, I31D, I31P, I32P, L34D, V40D' },
+      { label: "Alzheimer's", mutations: 'E22G, D23N, E22Q, K16A, A21G, F19P, I31D' },
+      { label: 'Blockers', mutations: 'F19P, F20P, I31D, I31P, I32P, L34D, V40D' },
     ],
     mutationContexts: {
       E22G: {
-        subtitle: "Arctic · early Alzheimer's",
+        subtitle: 'Arctic',
         explanation: 'Removes a negative charge that kept strands apart',
-        shortExplanation: 'Removes a protective charge',
+        shortExplanation: 'Removes −1 charge',
       },
       D23N: {
-        subtitle: "Iowa · early Alzheimer's",
+        subtitle: 'Iowa',
         explanation: 'Neutralizes a protective guardrail near the core',
-        shortExplanation: 'Neutralizes core guardrail',
+        shortExplanation: 'Neutralizes core guard',
       },
       E22Q: {
-        subtitle: "Dutch · early Alzheimer's",
+        subtitle: 'Dutch',
         explanation: 'Neutralizes negative charge at position 22',
-        shortExplanation: 'Neutralizes negative charge',
+        shortExplanation: 'Neutralizes −1 charge',
       },
       E22K: {
-        subtitle: "Italian · early Alzheimer's",
+        subtitle: 'Italian',
         explanation: 'Flips negative charge to positive at position 22',
-        shortExplanation: 'Flips charge at site 22',
+        shortExplanation: 'Flips charge (− → +)',
       },
       K16A: {
-        subtitle: 'Gatekeeper removal',
+        subtitle: 'Gatekeeper',
         explanation: 'Replaces a charged guard with a neutral letter',
-        shortExplanation: 'Removes charged guard',
+        shortExplanation: 'Removes +1 guard',
       },
       A21G: {
-        subtitle: "Flemish · early Alzheimer's",
+        subtitle: 'Flemish',
         explanation: 'Slightly loosens tight packing in the sticky middle patch',
-        shortExplanation: 'Loosens local packing',
+        shortExplanation: 'Loosens packing',
       },
       F19P: {
-        subtitle: 'Structure breaker',
+        subtitle: 'Proline kink',
         explanation: 'Adds a stiff proline bend that breaks flat sheets',
-        shortExplanation: 'Proline bend breaks sheets',
+        shortExplanation: 'Breaks β-sheet',
       },
       F20P: {
-        subtitle: 'Structure breaker',
+        subtitle: 'Proline kink',
         explanation: 'Adds a stiff proline bend inside the sticky KLVFF patch',
-        shortExplanation: 'Proline bend in sticky patch',
+        shortExplanation: 'Breaks KLVFF sheet',
       },
       I31D: {
-        subtitle: 'Core charge insertion',
+        subtitle: 'Core charge',
         explanation: 'Adds a water-loving charge into the sticky core',
-        shortExplanation: 'Adds water-loving charge',
+        shortExplanation: 'Adds core −1 charge',
       },
       I31P: {
-        subtitle: 'Core sheet breaker',
+        subtitle: 'Core breaker',
         explanation: 'Adds a stiff proline bend inside the clumping core',
-        shortExplanation: 'Proline bends core sheet',
+        shortExplanation: 'Breaks core sheet',
       },
       I32P: {
-        subtitle: 'Core sheet breaker',
+        subtitle: 'Core breaker',
         explanation: 'Adds a stiff proline bend inside the clumping core',
-        shortExplanation: 'Proline bends core sheet',
+        shortExplanation: 'Breaks core sheet',
       },
       'E22G:D23N': {
-        subtitle: 'Double charge removal',
+        subtitle: 'Double loss',
         explanation: 'Removes both side-by-side protective charges at sites 22–23',
-        shortExplanation: 'Removes both charges at 22–23',
+        shortExplanation: 'Removes 22–23 charges',
       },
     },
     regions: [
-      { label: '1–16 · Water-friendly tail', startPos: 1, endPos: 16 },
-      { label: '17–21 · Sticky middle patch', startPos: 17, endPos: 21, highlight: true },
-      { label: "22–23 · Familial Alzheimer's sites", startPos: 22, endPos: 23 },
-      { label: '29–42 · Primary clumping core', startPos: 29, endPos: 42, highlight: true },
+      { label: '1–16 · Tail', startPos: 1, endPos: 16 },
+      { label: '17–21 · KLVFF', startPos: 17, endPos: 21, highlight: true },
+      { label: '22–23 · E22/D23', startPos: 22, endPos: 23 },
+      { label: '29–42 · Core', startPos: 29, endPos: 42, highlight: true },
     ],
     heatmapBrackets: [
       { label: 'Water-friendly start', startCol: 0, endCol: 15, color: '#646E7D' },
@@ -188,7 +188,7 @@ export const PRESETS: Record<PresetOption['id'], PresetOption> = {
     id: 'TADBP_HUMAN',
     name: 'TDP-43',
     shortLabel: 'TDP-43',
-    cardMeta: 'Linked to ALS & dementia',
+    cardMeta: 'ALS & dementia',
     dmsId: 'TADBP_HUMAN_Bolognesi_2019',
     sequence:
       'NRQLERSGRFGGNPGGFGNQGGFGNSRGGGAGLGNNQGSNMGGGMNFGAFSINPAMMAAAQAALQSSWGMMGMLASQQNQSGPSGNNQNQGNMQREPNQAFGSGNNSYSGSNSGAAIGWGSASNAGSGSGFNGGFGSSMDSKSSGWGM',
@@ -200,8 +200,8 @@ export const PRESETS: Record<PresetOption['id'], PresetOption> = {
     defaultMutations: 'A321V, M337V, G294A, Q331K, I318P',
     defaultHeatmapMutant: 'A321V',
     quickPanels: [
-      { label: 'ALS examples', mutations: 'A321V, M337V, G294A, G298S, Q331K, I318P' },
-      { label: 'Clump-blockers', mutations: 'I318P, M323P, A325P, Q331K, A321D, M337D' },
+      { label: 'ALS', mutations: 'A321V, M337V, G294A, G298S, Q331K, I318P' },
+      { label: 'Blockers', mutations: 'I318P, M323P, A325P, Q331K, A321D, M337D' },
     ],
     mutationContexts: {
       A321V: {
@@ -236,9 +236,9 @@ export const PRESETS: Record<PresetOption['id'], PresetOption> = {
       },
     },
     regions: [
-      { label: '267–310 · Flexible glycine linker', startPos: 267, endPos: 310 },
-      { label: '311–342 · Central clumping core', startPos: 311, endPos: 342, highlight: true },
-      { label: '343–414 · Polar Q/N tail', startPos: 343, endPos: 414 },
+      { label: '267–310 · Glycine linker', startPos: 267, endPos: 310 },
+      { label: '311–342 · Core', startPos: 311, endPos: 342, highlight: true },
+      { label: '343–414 · Q/N tail', startPos: 343, endPos: 414 },
     ],
     heatmapBrackets: [
       { label: 'Glycine linker', startCol: 0, endCol: 43, color: '#646E7D' },
@@ -251,7 +251,7 @@ export const PRESETS: Record<PresetOption['id'], PresetOption> = {
     zsAdditiveRho: -0.7145,
     zs3MacroCgRho: -0.7241,
     polarityNote:
-      'Note on TDP-43 sign: In the Bolognesi (2019) yeast study, solid clumps actually protect cells. That makes higher clumping scores point opposite to cell toxicity (ρ = −0.715). AI blending flips the sign automatically.',
+      'TDP-43 yeast assay has inverted polarity: aggregates protect cells (ρ = −0.715); AI fusion aligns sign automatically.',
     demoFusionCsv: [
       '# Example CSV columns (AlphaFold confidence is optional)',
       'mutation, ai_score, alphafold_confidence',
@@ -266,7 +266,7 @@ export const PRESETS: Record<PresetOption['id'], PresetOption> = {
     id: 'SYUA_HUMAN',
     name: 'α-Synuclein',
     shortLabel: 'α-Syn',
-    cardMeta: "Linked to Parkinson's",
+    cardMeta: "Parkinson's",
     dmsId: 'SYUA_HUMAN_Newberry_2020',
     sequence:
       'MDVYMKGLSKAKEGVVAAAEKTKQGVAEAAGKTKEGVLFVGSKTKEGVVHGVATVAEKTKEQVTNVGGAVVTGVTAVAQKTVEGAGSIAAATGYVKKDQLGKNEEGAPQEGILEDMPVDPDNEAFEMPSEEGFQDFEPEA',
@@ -278,8 +278,8 @@ export const PRESETS: Record<PresetOption['id'], PresetOption> = {
     defaultMutations: 'E46K, A53T, A30P, G51D, V70P, V71D',
     defaultHeatmapMutant: 'E46K',
     quickPanels: [
-      { label: "Parkinson's examples", mutations: 'E46K, A53T, A30P, G51D, V70P, V71D' },
-      { label: 'Clump-blockers', mutations: 'A30P, V66P, V70P, V71D, V74D, A76P' },
+      { label: "Parkinson's", mutations: 'E46K, A53T, A30P, G51D, V70P, V71D' },
+      { label: 'Blockers', mutations: 'A30P, V66P, V70P, V71D, V74D, A76P' },
     ],
     mutationContexts: {
       E46K: {
@@ -314,9 +314,9 @@ export const PRESETS: Record<PresetOption['id'], PresetOption> = {
       },
     },
     regions: [
-      { label: '1–60 · Membrane-binding helix', startPos: 1, endPos: 60, highlight: true },
-      { label: '61–95 · Sticky NAC core', startPos: 61, endPos: 95, highlight: true },
-      { label: '96–140 · Acidic water-friendly tail', startPos: 96, endPos: 140 },
+      { label: '1–60 · Membrane helix', startPos: 1, endPos: 60, highlight: true },
+      { label: '61–95 · NAC core', startPos: 61, endPos: 95, highlight: true },
+      { label: '96–140 · Acidic tail', startPos: 96, endPos: 140 },
     ],
     heatmapBrackets: [
       { label: 'Membrane helix (1–60)', startCol: 0, endCol: 59, color: '#47505E' },
@@ -352,7 +352,7 @@ export interface AmyloidBarDatum {
 export const AMYLOID_BARS: AmyloidBarDatum[] = [
   {
     label: 'ThermoIDP + 3D sim',
-    sublabel: '3-assay subset · #1 of 97',
+    sublabel: 'CALVADOS-2 · #1 of 97',
     value: 0.5706,
     barColor: '#C84B31',
     valueColor: '#A63923',
@@ -360,7 +360,7 @@ export const AMYLOID_BARS: AmyloidBarDatum[] = [
   },
   {
     label: 'ThermoIDP default',
-    sublabel: 'Sequence chemistry only',
+    sublabel: 'Sequence only',
     value: 0.5382,
     barColor: '#D6684F',
     valueColor: '#A63923',
@@ -375,21 +375,21 @@ export const AMYLOID_BARS: AmyloidBarDatum[] = [
   },
   {
     label: 'VenusREM',
-    sublabel: 'AI + retrieval (#2 overall)',
+    sublabel: 'AI + retrieval (#2)',
     value: 0.5093,
     barColor: '#4A74CE',
     valueColor: '#2457C5',
   },
   {
     label: 'ESMC-600M',
-    sublabel: '600M AI model',
+    sublabel: '600M pLM',
     value: 0.247,
     barColor: '#A3ABB8',
     valueColor: '#47505E',
   },
   {
     label: 'ESM2-650M',
-    sublabel: '650M AI model',
+    sublabel: '650M pLM',
     value: 0.2293,
     barColor: '#B8BFCB',
     valueColor: '#47505E',

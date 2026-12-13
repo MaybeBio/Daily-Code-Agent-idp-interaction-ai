@@ -27,8 +27,7 @@ export function ReferenceDrawersAndFooter() {
             >
               <span className="drawer-title-wrap">
                 <DocIcon />
-                <span className="drawer-title">Technical details &amp; limitations</span>
-                <span className="drawer-sub">Equations, ProteinGym caveats, CIs &amp; BibTeX</span>
+                <span className="drawer-title">Methods &amp; limits</span>
               </span>
               <span className="drawer-icon">{limitationsOpen ? '−' : '+'}</span>
             </button>
@@ -101,8 +100,7 @@ export function ReferenceDrawersAndFooter() {
             >
               <span className="drawer-title-wrap">
                 <BookIcon />
-                <span className="drawer-title">Key terms explained</span>
-                <span className="drawer-sub">Plain-English guide to every score and symbol</span>
+                <span className="drawer-title">Glossary</span>
               </span>
               <span className="drawer-icon">{glossaryOpen ? '−' : '+'}</span>
             </button>
@@ -134,8 +132,7 @@ export function ReferenceDrawersAndFooter() {
               className="footer-icon-link"
             >
               <DocIcon color="currentColor" />
-              <span className="desktop-only-inline">Paper (Zenodo)</span>
-              <span className="mobile-only-inline">Paper</span>
+              <span>Paper</span>
             </a>
             <span className="footer-vrule" aria-hidden="true" />
             <a

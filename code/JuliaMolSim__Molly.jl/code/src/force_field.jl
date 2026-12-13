@@ -248,13 +248,13 @@ end
 
 # Impropers: lookup with 6-permutation scan and cache
 function find_improper_match(t1::AbstractString, t2::AbstractString, t3::AbstractString,
-                             t4::AbstractString, indexes, atom_type_of, resnum_of, template_id_of, 
+                             t4::AbstractString, indexes, atom_type_of, resnum_of, template_id_of,
                              element_of; resolver::TorsionResolver{T, E},
                              type_to_class::Dict{String, String}, atom_types) where {T, E}
     (c, j, k, l) = indexes
     ic = resolver.improper_cache
     key = (t1, t2, t3, t4)
-    
+
     # Candidates by central atom 1 (type → class → wild)
     cand = Int[]
     c1 = type_to_class[t1]
@@ -309,7 +309,7 @@ function find_improper_match(t1::AbstractString, t2::AbstractString, t3::Abstrac
             j = src_atoms[bestperm[2]]
             k = src_atoms[bestperm[3]]
             l = src_atoms[bestperm[4]]
-            p1, p2, p3, p4 = bestperm 
+            p1, p2, p3, p4 = bestperm
 
             # refresh types after remapping
             t2, t3, t4 = atom_type_of[j], atom_type_of[k], atom_type_of[l]
@@ -990,8 +990,18 @@ function read_ff_xml!(ff_file, ff_param_array, atom_types, atom_type_order, attr
                 w = parse_attr(T, entry, "lj14scale", ff_file)
                 set_scale_14!(ff_param_array, 4, w, "NonbondedForce", "lj14scale", ff_file)
             end
+            # Charges of one entry come from either its <Atom> tags or the residue templates,
+            #   entries of different files can differ
+            charge_from_residue = any(e -> e.name == "UseAttributeFromResidue" &&
+                                           get_ezxml(e, "name", "") == "charge", eachelement(entry))
             for atom_or_attr in eachelement(entry)
                 if atom_or_attr.name == "Atom"
+                    if charge_from_residue && haskey(atom_or_attr, "charge")
+                        throw(ForceFieldXMLError("the NonbondedForce entry in force field file " *
+                                "$ff_file has a charge in an <Atom> tag and also has " *
+                                "<UseAttributeFromResidue name=\"charge\"/>, the charges of an " *
+                                "entry come from either its <Atom> tags or the residue templates"))
+                    end
                     ch = (haskey(atom_or_attr, "charge") ?
                           parse_attr(T, atom_or_attr, "charge", ff_file) : missing)
                     σ = add_units(parse_attr(T, atom_or_attr, "sigma", ff_file), u"nm", units)
@@ -1159,7 +1169,7 @@ function read_ff_xml!(ff_file, ff_param_array, atom_types, atom_type_order, attr
                     "AmoebaBondForce", "AmoebaAngleForce", "AmoebaOutOfPlaneBendForce",
                     "AmoebaTorsionForce", "AmoebaPiTorsionForce", "AmoebaStretchTorsionForce",
                     "AmoebaAngleTorsionForce", "AmoebaTorsionTorsionForce",
-                    "AmoebaStretchBendForce", "AmoebaVdwForce", "AmoebaMultipoleForce", 
+                    "AmoebaStretchBendForce", "AmoebaVdwForce", "AmoebaMultipoleForce",
                     "AmoebaWcaDispersionForce", "AmoebaGeneralizedKirkwoodForce",
                 )
             report_issue(
@@ -1268,14 +1278,14 @@ function MolecularForceField(ff_files::AbstractString...; units::Bool=true,
     atom_types = Dict{String, AtomType}()
 
     # Array to allow mutation in read_ff_xml!
-    # Torsion order, 
+    # Torsion order,
     # weight_14_coulomb, weight_14_coulomb_set, weight_14_lj, weight_14_lj_set,
-    # weight_14_lj_ljforce, weight_14_lj_ljforce_set, 
-    # double_exp_alpha, dexp_alpha_set, double_exp_beta, dexp_beta_set, 
+    # weight_14_lj_ljforce, weight_14_lj_ljforce_set,
+    # double_exp_alpha, dexp_alpha_set, double_exp_beta, dexp_beta_set,
     # dispersion_correction, custom_nonbonded_set
     ff_param_array = ["",
-                      one(T), false, one(T), false, 
-                      one(T), false, 
+                      one(T), false, one(T), false,
+                      one(T), false,
                       zero(T), false, zero(T), false,
                       nothing, false]
     attributes_from_residue = String[]

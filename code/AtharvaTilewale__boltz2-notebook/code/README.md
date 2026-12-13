@@ -34,35 +34,32 @@ report. No installation, no command line, no YAML to write. The same code also r
 | **Advanced** (default) | Everything: proteins, DNA/RNA, ligands, templates, constraints, covalent bonds, modified residues, custom MSA | ![Stable](https://img.shields.io/badge/Stable-Default-green) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AtharvaTilewale/boltz2-notebook/blob/main/Boltz2.ipynb) |
 | **Standard** | Proteins and small-molecule ligands, with a shorter form | ![Stable](https://img.shields.io/badge/Stable-Mature-green) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AtharvaTilewale/boltz2-notebook/blob/main/colab/v1/Boltz2_v1.0.0.ipynb) |
 | **Batch** | Screening many inputs from a CSV or FASTA file, with ranking | ![Experimental](https://img.shields.io/badge/Pre--release-Experimental-orange) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AtharvaTilewale/boltz2-notebook/blob/main/batch/Boltz2_Batch_v1_beta.ipynb) |
+| **Ligand screen** | One protein target, many small molecules, ranked by predicted binding, with a known binder as a control | ![Experimental](https://img.shields.io/badge/Pre--release-Experimental-orange) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AtharvaTilewale/boltz2-notebook/blob/main/screen/Boltz2_Ligand_Screen.ipynb) |
 
-Not sure? Start with **Advanced**: it does everything the Standard notebook does. The Batch notebook has its own [guide](https://github.com/AtharvaTilewale/boltz2-notebook/blob/HEAD/batch/README.md).
+Not sure? Start with **Advanced**: it does everything the Standard notebook does. The Batch and Ligand screen notebooks have their own guides: [Batch](https://github.com/AtharvaTilewale/boltz2-notebook/blob/HEAD/batch/README.md), [Ligand screen](https://github.com/AtharvaTilewale/boltz2-notebook/blob/HEAD/screen/README.md).
 
 <details>
 <summary><b>Feature comparison</b></summary>
 
-| Feature | Advanced | Standard | Batch |
-|:--|:--:|:--:|:--:|
-| Proteins and multi-chain complexes | ✅ | ✅ | ✅ |
-| Small-molecule ligands (SMILES or CCD code) | ✅ | ✅ | ✅ |
-| Binding affinity | ✅ | ✅ | ✅ |
-| DNA and RNA | ✅ | – | ✅ |
-| Uploaded MSA (`.a3m`) | ✅ | ✅ | ✅ |
-| Structural templates | ✅ | – | ✅ |
-| Covalent bonds, pocket and contact constraints | ✅ | – | – |
-| Modified residues, cyclic peptides | ✅ | – | – |
-| Import chains and ligands from a PDB or mmCIF file | ✅ | ✅ | – |
-| Many jobs from a CSV or FASTA file, with ranking | – | – | ✅ |
-| 3-D viewer and HTML report per job | ✅ | ✅ | summary table |
+| Feature | Advanced | Standard | Batch | Ligand screen |
+|:--|:--:|:--:|:--:|:--:|
+| Proteins and multi-chain complexes | ✅ | ✅ | ✅ | one protein target |
+| Small-molecule ligands (SMILES or CCD code) | ✅ | ✅ | ✅ | ✅ |
+| Binding affinity | ✅ | ✅ | ✅ | ✅ |
+| DNA and RNA | ✅ | – | ✅ | – |
+| Uploaded MSA (`.a3m`) | ✅ | ✅ | ✅ | – |
+| Structural templates | ✅ | – | ✅ | – |
+| Covalent bonds, pocket and contact constraints | ✅ | – | – | – |
+| Modified residues, cyclic peptides | ✅ | – | ✅ (cyclic) | – |
+| Import chains and ligands from a PDB or mmCIF file | ✅ | ✅ | – | – |
+| Many jobs from a CSV or FASTA file, with ranking | – | – | ✅ | ✅ (molecule list) |
+| Replicates, and progress saved to Google Drive | – | – | ✅ | ✅ |
+| A known binder as a control | – | – | – | ✅ |
+| 3-D viewer and HTML report per job | ✅ | ✅ | summary table, 3-D for one job | ranking table with drawings, 3-D for one |
 
 </details>
 
 ## What you get
-
-| Input builder | Live run panel |
-|:--|:--|
-| ![Input builder with a protein, a ligand with its 2-D drawing, and the live summary](https://github.com/AtharvaTilewale/boltz2-notebook/raw/HEAD/assets/ui/input-builder.png) | ![Run panel with phase tracker, timer and log, while running and after a failure](https://github.com/AtharvaTilewale/boltz2-notebook/raw/HEAD/assets/ui/run-panel.png) |
-| **Result card** | **Run settings** |
-| ![Result card with confidence scores and the binding-affinity summary](https://github.com/AtharvaTilewale/boltz2-notebook/raw/HEAD/assets/ui/result-card.png) | ![Quality presets and run settings](https://github.com/AtharvaTilewale/boltz2-notebook/raw/HEAD/assets/ui/run-settings.png) |
 
 - **A guided form** that checks your input as you type: sequences, chain IDs, SMILES (with a 2-D drawing) and CCD codes, with a live summary and YAML preview.
 - **Confidence scores** that are easy to read: per-residue pLDDT, the predicted aligned error (PAE) with chain-to-chain blocks, ipTM and interface summaries.
@@ -163,10 +160,18 @@ The package, its tests and the release process are described in [CONTRIBUTING.md
 
 </details>
 
+## What the predictions can and cannot tell you
+
+- A predicted structure is a model, not an experiment. Check the confidence scores and the PAE plot before interpreting an interface or a ligand pose.
+- Boltz-2 binding affinity is meant for small molecules (up to 128 heavy atoms; trained on molecules up to about 56) bound to a protein. It separates likely binders from non-binders better than it measures how tightly a molecule binds, and values from different targets are not comparable.
+- Predictions change with the random seed. Rank molecules of one target, run replicates for close calls, and include a known binder as a control. The [Batch](https://github.com/AtharvaTilewale/boltz2-notebook/blob/HEAD/batch/README.md) and [Ligand screen](https://github.com/AtharvaTilewale/boltz2-notebook/blob/HEAD/screen/README.md) notebooks do this for you.
+- Treat a ranking as a way to choose which molecules to test first, not as a replacement for the experiment.
+
 ## Documentation
 
 - [Use cases](https://atharvatilewale.github.io/boltz2-notebook/docs/use-cases.html) and [FAQ](https://atharvatilewale.github.io/boltz2-notebook/docs/faq.html) on the website
-- [Batch guide](https://github.com/AtharvaTilewale/boltz2-notebook/blob/HEAD/batch/README.md): high-throughput screens from CSV or FASTA
+- [Batch guide](https://github.com/AtharvaTilewale/boltz2-notebook/blob/HEAD/batch/README.md): high-throughput screens from CSV or FASTA, with replicates and progress saved to Drive
+- [Ligand screen guide](https://github.com/AtharvaTilewale/boltz2-notebook/blob/HEAD/screen/README.md): rank many molecules against one target, and what that ranking can and cannot tell you
 - [Changelog](https://github.com/AtharvaTilewale/boltz2-notebook/blob/HEAD/releases/CHANGELOG.md) and [version table](https://github.com/AtharvaTilewale/boltz2-notebook/blob/HEAD/releases/version_table.md)
 - [Privacy](https://github.com/AtharvaTilewale/boltz2-notebook/blob/HEAD/docs/PRIVACY.md) and, for maintainers, [receiving usage reports](https://github.com/AtharvaTilewale/boltz2-notebook/blob/HEAD/docs/TELEMETRY.md)
 - [Contributing](https://github.com/AtharvaTilewale/boltz2-notebook/blob/HEAD/CONTRIBUTING.md) and the [verification log](https://github.com/AtharvaTilewale/boltz2-notebook/blob/HEAD/docs/VERIFICATION.md)

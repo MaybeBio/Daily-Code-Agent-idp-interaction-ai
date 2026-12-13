@@ -1287,3 +1287,439 @@ def test_opep8_topology(tmp_path):
     assert sorted(tuple(nonbonded.getExclusionParticles(k)) for k in range(nonbonded.getNumExclusions())) == \
         [(0, 1), (1, 2), (2, 3), (3, 4), (5, 6)]
     assert abs(system.getParticleMass(1)._value - 55.04) < 0.01 and abs(system.getParticleMass(0)._value - 75.21) < 0.01
+
+
+# Rectangular boxes: --box with one side or three in opep/main.py, cocomo/diffusion.py and cocomo/kick.py.
+
+BOX_FUNCTIONS = ('box_sides', 'lattice_nodes', 'box_vectors', 'box_text', 'grid_text', 'periodic_image_warnings',
+                 'centred')
+
+
+def test_box_functions(tmp_path):
+    """The box functions of cocomo2.py and opep8.py: the same code in both; one side or three, finite and positive;
+    each side a whole number of lattice spacings, checked alone, within a relative 1e-9, with the nearest valid sides
+    in the error; the printed text of a cubic box as before; the box vectors; CRYST1 with three sides, read back; the
+    warnings on the periodic images."""
+    import inspect
+    import numpy as np
+    sys.path.insert(0, os.path.join(EXAMPLES, 'cocomo'))
+    import cocomo2
+    opep8 = _opep8()
+    for name in BOX_FUNCTIONS:
+        assert inspect.getsource(getattr(cocomo2, name)) == inspect.getsource(getattr(opep8, name)), name
+    sides = cocomo2.box_sides
+    assert sides(20).tolist() == sides([20]).tolist() == sides([20, 20, 20]).tolist() == [20.0]*3
+    assert sides((10, 11, 12.5)).tolist() == [10.0, 11.0, 12.5]
+    for box, phrase in (([], 'not 0 values'), ([10, 10], 'not 2 values'), ([10, 10, 10, 10], 'not 4 values'),
+                        (0, 'finite and positive'), ([10, -1, 10], 'finite and positive'),
+                        ([10, 10, float('nan')], 'finite and positive'), ([float('inf')], 'finite and positive'),
+                        (None, 'not given')):
+        with pytest.raises(ValueError, match=phrase):
+            sides(box)
+    nodes = cocomo2.lattice_nodes
+    assert nodes(20, 0.5) == [40, 40, 40] and nodes((20, 20, 40), 0.5) == [40, 40, 80]
+    assert nodes((9, 9.6, 10.2), 0.3) == [30, 32, 34]
+    assert nodes((30 + 1e-8, 30, 30), 0.5) == [60, 60, 60]          # within a relative 1e-9
+    for box, phrase in (((30 + 1e-7, 30, 30), 'along x, 30 nm'), ((20, 20.2, 20), 'along y, 20.2 nm'),
+                        ((20, 20, 30.2), 'the nearest valid sides are 30 and 30.5 nm'),
+                        ((0.2, 1, 1), 'along x, 0.2 nm, .* the nearest valid sides are 0.5 and 1 nm')):
+        with pytest.raises(ValueError, match=phrase):
+            nodes(box, 0.5)
+    assert cocomo2.box_text(20) == '20 nm' and cocomo2.box_text(9, '%.1f') == '9.0 nm'
+    assert cocomo2.box_text((20, 20, 40)) == '20 x 20 x 40 nm'
+    assert cocomo2.grid_text([40]*3) == '40^3' and cocomo2.grid_text([40, 40, 80]) == '40 x 40 x 80'
+    a, b, c = cocomo2.box_vectors((1, 2, 3))
+    assert [list(v) for v in (a, b, c)] == [[1, 0, 0], [0, 2, 0], [0, 0, 3]]
+    positions = np.array([[0.0, 0, 0], [1, 2, 3]])
+    assert np.allclose(cocomo2.centred(positions, (10, 20, 30)).mean(axis=0), [5, 10, 15])
+    assert np.array_equal(cocomo2.centred(positions, 10), cocomo2.centred(positions, (10, 10, 10)))
+    names, chains = ['ALA', 'GLY', 'LYS'], ['A']*3
+    for module in (cocomo2, opep8):
+        path = str(tmp_path/(module.__name__ + '.pdb'))
+        module.write_beads(path, names, chains, positions[[0, 1, 1]], (20, 21.5, 40))
+        lines = open(path).read().splitlines()
+        assert lines[1] == 'CRYST1  200.000  215.000  400.000  90.00  90.00  90.00 P 1           1'
+        assert module.read_beads(path)[:2] == (names, chains)
+        assert np.allclose(module.read_beads(path)[2], positions[[0, 1, 1]])
+        module.write_beads(path, names, chains, positions[[0, 1, 1]])
+        assert not any(line.startswith('CRYST1') for line in open(path))
+    # a straight chain 18 nm long along z, and a short one; the cutoff of COCOMO2, 3 nm
+    rod = np.array([[0, 0, 0.5*k] for k in range(37)])
+    two = np.vstack([rod, [[5, 5, 5], [5, 5, 5.5]]])
+    labels = ['A']*37 + ['B']*2
+    warn = cocomo2.periodic_image_warnings
+    assert warn(two, labels, 40, 3.0) == []
+    assert warn(two, labels, (20, 20, 20), 3.0) == [
+        'chain A extends 18.0 nm along z: with the cutoff of 3 nm it may interact with its own periodic image '
+        '(box 20 nm)']
+    assert warn(two, labels, (20, 20, 30), 3.0) == [
+        'chain A is up to 18.0 nm across: with the cutoff of 3 nm it may interact with its own periodic image if it '
+        'rotates (box 20 x 20 x 30 nm)']
+    assert len(warn(two, labels, (5, 5, 30), 3.0)) == 1       # chain B, 0.5 nm long, still fits
+
+
+BOX_SCRIPTS = [
+    # script, options, spacing (nm), a rectangular box with whole numbers of spacings
+    ('opep/main.py', ['--preset', 'smoke'], 0.5, ['10', '11', '12']),
+    ('cocomo/diffusion.py', ['--preset', 'smoke'], 0.5, ['10', '11', '12']),
+    ('cocomo/kick.py', ['--preset', 'peptide'], 0.3, ['9', '9.6', '10.2']),
+]
+
+
+def _built_box(monkeypatch, tmp_path, script, arguments):
+    """The grid of LBMForce (None without it) and the box vectors of the System and of the Topology (None for
+    kick.py, which has no Topology) when the script runs with arguments; it stops at the Context."""
+    import runpy
+    import openmm as mm
+    import openmm.app as app
+    import openmm.unit as unit
+    from openmmlbm import LBMForce
+
+    class Built(Exception):
+        pass
+
+    built = {'grid': None, 'topology': None}
+    setGridSize = LBMForce.setGridSize
+    def grid(force, *nodes):
+        built['grid'] = list(nodes)
+        return setGridSize(force, *nodes)
+    def vectors(box):
+        return [[round(value, 12) for value in v.value_in_unit(unit.nanometer)] for v in box]
+    def simulation(self, topology, system, *rest, **options):
+        built['topology'] = vectors(topology.getPeriodicBoxVectors())
+        built['system'] = vectors(system.getDefaultPeriodicBoxVectors())
+        raise Built
+    def context(self, system, *rest, **options):
+        built['system'] = vectors(system.getDefaultPeriodicBoxVectors())
+        raise Built
+    monkeypatch.setattr(LBMForce, 'setGridSize', grid)
+    monkeypatch.setattr(app.Simulation, '__init__', simulation)
+    monkeypatch.setattr(mm.Context, '__init__', context)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, 'argv', [script, '--platform', 'Reference'] + arguments)
+    sys.path.insert(0, os.path.dirname(os.path.join(EXAMPLES, script)))
+    with pytest.raises(Built):
+        runpy.run_path(os.path.join(EXAMPLES, script), run_name='__main__')
+    return built
+
+
+@pytest.mark.parametrize('script,options,spacing,box', BOX_SCRIPTS, ids=[run[0] for run in BOX_SCRIPTS])
+def test_rectangular_box_system(tmp_path, monkeypatch, script, options, spacing, box):
+    """--box LX LY LZ: the grid of LBMForce has the nodes of each side, and the System and the Topology have the
+    three box vectors; with --no-lb the sides need not be whole numbers of spacings, and there is no grid; --box L
+    builds the same as --box L L L."""
+    sides = [float(side) for side in box]
+    expected = [[sides[0], 0, 0], [0, sides[1], 0], [0, 0, sides[2]]]
+    built = _built_box(monkeypatch, tmp_path, script, options + ['--box'] + box)
+    assert built['grid'] == [round(side/spacing) for side in sides]
+    assert built['system'] == expected
+    assert built['topology'] in (None, expected) and (built['topology'] is None) == (script == 'cocomo/kick.py')
+    odd = ['10.1', '10.2', '10.3']
+    built = _built_box(monkeypatch, tmp_path, script, options + ['--box'] + odd + ['--no-lb'])
+    assert built['grid'] is None
+    assert built['system'] == [[10.1, 0, 0], [0, 10.2, 0], [0, 0, 10.3]]
+    cubic = _built_box(monkeypatch, tmp_path, script, options + ['--box', box[0]])
+    assert cubic == _built_box(monkeypatch, tmp_path, script, options + ['--box'] + 3*[box[0]])
+    assert cubic['grid'] == 3*[round(sides[0]/spacing)]
+
+
+@pytest.mark.parametrize('script,options,spacing,box', BOX_SCRIPTS, ids=[run[0] for run in BOX_SCRIPTS])
+def test_rectangular_box_errors(tmp_path, script, options, spacing, box):
+    """--box takes one or three finite and positive sides; with the fluid each must be a whole number of lattice
+    spacings, and the error names the side; kick.py takes --box or --nodes, not both, and --nodes one or three
+    positive numbers."""
+    command = [sys.executable, os.path.join(EXAMPLES, script), '--platform', 'Reference'] + options
+    cases = [(['--box', '10', '10'], 'the box takes one side (a cubic box) or three sides (x y z), not 2 values'),
+             (['--box', '10', '10', '10', '10'], 'not 4 values'),
+             (['--box', '0'], 'the sides of the box must be finite and positive, not 0 0 0 nm'),
+             (['--box', '10', '-10', '10'], 'finite and positive, not 10 -10 10 nm'),
+             (['--box', 'nan', '10', '10'], 'finite and positive'),
+             (['--box', box[0], box[1], str(float(box[2]) + 0.1)],
+              'the side of the box along z, %g nm, is not a whole number of lattice spacings of %g nm' % (
+                  float(box[2]) + 0.1, spacing))]
+    if script == 'cocomo/kick.py':
+        cases += [(['--box', '9', '--nodes', '30'], 'give either --box or --nodes'),
+                  (['--nodes', '24', '24'], '--nodes takes one positive number of nodes (a cubic box) or three'),
+                  (['--nodes', '24', '0', '24'], '--nodes takes one positive number')]
+    for arguments, message in cases:
+        result = subprocess.run(command + arguments + ['--steps', '1'], cwd=tmp_path, capture_output=True, text=True,
+                                timeout=600)
+        assert result.returncode == 2 and message in result.stderr, (arguments, result.stderr[-500:])
+
+
+def test_kick_nodes_and_box(tmp_path, monkeypatch):
+    """kick.py: --nodes NX NY NZ gives the box of the nodes times the spacing; --box with the fluid gives the nodes
+    of each side and the box of the nodes times the spacing, as before."""
+    built = _built_box(monkeypatch, tmp_path, 'cocomo/kick.py', ['--preset', 'peptide', '--nodes', '20', '22', '24'])
+    assert built['grid'] == [20, 22, 24]
+    assert built['system'] == [[6.0, 0, 0], [0, 6.6, 0], [0, 0, 7.2]]
+    built = _built_box(monkeypatch, tmp_path, 'cocomo/kick.py', ['--preset', 'peptide', '--nodes', '24'])
+    assert built['grid'] == [24]*3 and built['system'] == [[7.2, 0, 0], [0, 7.2, 0], [0, 0, 7.2]]
+
+
+EQUIVALENT_RUNS = [
+    # script, options, the files that the run writes and that must be equal
+    ('opep/main.py', ['--preset', 'smoke', '--steps', '20', '--report', '10'],
+     ['_com.txt', '_temperature.txt', '_final.xml', '_inputs.json']),
+    ('opep/main.py', ['--preset', 'smoke', '--steps', '20', '--report', '10', '--no-lb'],
+     ['_com.txt', '_temperature.txt', '_final.xml', '_inputs.json']),
+    ('cocomo/diffusion.py', ['--preset', 'smoke', '--steps', '20', '--report', '10'],
+     ['_com.txt', '_temperature.txt', '_final.xml', '_inputs.json']),
+    ('cocomo/kick.py', ['--preset', 'peptide', '--steps', '5'], ['.txt']),
+]
+
+
+@pytest.mark.parametrize('script,options,files', EQUIVALENT_RUNS, ids=['%s %s' % (s, ' '.join(o[2:])) for s, o, f
+                                                                         in EQUIVALENT_RUNS])
+def test_cubic_box_equivalent(tmp_path, script, options, files):
+    """--box L and --box L L L give the same files and the same printed summary, with the cubic box printed as
+    before ('box 10 nm', '20^3 nodes')."""
+    import re
+    side = '9' if script == 'cocomo/kick.py' else '10'
+    outputs = []
+    for box in ([side], [side]*3):
+        output = 'run%d' % len(box)
+        name = output + '.txt' if script == 'cocomo/kick.py' else output
+        command = [sys.executable, os.path.join(EXAMPLES, script), '--platform', 'Reference'] + options + \
+            ['--box'] + box + ['--output', name]
+        result = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True, timeout=600)
+        assert result.returncode == 0, result.stderr[-2000:]
+        printed = [line for line in result.stdout.splitlines()       # without the reports and their speed
+                   if 'Speed' not in line and not re.fullmatch(r'[-+0-9.,eE"\s]*', line)]
+        outputs.append(printed)
+    assert outputs[0] == [line.replace('run3', 'run1') for line in outputs[1]]
+    summary = '\n'.join(outputs[0])
+    assert ('box %s nm' % ('9.0' if script == 'cocomo/kick.py' else side)) in summary
+    if '--no-lb' not in options:
+        assert ('%d^3' % (30 if script == 'cocomo/kick.py' else 20)) in summary
+    for suffix in files:
+        first, second = (tmp_path/('run1' + suffix)).read_text(), (tmp_path/('run3' + suffix)).read_text()
+        assert first == second, suffix
+
+
+@pytest.mark.parametrize('script', ['opep/main.py', 'cocomo/diffusion.py'])
+def test_rectangular_box_restart(tmp_path, script):
+    """A run in a rectangular box split in two with --checkpoint and --restart gives the same output as an
+    uninterrupted run; a restart with another box stops, because its System differs."""
+    common = [sys.executable, os.path.join(EXAMPLES, script), '--platform', 'Reference', '--preset', 'smoke',
+              '--report', '10', '--checkpoint', '20']
+    def run(arguments, box=('10', '11', '12')):
+        return subprocess.run(common + ['--box'] + list(box) + arguments, cwd=tmp_path, capture_output=True,
+                              text=True, timeout=600)
+    result = run(['--steps', '60', '--output', 'whole'])
+    assert result.returncode == 0 and 'box 10 x 11 x 12 nm' in result.stdout, result.stderr[-2000:]
+    assert '20 x 22 x 24' in result.stdout
+    assert run(['--steps', '30', '--output', 'split']).returncode == 0
+    result = run(['--steps', '60', '--output', 'split', '--restart'])
+    assert result.returncode == 0 and 'Restarted from split.chk at step 20' in result.stdout, result.stderr[-2000:]
+    for suffix in ('_com.txt', '_temperature.txt'):
+        assert (tmp_path/('whole' + suffix)).read_text() == (tmp_path/('split' + suffix)).read_text()
+    result = run(['--steps', '60', '--output', 'split', '--restart'], box=('10', '12', '11'))
+    assert result.returncode != 0 and 'the System of the restart differs from that of the run' in result.stderr, \
+        result.stderr[-2000:]
+
+
+def test_periodic_image_warning(tmp_path):
+    """The drivers warn, without stopping, when a chain of the starting structure may meet its own periodic image:
+    ubiquitin of OPEP8 in a box 4 nm thick along z, with the cutoff of 1 nm; not in the box of the preset."""
+    command = [sys.executable, os.path.join(EXAMPLES, 'opep', 'main.py'), '--platform', 'Reference', '--preset',
+               'smoke', '--no-lb', '--steps', '0', '--report', '10']
+    result = subprocess.run(command + ['--box', '10', '10', '4'], cwd=tmp_path, capture_output=True, text=True,
+                            timeout=600)
+    assert result.returncode == 0, result.stderr[-2000:]
+    assert 'Warning: chain A extends' in result.stderr and 'along z: with the cutoff of 1 nm it may interact with ' \
+        'its own periodic image (box 10 x 10 x 4 nm)' in result.stderr
+    result = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True, timeout=600)
+    assert result.returncode == 0 and 'Warning: chain' not in result.stderr, result.stderr[-2000:]
+
+
+# Finite-size correction of the diffusion in a rectangular periodic box: cocomo/finite_size.py and msd.py.
+
+def _finite_size():
+    sys.path.insert(0, os.path.join(EXAMPLES, 'cocomo'))
+    import finite_size
+    return finite_size
+
+
+def _integer_vectors(limits):
+    """The integer vectors m != 0 with |m_a| <= limits[a]."""
+    import numpy as np
+    ranges = [np.arange(-int(limit), int(limit) + 1) for limit in limits]
+    m = np.stack(np.meshgrid(*ranges, indexing='ij'), axis=-1).reshape(-1, 3).astype(float)
+    return m[np.any(m != 0, axis=1)]
+
+
+def _kikugawa_zeta(sides, alpha):
+    """zeta_a = C_a L_a from the other Ewald splitting, with the background term -pi/(alpha^2 V) (Kikugawa et al.
+    2015; Busch and Paschek 2023, eq 4), summed over boxes of images 13/alpha wide and of reciprocal vectors 26 alpha
+    wide: an independent check of finite_size.py."""
+    import math
+    import numpy as np
+    sides = np.asarray(sides, dtype=float)
+    volume = np.prod(sides)
+    n = _integer_vectors(np.ceil(6.5/(alpha*sides)))*sides
+    r = np.sqrt((n**2).sum(axis=1))
+    erfc = np.array([math.erfc(alpha*x) for x in r])
+    gauss = 2*alpha/math.sqrt(math.pi)*np.exp(-(alpha*r)**2)
+    real = (0.5*(erfc/r)[:, None] + 0.5*(n/r[:, None])**2*(erfc/r + gauss)[:, None]).sum(axis=0)
+    k = 2*math.pi*_integer_vectors(np.ceil(13*alpha*sides/(2*math.pi)))/sides
+    k2 = (k**2).sum(axis=1)
+    damp = np.exp(-k2/(4*alpha**2))
+    fourier = ((4*damp/k2)[:, None] - (k**2/(alpha**2*k2[:, None]))*(damp*(1 + 4*alpha**2/k2))[:, None]).sum(axis=0)
+    bracket = real + math.pi/volume*fourier - math.pi/(alpha**2*volume) - alpha/math.sqrt(math.pi)
+    return -1.5*sides*bracket
+
+
+def _wigner_mean(sides, alpha):
+    """The mean of C_a over the three axes from the isotropic Ewald sum of Yeh and Hummer 2004 (eq 11), which holds
+    for any lattice: minus the bracket of that equation."""
+    import math
+    import numpy as np
+    sides = np.asarray(sides, dtype=float)
+    volume = np.prod(sides)
+    r = np.sqrt(((_integer_vectors(np.ceil(6.5/(alpha*sides)))*sides)**2).sum(axis=1))
+    k2 = ((2*math.pi*_integer_vectors(np.ceil(13*alpha*sides/(2*math.pi)))/sides)**2).sum(axis=1)
+    bracket = (-2*alpha/math.sqrt(math.pi) + sum(math.erfc(alpha*x)/x for x in r)
+               + (4*math.pi*np.exp(-k2/(4*alpha**2))/(k2*volume)).sum() - math.pi/(volume*alpha**2))
+    return -bracket
+
+
+# Table I of Busch and Paschek 2024 (PCCP 26, 2907; arXiv 2310.01026): boxes with L_y/L_z = L_x/L_y = q, zeta_a =
+# C_a L_a; their last row is the box where zeta_x vanishes.
+BUSCH_PASCHEK_2024 = [
+    (0.95, (2.5828924663, 2.828555577, 3.096529075)), (0.90, (2.3170121640, 2.800065379, 3.378128871)),
+    (0.85, (2.0355569516, 2.747235325, 3.688644375)), (0.80, (1.7339175977, 2.663352789, 4.036025562)),
+    (0.75, (1.4069966828, 2.538694622, 4.429678724)), (0.70, (1.0490574329, 2.359206961, 4.880643368)),
+    (0.65, (0.6533320232, 2.104440785, 5.402004186)), (0.60, (0.2113689766, 1.744178359, 6.009538053)),
+    (0.57804765578, (0.0, 1.541707906, 6.308282188)),
+]
+
+
+def test_finite_size_coefficients():
+    """finite_size.py: the cubic constant 2.837297; independent of the Ewald parameter and converged in the cutoff of
+    the sums; the components permute with the sides, are equal for equal sides and scale as 1/L; the boxes of Busch
+    and Paschek (2023: L_z/L_x = L_z/L_y = 2.7933596497, zeta_x = zeta_y = 0, zeta_z = 8.1711245653; 2024: their
+    table I), with an absolute tolerance on zeta, since some components vanish; the other Ewald splitting, with the
+    background term, and the isotropic sum of Yeh and Hummer for the mean, also where components are negative."""
+    import itertools
+    import math
+    import numpy as np
+    fs = _finite_size()
+    for side in (1.0, 7.0, 20.0):
+        assert np.allclose(fs.coefficients(side)*side, fs.CUBIC, rtol=0, atol=1e-11)
+    assert abs(fs.CUBIC - 2.8372974795) < 1e-10 and abs(fs.CUBIC - 2.837297) < 1e-6
+    shapes = [(1, 1, 1), (1, 1, 2.7933596497), (1, 2, 7), (3, 1, 1), (1, 1, 10), (5, 5, 1), (0.3, 1, 2)]
+    for shape in shapes:
+        reference = fs.reduced_coefficients(shape)
+        for alpha in (0.5, 1.0, 3.0, 5.0):
+            assert np.allclose(fs.reduced_coefficients(shape, alpha=alpha), reference, rtol=0, atol=1e-11), shape
+        assert np.allclose(fs.reduced_coefficients(shape, cut=8.0), reference, rtol=0, atol=1e-13), shape
+        for order in itertools.permutations(range(3)):
+            assert np.allclose(fs.reduced_coefficients(np.array(shape)[list(order)]), reference[list(order)],
+                               rtol=0, atol=1e-12)
+        for scale in (0.1, 3.0, 50.0):
+            assert np.allclose(fs.coefficients(np.array(shape)*scale)*scale, fs.coefficients(shape), rtol=1e-12)
+    c = fs.coefficients((4, 4, 9))
+    assert abs(c[0] - c[1]) < 1e-14
+    sides = np.array([1, 1, 2.7933596497])
+    zeta = fs.coefficients(sides)*sides
+    assert abs(zeta[0]) < 1e-9 and abs(zeta[1]) < 1e-9 and abs(zeta[2] - 8.1711245653) < 1e-9
+    for q, expected in BUSCH_PASCHEK_2024:
+        sides = np.array([q*q, q, 1.0])
+        assert np.allclose(fs.coefficients(sides)*sides, expected, rtol=0, atol=1e-9), q
+    for shape in [(1, 1, 1), (1, 1, 2), (1, 1, 4), (1, 2, 7), (2.5, 2.5, 1), (0.3, 1, 2)]:
+        zeta = fs.coefficients(shape)*np.array(shape)
+        assert np.allclose(zeta, _kikugawa_zeta(shape, 2/min(shape)), rtol=0, atol=1e-9), shape
+        assert abs(fs.coefficients(shape).mean() - _wigner_mean(shape, 2/min(shape))) < 1e-9, shape
+    zeta = fs.coefficients((1, 1, 4))*np.array([1, 1, 4])
+    assert zeta[0] < -1.8 and zeta[2] > 11                                  # faster along the short sides
+    assert fs.coefficients((2.5255699178861, 2.5255699178861, 1))[2] == pytest.approx(0, abs=1e-9)   # film
+
+
+def test_finite_size_units():
+    """finite_size.py: the correction k_B T C/(6 pi eta) in nm^2/ps against the formula of Yeh and Hummer in SI
+    units, for water at 310 K (eta = rho nu = 993.3 kg/m^3 x 0.696e-6 m^2/s) in a cubic box of 10 nm; 1 mPa s in
+    Da/(nm ps); errors for a box with two sides, and for a temperature, a viscosity, a density, an Ewald parameter or
+    an edge of the sums that is not finite and positive, the kinematic viscosity and the density checked each before
+    their product."""
+    import math
+    import numpy as np
+    fs = _finite_size()
+    eta = fs.dynamic_viscosity(0.696, 993.3)
+    assert eta == pytest.approx(0.696*993.3*1e-6/1.66053906660e-27*1e-21, rel=1e-9)
+    assert fs.MPA_S == pytest.approx(1e-3/1.66053906660e-27*1e-21, rel=1e-9)
+    si = 1.380649e-23*310*2.8372974795/(6*math.pi*993.3*0.696e-6*10e-9)      # m^2/s
+    assert np.allclose(fs.correction(10, 310, eta), si*1e6, rtol=1e-8)     # 1 m^2/s = 1e6 nm^2/ps
+    with pytest.raises(ValueError):
+        fs.coefficients((10, 10))
+    with pytest.raises(ValueError):
+        fs.correction(10, 310, 0)
+    for bad in (math.inf, -math.inf, math.nan, 0.0, -1.0):
+        with pytest.raises(ValueError, match='temperature'):
+            fs.correction(10, bad, eta)
+        with pytest.raises(ValueError, match='the viscosity'):
+            fs.correction(10, 310, bad)
+        with pytest.raises(ValueError, match='kinematic viscosity'):
+            fs.dynamic_viscosity(bad, 993.3)
+        with pytest.raises(ValueError, match='density'):
+            fs.dynamic_viscosity(0.696, bad)
+        with pytest.raises(ValueError, match='alpha'):
+            fs.reduced_coefficients(10, alpha=bad)
+        with pytest.raises(ValueError, match='cut'):
+            fs.coefficients(10, cut=bad)
+        with pytest.raises(ValueError, match='box'):
+            fs.coefficients((10, bad, 10))
+    with pytest.raises(ValueError, match='kinematic viscosity'):
+        fs.dynamic_viscosity(-0.696, -993.3)                  # a positive product of two negative values
+
+
+def test_msd_finite_size(tmp_path):
+    """msd.py --finite-size: the measured D, D_x, D_y and D_z are printed as before, then the coefficients, the
+    correction of each component and the corrected values, whose mean is the corrected D; the viscosity is either
+    dynamic (mPa s) or kinematic with the density; without --finite-size the output is that of before."""
+    import numpy as np
+    fs = _finite_size()
+    rng = np.random.default_rng(0)
+    x = np.cumsum(rng.normal(0, np.sqrt(2*0.002*100.0), (2000, 3)), axis=0)
+    np.savetxt(tmp_path/'com.txt', np.column_stack([100.0*np.arange(len(x)), x]))
+    script = [sys.executable, os.path.join(EXAMPLES, 'cocomo', 'msd.py'), 'com.txt']
+    def run(arguments):
+        return subprocess.run(script + arguments, cwd=tmp_path, capture_output=True, text=True, timeout=600)
+    plain = run([])
+    assert plain.returncode == 0 and 'Finite-size' not in plain.stdout
+    box, eta = [10, 10, 25], fs.dynamic_viscosity(0.696, 993.3)
+    expected = fs.correction(box, 310, eta)*1e3                                       # nm^2/ns
+    for viscosity in (['--viscosity', '0.696', '--density', '993.3'], ['--dynamic-viscosity', '%.12g' % (eta/fs.MPA_S)]):
+        result = run(['--finite-size', '--box', '10', '10', '25', '--temperature', '310'] + viscosity)
+        assert result.returncode == 0, result.stderr
+        assert result.stdout.startswith(plain.stdout.rsplit('MSD written', 1)[0])        # the measured values first
+        lines = {line.split(' = ')[0]: line.split(' = ')[1] for line in result.stdout.splitlines() if ' = ' in line}
+        measured = np.array([float(v.rstrip(',')) for v in lines['D_x, D_y, D_z'].split()[:3]])
+        correction = np.array([float(v.rstrip(',')) for v in lines['Correction of D_x, D_y, D_z'].split()[:3]])
+        corrected = np.array([float(v.rstrip(',')) for v in lines['Corrected D_x, D_y, D_z'].split()[:3]])
+        assert np.allclose(correction, expected, rtol=1e-3)
+        assert np.allclose(corrected, measured + correction, rtol=1e-3)
+        assert float(lines['Corrected D'].split()[0]) == pytest.approx(corrected.mean(), rel=1e-3)
+    for arguments, message in ((['--finite-size', '--temperature', '310', '--dynamic-viscosity', '0.7'], '--box'),
+                               (['--finite-size', '--box', '10', '--dynamic-viscosity', '0.7'], '--temperature'),
+                               (['--finite-size', '--box', '10', '--temperature', '310'], 'viscosity'),
+                               (['--finite-size', '--box', '10', '--temperature', '310', '--viscosity', '0.7'],
+                                '--density'),
+                               (['--finite-size', '--box', '10', '10', '--temperature', '310', '--dynamic-viscosity',
+                                 '0.7'], 'one side or three'),
+                               (['--finite-size', '--box', '10', '-10', '10', '--temperature', '310',
+                                 '--dynamic-viscosity', '0.7'], 'finite and positive'),
+                               (['--finite-size', '--box', '10', '--temperature', 'inf', '--dynamic-viscosity', '0.7'],
+                                'the temperature must be finite and positive'),
+                               (['--finite-size', '--box', '10', '--temperature', 'nan', '--dynamic-viscosity', '0.7'],
+                                'the temperature must be finite and positive'),
+                               (['--finite-size', '--box', '10', '--temperature', '310', '--dynamic-viscosity', 'nan'],
+                                'the dynamic viscosity must be finite and positive'),
+                               (['--finite-size', '--box', '10', '--temperature', '310', '--dynamic-viscosity', '-0.7'],
+                                'the dynamic viscosity must be finite and positive'),
+                               (['--finite-size', '--box', '10', '--temperature', '310', '--viscosity', '-0.696',
+                                 '--density', '-993.3'], 'the kinematic viscosity must be finite and positive'),
+                               (['--finite-size', '--box', '10', '--temperature', '310', '--viscosity', '0.696',
+                                 '--density', 'inf'], 'the density must be finite and positive')):
+        result = run(arguments)
+        assert result.returncode == 2 and message in result.stderr, (arguments, result.stderr)

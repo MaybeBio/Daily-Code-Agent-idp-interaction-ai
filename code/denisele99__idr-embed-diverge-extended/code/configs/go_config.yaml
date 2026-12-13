@@ -1,0 +1,34 @@
+
+# GO ontology and annotation files
+go_obo: ../data/annotations/go_2024.obo
+go_annotations: ../data/annotations/uniprot_GO_annotations_2024.tsv
+
+#INPUTS
+
+# Number of neighbours used for enrichment. k nearest neighbours (if knn) or top k hits (if using blast)
+k: 50 
+# Neighbour selection method:
+# knn = nearest neighbours in embedding space
+# BLAST = top BLAST hits
+# RANDOM = random neighbours
+search_method:  knn #knn | BLAST | RANDOM
+alpha: 0.01 # Significance threshold after multiple-testing correction
+
+#DATA
+
+# Query IDs to analyze.
+# Must exactly match IDs in target_embeddings.
+query_ids: Q14004_IDR_1_694,Q9NYV4_IDR_1021_1344,Q14004_IDR_1000_1399,Q00537_IDR_1_183,Q00536_IDR_1_114,Q9NYV4_IDR_1_717,Q96Q40_IDR_1_89,P49336_IDR_338_464,O94921_IDR_1_130,Q07002_IDR_1_93,P21127_IDR_1_420,Q9UQ88_IDR_1_407,Q9BWU1_IDR_355_502,P50750_IDR_322_372,P50613_IDR_311_346
+query_all: true # If true, run enrichment for all IDs in target_embeddings. If false, run only for IDs specified in query_ids. 
+
+
+# Embedding file used to find neighbours.
+# Typically human IDR or domain embeddings (.csv or .h5). query ids should start with HUMAN_
+target_embeddings: ../data/embeddings/human_idrs_esm1b.csv #../data/embeddings/human_idr_pos_t5.csv #../data/embeddings/human_idrs_pos_esm.csv #../data/embeddings/human_PFAM_esm.csv #../data/embeddings/human_idrs_pos_esm.csv #../data/embeddings/human_IDR_LM.csv # #../data/embeddings/human_idrs_pos_esm.csv # #../data/embeddings/human_idrs_pos_esm.csv 
+
+# BLAST output table, uses default format
+# Required only when search_method = BLAST
+target_blast_output: ../data/human_idrs_blast_output.tsv #/home/moseslab/denise/Paper/data/blast_res/human_idrs_pos_blast_out.tsv #../data/blast_res/human_idrs_pos.txt
+
+# Output CSV containing enriched GO terms
+output: ../res/go_enrichments/CDK_IDR_ESM_KNN.csv 

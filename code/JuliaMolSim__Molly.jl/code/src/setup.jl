@@ -1,5 +1,4 @@
 # Read files to set up a system
-# See OpenMM source code
 
 export
     place_atoms,
@@ -341,7 +340,7 @@ end
 
 function resolve_proper_torsion(ff::MolecularForceField, t1::AbstractString, t2::AbstractString,
                                 t3::AbstractString, t4::AbstractString)
-    # OpenMM-style lazy resolution via resolver
+    # Lazy resolution via resolver
     p,  pspec  = find_proper_match(t1, t2, t3, t4; resolver=ff.torsion_resolver,
                                                         type_to_class=ff.type_to_class)
     pr, prspec = find_proper_match(t4, t3, t2, t1; resolver=ff.torsion_resolver,
@@ -360,11 +359,11 @@ function resolve_proper_torsion(ff::MolecularForceField, t1::AbstractString, t2:
 end
 
 function resolve_improper_torsion(ff::MolecularForceField, t1::AbstractString, t2::AbstractString,
-                                  t3::AbstractString, t4::AbstractString, indexes, atom_type_of, 
+                                  t3::AbstractString, t4::AbstractString, indexes, atom_type_of,
                                   resnum_of, template_id_of, element_of)
     # Resolver scans all 6 permutations internally and caches the winner
-    p = find_improper_match(t1, t2, t3, t4, indexes, atom_type_of, resnum_of, template_id_of, 
-                            element_of; resolver=ff.torsion_resolver, 
+    p = find_improper_match(t1, t2, t3, t4, indexes, atom_type_of, resnum_of, template_id_of,
+                            element_of; resolver=ff.torsion_resolver,
                             type_to_class=ff.type_to_class, atom_types=ff.atom_types)
     if isnothing(p)
         return nothing
@@ -508,7 +507,7 @@ Each residue is matched to a residue template of the force field, and a
 - `dist_cutoff=1.0u"nm"`: cutoff distance for the non-bonded interactions.
 - `dist_buffer=nothing`: distance added to `dist_cutoff` when calculating
     neighbor lists. When `neighbor_finder_auto_update=true` this only affects
-    performance and is chosen based on the neighbour finder type, when that is
+    performance and is chosen based on the neighbor finder type, when that is
     `false` this needs to be selected to avoid atoms crossing the buffer distance
     and defaults to 0.2u"nm".
 - `constraints=:none`: which constraints to apply during the simulation, options
@@ -521,8 +520,8 @@ Each residue is matched to a residue template of the force field, and a
     `rigid_water=false` gives rigid water.
 - `constraint_algorithm=SetupSETTLE()`: Constraint algorithm to use for enforcing the
     constraints. Can be an instance of [`SetupSETTLE`](@ref), [`SetupLINCS`](@ref) or
-    [`SetupSHAKE_RATTLE`](@ref). The default uses SETTLE for rigid water, as GROMACS and
-    OpenMM do, and LINCS for the other constraints.
+    [`SetupSHAKE_RATTLE`](@ref). The default uses SETTLE for rigid water and LINCS for
+    the other constraints.
 - `nonbonded_method=SetupCoulombReactionField()`: method for long range interaction summation,
     can be an instance of [`SetupCoulombReactionField`](@ref) (reaction field method),
     [`SetupPME`](@ref) (particle mesh Ewald summation), [`SetupEwald`](@ref)
@@ -541,6 +540,8 @@ Each residue is matched to a residue template of the force field, and a
 - `hydrogen_mass=false`: if set to a number or unitful value (e.g. `2` or `2u"g/mol"`)
     then hydrogens are given the specified mass, which is transferred from the
     atom they are bonded to. This is applied before constraints are generated.
+    The hydrogens of rigid water, i.e. with `rigid_water=true` or `constraints=:hangles`,
+    keep their mass.
 - `center_coords::Bool=true`: whether to center the coordinates in the
     simulation box.
 - `neighbor_finder_type=nothing`: which type of neighbor finder to use. The default
@@ -905,7 +906,11 @@ function System(coord_file::AbstractString,
         end
     end
 
-    if use_charge_from_residue
+    # An atom takes the charge of its atom type when a NonbondedForce entry sets one,
+    #   and otherwise the charge from its residue template when the force field uses
+    #   <UseAttributeFromResidue name="charge"/>, so that files of the two kinds can be combined
+    charge_from_type = [!ismissing(force_field.atom_types[t].charge) for t in atom_type_of]
+    if use_charge_from_residue && !all(charge_from_type)
         # The matched templates include patched ones, which are not in the force field
         templates = union(values(force_field.residues), template_of)
         charge_type_of = charge_type_labels(charge_types, templates, template_of, template_id_of)
@@ -920,22 +925,19 @@ function System(coord_file::AbstractString,
         if (units && T(at.σ) < zero(T)u"nm") || (!units && T(at.σ) < zero(T))
             error("atom $ai type $atype has unset σ or ϵ")
         end
-        if use_charge_from_residue
+        if charge_from_type[ai]
+            ch = T(at.charge)
+        elseif use_charge_from_residue
             ch = charge_of[ai]
             if ismissing(ch)
                 error("atom $ai (type $atype) has no charge in the residue template it " *
-                      "was matched to, the force field uses " *
-                      "<UseAttributeFromResidue name=\"charge\"/> so every atom in a " *
-                      "residue template needs a charge attribute")
+                      "was matched to or in a NonbondedForce entry of the force field, " *
+                      "every atom needs a charge from one of the two")
             end
             ch = T(ch)
         else
-            ch = force_field.atom_types[atype].charge
-            if ismissing(ch)
-                error("atom $ai has type $atype, which has no charge set in a " *
-                      "NonbondedForce entry of the force field")
-            end
-            ch = T(ch)
+            error("atom $ai has type $atype, which has no charge set in a " *
+                  "NonbondedForce entry of the force field")
         end
         push!(atoms_abst, Atom(index=Int32(ai), atom_type=Int32(ati), mass=T(at.mass), charge=ch,
                                σ=T(at.σ), ϵ=T(at.ϵ), λ=T(1.0)))
@@ -962,7 +964,7 @@ function System(coord_file::AbstractString,
             chain_id=chain_ai,
             element=element_of[ai],
             hetero_atom=hetero_atoms[ai],
-            charge_type=(use_charge_from_residue ? charge_type_of[ai] : atype),
+            charge_type=(charge_from_type[ai] ? atype : charge_type_of[ai]),
         ))
     end
     atoms = to_device([atoms_abst...], AT)
@@ -1065,7 +1067,7 @@ function System(coord_file::AbstractString,
         if hit == :miss
             # Signature was not found
             # Resolve improper params and oriented key (central first)
-            hit = resolve_improper_torsion(force_field, t1, t2, t3, t4, (c,j,k,l), 
+            hit = resolve_improper_torsion(force_field, t1, t2, t3, t4, (c,j,k,l),
                              atom_type_of, resnum_of, template_id_of, element_of)
             if hit == nothing
                 continue
@@ -1074,7 +1076,7 @@ function System(coord_file::AbstractString,
             end
             perm, ridx = hit
             r = force_field.torsion_resolver.rules[ridx]
-            tt = force_field.torsion_resolver.rules[ridx].params               
+            tt = force_field.torsion_resolver.rules[ridx].params
             isnothing(tt) && continue
             tt isa HarmonicTorsionType && continue
 
@@ -1143,7 +1145,7 @@ function System(coord_file::AbstractString,
         if hit == :miss
             # Signature was not found
             # Resolve improper params and oriented key (central first)
-            hit = resolve_improper_torsion(force_field, t1, t2, t3, t4, (c,j,k,l), 
+            hit = resolve_improper_torsion(force_field, t1, t2, t3, t4, (c,j,k,l),
                              atom_type_of, resnum_of, template_id_of, element_of)
             if hit == nothing
                 continue
@@ -1151,7 +1153,7 @@ function System(coord_file::AbstractString,
                 error("Can't match torsion, but something wrong in implementation")
             end
             perm, ridx = hit
-            tt = force_field.torsion_resolver.rules[ridx].params               
+            tt = force_field.torsion_resolver.rules[ridx].params
             isnothing(tt) && continue
             tt isa PeriodicTorsionType && continue
 
@@ -1431,7 +1433,7 @@ function exchange_constraints(T, bonds_all, angles_all, bonds_ub_flags, atoms_da
 end
 
 function hydrogen_mass_repartition(atoms, atoms_data, bond_is, bond_js, virtual_sites,
-                                   hydrogen_mass, units, T)
+                                   hydrogen_mass, water_rigid, units, T)
     atoms_cpu = from_device(atoms)
     # Virtual sites have no element and zero mass, so is_heavy_atom does not count them as heavy,
     #   but they are not hydrogens and keep their zero mass
@@ -1451,8 +1453,11 @@ function hydrogen_mass_repartition(atoms, atoms_data, bond_is, bond_js, virtual_
         end
     end
 
+    # The hydrogens of rigid water keep their mass, since there is no bond vibration to
+    #   slow down and changing the mass would change the dynamics of the water model
     for i in eachindex(atoms_cpu)
-        if !(i in vs_inds) && !is_heavy_atom(atoms_cpu[i], atoms_data[i])
+        if !(i in vs_inds) && !is_heavy_atom(atoms_cpu[i], atoms_data[i]) &&
+                !(water_rigid && atoms_data[i].res_name in water_residue_names)
             mass_change = new_h_mass - modified_masses[i]
             modified_masses[i] = new_h_mass
 
@@ -1525,8 +1530,10 @@ function System(T, TH, AT, atoms, coords, boundary, velocities, atoms_data, virt
     end
 
     if hydrogen_mass != false # false, number or unitful mass
+        # constraints=:hangles also makes water rigid, see exchange_constraints
+        water_rigid = rigid_water || constraints_type == :hangles
         atoms = hydrogen_mass_repartition(atoms, atoms_data, bonds_all.is, bonds_all.js,
-                                          virtual_sites, hydrogen_mass, units, T)
+                                          virtual_sites, hydrogen_mass, water_rigid, units, T)
     end
 
     masses = mass.(from_device(atoms))
@@ -1717,7 +1724,7 @@ function System(T, TH, AT, atoms, coords, boundary, velocities, atoms_data, virt
         excluded_pairs, special_pairs = dense_masks_to_pair_lists(eligible, special)
         neighbor_finder = GPUNeighborFinder(
             n_atoms=size(eligible, 1),
-            # GPUNeighborFinder reuses Morton ordering and tile metadata across
+            # GPUNeighborFinder reuses atom order and tile metadata across
             # `n_steps`, so its search radius needs the same buffer as the other
             # neighbor finders
             dist_cutoff=dist_neighbors,

@@ -384,6 +384,10 @@ Wang, L., Brasnett, C., Borges-Araújo, L. et al.
 
 
 
+* **Benchmarking machine learning force fields for geometry optimization of high-energy molecular crystals** [2026]  
+Musiha Mahfuza Mukta, Osman Goni Ridwan, Romain Perriot, Qiang Zhu.  
+[RSC Adv.(2026)](https://doi.org/10.1039/d6ra08562h) | [Code](https://github.com/mmukta/MLIP_Becnhmark/)  
+
 * **Data generation for machine-learned force fields** [2026]  
 Saffron Luxford, Connor Williamson, Shayantan Chaudhuri, Alex M. Ganose, Valerio Giuffrida, Julie Greensmith, Katherine Inzani.  
 [Digital Discovery(2026)](https://doi.org/10.1039/d6dd00059b)  
@@ -663,6 +667,15 @@ Barnett, Simon, and John D. Chodera.
 
 
 
+
+
+* **AI agents write the fastest GPU molecular dynamics engine** [2026]  
+Gianni De Fabritiis, Stefan Doerr.  
+[arXiv:2612.15283(2026)](https://doi.org/10.48550/arXiv.2612.15283) | [code](https://github.com/acellera/acemd-engine)  
+
+
+
+
 ### MD Trajectory Processing-Analysis
 
 
@@ -900,6 +913,13 @@ Kevin V. Bigting, Shubhadeep Nag, Yaxin An.
 
 
 
+* **A linear-scaling charge-aware foundation potential for atomistic simulations** [2026]  
+Ko, T.W., Liu, R., Mishra, A.R. et al.  
+[Nat Comput Sci (2026)](https://doi.org/10.1038/s43588-026-01074-x) | [code](https://github.com/materialyzeai/matgl) | [Zenodo](https://doi.org/10.5281/zenodo.22787755)  
+
+* **AI agents write the fastest GPU molecular dynamics engine** [2026]  
+Gianni De Fabritiis, Stefan Doerr.  
+[arXiv:2612.15283(2026)](https://doi.org/10.48550/arXiv.2612.15283) | [code](https://github.com/acellera/acemd-engine)  
 
 * **pfmd: A GPU simulation engine for molecular dynamics and particle methods** [2026]  
 Hodaka Mori.  
@@ -1157,6 +1177,22 @@ Wang, Han, Linfeng Zhang, Jiequn Han, and E. Weinan.
 
 
 
+
+* **Decoupling Solute Alignment from Internal Sampling: Relative Solvation Free Energies with Empirical and Machine-Learned Potentials** [2026]  
+Anna Katharina Picha, Stefan Boresch.  
+  [ChemRxiv.(2026)](https://doi.org/10.26434/chemrxiv.15013453/v1) | [code](https://github.com/cbc-univie/anchor-4D/tree/restraints_helper)  
+
+* **SinAE: A Single-Architecture Flow-Matching Autoencoder for Cross-Domain Atomic Systems** [2026]  
+Yuxuan Ren, Fan Yang, Jianhua Yao, Yatao Bian.  
+  [arXiv:2607.12380(2026)](https://doi.org/10.48550/arXiv.2607.12380) | [code](https://github.com/ACEsuit/mace)  
+
+* **Charge and spin inconsistencies limit size extrapolation in machine-learned potentials** [2026]  
+Jianrui Geng, Xiao-Ming Cao.  
+  [arXiv:2612.07113(2026)](https://doi.org/10.48550/arXiv.2612.07113)  
+
+* **Fine-tuning universal machine-learning interatomic potentials for adsorption isotherms** [2026]  
+Nancy Semwal, Utkarsh Bhardwaj, Manoj Warrier.  
+  [arXiv:2612.05566(2026)](https://doi.org/10.48550/arXiv.2612.05566)  
 
 * **PENNe: Enabling Quantum-Mechanical Accuracy at Biomolecular Scale** [2026]  
 Sebastian Dick, Peter Skopp, Alexander G. Donchev, Michael Bergdorf, Abhijit Raman, Simon Axelrod, Milena Mathew, Mihail Bogojeski, Mark A. Moraes, David E. Shaw.  
@@ -2348,7 +2384,9 @@ Pham, T.D., Tanikanti, A. & Keçeli, M.
 
 
 
-
+* **GGPU-accelerated analytic Hartree–Fock gradients** [2026]  
+Elise Palethorpe, Ryan Stocks, Giuseppe M. J. Barca.  
+[ChemRxiv.(2026)](https://doi.org/10.26434/chemrxiv.15011904/v3)  
 
 * **GenerativeQC: A Generative, GPU-Accelerated Quantum Chemistry Program** [2026]  
 Shengrui Xu, Longhan Shen, Wenxi Zhai, Tong Zhu, Jinzhe Zeng.  
@@ -2602,6 +2640,14 @@ KYuan, E.CY., Kumar, A., Guan, X. et al.
 
 
 
+
+* **Electron Density as an Inductive Bias for Molecular Representation Learning** [2026]  
+Ellis Baker, Shriya Peruri, Timothy Somerset, Hilbert Yuen In Lam, Josef Hanke, Sebastian Pujalte Ojeda, Michaela Brezinova, Shengyu Zhang, Michele Vendruscolo.  
+[arXiv:2612.07781(2026)](https://doi.org/10.48550/arXiv.2612.07781) | [Code](https://github.com/EBaker8505/anne)  
+
+* **Machine-learned electron densities for self-consistent field calculations in plane-wave Kohn-Sham density functional theory** [2026]  
+Zakaria Elabid, Thomas D. Kühne, Attila Cangi.  
+[arXiv:2611.36958(2026)](https://doi.org/10.48550/arXiv.2611.36958) | [Code](https://github.com/mala-project/mala)  
 
 * **Highly accurate first-principles models of molecular interactions** [2026]  
 Alexander G. Donchev, Elizabeth Decolvenaere, Michael Bergdorf, Xinyi Guo, Rian C. Kormos, Ka-Hei Law, Amrut Nadgir, Andrei Osipov, Andrew G. Taube, John L. Klepeis, Michael P. Eastwood, David E. Shaw.  
@@ -3764,6 +3810,13 @@ Xu, Minkai, Wujie Wang, Shitong Luo, Chence Shi, Yoshua Bengio, Rafael Gomez-Bom
 
 
 
+* **BPQ_RNA: A Thermodynamically Informed, Hybrid Quantum-Classical Framework for RNA 2D Structure Prediction Including Chemical Modifications** [2026]  
+Nivedita Dutta, Liwen Shih, Quentin Vicens.  
+[bioRxiv(2026)](https://doi.org/10.64898/2026.11.25.769245) | [Code](https://github.com/duttan710/BPQ_RNA)  
+
+* **Efficient Multipolar Electrostatics Prediction in RNA via Multi-Output Gaussian Process Regression** [2026]  
+Z. Liu, Y. Yuan, R. Zhang, and J. Ma.  
+[Journal of Computational Chemistry(2026)](https://doi.org/10.1002/jcc.70587) | [Zenodo](https://zenodo.org/records/21320834)  
 
 * **Nonadditive Conformational Effects of tRNA Core Modifications** [2026]  
 Teddy E. Amissah, Lev Levintov, Harish Vashisth.  
@@ -4793,6 +4846,10 @@ Matteo Pavan, Davide Bassani, Mattia Sturlese, Stefano Moro.
 
 
 
+
+* **A linear-scaling charge-aware foundation potential for atomistic simulations** [2026]  
+Ko, T.W., Liu, R., Mishra, A.R. et al.  
+[Nat Comput Sci (2026)](https://doi.org/10.1038/s43588-026-01074-x) | [code](https://github.com/materialyzeai/matgl) | [Zenodo](https://doi.org/10.5281/zenodo.22787755)  
 
 * **SimPoly: Simulation of polymers with machine learning force fields derived from first principles** [2026]  
 Simm, G.N.C., Hélie, J., Schulz, H. et al.  

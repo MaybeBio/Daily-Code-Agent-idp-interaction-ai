@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/angellicodigo/condensate_ml
-- 快照日期: 2026-11-29
-- 快照 commit: [`b7714d6eea24`](https://github.com/angellicodigo/condensate_ml/commit/b7714d6eea241d355d604346bade1ba58596bce4)
+- 快照日期: 2026-12-13
+- 快照 commit: [`8fc800a99668`](https://github.com/angellicodigo/condensate_ml/commit/8fc800a9966853d2d660a0e46f08e8aefac463c1)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (27 个文件, 184.0 KB)
+## 保留 (26 个文件, 165.8 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 23 | 161.0 KB |
+| 源码 | 22 | 142.9 KB |
 | 文档 | 1 | 12.3 KB |
 | README | 1 | 9.6 KB |
 | 构建/配置 | 2 | 1.0 KB |
 
-按后缀: `.py` 23 (161.0 KB)、`.md` 2 (21.9 KB)、`pyproject.toml` 1 (641 B)、`.yml` 1 (389 B)
+按后缀: `.py` 22 (142.9 KB)、`.md` 2 (21.9 KB)、`pyproject.toml` 1 (641 B)、`.yml` 1 (389 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

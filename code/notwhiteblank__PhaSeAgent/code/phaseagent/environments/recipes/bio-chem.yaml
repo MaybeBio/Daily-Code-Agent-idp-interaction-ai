@@ -1,0 +1,29 @@
+name: bio-chem
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - pip
+  - numpy>=1.26,<2.0
+  - scipy
+  - pandas
+  - matplotlib
+  - biopython
+  - rdkit
+  - openbabel
+  - vina
+  - biotite
+  - gemmi
+  - mdanalysis
+  - fpocket
+  - swiglpk
+  - primer3-py
+  - pip:
+      - meeko
+      - cobra
+      - optlang
+      - pydna
+      - prody
+      - pubchempy
+      - chembl_webresource_client

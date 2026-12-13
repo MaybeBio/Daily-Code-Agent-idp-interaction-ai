@@ -1,0 +1,332 @@
+export * as Config from "./config"
+
+import { makeLocationNode } from "./effect/app-node"
+import path from "path"
+import { type ParseError, parse } from "jsonc-parser"
+import { Context, Effect, Layer, Option, Schema } from "effect"
+import { Permission } from "@polymath-ai/schema/permission"
+import { FSUtil } from "./fs-util"
+import { Global } from "./global"
+import { Location } from "./location"
+import { Policy } from "./policy"
+import { AbsolutePath } from "./schema"
+import { Sandbox } from "./sandbox"
+import { ConfigAgent } from "./config/agent"
+import { ConfigAttachments } from "./config/attachments"
+import { ConfigCompaction } from "./config/compaction"
+import { ConfigCommand } from "./config/command"
+import { ConfigExperimental } from "./config/experimental"
+import { ConfigFaculty } from "./config/faculty"
+import { ConfigFormatter } from "./config/formatter"
+import { ConfigLSP } from "./config/lsp"
+import { ConfigMCP } from "./config/mcp"
+import { ConfigPhaseagent } from "./config/phaseagent"
+import { ConfigPlugin } from "./config/plugin"
+import { ConfigProvider } from "./config/provider"
+import { ConfigReference } from "./config/reference"
+import { ConfigToolOutput } from "./config/tool-output"
+import { ConfigWatcher } from "./config/watcher"
+import { ConfigV1 } from "./v1/config/config"
+import { ConfigMigrateV1 } from "./v1/config/migrate"
+
+export class Info extends Schema.Class<Info>("Config.Info")({
+  $schema: Schema.optional(Schema.String).annotate({
+    description: "JSON schema reference for configuration validation",
+  }),
+  sandbox: Sandbox.Mode.pipe(Schema.optional),
+  shell: Schema.String.pipe(Schema.optional).annotate({
+    description: "Default shell to use for terminal and shell tool execution",
+  }),
+  model: Schema.String.pipe(Schema.optional).annotate({
+    description: "Default model to use when no session or agent model is selected",
+  }),
+  default_agent: Schema.String.pipe(Schema.optional).annotate({
+    description: "Default primary agent to use when no session agent is selected",
+  }),
+  default_faculty: Schema.String.pipe(Schema.optional),
+  faculty: Schema.Record(Schema.String, ConfigFaculty.Info).pipe(Schema.optional),
+  faculty_urls: Schema.Array(Schema.String).pipe(Schema.optional),
+  miniforge: Schema.Struct({ path: Schema.String }).pipe(Schema.optional),
+  autoupdate: Schema.Union([Schema.Boolean, Schema.Literal("notify")])
+    .pipe(Schema.optional)
+    .annotate({
+      description: "Automatically update or notify when a new version is available",
+    }),
+  share: Schema.Literals(["manual", "auto", "disabled"]).pipe(Schema.optional).annotate({
+    description: "Control whether sessions may be shared manually, automatically, or not at all",
+  }),
+  enterprise: Schema.Struct({
+    url: Schema.String.pipe(Schema.optional),
+  })
+    .pipe(Schema.optional)
+    .annotate({
+      description: "Enterprise sharing service configuration",
+    }),
+  username: Schema.String.pipe(Schema.optional).annotate({
+    description: "Username displayed in conversations and used for telemetry identity",
+  }),
+  permissions: Permission.Ruleset.pipe(Schema.optional).annotate({
+    description: "Ordered tool permission rules applied to agent tool use",
+  }),
+  agents: Schema.Record(Schema.String, ConfigAgent.Info).pipe(Schema.optional).annotate({
+    description: "Named built-in agent overrides and custom agent definitions",
+  }),
+  snapshots: Schema.Boolean.pipe(Schema.optional).annotate({
+    description: "Enable snapshots used for undo and revert behavior",
+  }),
+  watcher: ConfigWatcher.Info.pipe(Schema.optional).annotate({
+    description: "Filesystem watcher configuration",
+  }),
+  formatter: ConfigFormatter.Info.pipe(Schema.optional).annotate({
+    description: "Enable built-in formatters or configure formatter overrides",
+  }),
+  lsp: ConfigLSP.Info.pipe(Schema.optional).annotate({
+    description: "Enable built-in language servers or configure server overrides",
+  }),
+  attachments: ConfigAttachments.Info.pipe(Schema.optional).annotate({
+    description: "Attachment processing configuration",
+  }),
+  tool_output: ConfigToolOutput.Info.pipe(Schema.optional).annotate({
+    description: "Tool output truncation thresholds",
+  }),
+  mcp: ConfigMCP.Info.pipe(Schema.optional).annotate({
+    description: "MCP server configuration",
+  }),
+  compaction: ConfigCompaction.Info.pipe(Schema.optional).annotate({
+    description: "Conversation compaction behavior",
+  }),
+  skills: Schema.String.pipe(Schema.Array, Schema.optional).annotate({
+    description: "Additional paths or URLs to discover skills from",
+  }),
+  skill_dirs: Schema.String.pipe(Schema.Array, Schema.optional).annotate({
+    description: "Ordered directories to discover skills from without symlinks",
+  }),
+  commands: Schema.Record(Schema.String, ConfigCommand.Info).pipe(Schema.optional).annotate({
+    description: "Named slash command definitions",
+  }),
+  instructions: Schema.String.pipe(Schema.Array, Schema.optional).annotate({
+    description: "Additional paths or URLs supplying ambient instructions",
+  }),
+  references: ConfigReference.Info.pipe(Schema.optional).annotate({
+    description: "Named local directories or Git repositories available as external context",
+  }),
+  plugins: ConfigPlugin.Plugins.pipe(Schema.optional).annotate({
+    description: "Ordered external plugin packages to load",
+  }),
+  experimental: ConfigExperimental.Experimental.pipe(Schema.optional),
+  providers: Schema.Record(Schema.String, ConfigProvider.Info).pipe(Schema.optional),
+}) {}
+
+export class Document extends Schema.Class<Document>("Config.Document")({
+  type: Schema.Literal("document"),
+  path: Schema.String.pipe(Schema.optional),
+  info: Info,
+}) {}
+
+export class Directory extends Schema.Class<Directory>("Config.Directory")({
+  type: Schema.Literal("directory"),
+  path: AbsolutePath,
+}) {}
+
+export type Entry = Document | Directory
+
+export function latest<K extends keyof Info>(entries: readonly Entry[], key: K): Info[K] | undefined {
+  return entries
+    .filter((entry): entry is Document => entry.type === "document")
+    .findLast((entry) => entry.info[key] !== undefined)?.info[key]
+}
+
+export interface Interface {
+  /** Returns location config documents and supplemental directories from lowest to highest priority. */
+  readonly entries: () => Effect.Effect<Entry[]>
+  readonly invalidateCache?: () => Effect.Effect<void>
+}
+
+export class Service extends Context.Service<Service, Interface>()("@polymath/v2/Config") {}
+
+const layer = Layer.effect(
+  Service,
+  Effect.gen(function* () {
+    const fs = yield* FSUtil.Service
+    const global = yield* Global.Service
+    const location = yield* Location.Service
+    const policy = yield* Policy.Service
+    const names = ["polymath.json", "polymath.jsonc", "phaseagent.json", "phaseagent.jsonc"]
+    const decodeOptions = { errors: "all", onExcessProperty: "ignore", propertyOrder: "original" } as const
+    const decodeInfo = (input: unknown) => {
+      if (typeof input !== "object" || input === null || !("faculty" in input))
+        return Schema.decodeUnknownOption(Info, decodeOptions)(input)
+      const faculty = input.faculty
+      return Schema.decodeUnknownOption(
+        Info,
+        decodeOptions,
+      )({
+        ...input,
+        faculty:
+          typeof faculty === "object" && faculty !== null
+            ? Object.fromEntries(Object.entries(faculty).map(([name, value]) => [name, ConfigFaculty.normalize(value)]))
+            : faculty,
+      })
+    }
+    const decodeV1Info = Schema.decodeUnknownOption(ConfigV1.Info, decodeOptions)
+
+    const loadFile = Effect.fnUntraced(function* (filepath: string, envMap: Record<string, string>) {
+      const text = yield* fs.readFileStringSafe(filepath)
+      if (!text) return
+
+      const errors: ParseError[] = []
+      const raw: unknown = parse(text, errors, { allowTrailingComma: true })
+      if (errors.length) return
+      const input = ConfigPhaseagent.interpolateEnv(raw, envMap)
+
+      const info = Option.getOrUndefined(
+        ConfigMigrateV1.isV1(input)
+          ? decodeV1Info(input).pipe(Option.map(ConfigMigrateV1.migrate), Option.flatMap(decodeInfo))
+          : decodeInfo(input),
+      )
+      if (!info) return
+      return new Document({ type: "document", path: filepath, info })
+    })
+
+    const loadDirectory = Effect.fnUntraced(function* (directory: AbsolutePath, envMap: Record<string, string>) {
+      return [
+        ...(yield* Effect.forEach(names, (file) => loadFile(path.join(directory, file), envMap)).pipe(
+          Effect.map((configs) => configs.filter((config): config is Document => config !== undefined)),
+        )),
+        new Directory({ type: "directory", path: directory }),
+      ]
+    })
+
+    const loadProjectJson = Effect.fnUntraced(function* (projectRoot: string, envMap: Record<string, string>) {
+      const projectConfig = yield* Effect.promise(() => ConfigPhaseagent.readProjectConfig(projectRoot))
+      if (!projectConfig) return
+      const interpolated = ConfigPhaseagent.interpolateEnv(
+        {
+          faculty: projectConfig.faculty_overrides,
+          skill_dirs: projectConfig.skill_dirs,
+          skills: projectConfig.skills,
+        },
+        envMap,
+      )
+      const info = Option.getOrUndefined(decodeInfo(interpolated))
+      if (!info) return
+      return new Document({
+        type: "document",
+        path: path.join(projectRoot, ".phaseagent", "project.json"),
+        info,
+      })
+    })
+
+    const computeEntries = Effect.fnUntraced(function* () {
+      const globalDirectory = AbsolutePath.make(global.config)
+      const locationIsGlobal = path.resolve(location.directory) === path.resolve(global.config)
+      const phaseagentRoot = locationIsGlobal
+        ? undefined
+        : yield* Effect.promise(() => ConfigPhaseagent.findProjectRoot(location.directory, global.home))
+      if (phaseagentRoot) {
+        yield* Effect.promise(() => ConfigPhaseagent.ensureGitignoreTraces(phaseagentRoot)).pipe(Effect.ignore)
+      }
+
+      const appDir = process.env.PHASEAGENT_APP_DIR
+      const phaseagentHome = process.env.PHASEAGENT_HOME
+      const scratchDir = process.env.PHASEAGENT_SCRATCH_DIR
+      const sharedEnvDirectories = [global.config, phaseagentHome].filter((dir): dir is string => Boolean(dir))
+      const projectEnvDirectories = [phaseagentRoot, location.directory].filter((dir): dir is string => Boolean(dir))
+      const sharedEnv = yield* Effect.promise(() => ConfigPhaseagent.loadDotEnv(sharedEnvDirectories))
+      const envMap = {
+        ...sharedEnv,
+        ...(yield* Effect.promise(() => ConfigPhaseagent.loadDotEnv(projectEnvDirectories))),
+      }
+
+      const stopBoundary = phaseagentRoot ? AbsolutePath.make(phaseagentRoot) : location.project.directory
+      // Read configuration once when this location opens. Later calls reuse these
+      // values until the location is reopened or invalidated.
+      const discovered = locationIsGlobal
+        ? []
+        : yield* fs
+            .up({
+              targets: [".polymath", ...names.toReversed()],
+              start: location.directory,
+              stop: stopBoundary,
+            })
+            .pipe(Effect.orDie)
+
+      const repoEntries = appDir
+        ? yield* loadDirectory(AbsolutePath.make(path.join(path.resolve(appDir), "phaseagent")), sharedEnv).pipe(
+            Effect.orDie,
+          )
+        : []
+
+      const globalDirectories = [
+        globalDirectory,
+        ...(phaseagentHome && path.resolve(phaseagentHome) !== path.resolve(global.config)
+          ? [AbsolutePath.make(path.resolve(phaseagentHome))]
+          : []),
+      ]
+      const globalEntries = (
+        yield* Effect.forEach(globalDirectories, (dir) => loadDirectory(dir, envMap)).pipe(Effect.orDie)
+      ).flat()
+
+      // A config closer to the opened directory should win over one higher up.
+      // Search starts nearby, so reverse the results before applying them.
+      const directPaths = discovered.filter((item) => path.basename(item) !== ".polymath").toReversed()
+      const direct = yield* Effect.forEach(directPaths, (filepath) => loadFile(filepath, envMap)).pipe(
+        Effect.orDie,
+        Effect.map((configs) => configs.filter((config): config is Document => config !== undefined)),
+      )
+      const polymathDirs = discovered
+        .filter((item) => path.basename(item) === ".polymath")
+        .toReversed()
+        .map((directory) => AbsolutePath.make(directory))
+      const polymathEntries = (
+        yield* Effect.forEach(polymathDirs, (dir) => loadDirectory(dir, envMap)).pipe(Effect.orDie)
+      ).flat()
+
+      const phaseagentEntries: Entry[] = []
+      if (phaseagentRoot) {
+        const projectDoc = yield* loadProjectJson(phaseagentRoot, envMap)
+        if (projectDoc) phaseagentEntries.push(projectDoc)
+        phaseagentEntries.push(new Directory({ type: "directory", path: AbsolutePath.make(path.join(phaseagentRoot, ".phaseagent")) }))
+      }
+
+      const tempEntries = scratchDir
+        ? yield* loadDirectory(AbsolutePath.make(path.resolve(scratchDir)), envMap).pipe(Effect.orDie)
+        : []
+
+      // Apply general settings first and more specific settings last:
+      // repo, user-global, project files, `.polymath`/`.phaseagent` files, then temp.
+      const configs = [...repoEntries, ...globalEntries, ...direct, ...polymathEntries, ...phaseagentEntries, ...tempEntries]
+      // Rules use the opposite order so a user-global rule can override a
+      // repository rule. Statement order inside each file stays unchanged.
+      yield* policy.load(
+        configs
+          .filter((config): config is Document => config.type === "document")
+          .toReversed()
+          .flatMap((config) => config.info.experimental?.policies ?? []),
+      )
+      return configs
+    })
+
+    let cached: Entry[] | undefined = yield* computeEntries()
+
+    return Service.of({
+      entries: Effect.fn("Config.entries")(function* () {
+        if (cached !== undefined) return cached
+        cached = yield* computeEntries()
+        return cached
+      }),
+      invalidateCache: () =>
+        Effect.sync(() => {
+          cached = undefined
+        }),
+    })
+  }),
+)
+
+export const locationLayer = layer.pipe(Layer.provideMerge(Policy.locationLayer))
+
+export const node = makeLocationNode({
+  service: Service,
+  layer,
+  deps: [FSUtil.node, Global.node, Location.node, Policy.node],
+})

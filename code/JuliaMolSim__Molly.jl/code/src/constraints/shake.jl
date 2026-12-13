@@ -523,9 +523,6 @@ function accumulate_rattle_velocity_virial_gpu!(coords, velocities_before, veloc
                                         boundary, ca, context, backend, block_size)
 end
 
-# The RATTLE equations are modified from LAMMPS:
-# https://github.com/lammps/lammps/blob/develop/src/RIGID/fix_rattle.cpp
-
 @inline function solve_2x2_exactly(λ, A, C)
     determinant = (A[1, 1] * A[2, 2]) - (A[1, 2] * A[2, 1])
 
@@ -1413,7 +1410,6 @@ function check_velocity_constraints(sys::System{<:Any, <:Any, FT}, ca::SHAKE_RAT
     return maximum(cluster_maxes) < ustrip(ca.vel_tolerance)
 end
 
-# Conversion to another float type, units or device, see `System(sys; ...)`
 # Constraints are converted on the CPU, the System constructor moves them to the device
 function convert_component(c::SystemConversion, sr::SHAKE_RATTLE)
     clusters = map((sr.clusters12, sr.clusters23, sr.clusters34, sr.angle_clusters)) do cl

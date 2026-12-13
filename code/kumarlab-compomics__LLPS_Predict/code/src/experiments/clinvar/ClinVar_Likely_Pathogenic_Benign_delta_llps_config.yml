@@ -47,5 +47,5 @@ mode: protein_level
 ##########
 # output
 ##########
-checkpoint_path: checkpoints/trained_models/ensemble_critical_region_h4_l1.pth
+checkpoint_path: checkpoints/trained_models/ensemble_baseline_h4_l1.pth
 score_path: src/experiments/clinvar/output/ClinVar_mutations_full_delta_llps.csv

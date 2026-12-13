@@ -56,22 +56,32 @@ class ProcessedInferenceResult:
 
 def post_process_inference_result(
     inference_result: model.InferenceResult,
+    *,
+    keep_license: bool = True,
 ) -> ProcessedInferenceResult:
   """Returns cif, confidence_1d_json, confidence_2d_json, mean_confidence_1d, and ranking confidence."""
 
   # Add mmCIF metadata fields.
+  has_confidence = inference_result.metadata.get('has_confidence', True)
   timestamp = datetime.datetime.now().isoformat(sep=' ', timespec='seconds')
   cif_with_metadata = mmcif_metadata.add_metadata_to_mmcif(
       old_cif=inference_result.predicted_structure.to_mmcif_dict(),
       version=f'{version.__version__} @ {timestamp}',
       model_id=inference_result.model_id,
+      has_confidence=has_confidence,
+      keep_license=keep_license,
   )
-  cif = mmcif_metadata.add_legal_comment(cif_with_metadata.to_string())
+  cif = cif_with_metadata.to_string()
+  if keep_license:
+    cif = mmcif_metadata.add_legal_comment(cif)
   cif = cif.encode('utf-8')
-  confidence_1d = confidence_types.AtomConfidence.from_inference_result(
-      inference_result
-  )
-  mean_confidence_1d = np.mean(confidence_1d.confidence)
+  if has_confidence:
+    confidence_1d = confidence_types.AtomConfidence.from_inference_result(
+        inference_result
+    )
+    mean_confidence_1d = np.mean(confidence_1d.confidence)
+  else:
+    mean_confidence_1d = float('nan')
   structure_confidence_summary_json = (
       confidence_types.StructureConfidenceSummary.from_inference_result(
           inference_result
@@ -99,12 +109,16 @@ def post_process_inference_result(
 def write_output(
     inference_result: model.InferenceResult,
     output_dir: epath.PathLike,
+    *,
     terms_of_use: str | None = None,
     name: str | None = None,
     compress: bool = False,
+    keep_license: bool = True,
 ) -> None:
   """Writes processed inference result to a directory."""
-  processed_result = post_process_inference_result(inference_result)
+  processed_result = post_process_inference_result(
+      inference_result, keep_license=keep_license
+  )
 
   output_dir = epath.Path(output_dir)
   prefix = f'{name}_' if name is not None else ''
@@ -141,5 +155,5 @@ def write_embeddings(
   prefix = f'{name}_' if name else ''
 
   with io.BytesIO() as bio:
-    np.savez_compressed(bio, **embeddings)
+    np.savez_compressed(bio, **embeddings)  # pyrefly: ignore[bad-argument-type]
     (output_dir / f'{prefix}embeddings.npz').write_bytes(bio.getvalue())

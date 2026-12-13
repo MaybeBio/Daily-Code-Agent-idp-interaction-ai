@@ -1,0 +1,4 @@
+interface:
+  display_name: "Partner 成对机制分析"
+  short_description: "按专业任务选择成对机制分支，交付区域、模型支持、反证与限制"
+  default_prompt: "使用 $partner-mechanism-analysis 完成当前分派的科学问题，交付真实结果、来源、覆盖和限制。"

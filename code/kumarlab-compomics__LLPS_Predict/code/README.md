@@ -39,12 +39,15 @@ It illustrates how to:
 - predict mutation effect on LLPS propensity (Delta LLPS)
 - perform mutagenesis analysis
 
+To use on the command line, refer to [cli_usage.md](https://github.com/kumarlab-compomics/LLPS_Predict/blob/HEAD/cli_usage.md).
+
 ## Project Structure
 ```
 ├── checkpoints           # Download pretrained weights here
 │   ├── foundation_models # Some foundation models downloaded here automatically
 │   └── trained_models    # Project-specific models
 ├── data                  # Processed data (more detail below)
+├── sample_data           # Small sample data
 └── src                   # Source code
     ├── experiments       # Configuration files, bash scripts, and output
     ├── lib               # High-level functions for users
@@ -56,7 +59,7 @@ It illustrates how to:
 ```
 
 ## Dataset
-The full datasets can be downloaded [here](https://drive.google.com/drive/folders/15QyVr6sMXyDO3L4jhZ0dn56vjVkGgS5S?usp=drive_link). Place all datasets in the ```data``` directory.
+The full datasets can be downloaded [here](https://doi.org/10.5281/zenodo.24354647). Place all datasets in the ```data``` directory.
 ```
 └── data                  # Processed data
     ├── clinvar

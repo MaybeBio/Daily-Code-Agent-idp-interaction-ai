@@ -425,18 +425,18 @@ export function AiFusionPanel({
 
   return (
     <div className="fusion-panel">
-      <h2 className="fusion-state-title">Boost AI models where confidence is low</h2>
+      <h2 className="fusion-state-title">Confidence-gated AI fusion</h2>
 
       <div className="fusion-grid">
         <div className="plate">
           <div className="fusion-card-top">
-            <span className="plate-title">1. Paste or upload AI scores</span>
+            <span className="plate-title">1. AI scores (CSV)</span>
             <div style={{ display: 'flex', gap: 8 }}>
               <button type="button" className="fusion-demo-btn" onClick={() => onChangeCsv(demoCsv)}>
-                Load sample data
+                Sample
               </button>
               <button type="button" className="secondary-btn" onClick={() => fileRef.current?.click()}>
-                Upload CSV ↑
+                Upload ↑
               </button>
               <input
                 ref={fileRef}
@@ -560,7 +560,7 @@ export function AiFusionPanel({
         <div className="plate gating-plate">
           <div className="fusion-card-top">
             <span className="plate-title plate-title-with-tip">
-              2. How the confidence gate works
+              2. Confidence gate
               <InfoTooltip
                 ariaLabel="Explain automatic gating curve"
                 align="left"
@@ -576,8 +576,7 @@ export function AiFusionPanel({
 
       {(!computed.fusion || computed.scored.length === 0) && computed.errors.length === 0 && (
         <div className="empty-state-box">
-          Paste or upload a CSV of AI mutation scores above, or click <strong>Load sample data</strong> to preview how
-          confidence gating works.
+          No AI mutation rows loaded.
         </div>
       )}
 

@@ -1,0 +1,29 @@
+name: bio-spatial
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - pip
+  - numpy>=1.26,<2.1
+  - scipy
+  - pandas
+  - scikit-learn
+  - matplotlib
+  - seaborn
+  - h5py
+  - anndata
+  - scanpy
+  - umap-learn<0.6
+  - leidenalg
+  - python-igraph
+  - mudata
+  - muon
+  - pip:
+      - squidpy
+      - spatialdata
+      - spatialdata-io
+      - scvelo
+      - cellrank
+      - palantir
+      - mofapy2

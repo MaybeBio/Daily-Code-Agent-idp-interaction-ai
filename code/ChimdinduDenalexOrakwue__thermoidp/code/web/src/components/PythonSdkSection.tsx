@@ -69,28 +69,22 @@ export function PythonSdkSection({ presetId, sequence, mutations, offset }: Pyth
     combine: [
       `from thermoidp import ${presetId ? 'PRESETS, ' : ''}score_mutations, fuse_af2_gated`,
       ``,
-      `# 1. Score mutations from basic chemistry`,
       `seq = ${seqExpr}`,
       `res = score_mutations(seq, ${mutListPy}${offsetArg})`,
-      ``,
-      `# 2. Blend with AI (0% physics weight at pLDDT >= 75)`,
       `thermo = [r.score for r in res]`,
-      `fused = fuse_af2_gated(venusrem_scores, thermo, af2_plddt)`,
+      `fused = fuse_af2_gated(venusrem_scores, thermo, af2_plddt)  # pLDDT >= 75: 0% physics`,
     ].join('\n'),
     score: [
       `from thermoidp import ${presetId ? 'PRESETS, ' : ''}score_mutations`,
       ``,
-      `# Zero trained weights · exact match with browser scorer`,
       `seq = ${seqExpr}`,
       `res = score_mutations(seq, ${mutListPy}${offsetArg})`,
       `for r in res:`,
       `    print(f"{r.mutant:6s}  dF={r.score:+.3f}  beta={r.d_phi_mix_beta:+.3f}")`,
     ].join('\n'),
     cli: [
-      `# Run right away with uvx (no install needed)`,
       `uvx thermoidp score ${presetId ? `--preset ${presetId}` : '--fasta protein.fa'} ${sampleMuts.join(' ')}`,
       ``,
-      `# Combine a CSV of AI scores with AlphaFold gating`,
       `thermoidp fuse variants.csv ${presetId ? `--preset ${presetId}` : '--fasta protein.fa'} \\`,
       `    --plm-col VenusREM --plddt-col plddt -o fused.csv`,
     ].join('\n'),
@@ -107,11 +101,7 @@ export function PythonSdkSection({ presetId, sequence, mutations, offset }: Pyth
       <div className="container">
         <div className="sdk-grid">
           <div>
-            <h2 className="section-title">Run it in three lines of Python</h2>
-            <p className="sdk-copy">
-              Pure Python 3.9+ with zero extra libraries needed. Matches this page to 12 decimal places, and includes a
-              command-line tool for CSV files.
-            </p>
+            <h2 className="section-title" style={{ marginBottom: 18 }}>Python / CLI</h2>
 
             {/* Single-Row Dark Terminal Window with Segmented [ uv | uvx | pip ] Switcher */}
             <div className="terminal-box">
@@ -172,7 +162,7 @@ export function PythonSdkSection({ presetId, sequence, mutations, offset }: Pyth
                   className={`console-tab${activeTab === 'combine' ? ' active' : ''}`}
                   onClick={() => setActiveTab('combine')}
                 >
-                  Combine with AI
+                  AI fusion
                 </button>
                 <button
                   type="button"
@@ -181,7 +171,7 @@ export function PythonSdkSection({ presetId, sequence, mutations, offset }: Pyth
                   className={`console-tab${activeTab === 'score' ? ' active' : ''}`}
                   onClick={() => setActiveTab('score')}
                 >
-                  Score mutations
+                  Score
                 </button>
                 <button
                   type="button"
@@ -190,7 +180,7 @@ export function PythonSdkSection({ presetId, sequence, mutations, offset }: Pyth
                   className={`console-tab${activeTab === 'cli' ? ' active' : ''}`}
                   onClick={() => setActiveTab('cli')}
                 >
-                  Command line
+                  CLI
                 </button>
               </div>
               <button
@@ -210,8 +200,6 @@ export function PythonSdkSection({ presetId, sequence, mutations, offset }: Pyth
                   <span className="tok-kw">from</span> thermoidp <span className="tok-kw">import</span>{' '}
                   {presetId ? 'PRESETS, ' : ''}score_mutations, fuse_af2_gated
                   {'\n\n'}
-                  <span className="tok-com"># 1. Score mutations from basic chemistry</span>
-                  {'\n'}
                   seq ={' '}
                   {presetId ? (
                     <>
@@ -229,8 +217,6 @@ export function PythonSdkSection({ presetId, sequence, mutations, offset }: Pyth
                     </span>
                   ))}
                   ]{offsetArg})
-                  {'\n\n'}
-                  <span className="tok-com"># 2. Blend with AI (0% physics weight at pLDDT &gt;= 75)</span>
                   {'\n'}
                   thermo = [r.score <span className="tok-kw">for</span> r <span className="tok-kw">in</span> res]
                   {'\n'}
@@ -243,8 +229,6 @@ export function PythonSdkSection({ presetId, sequence, mutations, offset }: Pyth
                   <span className="tok-kw">from</span> thermoidp <span className="tok-kw">import</span>{' '}
                   {presetId ? 'PRESETS, ' : ''}score_mutations
                   {'\n\n'}
-                  <span className="tok-com"># Zero trained weights · exact match with browser scorer</span>
-                  {'\n'}
                   seq ={' '}
                   {presetId ? (
                     <>
@@ -274,13 +258,9 @@ export function PythonSdkSection({ presetId, sequence, mutations, offset }: Pyth
 
               {activeTab === 'cli' && (
                 <code>
-                  <span className="tok-com"># Run right away with uvx (no install needed)</span>
-                  {'\n'}
                   uvx thermoidp score {presetId ? `--preset ${presetId}` : '--fasta protein.fa'}{' '}
                   {sampleMuts.join(' ')}
                   {'\n\n'}
-                  <span className="tok-com"># Combine a CSV of AI scores with AlphaFold gating</span>
-                  {'\n'}
                   thermoidp fuse variants.csv {presetId ? `--preset ${presetId}` : '--fasta protein.fa'} \{'\n'}
                   {'    '}--plm-col VenusREM --plddt-col plddt -o fused.csv
                 </code>

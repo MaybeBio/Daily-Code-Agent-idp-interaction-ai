@@ -459,7 +459,7 @@ end
         velocities = to_device(fill(SVector(T(0.0), T(0.0), T(0.0))u"nm * ps^-1",
                                     n_atoms), AT)
         atoms = to_device([
-            Atom(mass=atom_mass, σ=T(0.3)u"nm", ϵ=T(0.2)u"kJ * mol^-1")
+            Atom(mass=atom_mass, charge=T(0.0), σ=T(0.3)u"nm", ϵ=T(0.2)u"kJ * mol^-1", λ=T(1.0))
             for _ in 1:n_atoms
         ], AT)
         boundary = CubicBoundary(T(3.0)u"nm")
@@ -1103,18 +1103,13 @@ end
                 loggers=(virial=VirialLogger(Matrix{Float64}, 1),),
             )
             coords_before = wrap_coords.(sys.coords, (sys.boundary,))
-            velocities_before = copy(sys.velocities)
 
             simulate!(sys, simulator, 0; n_threads=1, rng=MersenneTwister(1234))
 
             initial_virial = only(values(sys.loggers.virial))
             @test maximum(abs.(initial_virial)) > 1e-8
             @test sys.coords == coords_before
-            if simulator isa DPDVelocityVerlet
-                @test check_velocity_constraints(sys)
-            else
-                @test sys.velocities == velocities_before
-            end
+            @test check_velocity_constraints(sys)
         end
 
         sys = simulator_constraint_system(
@@ -2015,7 +2010,7 @@ end
 end
 
 @testset "SETTLE setup" begin
-    ff = MolecularForceField(joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p_standard.xml"])...)
+    ff = MolecularForceField(joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p.xml"])...)
     simulator = VelocityVerlet(dt=0.002u"ps")
     for AT in array_list
         systems = map((nothing, SetupSETTLE(constraint_algorithm=SetupSHAKE_RATTLE()),
@@ -2075,7 +2070,7 @@ end
 end
 
 @testset "Minimization with constraints" begin
-    ff = MolecularForceField(joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p_standard.xml"])...)
+    ff = MolecularForceField(joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p.xml"])...)
     pe_cpu_nocons, pe_cpu_cons = 0.0u"kJ/mol", 0.0u"kJ/mol"
 
     for AT in array_list

@@ -54,7 +54,12 @@ _MMCIF_AUTHORS: Final[tuple[str, ...]] = _MMCIF_PAPER_AUTHORS
 
 
 def add_metadata_to_mmcif(
-    old_cif: mmcif.Mmcif, version: str, model_id: bytes
+    old_cif: mmcif.Mmcif,
+    *,
+    version: str,
+    model_id: bytes,
+    has_confidence: bool = True,
+    keep_license: bool = True,
 ) -> mmcif.Mmcif:
   """Adds metadata to a mmCIF to make it ModelCIF-conformant."""
   cif = {}
@@ -66,10 +71,16 @@ def add_metadata_to_mmcif(
       'https://raw.githubusercontent.com/ihmwg/ModelCIF/master/dist/mmcif_ma.dic'
   ]
 
-  cif['_pdbx_data_usage.id'] = ['1', '2']
-  cif['_pdbx_data_usage.type'] = ['license', 'disclaimer']
-  cif['_pdbx_data_usage.details'] = [_LICENSE, _DISCLAIMER]
-  cif['_pdbx_data_usage.url'] = [_LICENSE_URL, '?']
+  if keep_license:
+    cif['_pdbx_data_usage.id'] = ['1', '2']
+    cif['_pdbx_data_usage.type'] = ['license', 'disclaimer']
+    cif['_pdbx_data_usage.details'] = [_LICENSE, _DISCLAIMER]
+    cif['_pdbx_data_usage.url'] = [_LICENSE_URL, '?']
+  else:
+    cif['_pdbx_data_usage.id'] = ['1']
+    cif['_pdbx_data_usage.type'] = ['disclaimer']
+    cif['_pdbx_data_usage.details'] = [_DISCLAIMER]
+    cif['_pdbx_data_usage.url'] = ['?']
 
   # Structure author details.
   cif['_audit_author.name'] = []
@@ -168,6 +179,12 @@ def add_metadata_to_mmcif(
       'template search',
       'modeling',
   ]
+
+  # Structure-only models have no pLDDT values or quality-assessment metrics.
+  if not has_confidence:
+    cif['_atom_site.B_iso_or_equiv'] = ['?'] * len(old_cif['_atom_site.id'])
+    cif['_atom_type.symbol'] = sorted(set(old_cif['_atom_site.type_symbol']))
+    return old_cif.copy_and_update(cif)
 
   # Details of the metrics use to assess model confidence.
   cif['_ma_qa_metric.id'] = ['1', '2']

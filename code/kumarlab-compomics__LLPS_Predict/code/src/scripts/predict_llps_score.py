@@ -1,27 +1,29 @@
 ##########
-# Script for testing sequence-structure model (ESM2 & SaProt)
+# Script for predicting protein-level LLPS propensity scores.
 #
 # Usage: 
 # cd LLPS_Predict
-# python -m src.scripts.predict_llps_score [--config c] [--model_name m] 
-#   [--data_path d] [--score_path s] [--batch_size n] [--dropout p] [threshold t]
+# python -m src.scripts.predict_llps_score [--config c] 
+#   --model_name m {ensemble,ensemble_driver,ensemble_partner}
+#   [--data_path d] [--score_path s] [--batch_size n] [--dropout p]
 #
-# Override config parameters with command line arguments if provided
+# Use default parameters if config and command line arguments are not provided.
+# Use config parameters if config is provided.
+# Override config parameters with command line arguments.
 ##########
+
 
 # torch
 import torch
-import torch.nn as nn
 from torch.utils.data import DataLoader
-from src.loaders.dataset_pair import LLPSDatasetPair
+from src.loaders.dataset_pair_inference import LLPSDatasetPair
 from src.models.model_ensemble import EnsembleClassifier
-# evaluation metrics
-from src.utils.metrics import classification_metrics
 # config parameters
 import yaml
 import argparse
 # predict loop
-from src.utils.predictor import predict
+from tqdm import tqdm
+from torch.nn.functional import sigmoid
 # results
 import pandas as pd
 
@@ -29,34 +31,46 @@ import pandas as pd
 # default parameters
 DEFAULTS_DICT = {
     'ensemble': {
-        'embed_model1': 'esm2_650m', 
-        'embed_model2': 'saprot_650m', 
-        'embedding_dim': 1280, 
-        'num_layers': 1, 
-        'num_heads': 4, 
-        'dim_feedforward': 1280, 
+        'sqn_column1': 'Sequence',
+        'sqn_column2': 'SaProtSeq',
+        'sqn_embed_model1': 'esm2_650m', 
+        'sqn_embed_model2': 'saprot_650m', 
+        'sqn_embed_load_local': False,
+        'sqn_embed_dim': 1280, 
+        'n_layer': 1,
+        'n_head': 4,
+        'feedforward_dim': 1280,
         'dropout': 0.6,
-        'checkpoint_path': 'checkpoints/trained_models/ensemble_baseline_h4_l1.pth'
+        'checkpoint_path': 'checkpoints/trained_models/ensemble_baseline_h4_l1.pth',
+        'batch_size': 16
     },
     'ensemble_driver': {
-        'embed_model1': 'esm2_650m', 
-        'embed_model2': 'saprot_650m', 
-        'embedding_dim': 1280, 
-        'num_layers': 1, 
-        'num_heads': 4, 
-        'dim_feedforward': 1280, 
+        'sqn_column1': 'Sequence',
+        'sqn_column2': 'SaProtSeq',
+        'sqn_embed_model1': 'esm2_650m', 
+        'sqn_embed_model2': 'saprot_650m', 
+        'sqn_embed_load_local': False,
+        'sqn_embed_dim': 1280, 
+        'n_layer': 1,
+        'n_head': 4,
+        'feedforward_dim': 1280,
         'dropout': 0.6,
-        'checkpoint_path': 'checkpoints/trained_models/ensemble_driver_baseline_h4_l1.pth'
+        'checkpoint_path': 'checkpoints/trained_models/ensemble_driver_baseline_h4_l1.pth',
+        'batch_size': 16
     },
     'ensemble_partner': {
-        'embed_model1': 'esm2_650m', 
-        'embed_model2': 'saprot_650m', 
-        'embedding_dim': 1280, 
-        'num_layers': 1, 
-        'num_heads': 4, 
-        'dim_feedforward': 1280, 
+        'sqn_column1': 'Sequence',
+        'sqn_column2': 'SaProtSeq',
+        'sqn_embed_model1': 'esm2_650m', 
+        'sqn_embed_model2': 'saprot_650m',
+        'sqn_embed_load_local': False, 
+        'sqn_embed_dim': 1280, 
+        'n_layer': 1,
+        'n_head': 4,
+        'feedforward_dim': 1280,
         'dropout': 0.6,
-        'checkpoint_path': 'checkpoints/trained_models/ensemble_partner_baseline_h4_l1.pth'
+        'checkpoint_path': 'checkpoints/trained_models/ensemble_partner_baseline_h4_l1.pth',
+        'batch_size': 16
     }
 }
 
@@ -73,7 +87,6 @@ parser.add_argument('--data_path', type=str)
 parser.add_argument('--score_path', type=str)
 parser.add_argument('--batch_size', type=int)
 parser.add_argument('--dropout', type=float)
-parser.add_argument('--threshold', type=float)
 args = parser.parse_args()
 
 config = dict(DEFAULTS_DICT[args.model_name])
@@ -93,7 +106,6 @@ config.update(args_dict)
 TEST_DATA_PATH = config['data_path']
 SQN_COLUMN1 = config['sqn_column1']
 SQN_COLUMN2 = config['sqn_column2']
-LABEL_COLUMN = config['label_column']
 SCORE_PATH = config['score_path']
 
 # model
@@ -105,7 +117,6 @@ N_LAYER = config['n_layer']
 N_HEAD = config['n_head']
 FEEDFORWARD_DIM = config['feedforward_dim']
 CHECKPOINT_PATH = config['checkpoint_path']
-THRESHOLD = config['threshold']
 
 # configuration
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -115,11 +126,11 @@ DROPOUT = config['dropout']
 print('Data path:', TEST_DATA_PATH)
 
 # Dataloader
-dataset_test = LLPSDatasetPair(
-    TEST_DATA_PATH, SQN_COLUMN1, SQN_COLUMN2, LABEL_COLUMN
+dataset = LLPSDatasetPair(
+    TEST_DATA_PATH, SQN_COLUMN1, SQN_COLUMN2
 )
-dataloader_test = DataLoader(
-    dataset_test, batch_size=BATCH_SIZE, shuffle=False
+dataloader = DataLoader(
+    dataset, batch_size=BATCH_SIZE, shuffle=False
 )
 
 # Testing
@@ -140,25 +151,22 @@ classifier = classifier.to(DEVICE)
 checkpoint = torch.load(CHECKPOINT_PATH, weights_only=False)
 classifier.load_state_dict(checkpoint['model'], strict=False)
 
-# loss function
-criterion = nn.BCEWithLogitsLoss()
-
-# compute test loss
 # get predictions
-pred = predict(
-    model=classifier, 
-    dataloader=dataloader_test,
-    criterion=criterion,
-    device=DEVICE,
-    verbose=True
-)
-sequence = dataset_test.sequences2
-target = dataset_test.labels
+classifier.eval()
+output = []
+with torch.no_grad():
+    for batch in tqdm(dataloader):
+        for i in range(len(batch)):
+            if not isinstance(batch[i][0], str):
+                batch[i] = batch[i].to(DEVICE).float()
+        logits = classifier(*batch)
+        prob = sigmoid(logits)
+        output.append(prob.detach())
+output = torch.cat(output, dim=0)
+output = output.detach().cpu().numpy()
+sequences1 = dataset.sequences1
+sequences2 = dataset.sequences2
 df_pred = pd.DataFrame({
-    'Sequence': sequence, 'Label': target, 'Prediction': pred
+    SQN_COLUMN1: sequences1, SQN_COLUMN2: sequences2, 'Prediction': output
 })
 df_pred.to_csv(SCORE_PATH, index=False)
-
-
-# Compute Metrics
-classification_metrics(target, pred, threshold=THRESHOLD)

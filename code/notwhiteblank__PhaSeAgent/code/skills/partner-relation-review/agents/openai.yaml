@@ -1,0 +1,4 @@
+interface:
+  display_name: "Partner 关系报道核查"
+  short_description: "逐关系核查原始报道与研究进展，区分证据支持、覆盖和未决问题"
+  default_prompt: "使用 $partner-relation-review 完成当前分派的科学问题，交付真实结果、来源、覆盖和限制。"

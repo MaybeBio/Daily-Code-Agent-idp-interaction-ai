@@ -421,21 +421,20 @@ def _read_cache(cache):
   and the OS is better at that than we are. Opening costs nothing measurable.
   """
   stamp = os.path.join(cache, 'MANIFEST')
-  if not os.path.exists(stamp):
-    return None
-  keys = open(stamp).read().split('\n')
-  out = {}
-  for key in keys:
-    if not key:
-      continue
-    f = os.path.join(cache, key.replace('/', '__') + '.npy')
-    if not os.path.exists(f):
+  try:
+    with open(stamp) as fh:
+      keys = [key for key in fh.read().split('\n') if key]
+    if not keys:
       return None
-    out[key] = np.load(f, mmap_mode='r')
-  return out
+    return {key: np.load(os.path.join(cache, key.replace('/', '__') + '.npy'),
+                         mmap_mode='r') for key in keys}
+  except (OSError, ValueError, EOFError):
+    # A truncated array or a concurrent cache replacement is a cache miss,
+    # just like a missing manifest. The compressed source remains authoritative.
+    return None
 
 
-def _write_cache(cache, params):
+def _write_cache(cache, params, *, source_path=None):
   """Store the DECOMPRESSED weights beside the blob, once.
 
   zstd buys 14% on top of int8 -- 5.5 GB against 6.4 -- and costs 13 s of
@@ -444,24 +443,59 @@ def _write_cache(cache, params):
   frame cannot be parallelised, so the only way not to pay it repeatedly is not
   to repeat it.
 
-  Written to a temporary directory and renamed, so an interrupted write leaves
-  no half-cache for the next run to trust.
+  Writers serialize publication and reuse a cache another writer completed.
+  Each write owns its temporary directory. Under the lock no other writer is
+  running, so a damaged publication and any staging directory an interrupted
+  writer left behind are deleted - before writing, because each is the size of
+  the tower (gigabytes) and a disk that could not hold the cache twice is the
+  likeliest reason one was left damaged. A damaged cache is renamed aside
+  first: a reader still mapping its arrays keeps them, as POSIX keeps an
+  unlinked file's data for whoever has it open.
   """
+  import fcntl
+  import glob
   import shutil
-  tmp = cache + '.partial'
-  shutil.rmtree(tmp, ignore_errors=True)
-  os.makedirs(tmp, exist_ok=True)
+  import tempfile
+  import uuid
+
+  tmp = None
   try:
-    for key, arr in params.items():
-      np.save(os.path.join(tmp, key.replace('/', '__') + '.npy'), np.asarray(arr))
-    with open(os.path.join(tmp, 'MANIFEST'), 'w') as fh:
-      fh.write('\n'.join(params))
-    shutil.rmtree(cache, ignore_errors=True)
-    os.rename(tmp, cache)
+    with open(cache + '.lock', 'a+b') as lock:
+      fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+      if _read_cache(cache) is not None:
+        return
+      # (`.partial` alone is the staging name writers used before this lock)
+      for stale in glob.glob(glob.escape(cache) + '.partial*'):
+        shutil.rmtree(stale, ignore_errors=True)
+      if os.path.lexists(cache):
+        damaged = cache + '.damaged.' + uuid.uuid4().hex
+        os.rename(cache, damaged)
+        shutil.rmtree(damaged, ignore_errors=True)
+      tmp = tempfile.mkdtemp(prefix=os.path.basename(cache) + '.partial.',
+                             dir=os.path.dirname(cache) or '.')
+      for key, arr in params.items():
+        np.save(os.path.join(tmp, key.replace('/', '__') + '.npy'), np.asarray(arr))
+      with open(os.path.join(tmp, 'MANIFEST'), 'w') as fh:
+        fh.write('\n'.join(params))
+      if source_path is not None:
+        source = os.stat(source_path)
+        readable = source.st_mode & 0o044
+        # Override a restrictive umask only for readers admitted by the blob.
+        # Its group matters only when group and other access differ.
+        group_matters = bool(readable & 0o040) != bool(readable & 0o004)
+        for entry in [tmp, *(os.path.join(tmp, name) for name in os.listdir(tmp))]:
+          if group_matters and os.stat(entry).st_gid != source.st_gid:
+            os.chown(entry, -1, source.st_gid)
+          if entry != tmp:
+            os.chmod(entry, 0o600 | readable)
+        os.chmod(tmp, 0o700 | readable | (readable >> 2))
+      os.rename(tmp, cache)
   except OSError as err:                      # a full disk is not a fold error
-    shutil.rmtree(tmp, ignore_errors=True)
     print('esm: could not write the unpacked cache (%s); '
           'the blob will be decompressed each run' % err)
+  finally:
+    if tmp is not None:
+      shutil.rmtree(tmp, ignore_errors=True)
 
 
 def precompile(lengths, p, dims, all_states=None):
@@ -597,7 +631,7 @@ def load(model_dir=None, family='esmc', tower=None):
     else:
       p[key] = np.asarray(arr, np.float32)
   if cache and os.environ.get('AF3_ESM_CACHE', '1') != '0':
-    _write_cache(cache, p)
+    _write_cache(cache, p, source_path=path)
   return _to_device(p, path), _dims_from(p, family)
 
 

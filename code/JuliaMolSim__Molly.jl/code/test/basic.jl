@@ -525,7 +525,7 @@
         @test max_atom_dist < 0.1 * ustrip(box_f32) # no molecule a full box vector away
     end
 
-    ff = MolecularForceField(joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p_standard.xml"])...)
+    ff = MolecularForceField(joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p.xml"])...)
     for AT in array_list
         sys = System(
             joinpath(data_dir, "6mrr_equil.pdb"),
@@ -631,7 +631,7 @@ end
 
 @testset "Trajectory" begin
     trj_path = joinpath(data_dir, "water_frames", "water_trj.dcd")
-    ff = MolecularForceField(joinpath(ff_dir, "tip3p_standard.xml"); units=true)
+    ff = MolecularForceField(joinpath(ff_dir, "tip3p.xml"); units=true)
     # The small distance cutoff is required so that the neighbor finder does not
     #   complain about the small unit cell
     sys = System(joinpath(data_dir, "water_3mol_cubic.pdb"), ff; dist_cutoff=0.5u"nm")
@@ -701,14 +701,17 @@ end
 end
 
 @testset "Structure file formats" begin
+    @test isfile(joinpath(Molly.data_dir(), "6mrr_equil.pdb"))
+    @test isfile(joinpath(Molly.force_field_dir(), "tip3p.xml"))
+
     ff = MolecularForceField(
-        joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p_standard.xml", "gaff.xml", "imatinib.xml",
-                           "imatinib_frcmod.xml"])...;
+        joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p.xml", "gaff.xml", "testing/imatinib.xml",
+                           "testing/imatinib_frcmod.xml"])...;
     )
     ff_custom = MolecularForceField(
-        joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p_standard.xml", "gaff.xml", "imatinib.xml",
-                           "imatinib_frcmod.xml"])...;
-        custom_residue_templates=joinpath(data_dir, "imatinib_topo.xml"),
+        joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p.xml", "gaff.xml", "testing/imatinib.xml",
+                           "testing/imatinib_frcmod.xml"])...;
+        custom_residue_templates=joinpath(ff_dir, "testing", "imatinib_topo.xml"),
     )
     boundary = CubicBoundary(Inf*u"nm")
     dist_cutoff = DistanceCutoff(1.0u"nm")
@@ -741,7 +744,7 @@ end
 end
 
 @testset "Molecules split over a triclinic boundary" begin
-    ff = MolecularForceField(joinpath(ff_dir, "tip3p_standard.xml"))
+    ff = MolecularForceField(joinpath(ff_dir, "tip3p.xml"))
     sys = System(joinpath(data_dir, "water_3mol_triclinic.pdb"), ff; dist_cutoff=0.5u"nm")
     coords_whole, bonds = copy(sys.coords), sys.topology.bonded_atoms
     # Put the first oxygen in a box corner so that its hydrogens are wrapped away from it
@@ -782,7 +785,7 @@ end
     AT = Array
 
     ff = MolecularForceField(
-        joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p_standard.xml"])...;
+        joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p.xml"])...;
         units=true,
     )
 
@@ -842,7 +845,7 @@ end
 end
 
 @testset "Force field XML options" begin
-    ff_garnet = MolecularForceField(joinpath(ff_dir, "ethanol_garnet.xml"); units=false)
+    ff_garnet = MolecularForceField(joinpath(ff_dir, "testing", "ethanol_garnet.xml"); units=false)
     @test ff_garnet.dispersion_correction == false
     @test ff_garnet.custom_nonbonded == true
     @test ff_garnet.global_params == [12.159626, 4.326311]
@@ -851,8 +854,8 @@ end
     sys_garnet_dc = System(
         joinpath(data_dir, "ethanol_garnet.pdb"),
         MolecularForceField(
-            joinpath(ff_dir, "ethanol_garnet.xml");
-            custom_residue_templates=joinpath(ff_dir, "ethanol_garnet_residues.xml"),
+            joinpath(ff_dir, "testing", "ethanol_garnet.xml");
+            custom_residue_templates=joinpath(ff_dir, "testing", "ethanol_garnet_residues.xml"),
             units=false,
         );
         units=false,
@@ -865,7 +868,7 @@ end
     @test !any(gi -> gi isa LJDispersionCorrection, sys_garnet_dc.general_inters)
     @test potential_energy(sys_garnet_dc; pairwise_inters=(), specific_inter_lists=()) < 0
 
-    ff_tip3p = MolecularForceField(joinpath(ff_dir, "tip3p_standard.xml"); units=false)
+    ff_tip3p = MolecularForceField(joinpath(ff_dir, "tip3p.xml"); units=false)
     @test ff_tip3p.custom_nonbonded == false
 
     ff_fp = joinpath(ff_dir, "tip4pfb.xml")
@@ -889,12 +892,21 @@ end
     @test all(masses_hmr[o_inds] .≈ masses_ref[o_inds] .- 2 .* (3.0u"g/mol" .- masses_ref[h_inds[1]]))
     @test sum(masses_hmr) ≈ sum(masses_ref)
     @test potential_energy(sys_hmr) ≈ potential_energy(sys_ref)
+
+    # The hydrogens of rigid water keep their mass
+    for (constraints, rigid_water) in ((:none, true), (:hbonds, true), (:hangles, false))
+        sys_rigid = System(joinpath(data_dir, "tip4pew.pdb"), ff;
+                           nonbonded_method=SetupCoulombReactionField(), constraints=constraints,
+                           rigid_water=rigid_water, hydrogen_mass=3)
+        @test mass.(sys_rigid.atoms) == masses_ref
+        @test length(sys_rigid.constraints) > 0
+    end
 end
 
 @testset "Double exponential force field setup" begin
     ff = MolecularForceField(
-        joinpath(ff_dir, "ethanol_garnet.xml");
-        custom_residue_templates=joinpath(ff_dir, "ethanol_garnet_residues.xml"),
+        joinpath(ff_dir, "testing", "ethanol_garnet.xml");
+        custom_residue_templates=joinpath(ff_dir, "testing", "ethanol_garnet_residues.xml"),
     )
     sys = System(
         joinpath(data_dir, "ethanol_garnet.pdb"),
@@ -1068,7 +1080,7 @@ end
     end
 
     # Test all neighbor finders agree for a larger system
-    ff = MolecularForceField(joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p_standard.xml"])...)
+    ff = MolecularForceField(joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p.xml"])...)
     dist_cutoff = 1.2u"nm"
     sys = System(joinpath(data_dir, "6mrr_equil.pdb"), ff;
                  dist_cutoff=dist_cutoff, dist_buffer=0.0u"nm")
@@ -2217,7 +2229,7 @@ end
     @test !whitelist[1, 4] && whitelist[2, 5]
 
     # Sparse inputs give the same neighbors as dense ones for every neighbor finder
-    ff = MolecularForceField(joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p_standard.xml"])...)
+    ff = MolecularForceField(joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p.xml"])...)
     sys = System(joinpath(data_dir, "6mrr_equil.pdb"), ff; dist_cutoff=1.0u"nm",
                  dist_buffer=0.0u"nm")
     @test sys.neighbor_finder.eligible isa SparsePairMatrix
@@ -2664,7 +2676,7 @@ end
 end
 
 @testset "Invalid system setup from file" begin
-    ff = MolecularForceField(joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p_standard.xml"])...)
+    ff = MolecularForceField(joinpath.(ff_dir, ["ff99SBildn.xml", "tip3p.xml"])...)
     water_fp = joinpath(data_dir, "water_3mol_cubic.pdb")
 
     # Neighbor list cutoff has to fit twice in the box for the cell list finder
@@ -3006,7 +3018,10 @@ end
 
 @testset "Virtual site 1-4 pairs" begin
     # A virtual site shares the exclusions and the 1-4 pairs of its first atom
-    ff = MolecularForceField(joinpath(ff_dir, "gaff.xml"), joinpath(ff_dir, "ethanol_vsite.xml"))
+    ff = MolecularForceField(
+        joinpath(ff_dir, "gaff.xml"),
+        joinpath(ff_dir, "testing", "ethanol_vsite.xml"),
+    )
     for AT in array_list
         sys = System(joinpath(data_dir, "ethanol_vsite.pdb"), ff; array_type=AT,
                      float_type=Float64, nonbonded_method=NoCutoff(), strictness=:nowarn)

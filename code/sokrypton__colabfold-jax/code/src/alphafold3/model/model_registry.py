@@ -107,6 +107,10 @@ OPENDDE_SETTINGS = (
     ('evoformer.template.template_stack.pair_attention.num_head', 2),  # template tri-att, 64/32
     ('heads.confidence.pairformer.pair_attention.num_head', 12),  # confidence pairformer (c_z=384)
     ('heads.distogram.num_bins', 96),                             # OpenDDE no_bins=96 (vs AF3 64)
+    # ...over 2.25-25.75 A, 0.25 A apart (confidence.distogram, config/model_base.py), so the 8 A contact cut is
+    # bin top 23 as OpenDDE's compute_contact_prob reads it; AF3's 2.3125-21.6875 put it near 9.2 A
+    ('heads.distogram.first_break', 2.25),
+    ('heads.distogram.last_break', 25.75),
     # OpenDDE's MSA module subsamples to `msa_depth` (config/data.py: 1280),
     # not AF3's num_msa=1024 -- `MSAModule.forward` passes num_msa=self.msa_depth
     # to subsample_msa_feature_dict_valid_first (model/modules/pairformer.py).
@@ -114,6 +118,34 @@ OPENDDE_SETTINGS = (
     # been (self-MSAs of depth 1-2), so nothing could see it.
     ('evoformer.num_msa', int(__import__('os').environ.get('AF3_DDE_NUM_MSA', 1280))),
 )
+
+
+# OpenDDE-v2 (OpenDDE 2.0.0, aurekaresearch/OpenDDE checkpoints/v2): the same network at c_s = c_z = 512 (its
+# model_registry.py: opendde_v2 = the base config with c_s 512, c_z 512, c_z_pair_diffusion 256 and the constraint
+# embedder). Checked tensor by tensor against opendde.pt: the same 4,482 names, only widths changed, triangle attention
+# 12 -> 16 heads (dims stay 32); the MSA module's pair-weighted averaging stays 8 heads, the template stack 2. The
+# constraint embedder (one more tensor) adds nothing to a fold without distance constraints.
+OPENDDE_V2_SETTINGS = (
+    ('evoformer.pair_channel', 512),
+    ('evoformer.seq_channel', 512),
+    ('evoformer.msa_channel', 128),
+    ('evoformer.pairformer.pair_attention.num_head', 16),
+    ('evoformer.msa_stack.pair_attention.num_head', 16),
+    ('evoformer.msa_stack.msa_attention.num_head', 8),
+    ('evoformer.msa_stack.msa_attention.value_dim', 8),
+    ('evoformer.template.template_stack.pair_attention.num_head', 2),
+    ('heads.confidence.pairformer.pair_attention.num_head', 16),
+    ('heads.distogram.num_bins', 96),
+    ('heads.distogram.first_break', 2.25),                        # as opendde's (OpenDDE 2.0.0 the same edges)
+    ('heads.distogram.last_break', 25.75),
+    ('heads.diffusion.conditioning.pair_channel', 256),
+    ('heads.diffusion.conditioning.seq_channel', 512),
+    ('evoformer.num_msa', int(__import__('os').environ.get('AF3_DDE_NUM_MSA', 1280))),
+)
+
+
+def _widen_opendde_v2(cfg):
+  _apply_settings(cfg, OPENDDE_V2_SETTINGS, 'opendde_v2')
 
 
 def _widen_opendde(cfg):
@@ -676,6 +708,9 @@ _FEATURISE = {
                query_letter_msa=True,
                # compute_token_bonds links an atomised protein residue to its neighbours (prev C - N, C - next N)
                atomized_backbone_bonds=not os.environ.get('AF3_NO_ESM_BACKBONE_BONDS') and 'esm',
+               # ...and adds every declared bond, two polymer residues' too (disulfides, head-to-tail): esm 3.4.3
+               # prepare_input.py compute_token_bonds, input.covalent_bonds
+               declared_polymer_bonds=True,
                # esm prepare_input atomises a modified residue or nucleotide from its CCD minus the CCD leaving atoms
                # unless it ends the chain (FGA: OE2 off, OXT kept), and drops nothing from an unbonded glycan (O1 kept)
                ccd_leaving_atoms=not os.environ.get('AF3_NO_ESM_LEAVING'),
@@ -739,6 +774,9 @@ _FEATURISE = {
                    # SMILES atoms named element + canonical rank, as boltz
                    # names them (_boltz_smiles_atom_names).
                    smiles_atom_names='boltz',
+                   # a CCD component's bond types as RDKit perceives aromaticity, not the CCD's aromatic flag
+                   # (model_features._rdkit_bond_orders; boltz 2.2.1 data/parse/schema.py:766)
+                   rdkit_bond_orders=True,
                    # deletion_mean: boltz averages its deletion VALUE, (pi / 2) * arctan(d / 3), as ESMFold2 does
                    esm_deletion_mean=not os.environ.get('AF3_NO_BOLTZ2_DELETION'),
                    # boltz_msa: rows, pairing and caps as boltz predict builds them (model_features._boltz_msa)
@@ -936,6 +974,7 @@ _FEATURISE = {
     'rosettafold3': dict(**({} if os.environ.get('AF3_NO_TERMINAL_DROP')
                             else dict(drop_atoms=('OXT', 'OP3', 'O3P'))),
                          chirals=True, atomized_element_names=True,
+                         template_atomized_centers=True,
                          # atomworks keeps OXT/OP3 of an atomised residue only at the chain end
                          drop_inner_terminal_atoms=True,
                          restype_alignment=True,
@@ -979,7 +1018,7 @@ _FEATURISE = {
     'chai1': dict(circular_keys=True, drop_atoms=('OXT', 'OP3'), constraints='chai1',
                   zero_msa_without_alignment=True, esm=True, full_msa=True,
                   atomized_unknown_restype='chai', chai_msa=True,
-                  templates=TEMPLATE_POLICIES['chai1'],
+                  templates=TEMPLATE_POLICIES['chai1'], template_padding_restype=21,
                   # its TokenBondRestraint: every declared bond, directed, into both pair inputs
                   declared_bond_feature=not os.environ.get('AF3_NO_DECLARED_BONDS'),
                   std_conformers=not os.environ.get('AF3_NO_CHAI_CONFORMERS'),
@@ -1012,6 +1051,18 @@ for _m in ('boltz2', 'openfold3', 'openbind0'):
   _FEATURISE.setdefault(_m, {})['normal_shift_conformers'] = True
 _FEATURISE.setdefault('intellifold2', {})['intellifold2_conformers'] = True
 
+# an AlphaFold 3 pipeline job's raw pairedMsa hits are paired by species before the models that read a pairedMsa by row
+# see them (model_features._pair_raw_hits_by_species; colabfold-cpp fc7437d)
+for _m in ('boltz2', 'intellifold2', 'rosettafold3', 'chai1'):
+  _FEATURISE.setdefault(_m, {})['species_pair_raw_hits'] = True
+# boltz-2 and intellifold-2 group chains by (entity type, sequence): modifications do not split an entity
+for _m in ('boltz2', 'intellifold2'):
+  _FEATURISE.setdefault(_m, {})['entity_key'] = 'kind'
+# the protenix family's parser gives a free standard amino acid or nucleotide its polymer type and one token
+# (model_features._free_residues_as_polymers)
+for _m in ('protenix2', 'mol1', 'opendde', 'opendde_v2'):
+  _FEATURISE.setdefault(_m, {})['free_residue_one_token'] = True
+
 
 # TERMINAL ATOMS. of3 removes them explicitly and says why:
 # `remove_std_residue_terminal_atoms` -- "Models like AF3 and AF2 expect all
@@ -1039,6 +1090,14 @@ for _m in ('openfold3', 'openbind0'):
   # (PXZ typed as G reads G; ours read UNK there and the parent elsewhere, which flipped actinomycin's chromophore)
   if not os.environ.get('AF3_NO_OF3_ATOMIZED_RESTYPE'):
     _FEATURISE.setdefault(_m, {}).update(atomized_unknown_restype='aatype', query_letter_msa=True)
+  # ...but a CCD ligand that IS a standard residue (a free GLU, TRP, AMP 'A', DA) reads its own type, since of3 types
+  # every token by its residue name (model_features._ligand_residue_restype)
+  _FEATURISE.setdefault(_m, {})['ligand_residue_restype'] = True
+  # of3's tokeniser atomises a canonical residue bonded to a glycan, ligand or crosslinker (not to a metal), and keeps
+  # it in its own chain (model_features._ligand_bonded_residues 'of3')
+  _FEATURISE.setdefault(_m, {})['atomize_ligand_bonded'] = 'of3'
+  # of3 keys an entity on a polymer's sequence string alone (model_features._entity_keys)
+  _FEATURISE.setdefault(_m, {})['entity_key'] = 'letters'
   # of3 MSA has no DNA query rows (gap everywhere, zero profile), and its token_bonds link two consecutive atomised
   # residues (SAR4-MVA5) but never an atomised residue to a standard neighbour
   if not os.environ.get('AF3_NO_OF3_DNA_GAP'):
@@ -1061,6 +1120,18 @@ for _m in ('openfold3', 'openbind0'):
   if not os.environ.get('AF3_NO_OF3_MSA_ROWS'):
     _FEATURISE.setdefault(_m, {}).update(
         of3_msa_rows=True, modified_restype='protein_unknown')
+# A variant's featurisation where its release differs from its family's. OpenDDE 2.0.0 (the release v2 ships
+# with) fills every empty template slot with the GAP restype where 1.1.0, which v1's parity is held to, gaps the
+# first and zero-pads the rest ([31, 0, 0, 0]) - with no template the two give a different template term - and it
+# treats an unknown polymer residue as a masked design position.
+_VARIANT_FEATURISE = {
+    'opendde_v2': dict(empty_template_gap_slots='all',
+                       # ...and an unknown polymer residue is a masked position (model_features._unknown_masked):
+                       # its backbone alone (AF3's GLY-shaped UNK, not the CCD's N CA C O CB CG) and no MSA or
+                       # template identity
+                       ccd_unk=False, unknown_masked=True),
+}
+
 # Synthyra's lm-tier ESMFold2 (the experimental line) is configured disable_msa_features: its forward replaces the
 # profile and deletion mean with zeros (modeling_esmfold2_experimental.py). Stock-Synthyra protein case: the profile
 # block was the whole s_inputs gap (ours one-hot, theirs zero).
@@ -1139,7 +1210,7 @@ _TRUNK_PASSES = {
 class ModelSpec:
   """Everything `global_config.model = name` implies, in one place."""
 
-  __slots__ = ('name', 'full_fat', 'trained_fourier', 'featurise',
+  __slots__ = ('name', 'family', 'widen', 'full_fat', 'trained_fourier', 'featurise',
                'weights_repo', 'weights_file', 'weights_prefix', 'weights_licence',
                'weights_source', 'default_num_recycles')
 
@@ -1151,29 +1222,37 @@ class ModelSpec:
 
   def __init__(self, name, full_fat=False, trained_fourier=None,
                weights_repo=_WEIGHTS_REPO, weights_file=None,
-               weights_licence=None, weights_source=None):
+               weights_licence=None, weights_source=None, family=None, widen=None):
     from alphafold3.model import model_config
 
-    if name not in model_config.MODELS:
+    # A VARIANT (family set): its own weights, licence and widths, and in every other respect the family's network -
+    # global_config.model is the family, so each code path that asks for the family takes the variant too, and the
+    # family's featurisation, pass count and sampler are its. `widen` is the variant's own width/head settings.
+    family = family or name
+    if family not in model_config.MODELS:
       raise ValueError(
-          f'unknown model {name!r}; known: {list(model_config.MODELS)}')
+          f'unknown model {family!r}; known: {list(model_config.MODELS)}')
     self.name = name
+    self.family = family
+    self.widen = widen
     self.full_fat = full_fat
     # chai-1 also carries a trained Fourier embedding but is deliberately not in
     # OPENFOLD3_LINEAGE (it is not OpenFold-derived), so it has to be named.
     if trained_fourier is None:
-      trained_fourier = (name in model_config.OPENFOLD3_LINEAGE
-                         or name == 'chai1')
+      trained_fourier = (family in model_config.OPENFOLD3_LINEAGE
+                         or family == 'chai1')
     self.trained_fourier = trained_fourier
-    self.featurise = dict(_FEATURISE.get(name, {}))
+    self.featurise = dict(_FEATURISE.get(family, {}))
+    # ...refined by the variant's own entry, where its vendor release featurises differently
+    self.featurise.update(_VARIANT_FEATURISE.get(name, {}) if name != family else {})
     # AF's convention (N recycles = N + 1 passes) for the model's own default pass count
-    self.default_num_recycles = _TRUNK_PASSES.get(name, 11) - 1
+    self.default_num_recycles = _TRUNK_PASSES.get(family, 11) - 1
     self.weights_repo = weights_repo
     self.weights_file = weights_file or f'{name}.bin.zst'
     # Where it lives IN the repo. A flat repo of forty-odd blobs is unreadable;
     # one folder per family is. This is the published path only -- locally a
     # model still keeps its own directory named after itself.
-    self.weights_prefix = WEIGHTS_FOLDERS.get(name, name)
+    self.weights_prefix = WEIGHTS_FOLDERS.get(name, WEIGHTS_FOLDERS.get(family, family))
     # What the OUTPUT of a run may be used for is the weights' licence, not this
     # code's. None means we have not established it -- say so and point at the
     # source rather than guess, because guessing here would be an assurance we
@@ -1266,7 +1345,7 @@ class ModelSpec:
   @property
   def sampler(self):
     """EDM constants for this family, or {} to keep AF3's."""
-    out = dict(_SAMPLER_CONSTANTS.get(self.name, {}))
+    out = dict(_SAMPLER_CONSTANTS.get(self.family, {}))
     if self.name == 'bioemu2':
       from alphafold3.model.pipeline import bioemu2_features
       # sample-equilibrium and propagate sample at step_scale 1.0, predict-
@@ -1277,14 +1356,14 @@ class ModelSpec:
 
   def configure(self, config):
     """Apply this model's shape and sampler settings to a Model.Config, in place."""
-    config.global_config.model = self.name
+    config.global_config.model = self.family
     # trained_fourier is not a declared GlobalConfig field (unlike `model`); the
     # dataclass is unfrozen, so set it on the instance -- diffusion_head reads it
     # back defensively with getattr.
     config.global_config.trained_fourier = self.trained_fourier
     if self.full_fat:
       _widen_full_fat(config)
-    widen = _WIDENERS.get(self.name)
+    widen = self.widen or _WIDENERS.get(self.family)
     if widen is not None:
       widen(config)
     for field, value in self.sampler.items():
@@ -1398,6 +1477,13 @@ MODEL_SPECS = {
                               weights_source='https://huggingface.co/intelligenAI/intellifold'),
     'opendde': ModelSpec('opendde', weights_licence='the Apache License, Version 2.0',
                          weights_source='https://huggingface.co/aurekaresearch/OpenDDE'),
+    # OpenDDE 2.0.0's default model, 1.02B parameters at c_s = c_z = 512: OpenDDE's network at its own widths. Its weights
+    # are under Aureka's own licence (LICENSE-OpenDDE-v2.md), not the code's Apache 2.0: research, internal R&D and drug
+    # discovery (commercial too) are free; offering the model to others as a service (an API, a website, a hosted
+    # endpoint) needs prior notice to Aureka and then a written agreement.
+    'opendde_v2': ModelSpec('opendde_v2', family='opendde', widen=_widen_opendde_v2,
+                            weights_licence='the OpenDDE-v2 Community License',
+                            weights_source='https://huggingface.co/aurekaresearch/OpenDDE'),
     'boltz2': ModelSpec('boltz2', weights_licence='the MIT License',
                         weights_source='https://github.com/jwohlwend/boltz'),
     'protenix2': ModelSpec('protenix2', weights_licence='the Apache License, Version 2.0',
@@ -1465,6 +1551,7 @@ def featurise_kwargs(spec):
   """
   knobs = getattr(spec, 'featurise', None) or {}
   return dict(
+      template_padding_restype=knobs.get('template_padding_restype', 0),
       flatten_non_standard_residues=not knobs.get('modified_as_one_token',
                                                   False),
       drop_ligand_leaving_atoms=not knobs.get('keep_ligand_leaving_atoms',

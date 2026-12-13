@@ -191,7 +191,10 @@ class StructureConfidenceSummary:
       cls, inference_result: model.InferenceResult
   ) -> Self:
     """Returns a new instance based on a given inference result."""
-    chain_ids = [str(c) for c in inference_result.metadata['token_chain_ids']]
+    # One entry per chain in the order the chain-based fields are.
+    token_chain_ids = [
+        str(c) for c in inference_result.metadata['token_chain_ids']  # pyrefly: ignore[not-iterable]
+    ]
     return cls(
         ptm=float(inference_result.metadata['ptm']),
         iptm=float(inference_result.metadata['iptm']),
@@ -204,7 +207,7 @@ class StructureConfidenceSummary:
         chain_pair_iptm=inference_result.metadata['chain_pair_iptm'],  # pyrefly: ignore[bad-argument-type]
         chain_ptm=inference_result.metadata['iptm_ichain'],  # pyrefly: ignore[bad-argument-type]
         chain_iptm=inference_result.metadata['iptm_xchain'],  # pyrefly: ignore[bad-argument-type]
-        chain_ids=chain_ids,
+        chain_ids=list(dict.fromkeys(token_chain_ids)),
     )
 
   @classmethod
@@ -260,6 +263,9 @@ class StructureConfidenceFull:
     struc = inference_result.predicted_structure
     chain_ids = struc.chain_id.tolist()
     atom_plddts = struc.atom_b_factor.tolist()
+    if not inference_result.metadata.get('has_confidence', True):
+      # Structure requires finite B-factors; its placeholders are not pLDDT.
+      atom_plddts = [float('nan')] * len(atom_plddts)
     token_chain_ids = [
         str(token_id)
         for token_id in inference_result.metadata['token_chain_ids']  # pyrefly: ignore[not-iterable]

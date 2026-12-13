@@ -1,0 +1,37 @@
+name: llps-cpu
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - pip
+  - cython
+  - ipython
+  - joblib
+  - numpy>=1.26,<2.2
+  - scipy
+  - pandas
+  - scikit-learn
+  - matplotlib
+  - biopython
+  - pyyaml
+  - requests
+  - openpyxl
+  - pyarrow
+  - pysam
+  - xgboost>=3.2,<3.3
+  - numba
+  - shap
+  - typer
+  - rich
+  - pip:
+      - versioningit>=2.0,<3.0
+      - localcider==0.1.21
+      - metapredict>=3.0
+      - protfasta
+      - SOURSOP
+      - mdtraj
+      - getSequence
+      - python-calamine
+      # Post-install provisioned by env_manager.py from $PHASEAGENT_HOME/resources/llps-vendor
+      # and $PHASEAGENT_APP_DIR/PhaSePred: catGRANULE, PhaSePred, afrc, FINCHES, MobiDB-lite.

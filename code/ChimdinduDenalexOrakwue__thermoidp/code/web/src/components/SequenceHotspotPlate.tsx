@@ -117,8 +117,8 @@ export function SequenceHotspotPlate({
       <div className="plate-header">
         <div className="plate-title-group">
           <h3 className="plate-title plate-title-with-tip">
-            <span className="desktop-only-inline">Clumping map of {proteinName}</span>
-            <span className="mobile-only-inline">Clumping map ({shortLabel})</span>
+            <span className="desktop-only-inline">Clumping map · {proteinName}</span>
+            <span className="mobile-only-inline">{shortLabel} map</span>
             <InfoTooltip
               ariaLabel="Explain clumping map"
               align="left"
@@ -126,13 +126,13 @@ export function SequenceHotspotPlate({
             />
           </h3>
           <span className="plate-meta">
-            {L} amino acids
+            {L} aa
             <span className="desktop-only-inline">
               {af2MeanPlddt !== null && af2MeanPlddt < 75
-                ? ' · naturally loose (no fixed 3D shape)'
+                ? ' · disordered'
                 : af2MeanPlddt !== null
-                  ? ` · AlphaFold confidence ${af2MeanPlddt.toFixed(1)}`
-                  : ' · custom sequence'}
+                  ? ` · pLDDT ${af2MeanPlddt.toFixed(1)}`
+                  : ' · custom'}
             </span>
           </span>
         </div>
@@ -140,11 +140,11 @@ export function SequenceHotspotPlate({
         <div className="plate-legend">
           <span className="legend-item desktop-only-inline-flex">
             <span className="legend-line" />
-            Clumping drive
+            Drive
           </span>
           <span className="legend-item desktop-only-inline-flex">
             <span className="legend-swatch" />
-            Sticky core
+            Core
           </span>
           <button
             type="button"
@@ -152,7 +152,7 @@ export function SequenceHotspotPlate({
             aria-expanded={showSequence}
             onClick={() => setShowSequence((v) => !v)}
           >
-            {showSequence ? `Hide ${L}-letter sequence ▴` : `Show ${L}-letter sequence ▾`}
+            {showSequence ? 'Hide sequence ▴' : 'Sequence ▾'}
           </button>
         </div>
       </div>
@@ -253,7 +253,7 @@ export function SequenceHotspotPlate({
             fontSize={isNarrow ? '10' : '11'}
             fontFamily="Instrument Sans, sans-serif"
           >
-            More sticky ↑
+            Sticky ↑
           </text>
           <text
             x={padL + 4}
@@ -262,7 +262,7 @@ export function SequenceHotspotPlate({
             fontSize={isNarrow ? '10' : '11'}
             fontFamily="Instrument Sans, sans-serif"
           >
-            Water-friendly ↓
+            Soluble ↓
           </text>
 
           {/* Core contour gradient fill */}

@@ -1,28 +1,28 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/JuliaMolSim/Molly.jl
-- 快照日期: 2026-12-06
-- 快照 commit: [`56a5bbfb9058`](https://github.com/JuliaMolSim/Molly.jl/commit/56a5bbfb90585d6ee00038a1ffe862557a664d33)
+- 快照日期: 2026-12-13
+- 快照 commit: [`e93e8596017e`](https://github.com/JuliaMolSim/Molly.jl/commit/e93e8596017e6a1452a15beb1fb9bda69c7afee7)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (165 个文件, 12.1 MB)
+## 保留 (163 个文件, 12.2 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 142 | 11.7 MB |
-| 文档 | 14 | 402.5 KB |
-| README | 2 | 11.7 KB |
-| 构建/配置 | 7 | 10.5 KB |
+| 源码 | 140 | 11.7 MB |
+| 文档 | 14 | 414.8 KB |
+| README | 2 | 12.8 KB |
+| 构建/配置 | 7 | 10.6 KB |
 
-按后缀: `.ipynb` 2 (7.6 MB)、`.jl` 132 (4.1 MB)、`.md` 15 (413.9 KB)、`.py` 8 (51.3 KB)、`.toml` 5 (8.0 KB)、`.yml` 2 (2.5 KB)、`.bib` 1 (310 B)
+按后缀: `.ipynb` 2 (7.6 MB)、`.jl` 130 (4.1 MB)、`.md` 15 (427.3 KB)、`.py` 8 (51.4 KB)、`.toml` 5 (8.0 KB)、`.yml` 2 (2.5 KB)、`.bib` 1 (310 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (245 个文件, 89.4 MB)
+## 省略 (246 个文件, 89.7 MB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 245 | 89.4 MB |
+| 后缀不在白名单 | 246 | 89.7 MB |
 
 体积最大的省略文件:
 
@@ -39,14 +39,14 @@
 | [`docs/src/images/sim_diatomic.gif`](https://github.com/JuliaMolSim/Molly.jl/raw/HEAD/docs/src/images/sim_diatomic.gif) | 3.5 MB |
 | [`data/force_fields/amber14/GLYCAM_06j-1.xml`](https://github.com/JuliaMolSim/Molly.jl/raw/HEAD/data/force_fields/amber14/GLYCAM_06j-1.xml) | 3.2 MB |
 | [`docs/src/images/rdf_lj.png`](https://github.com/JuliaMolSim/Molly.jl/raw/HEAD/docs/src/images/rdf_lj.png) | 2.6 MB |
-| [`data/ReaxFF/data/1UBQ_solvated.pdb`](https://github.com/JuliaMolSim/Molly.jl/raw/HEAD/data/ReaxFF/data/1UBQ_solvated.pdb) | 1.9 MB |
+| [`data/ReaxFF/1UBQ_solvated.pdb`](https://github.com/JuliaMolSim/Molly.jl/raw/HEAD/data/ReaxFF/1UBQ_solvated.pdb) | 1.9 MB |
 | [`data/6mrr_equil.pdb`](https://github.com/JuliaMolSim/Molly.jl/raw/HEAD/data/6mrr_equil.pdb) | 1.2 MB |
 | [`docs/src/images/sim_gravity.gif`](https://github.com/JuliaMolSim/Molly.jl/raw/HEAD/docs/src/images/sim_gravity.gif) | 1.2 MB |
 | [`data/1ssu.pdb`](https://github.com/JuliaMolSim/Molly.jl/raw/HEAD/data/1ssu.pdb) | 1.2 MB |
 | [`docs/src/images/sim_polymer.gif`](https://github.com/JuliaMolSim/Molly.jl/raw/HEAD/docs/src/images/sim_polymer.gif) | 1.1 MB |
 | [`docs/src/images/sim_montecarlo.gif`](https://github.com/JuliaMolSim/Molly.jl/raw/HEAD/docs/src/images/sim_montecarlo.gif) | 1.1 MB |
 | [`docs/src/images/sim_planets.gif`](https://github.com/JuliaMolSim/Molly.jl/raw/HEAD/docs/src/images/sim_planets.gif) | 1.0 MB |
-| [`data/ReaxFF/data/crambin.pdb`](https://github.com/JuliaMolSim/Molly.jl/raw/HEAD/data/ReaxFF/data/crambin.pdb) | 1017.7 KB |
+| [`data/crambin.pdb`](https://github.com/JuliaMolSim/Molly.jl/raw/HEAD/data/crambin.pdb) | 1017.7 KB |
 | [`data/openmm_6mrr/charmm/velocities_100steps.txt`](https://github.com/JuliaMolSim/Molly.jl/raw/HEAD/data/openmm_6mrr/charmm/velocities_100steps.txt) | 922.7 KB |
 
 > 省略规则:普通源码 >2 MB、文档/构建配置 >1 MB(README 与 .ipynb 不设限),或后缀不在白名单(图片/权重/数据表/二进制/通用 .txt/.log/.csv/.json/.xml 等)、以及子模块。需要全文时按上表链接直接取回,或用 git 克隆上游仓库。

@@ -1,0 +1,79 @@
+{
+ "P35637": {
+  "model_entry": "AF-P35637-F1",
+  "model_version": 6,
+  "model_created": "2025-08-01T00:00:00Z",
+  "tool": "AlphaFold Monomer v2.0 pipeline",
+  "mean_plddt_reported": 53.59
+ },
+ "Q13148": {
+  "model_entry": "AF-Q13148-F1",
+  "model_version": 6,
+  "model_created": "2025-08-01T00:00:00Z",
+  "tool": "AlphaFold Monomer v2.0 pipeline",
+  "mean_plddt_reported": 65.19
+ },
+ "P09651": {
+  "model_entry": "AF-P09651-F1",
+  "model_version": 6,
+  "model_created": "2025-08-01T00:00:00Z",
+  "tool": "AlphaFold Monomer v2.0 pipeline",
+  "mean_plddt_reported": 67.56
+ },
+ "Q01844": {
+  "model_entry": "AF-Q01844-F1",
+  "model_version": 6,
+  "model_created": "2025-08-01T00:00:00Z",
+  "tool": "AlphaFold Monomer v2.0 pipeline",
+  "mean_plddt_reported": 50.41
+ },
+ "Q92804": {
+  "model_entry": "AF-Q92804-F1",
+  "model_version": 6,
+  "model_created": "2025-08-01T00:00:00Z",
+  "tool": "AlphaFold Monomer v2.0 pipeline",
+  "mean_plddt_reported": 50.12
+ },
+ "Q13283": {
+  "model_entry": "AF-Q13283-F1",
+  "model_version": 6,
+  "model_created": "2025-08-01T00:00:00Z",
+  "tool": "AlphaFold Monomer v2.0 pipeline",
+  "mean_plddt_reported": 66.81
+ },
+ "P09874": {
+  "model_entry": "AF-P09874-F1",
+  "model_version": 6,
+  "model_created": "2025-08-01T00:00:00Z",
+  "tool": "AlphaFold Monomer v2.0 pipeline",
+  "mean_plddt_reported": 82.38
+ },
+ "P37840": {
+  "model_entry": "AF-P37840-F1",
+  "model_version": 6,
+  "model_created": "2025-08-01T00:00:00Z",
+  "tool": "AlphaFold Monomer v2.0 pipeline",
+  "mean_plddt_reported": 75.19
+ },
+ "P04637": {
+  "model_entry": "AF-P04637-F1",
+  "model_version": 6,
+  "model_created": "2025-08-01T00:00:00Z",
+  "tool": "AlphaFold Monomer v2.0 pipeline",
+  "mean_plddt_reported": 75.06
+ },
+ "P42212": {
+  "model_entry": "AF-P42212-F1",
+  "model_version": 6,
+  "model_created": "2025-08-01T00:00:00Z",
+  "tool": "AlphaFold Monomer v2.0 pipeline",
+  "mean_plddt_reported": 96.62
+ },
+ "P61626": {
+  "model_entry": "AF-P61626-F1",
+  "model_version": 6,
+  "model_created": "2025-08-01T00:00:00Z",
+  "tool": "AlphaFold Monomer v2.0 pipeline",
+  "mean_plddt_reported": 94.06
+ }
+}

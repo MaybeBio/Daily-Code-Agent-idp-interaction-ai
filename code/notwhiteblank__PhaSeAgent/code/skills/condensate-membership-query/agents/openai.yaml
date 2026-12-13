@@ -1,0 +1,4 @@
+interface:
+  display_name: "凝聚体成员查询"
+  short_description: "查询目标蛋白与凝聚体成员关系，保留来源、物种、条件及访问限制"
+  default_prompt: "使用 $condensate-membership-query 完成当前分派的科学问题，交付真实结果、来源、覆盖和限制。"

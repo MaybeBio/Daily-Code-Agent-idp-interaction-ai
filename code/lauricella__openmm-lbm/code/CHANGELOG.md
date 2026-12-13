@@ -3,6 +3,78 @@
 All notable changes to openmm-lbm are recorded here. Versions follow semantic versioning; in the 0.x
 versions the API may still change.
 
+## 0.6.9 (2026-12-10)
+
+Rectangular boxes in the examples of the coarse-grained models of proteins, the finite-size correction of the
+diffusion coefficients in a periodic box, cubic or rectangular, tests of the coupling in a rectangular box and of the
+domain decomposition on a lattice with three different sides, a stricter check of the decomposition runs, and where
+the ranks of a run on several GPUs write their files. The library of the plugin, its C++ code and its Python wrapper,
+is that of version 0.6.8: the results of the plugin are the same, and the new C++ code is in the tests. With a cubic
+box the scripts give the runs of 0.6.8, file by file.
+
+### Examples
+- Rectangular boxes in `cocomo/diffusion.py`, `cocomo/kick.py` and `opep/main.py`: `--box L` for a cubic box, as
+  before, or `--box LX LY LZ` (nm) for a box with three different sides; `kick.py` also takes `--nodes NX NY NZ`.
+  With the fluid each side must be a whole number of lattice spacings, checked side by side and never changed: the
+  script stops and gives the nearest valid sides; without fluid (`--no-lb`) the sides need only be finite and
+  positive, so a box that is not a whole number of spacings, refused before with `--no-lb` too, now runs. The lattice,
+  the box vectors of the System and of the Topology, the centring of the structure, the CRYST1 record of
+  `--write-beads` and the printed summary follow the three sides; a restart with another box stops. `--box L` and
+  `--box L L L` give the same run, and with a cubic box the scripts give the runs of 0.6.8, file by file, with the
+  same printed summary. The shared functions are in `cocomo2.py` and, copied, in `opep8.py` (`box_sides()`,
+  `lattice_nodes()`, `box_vectors()`, `periodic_image_warnings()`). Tests in `python/tests/TestExamples.py`.
+- A warning, which does not stop the run, when a chain of the starting structure may interact with its own periodic
+  image: its extent along an axis, or its size, plus the cutoff of the model exceeds a side of the box
+  (`examples/README.md`, Rectangular boxes).
+- The finite-size correction of the diffusion coefficients in a periodic box, cubic or rectangular, along each axis:
+  `examples/cocomo/finite_size.py` computes the coefficients $`C_\alpha = -6\pi\eta\,\Delta G_{\alpha\alpha}`$ of
+  the box, with $`\Delta G = \lim_{r\to 0}[G_\mathrm{PBC} - G_\infty]`$ the periodic Oseen tensor with zero mean
+  flow minus that of the infinite fluid, by Ewald summation with an analytic self term, and
+  $`D_{\alpha,\infty} = D_{\alpha,\mathrm{PBC}} + k_BT C_\alpha/(6\pi\eta)`$; in a cube
+  $`C = 2.837297/L`$ (Hasimoto; Yeh and Hummer). `msd.py --finite-size` prints the coefficients, the correction of
+  each component and the corrected values after the measured ones, which it does not replace; the viscosity is given
+  as `--dynamic-viscosity` (mPa s) or as `--viscosity` and `--density`. Without the option `msd.py` prints what it
+  printed before. Tests: the cubic constant, independence of the Ewald parameter and of the cutoffs, permutations
+  and scaling, the boxes of Busch and Paschek (2023, 2024; components that vanish and that are negative) within
+  $`10^{-9}`$ in $`\zeta_\alpha = C_\alpha L_\alpha`$, a second Ewald splitting and the isotropic sum of Yeh and
+  Hummer for the mean; the accuracy is verified on those boxes, not for much more elongated ones. A temperature,
+  viscosity, density, Ewald parameter or edge of the sums that is not finite and positive is an error (the kinematic
+  viscosity and the density each before their product), and `msd.py` reports it before reading the trajectory. New
+  page of the user guide: [finite_size.md](https://github.com/lauricella/openmm-lbm/blob/HEAD/docs/user_guide/finite_size.md).
+
+### Tests
+- The coupling in a rectangular box, on every platform: `testRectangularBoxPermutation` (a box with three different
+  sides and the same box with its axes permuted cyclically, particles near the faces, four stencils, both drags),
+  `testRectangularBoxReplica` (a cube and its periodic replica along each axis) and `testRectangularBoxEquilibrium`
+  (equipartition of a fluctuating fluid and of coupled particles along each axis of a 6 x 8 x 10 box); see
+  docs/validation.md. The C++ code of the plugin is unchanged.
+- `python/tests/mpi_decomposition.py --grid NX NY NZ`: the domain decomposition on a lattice with three different
+  sides, for example 8 x 10 x 12 nodes, with the solid nodes placed as on the default lattice and the coupled particles
+  placed from the borders of the blocks, so that their stencils reach across the borders of every divided axis and
+  across the periodic boundaries; for each particle case the script prints which borders the coupling reaches, and a
+  divided axis that no stencil reaches is a failure. The default lattice, 8 x 6 x 6, runs as before. The CI runs both
+  lattices on the CPU with 2, 4 and 8 ranks.
+- `python/tests/mpi_decomposition.py`: a run continued from a checkpoint with another decomposition, or with one domain,
+  is compared bit for bit with a run restored in the same way (a new Context set from the State and the fluid of the
+  checkpoint) instead of the uninterrupted run, whose difference is printed; right after the restore the positions,
+  also wrapped into the box, the velocities, the fluid, the time and the step count are compared too. The GPU
+  platforms of OpenMM wrap the positions into the box when they are set in a new Context, so in double precision a
+  particle outside the box at the checkpoint may continue with a difference in the last bit of its position (seen on
+  CUDA and OpenCL with 2 x 2 x 2 domains of the 8 x 10 x 12 lattice; OpenMM alone does the same). A run continued with
+  the same decomposition is still compared with the uninterrupted one.
+- `devtools/check_mpi_decomposition.py`: a run of `python/tests/mpi_decomposition.py` passes only if `mpirun` exited
+  with code 0, no line has FAILED and every rank printed every line that the script prints with those arguments; a run
+  that stops early, loses a rank or hangs until a timeout prints no FAILED. The CI runs each decomposition under a
+  timeout and checks its log with it, instead of looking for FAILED only.
+
+### Documentation
+- Running on several GPUs: the checkpoints and the VTK files of the fluid are written by all the ranks with MPI-IO;
+  on one node the local disk will do, on several nodes they need a file system shared by the nodes on which the POSIX
+  locks of MPI-IO work. With an NFS server that refuses concurrent locks the ranks may wait in `fcntl()` forever; turning
+  off the locks of Open MPI's MPI-IO is safe on one node only. A troubleshooting entry for a run that hangs there.
+- docs/validation.md: the decomposition on GPUs with both lattices on one node with four GPUs and on two nodes with
+  four GPUs each, and the GPU tests without MPI with OpenMM 8.3.1 and 8.6.1.
+
 ## 0.6.8 (2026-12-03)
 
 The examples of the coarse-grained models of proteins, COCOMO2 and OPEP8: the OPEP8 model apart from its run, the

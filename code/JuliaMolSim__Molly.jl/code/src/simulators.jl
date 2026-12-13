@@ -16,12 +16,12 @@ export
     MTSIntegrator,
     MTSLangevinIntegrator,
     ReplicaExchangeMD,
-    simulate_remd!,
     MetropolisMonteCarlo
 
 @public shortcut_sim,
     NaNSimulationError,
     remd_exchange!,
+    simulate_remd!,
     random_uniform_translation!,
     random_normal_translation!
 
@@ -126,13 +126,14 @@ otherwise the velocities are updated from the forces in one kernel, see
 `velocity_force_step!`, which is used when the integrator steps are fused and the
 accelerations are not checked. The results are the same.
 =#
-function kick_velocities!(vels, accels, forces, masses, dt, store_accels::Bool,
-                          update_accels::Bool=true)
+function kick_velocities!(vels::AbstractVector{SVector{D, C}}, accels, forces, masses, dt, store_accels::Bool,
+                          update_accels::Bool=true) where {D, C}
     if store_accels
         if update_accels
             accels .= calc_accels.(forces, masses)
         end
-        vels .+= accels .* dt
+        # Converting first avoids numerical instability
+        vels .+= (a -> uconvert.(unit(C), a * dt)).(accels)
     else
         velocity_force_step!(vels, forces, masses, dt)
     end
@@ -177,6 +178,19 @@ function drift_constrain_wrap!(sys, coord_storage, vel_storage, dt, fused::Bool;
         sys.coords .= wrap_coords.(sys.coords, (sys.boundary,))
     else
         drift_wrap!(sys, dt, fused)
+    end
+    return sys
+end
+
+#=
+Input velocities, for example random velocities or those from a leapfrog integrator, may
+have components along the constraints, which the first step of a simulator removes.
+Removing them before the first step gives the loggers before the first step a kinetic
+energy consistent with that of later steps, and does not change the trajectory.
+=#
+function constrain_input_velocities!(sys; n_threads::Integer, strictness)
+    if length(sys.constraints) > 0
+        apply_velocity_constraints!(sys; n_threads=n_threads, strictness=strictness)
     end
     return sys
 end
@@ -373,7 +387,7 @@ For simulators that run for a given period of time, the third argument can eithe
 Energy minimizers such as [`SteepestDescentMinimizer`](@ref) do not take a third argument.
 Custom simulators should implement this function.
 For a [`ReplicaSystem`](@ref) and [`ReplicaExchangeMD`](@ref) this calls
-[`simulate_remd!`](@ref).
+[`Molly.simulate_remd!`](@ref).
 
 # Arguments
 - `n_threads=Threads.nthreads()`: the number of threads to run the simulation on, only
@@ -950,6 +964,8 @@ constraint_virial_integrator_factor(sim::VelocityVerlet) = 2
                                n_threads=n_threads)
     forces_t, forces_t_dt = zero_forces(sys), zero_forces(sys)
     buffers = init_buffers!(sys, n_threads)
+    using_constraints = (length(sys.constraints) > 0)
+    constrain_input_velocities!(sys; n_threads=n_threads, strictness=strictness)
     needs_vir_init = needs_virial_on_step(needs_vir, needs_vir_steps, init_step)
     forces!(forces_t, sys, neighbors, init_step, buffers, Val(needs_vir_init);
             n_threads=n_threads, visit_state=true, strictness=strictness)
@@ -959,7 +975,6 @@ constraint_virial_integrator_factor(sim::VelocityVerlet) = 2
                                      n_threads=n_threads, strictness=strictness)
     apply_loggers!(sys, neighbors, init_step, buffers, run_loggers == true; n_threads=n_threads,
                    strictness=strictness, current_forces=forces_t)
-    using_constraints = (length(sys.constraints) > 0)
     cons_coord_storage = (using_constraints ? zero(sys.coords) : nothing)
     cons_vel_storage = (using_constraints ? zero(sys.velocities) : nothing)
     dt_div2 = sim.dt / 2
@@ -1238,6 +1253,9 @@ The leapfrog Verlet integrator.
 
 This is a leapfrog integrator, so the velocities are offset by half a time step
 behind the positions.
+The input velocities are taken to be half a time step behind the input coordinates,
+and the velocities of the system after the simulation are half a time step behind the
+coordinates.
 
 # Arguments
 - `dt::T`: the time step of the simulation.
@@ -1277,6 +1295,7 @@ end
     forces_t = zero_forces(sys)
     accels_t = calc_accels.(forces_t, masses(sys))
     buffers = init_buffers!(sys, n_threads)
+    constrain_input_velocities!(sys; n_threads=n_threads, strictness=strictness)
     needs_vir_init = needs_virial_on_step(needs_vir, needs_vir_steps, init_step)
     if needs_vir_init
         forces!(forces_t, sys, neighbors, init_step, buffers, Val(true); n_threads=n_threads,
@@ -1391,6 +1410,7 @@ end
     forces_t = zero_forces(sys)
     accels_t = calc_accels.(forces_t, masses(sys))
     buffers = init_buffers!(sys, n_threads)
+    constrain_input_velocities!(sys; n_threads=n_threads, strictness=strictness)
     needs_vir_init = needs_virial_on_step(needs_vir, needs_vir_steps, init_step)
     if needs_vir_init
         forces!(forces_t, sys, neighbors, init_step, buffers, Val(true); n_threads=n_threads,
@@ -1519,6 +1539,7 @@ end
     forces_t = zero_forces(sys)
     accels_t = calc_accels.(forces_t, masses(sys))
     buffers = init_buffers!(sys, n_threads)
+    constrain_input_velocities!(sys; n_threads=n_threads, strictness=strictness)
     needs_vir_init = needs_virial_on_step(needs_vir, needs_vir_steps, init_step)
     if needs_vir_init
         forces!(forces_t, sys, neighbors, init_step, buffers, Val(true); n_threads=n_threads,
@@ -2419,6 +2440,7 @@ end
     forces_t = zero_forces(sys)
     accels_t = calc_accels.(forces_t, masses(sys))
     buffers = init_buffers!(sys, n_threads)
+    constrain_input_velocities!(sys; n_threads=n_threads, strictness=strictness)
 
     chain = NoseHooverChainState(sys, sim)
     kT_energy = TH(ustrip(sys.energy_units, sys.k * sim.temperature)) * sys.energy_units
@@ -2882,6 +2904,7 @@ mts_initialize_noise(sys, ::MTSLangevinIntegrator) = zero(sys.velocities)
     forces_t = zero_forces(sys)
     accels_t = calc_accels.(forces_t, masses(sys))
     buffers = init_buffers!(sys, n_threads)
+    constrain_input_velocities!(sys; n_threads=n_threads, strictness=strictness)
     needs_vir_init = needs_virial_on_step(needs_vir, needs_vir_steps, init_step)
     if needs_vir_init
         forces!(forces_t, sys, neighbors, init_step, buffers, Val(true); n_threads=n_threads,
@@ -2983,9 +3006,9 @@ end
 A generalized simulator for Replica Exchange Molecular Dynamics (REMD).
 
 See [Sugita and Okamoto 1999](https://doi.org/10.1016/S0009-2614(99)01123-9).
-Handles Temperature REMD, Hamiltonian REMD, or multi-dimensional combinations 
+Handles Temperature REMD, Hamiltonian REMD, or multi-dimensional combinations
 automatically based on the definitions in the [`ThermoState`](@ref)s of the [`ReplicaSystem`](@ref).
-Run with [`simulate!`](@ref) or [`simulate_remd!`](@ref), with exchanges attempted by
+Run with [`simulate!`](@ref) or [`Molly.simulate_remd!`](@ref), with exchanges attempted by
 [`Molly.remd_exchange!`](@ref).
 
 # Arguments
@@ -3022,11 +3045,11 @@ function simulate!(sys::ReplicaSystem,
         master_sys = sys.partition.master_sys
         k_B = master_sys.k
         e_unit = master_sys.energy_units
-        
+
         # Extract the raw float value of the Boltzmann constant in internal units
         # If the system does not use units, k_B is already a raw float
         k_B_val = e_unit == NoUnits ? k_B : ustrip(uconvert(e_unit / u"K", k_B))
-        
+
         for k in 1:sys.n_replicas
             # Derive target temperature from internal beta: T = 1 / (k_B * beta)
             T_val = 1 / (k_B_val * sys.betas[k])
@@ -3067,53 +3090,53 @@ function remd_exchange!(sys::ReplicaSystem,
     # Identify the replica m and n assigned to the thermodynamic states i and j, respectively
     m = sys.state_indices[i]
     n = sys.state_indices[j]
-    
+
     # Retrieve inverse temperatures directly from the betas array
     beta_i = sys.betas[i]
     beta_j = sys.betas[j]
-    
+
     # Get last coordinates and boundaries of each thermodynamic states
     coords_m = sys.replica_coords[m]
     coords_n = sys.replica_coords[n]
     bound_m  = sys.replica_boundaries[m]
     bound_n  = sys.replica_boundaries[n]
-    
+
     # Evaluate energies via AlchemicalPartition API
     U_i_xm = evaluate_energy!(sys.partition, coords_m, bound_m, i; force_recompute=false)
     U_j_xm = evaluate_energy!(sys.partition, coords_m, bound_m, j; force_recompute=false)
-    
+
     U_i_xn = evaluate_energy!(sys.partition, coords_n, bound_n, i; force_recompute=false)
     U_j_xn = evaluate_energy!(sys.partition, coords_n, bound_n, j; force_recompute=false)
-    
+
     # Strip units for Metropolis math
     e_unit = sys.partition.master_sys.energy_units
     U_i_xm_val = ustrip(e_unit, U_i_xm)
     U_j_xm_val = ustrip(e_unit, U_j_xm)
     U_j_xn_val = ustrip(e_unit, U_j_xn)
     U_i_xn_val = ustrip(e_unit, U_i_xn)
-    
+
     # Generalized Metropolis Criterion
     delta = beta_j * U_j_xm_val - beta_i * U_i_xm_val + beta_i * U_i_xn_val - beta_j * U_j_xn_val
-    
+
     should_exchange = delta <= 0 || rand(rng) < exp(-delta)
-    
+
     if should_exchange
         # Swap the state assignments pointers
         sys.state_indices[i] = n
         sys.state_indices[j] = m
-        
+
         # Rescale velocities to obey equipartition if the exchange involves a temperature differential
         if beta_i != beta_j
             sys.replica_velocities[m] .*= sqrt(beta_i / beta_j)
             sys.replica_velocities[n] .*= sqrt(beta_j / beta_i)
         end
     end
-    
+
     return delta, should_exchange
 end
 
 # Total steps, exchange cycles, steps per cycle and steps left over after the last cycle
-function remd_schedule(remd_sim::ReplicaExchangeMD, n_steps_or_time)
+function remd_schedule(remd_sim, n_steps_or_time)
     n_steps = calc_n_steps(n_steps_or_time, remd_sim.dt)
     # In steps, not in time, and rounded: dividing times floors a float, which gave 49 cycles for
     #   500 steps of 2 fs with a 0.02 ps exchange time, and `cld` rounds 0.1 ps / 1 fs up to 101
@@ -3153,8 +3176,8 @@ function check_remd_history_inters(sys::ReplicaSystem)
             sys.state_general_inters)
 end
 
-# Attempt exchanges between neighbouring states, alternating which pairs are tried every cycle
-function remd_exchange_sweep!(sys::ReplicaSystem, remd_sim::ReplicaExchangeMD, cycle::Integer,
+# Attempt exchanges between neighboring states, alternating which pairs are tried every cycle
+function remd_exchange_sweep!(sys::ReplicaSystem, remd_sim, cycle::Integer,
                               step_n::Integer, run_loggers, n_threads::Integer, rng)
     log_exchanges = run_loggers != false && !isnothing(sys.exchange_logger)
     n_attempts = 0
@@ -3186,10 +3209,8 @@ function finish_remd!(sys::ReplicaSystem, n_steps, n_attempts, init_step, run_lo
 end
 
 @doc raw"""
-    simulate_remd!(sys::ReplicaSystem, remd_sim::ReplicaExchangeMD, n_steps::Integer;
-                   <keyword arguments>)
-    simulate_remd!(sys::ReplicaSystem, remd_sim::ReplicaExchangeMD, sim_time;
-                   <keyword arguments>)
+    simulate_remd!(sys::ReplicaSystem, remd_sim, n_steps::Integer; <keyword arguments>)
+    simulate_remd!(sys::ReplicaSystem, remd_sim, sim_time; <keyword arguments>)
 
 Run a Replica Exchange Molecular Dynamics (REMD) simulation on a multiple-replica system.
 
@@ -3197,8 +3218,9 @@ The simulation divides the total `n_steps` into cycles based on the time step an
 
 # Arguments
 - `sys::ReplicaSystem`: the partitioned system containing the replicas and thermodynamic states.
-- `remd_sim::ReplicaExchangeMD`: the simulator containing the specific time step and exchange
-    time interval.
+- `remd_sim`: the simulator, such as [`ReplicaExchangeMD`](@ref). A custom simulator must
+    have the fields `dt`, the time step, and `exchange_time`, the time between exchange
+    attempts, and a method for [`Molly.remd_exchange!`](@ref), which attempts the exchanges.
 - `n_steps::Integer` or `sim_time`: the total number of steps or time to simulate for each replica.
 - `n_threads::Integer=Threads.nthreads()`: the total number of threads to use, which are
     equally partitioned among the individual replicas.
@@ -3224,7 +3246,7 @@ and loggers, so `sys.replica_loggers[k]` records whichever replica is in state `
 [`ReplicaSystem`](@ref) is returned, so use the returned value on both CPU and GPU.
 """
 function simulate_remd!(sys::ReplicaSystem,
-                        remd_sim::ReplicaExchangeMD,
+                        remd_sim,
                         n_steps_or_time;
                         n_threads::Integer=Threads.nthreads(),
                         run_loggers=true,
@@ -3308,7 +3330,7 @@ function remd_propagate_cpu!(sys::ReplicaSystem, general_inters, integrators, co
 end
 
 function simulate_remd!(sys::ReplicaSystem{<:Any, <:AbstractGPUArray},
-                        remd_sim::ReplicaExchangeMD,
+                        remd_sim,
                         n_steps_or_time;
                         n_threads::Integer=Threads.nthreads(),
                         run_loggers=true,
@@ -3460,10 +3482,12 @@ const remd_workers_key = Ref{Any}(nothing)
     end
 
     if n_proc < k
-        @warn("Number of processes ($n_proc) less than the number of replicas ($k), some replicas will not be simulated in parallel, but sequentially")
+        @warn("Number of processes ($n_proc) less than the number of replicas ($k), " *
+              "some replicas will not be simulated in parallel, but sequentially")
     elseif n_proc > k
-        @warn("Number of processes ($n_proc) greater than the number of replicas ($k), some processes will be idle during the simulation, 
-        consider reducing the number of processes to match the number of replicas for more efficient simulation")
+        @warn("Number of processes ($n_proc) greater than the number of replicas ($k), " *
+              "some processes will be idle during the simulation, consider reducing the " *
+              "number of processes to match the number of replicas for more efficient simulation")
     end
     @info "Attaching GPUs to workers"
     @sync for (i, pid) in enumerate(workers())

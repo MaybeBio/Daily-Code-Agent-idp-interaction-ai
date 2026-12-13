@@ -60,7 +60,7 @@ export function ResultsTable({
                 <tr>
                   <th style={{ width: '21%' }}>Mutation</th>
                   <th style={{ width: showFullChemistry ? '20%' : '25%' }}>
-                    Clumping shift <span style={{ textTransform: 'none' }}>(kcal/mol)</span>{' '}
+                    ΔF <span style={{ textTransform: 'none' }}>(kcal/mol)</span>{' '}
                     <InfoTooltip
                       ariaLabel="Explain clumping shift score"
                       title="Clumping shift (ΔF, kcal/mol)"
@@ -68,24 +68,22 @@ export function ResultsTable({
                       content="Estimated shift in clumping energy from basic amino-acid chemistry (stickiness, helix tendency, and electric charge). Positive (+) means more clumping. Negative (−) means less clumping."
                     />
                   </th>
-                  <th>What it does</th>
+                  <th>Effect</th>
                   {showFullChemistry && (
                     <>
                       <th className="num">
-                        Stickiness <span style={{ textTransform: 'none' }}>(β)</span>
+                        β
                       </th>
                       <th className="num">
-                        Helix <span style={{ textTransform: 'none' }}>(α)</span>
+                        α
                       </th>
-                      <th className="num">Charge</th>
+                      <th className="num">Elec</th>
                       <th className="num">
                         <span style={{ textTransform: 'none' }}>Δq</span>
                       </th>
                     </>
                   )}
-                  <th className="num" style={{ width: 92 }}>
-                    Energy
-                  </th>
+                  <th className="num" style={{ width: 52 }} aria-label="Details" />
                 </tr>
               </thead>
               <tbody>
@@ -114,9 +112,9 @@ export function ResultsTable({
                           <div className="what-it-does-cell">
                             <span className={`effect-cell ${eff.direction}`}>
                               <EffectArrow direction={eff.direction} />
-                              {eff.label}
+                              {eff.shortLabel}
                             </span>
-                            <span className="what-explanation">{plain.explanation}</span>
+                            <span className="what-explanation">{plain.shortExplanation}</span>
                           </div>
                         </td>
                         {showFullChemistry && (
@@ -132,12 +130,13 @@ export function ResultsTable({
                             type="button"
                             className="details-link-btn"
                             aria-expanded={isOpen}
+                            aria-label={isOpen ? `Hide energy breakdown for ${r.mutant}` : `Show energy breakdown for ${r.mutant}`}
                             onClick={(e) => {
                               e.stopPropagation();
                               setExpandedRow(isOpen ? null : r.mutant);
                             }}
                           >
-                            {isOpen ? 'Hide −' : 'Details +'}
+                            {isOpen ? '−' : '+'}
                           </button>
                         </td>
                       </tr>
@@ -224,14 +223,14 @@ export function ResultsTable({
 
       <div className="table-footer">
         <InfoTooltip
-          triggerText="How to read scores"
+          triggerText="Score guide"
           ariaLabel="How to read scores"
           align="left"
-          content="Positive orange scores (+kcal/mol) mean a mutation pushes strands to clump more. Negative blue scores (−kcal/mol) mean it keeps strands apart. Everything runs locally on your device."
+          content="Positive orange scores (+kcal/mol) mean a mutation pushes strands to clump more. Negative blue scores (−kcal/mol) mean it keeps strands apart. Runs locally in your browser."
         />
         <div className="table-footer-actions">
           <button type="button" className="copy-py-link" onClick={onDownloadCsv} disabled={results.length === 0}>
-            Download CSV ↓
+            CSV ↓
           </button>
           <button
             type="button"
@@ -239,7 +238,7 @@ export function ResultsTable({
             onClick={onCopyPython}
             disabled={results.length === 0}
           >
-            {copiedPython ? 'Copied Python code ✓' : 'Copy Python code →'}
+            {copiedPython ? 'Copied ✓' : 'Python →'}
           </button>
         </div>
       </div>

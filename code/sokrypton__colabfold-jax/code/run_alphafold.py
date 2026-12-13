@@ -98,6 +98,7 @@ class JaxBackend(enum.StrEnum):
   CPU = enum.auto()
   GPU = enum.auto()
   TPU = enum.auto()
+  MPS = enum.auto()  # Apple Metal Performance Shaders (MPS).
 
 
 # Input and output paths.
@@ -337,6 +338,13 @@ _NHMMER_MAX_PARALLEL_SHARDS = flags.DEFINE_integer(
     ' database is sharded.',
     lower_bound=1,
 )
+_HMMSEARCH_N_CPU = flags.DEFINE_integer(
+    'hmmsearch_n_cpu',
+    _num_cpus_for_msa_tools(),
+    'Number of CPUs to use for Hmmsearch. Defaults to min(cpu_count, 8). Going'
+    ' above 8 CPUs provides very little additional speedup.',
+    lower_bound=0,
+)
 
 # Data pipeline configuration.
 _RESOLVE_MSA_OVERLAPS = flags.DEFINE_bool(
@@ -371,7 +379,9 @@ _FIX_STANDALONE_GLYCANS = flags.DEFINE_bool(
     'AlphaFold 3 model training and evaluation filtered out leaving atoms from'
     ' glycan ligands even if they were not bonded to anything ("standalone"'
     ' glycans). Setting this flag to True fixes this undesirable behavior, but'
-    ' moves away from the regime where AlphaFold 3 was trained and evaluated.',
+    ' moves away from the regime where AlphaFold 3 was trained and evaluated.'
+    ' It is recommended to set this flag to True when using the AF3-LA'
+    ' parameters.',
 )
 
 # JAX inference performance tuning.
@@ -385,11 +395,12 @@ _CACHE_DIR = flags.DEFINE_string(
 _GPU_DEVICE = flags.DEFINE_integer(
     'gpu_device',
     0,
-    'Optional override for the GPU device to use for inference, uses zero-based'
-    ' indexing. Defaults to the 0th GPU on the system. Useful on multi-GPU'
+    'Optional override for the JAX device to use for inference. Uses zero-based'
+    ' indexing. Defaults to the 0th device on the system. Useful on multi-GPU'
     ' systems to pin each run to a specific GPU. Note that if GPUs are already'
     ' pre-filtered by the environment (e.g. by using CUDA_VISIBLE_DEVICES),'
-    ' this flag refers to the GPU index after the filtering has been done.',
+    ' this flag refers to the GPU index after the filtering has been done.'
+    ' Contrary to its name, this flag is also used for CPU and MPS devices.',
 )
 _JAX_BACKEND = flags.DEFINE_enum_class(
     'jax_backend',
@@ -397,12 +408,12 @@ _JAX_BACKEND = flags.DEFINE_enum_class(
     enum_class=JaxBackend,
     help=(
         'JAX backend to use. "gpu" uses a GPU for inference. "cpu" uses a CPU'
-        ' only for inference. This is much slower than using a GPU, but can be'
+        ' only for inference which is much slower than using a GPU, but can be'
         ' useful for testing or running on systems without a GPU supported by'
-        ' JAX. If you set this flag to "cpu", you must also set'
-        ' --flash_attention_implementation=xla. "auto" (the default) uses a GPU'
-        ' if JAX exposes one and otherwise falls back to the CPU, setting'
-        ' --flash_attention_implementation=xla for you.'
+        ' JAX. "mps" uses a GPU on Apple Silicon. If you set this flag to "cpu"'
+        ' or "mps", you must also set --flash_attention_implementation=xla.'
+        ' "auto" (the default) uses a GPU if JAX exposes one and otherwise falls'
+        ' back to the CPU, setting --flash_attention_implementation=xla for you.'
     ),
 )
 _BUCKETS = flags.DEFINE_list(
@@ -446,7 +457,7 @@ _FLASH_ATTENTION_IMPLEMENTATION = flags.DEFINE_enum(
 _GLU_KERNEL = flags.DEFINE_enum(
     'glu_kernel',
     default='auto',
-    enum_values=['auto', 'tokamax', 'pallas', 'volta'],
+    enum_values=['auto', 'tokamax', 'pallas', 'volta', 'xla'],
     help=(
         "Which GLU kernel the triangle multiplication uses. 'auto' (the"
         ' default) follows --flash_attention_implementation, which is what'
@@ -455,6 +466,9 @@ _GLU_KERNEL = flags.DEFINE_enum(
         ' within noise of each other while tokamax\'s GLU is worth NOTHING'
         " over plain XLA (1.013 ms against 1.009 at N=384) and Milot Mirdita's"
         ' Pallas GLU is 1.20x at every size measured.'
+        " 'xla' selects portable XLA for the AF3 graph's triangle and transition"
+        ' GLUs, declining the fused transition kernel as well (BioEmu2, which'
+        ' runs outside that graph, still takes it).'
     ),
 )
 _NUM_SAMPLING_STEPS = flags.DEFINE_integer(
@@ -521,7 +535,8 @@ _SAVE_DISTOGRAM = flags.DEFINE_bool(
 _SAVE_TERMS_OF_USE = flags.DEFINE_bool(
     'save_terms_of_use',
     True,
-    'Whether to save the terms of use as an MD file in the output directory.',
+    'Whether to save the terms of use as an MD file in the output directory'
+    ' and add the license to the output mmCIF file.',
 )
 _FORCE_OUTPUT_DIR = flags.DEFINE_bool(
     'force_output_dir',
@@ -1150,7 +1165,7 @@ def _protein_sequences(fold_input):
 
 
 def _resolve_esm(use_esm, fold_input, model_runner):
-  """--use_esm_embeddings -> (esm2_rows, esmc_pair), either of which may be None.
+  """Resolve ESM2 rows or ESM-C rows and shim parameters for featurisation.
 
   Both families fold from a language model, but they consume different things:
   chai-1 takes ESM2's last hidden state as a TOKEN feature, and ESMFold2 takes
@@ -1168,16 +1183,27 @@ def _resolve_esm(use_esm, fold_input, model_runner):
   model_name = model_runner.model_name
   sequences = _protein_sequences(fold_input)
 
+  if not sequences and model_name == 'chai1':
+    return None, None
+
   if model_name == 'chai1':
     print('Running the ESM2 tower for chai-1...')
     # Rows follow input-chain order; model_features maps them to cleaned batch
     # tokens by chain ID and residue index.
-    # chai-lab hands ESM2 its entity sequence 'with modified residues encoded as
-    # X' (all_atom_entity_data.py), so a modified position reads X here too.
-    sequences = [
-        ''.join('X' if i + 1 in {p for _, p in (c.ptms or ())} else a
-                for i, a in enumerate(c.sequence))
-        for c in fold_input.chains if isinstance(c, folding_input.ProteinChain)]
+    # chai-lab hands ESM2 its entity sequence, each residue as gemmi's tabulated
+    # one-letter code when that is one of the twenty (chai_lab 0.6.1
+    # data/parsing/structure/sequence.py:55-72): a modified residue reads its
+    # parent's letter where gemmi lists one (SEP -> S, PCA -> E) and X otherwise
+    # (HY3, a cap) -- constants/chai1_esm_letters.py.
+    from alphafold3.constants import chai1_esm_letters
+    sequences = []
+    for c in fold_input.chains:
+      if not isinstance(c, folding_input.ProteinChain):
+        continue
+      mods = {p: code for code, p in (c.ptms or ())}
+      sequences.append(''.join(
+          chai1_esm_letters.esm_letter(mods[i + 1]) if i + 1 in mods else a
+          for i, a in enumerate(c.sequence)))
     rows = esm.embed(sequences, weights_lib.default_dir('esm2'), 'esm2')
     print(f'ESM2 embeddings {rows.shape}')
     return rows, None
@@ -1186,23 +1212,15 @@ def _resolve_esm(use_esm, fold_input, model_runner):
   tower = model_registry.ESMFOLD2_VARIANTS[model_name]['esmc']
   print(f'Running the {tower} tower for {model_name}'
         f'{"" if len(sequences) == 1 else f" ({len(sequences)} chains)"}...')
-  # Tower choice, tower run and the release's own shim are one piece of
-  # knowledge with a silent failure mode (a variant on another's shim reads
-  # corr 0.026), so they live in esm.lm_pair_for and are not spelled out per
-  # caller -- design code builds its own batches and needs the same three steps.
-  #
-  # Several chains are passed straight through: ESM-C restricts attention to
-  # within a chain, so folding them one at a time and concatenating is exactly
-  # the wrapped [BOS, c1, EOS, BOS, c2, EOS] form -- see esm.embed, which cites
-  # the native mask. This used to raise, on a comment claiming the tower
-  # implemented the wrapping but had not been gated; neither half was true.
-  # esm gives ESM-C one id per residue, and a modified (atomised) residue's
-  # tokens all carry X.
+  # Expand hidden states onto the full token grid before the shim: its biases
+  # contribute to RNA, DNA and ligand pairs even without any protein chains.
   sequences = [
       ''.join('X' if i + 1 in {p for _, p in (c.ptms or ())} else a
               for i, a in enumerate(c.sequence))
       for c in fold_input.chains if isinstance(c, folding_input.ProteinChain)]
-  return None, esm.lm_pair_for(model_name, sequences, model_runner.model_dir)
+  rows = (esm.embed(sequences, weights_lib.default_dir(tower), 'esmc', tower)
+          if sequences else None)
+  return None, (rows, esm.load_shim_params(model_runner.model_dir, model_name))
 
 
 def predict_structure(
@@ -1255,7 +1273,7 @@ def predict_structure(
     has_msa = model_features.input_has_msa(fold_input)
     # Once, not once per seed: the examples below differ only by rng seed, and
     # `auto` runs a multi-billion-parameter tower.
-    esm_embeddings, lm_pair_array = _resolve_esm(
+    esm_embeddings, lm_hidden = _resolve_esm(
         use_esm, fold_input, model_runner)
     featurised_examples = [
         model_features.apply(
@@ -1263,8 +1281,7 @@ def predict_structure(
             refeaturise=lambda: featurise(verbose=False),
             model_dir=model_runner.model_dir,
             esm=esm_embeddings,
-            lm_pair=lm_pair_array,
-            lm_pair_input_order=True,
+            lm_hidden=lm_hidden,
             has_msa=has_msa,
             fold_input=fold_input,
             cyclic=cyclic,
@@ -1274,6 +1291,8 @@ def predict_structure(
             # when it is given one, and no caller passed it -- the replay was
             # dead code in every shipped fold.
             seed=seed,
+            # protenix/mol1's sample_cutoff: an explicit --num_msa caps the rows each pass draws
+            num_msa=_NUM_MSA.value,
         )
         for example, seed in zip(featurised_examples, fold_input.rng_seeds,
                                  strict=True)
@@ -1401,6 +1420,7 @@ def write_outputs(
           output_dir=sample_dir,
           name=f'{job_name}_seed-{seed}_sample-{sample_idx}',
           compress=compress_large_output_files,
+          keep_license=save_terms_of_use,
       )
       if 'physicality' in result.metadata:
         (sample_dir / f'{job_name}_seed-{seed}_sample-{sample_idx}_physicality.json').write_text(
@@ -1446,6 +1466,7 @@ def write_outputs(
         terms_of_use=output_terms if save_terms_of_use else None,
         name=job_name,
         compress=compress_large_output_files,
+        keep_license=save_terms_of_use,
     )
     # Save csv of ranking scores with seeds and sample indices, to allow easier
     # comparison of ranking scores across different runs.
@@ -1585,7 +1606,8 @@ def process_fold_input(
       output directory instead if the existing one is non-empty.
     compress_large_output_files: If True, compress large output files (mmCIF and
       confidences JSON) using zstandard.
-    save_terms_of_use: If True, write the terms of use to the output directory.
+    save_terms_of_use: If True, write the terms of use to the output directory
+      and add the license to the output mmCIF file.
 
   Returns:
     The processed fold input, or the inference results for each seed.
@@ -1697,7 +1719,7 @@ def main(_):
     # cache cannot skip -- it stores the compiled executable, but JAX still has
     # to trace and lower the graph to know which entry to fetch.
 
-  if _JSON_PATH.value is None == _INPUT_DIR.value is None:
+  if (_JSON_PATH.value is None) == (_INPUT_DIR.value is None):
     raise ValueError(
         'Exactly one of --json_path or --input_dir must be specified.'
     )
@@ -1748,6 +1770,7 @@ def main(_):
   # before any weights load: a model that cannot honour pocket/contact constraints refuses them up front
   for fold_input in fold_inputs:
     model_features.check_constraints_supported(fold_input, model_registry.get(_MODEL.value))
+    model_features.check_templates_supported(fold_input, model_registry.get(_MODEL.value))
 
   if _OUTPUT_DIR.value is None:
     raise ValueError('Output directory must be specified with --output_dir.')
@@ -1767,9 +1790,9 @@ def main(_):
     # is a read-only property, so the assignment form raises AttributeError.
     # The CPU fallback below has always been written the second way, i.e. it
     # would have raised the moment it ran.
-    if jax_backend == JaxBackend.CPU:
+    if jax_backend in (JaxBackend.CPU, JaxBackend.MPS):
       flags.FLAGS.flash_attention_implementation = 'xla'
-      print('--flash_attention_implementation=auto -> xla (no GPU)')
+      print(f'--flash_attention_implementation=auto -> xla ({jax_backend})')
     else:
       from alphafold3.model.components import platform as _platform
       _picked = _platform.attention_config()
@@ -1799,6 +1822,12 @@ def main(_):
               'For CPU-only inference, the --flash_attention_implementation'
               ' must be set to "xla".'
           )
+    elif jax_backend == JaxBackend.MPS:
+      if _FLASH_ATTENTION_IMPLEMENTATION.value != 'xla':
+        raise ValueError(
+            'For MPS inference, --flash_attention_implementation must be set'
+            ' to "xla".'
+        )
     elif jax_backend == JaxBackend.TPU:
       # Nothing to validate: the compute-capability rules below are CUDA's, and
       # the only attention implementation with a TPU backend is XLA, which
@@ -1807,9 +1836,14 @@ def main(_):
     elif jax_backend == JaxBackend.GPU:
       gpu_devices = jax.local_devices(backend='gpu')
       if gpu_devices:
-        compute_capability = float(
-            gpu_devices[_GPU_DEVICE.value].compute_capability
-        )
+        compute_capability = gpu_devices[_GPU_DEVICE.value].compute_capability
+        if compute_capability.startswith('gfx'):
+          raise NotImplementedError(
+              f'Detected AMD GPU {gpu_devices[_GPU_DEVICE.value].device_kind} '
+              ' which is not currently supported.'
+          )
+        # We now assume we have an NVIDIA GPU with a numeric compute capability.
+        compute_capability = float(compute_capability)
         if compute_capability < 6.0:
           raise ValueError(
               'AlphaFold 3 requires at least GPU compute capability 6.0 (see'
@@ -1870,6 +1904,7 @@ def main(_):
         jackhmmer_max_parallel_shards=_JACKHMMER_MAX_PARALLEL_SHARDS.value,
         nhmmer_n_cpu=_NHMMER_N_CPU.value,
         nhmmer_max_parallel_shards=_NHMMER_MAX_PARALLEL_SHARDS.value,
+        hmmsearch_n_cpu=_HMMSEARCH_N_CPU.value,
         max_template_date=max_template_date,
     )
   else:
@@ -1927,9 +1962,11 @@ def main(_):
 
   if _RUN_INFERENCE.value:
     devices = jax.local_devices(backend=jax_backend)
-    if jax_backend == JaxBackend.CPU:
-      device = devices[0]
-      print(f'Found local CPU devices: {devices}, using device 0: {device}')
+    if jax_backend in (JaxBackend.CPU, JaxBackend.MPS):
+      # --gpu_device indexes CPU and MPS devices too, as upstream's help says.
+      device = devices[_GPU_DEVICE.value]
+      print(f'Found local {str(jax_backend).upper()} devices: {devices}, using'
+            f' device {_GPU_DEVICE.value}: {device}')
     elif jax_backend == JaxBackend.TPU:
       device = devices[0]
       print(f'Found local TPU devices: {devices}, using device 0: {device}')
@@ -1941,6 +1978,9 @@ def main(_):
       device = devices[_GPU_DEVICE.value]
     else:
       raise ValueError(f'Unsupported JAX backend: {jax_backend}')
+    # Tokamax picks kernels at trace time from JAX's default device, not from
+    # the jit target, so make the selected device the default.
+    jax.config.update('jax_default_device', device)
 
     spec = model_registry.get(model_name)
     if spec.engine == 'af2':

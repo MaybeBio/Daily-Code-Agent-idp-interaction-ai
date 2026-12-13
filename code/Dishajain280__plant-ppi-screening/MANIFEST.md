@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/Dishajain280/plant-ppi-screening
-- 快照日期: 2026-11-29
-- 快照 commit: [`8aab90d2f04e`](https://github.com/Dishajain280/plant-ppi-screening/commit/8aab90d2f04eb70a86c94598fd3ceb03b8110af0)
+- 快照日期: 2026-12-13
+- 快照 commit: [`8d91cc5ace4a`](https://github.com/Dishajain280/plant-ppi-screening/commit/8d91cc5ace4a9847b259fea3de76cd7339a479c8)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (21 个文件, 138.1 KB)
+## 保留 (24 个文件, 140.3 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 11 | 105.5 KB |
+| 源码 | 14 | 107.7 KB |
 | 文档 | 6 | 21.1 KB |
 | README | 2 | 10.7 KB |
 | 构建/配置 | 2 | 872 B |
 
-按后缀: `.py` 10 (83.2 KB)、`.md` 7 (30.3 KB)、`.html` 1 (22.3 KB)、`无后缀` 1 (1.4 KB)、`.yml` 1 (764 B)、`.txt` 1 (108 B)
+按后缀: `.py` 13 (85.4 KB)、`.md` 7 (30.3 KB)、`.html` 1 (22.3 KB)、`无后缀` 1 (1.4 KB)、`.yml` 1 (764 B)、`.txt` 1 (108 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

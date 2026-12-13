@@ -1,13 +1,16 @@
 ##########
-# Script for calculating delta LLPS mutation score
+# Script for calculating Delta LLPS mutation score.
 #
 # Usage: 
 # cd LLPS_Predict
-# python -m src.scripts.predict_mutation [--config c] [--data_path d] [--score_path s]
-#   [--dropout p]
+# python -m src.scripts.predict_delta_llps [--config c] [--data_path d] 
+#   [--score_path s] [--dropout p]
 #
-# Override config parameters with command line arguments if provided
+# Use default parameters if config and command line arguments are not provided.
+# Use config parameters if config is provided.
+# Override config parameters with command line arguments.
 ##########
+
 
 # torch
 import torch
@@ -38,7 +41,7 @@ DEFAULTS = {
     'feedforward_dim': 1280,
     'dropout': 0.6,
     'mode': 'protein_level',
-    'checkpoint_path': 'checkpoints/trained_models/ensemble_baseline_h4_l1.pth',
+    'checkpoint_path': 'checkpoints/trained_models/ensemble_baseline_h4_l1.pth'
 }
 
 # command line parameters
@@ -85,6 +88,7 @@ CHECKPOINT_PATH = config['checkpoint_path']
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 DROPOUT = config['dropout']
 MODE = config['mode']
+CALIBRATE_SCALE = 96.0
 
 
 # input
@@ -113,14 +117,13 @@ for i in tqdm(range(len(df))):
     ref_saprot_seq = df.loc[i, REF_COLUMN2]
     alt_seq = df.loc[i, ALT_COLUMN1]
     alt_saprot_seq = df.loc[i, ALT_COLUMN2]
-    pos_aa = int(df.loc[i, POSITION_COLUMN])
+    pos_aa = [i for i, (ref, alt) in enumerate(zip(ref_seq, alt_seq)) if ref != alt]
     if MODE == "protein_level":
-        scale = 100
-        ref_prob = compute_llps(classifier, ref_seq, ref_saprot_seq) * scale
-        alt_prob = compute_llps(classifier, alt_seq, alt_saprot_seq) * scale
+        ref_prob = compute_llps(classifier, ref_seq, ref_saprot_seq) * CALIBRATE_SCALE
+        alt_prob = compute_llps(classifier, alt_seq, alt_saprot_seq) * CALIBRATE_SCALE
     elif MODE == "region_level_fast":
-        ref_prob = compute_llps_window(classifier, ref_seq, ref_saprot_seq, pos_aa-1)
-        alt_prob = compute_llps_window(classifier, alt_seq, alt_saprot_seq, pos_aa-1)
+        ref_prob = compute_llps_window(classifier, ref_seq, ref_saprot_seq, pos_aa)
+        alt_prob = compute_llps_window(classifier, alt_seq, alt_saprot_seq, pos_aa)
     else: # MODE == "region_level"
         scale = len(ref_seq)
         ref_prob = compute_llps_mean(classifier, ref_seq, ref_saprot_seq) * scale

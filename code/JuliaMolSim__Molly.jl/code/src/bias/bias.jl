@@ -86,7 +86,6 @@ function bias_gradient(sb::SquareBias, cv_sim; kwargs...)
     return sb.k * (cv_sim - sb.cv_target)
 end
 
-
  function validate_flat_bottom_width(r_fb, label::AbstractString)
     if !isfinite(ustrip(r_fb)) || r_fb < zero(r_fb)
         throw(ArgumentError("$label flat-bottom width must be finite and non-negative, got $r_fb"))
@@ -323,7 +322,7 @@ end
 AtomsCalculators.@generate_interface function AtomsCalculators.forces!(
     fs, sys, bias::BiasPotential;
     needs_vir::Bool = false,
-    buffers = nothing, # Dummy to be able to have explicit kwarg. In reality a buffer will always be passed
+    buffers = nothing,
     unwrapped_coords = nothing,
     kwargs...
 )

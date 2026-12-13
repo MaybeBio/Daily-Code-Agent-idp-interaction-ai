@@ -26,8 +26,6 @@ function validate_positive_finite(value, label::AbstractString)
 end
 
 """
-    AbstractMetadynamicsMemory
-
 Abstract type for the different ways a [`Metadynamics`](@ref) can store deposited
 Gaussian hills.
 
@@ -472,7 +470,6 @@ function add_hill!(mem::GridHills{<:Any, <:Any, <:Any, <:NTuple{N, Any}}, cv_val
     return nothing
 end
 
-
 """
     AbstractTempering
 
@@ -895,12 +892,8 @@ function write_logger_header(io, logger::MetadynamicsLogger)
     println(io, "# step ", join(cv_cols, " "), " bias$e offset$e height$e log_weight")
 end
 
-"""
-    flush(logger::MetadynamicsLogger)
-
-Write the records not yet in the file of `logger`, which are otherwise written in batches of
-`write_interval`. Call it after the run. Does nothing without a `filepath`.
-"""
+# Write the records not yet in the file of `logger`, which are otherwise written in batches of
+# `write_interval`. Call it after the run. Does nothing without a `filepath`.
 function Base.flush(logger::MetadynamicsLogger)
     check_logger_ready(logger)
     n = length(logger.steps)
@@ -1084,7 +1077,6 @@ end
 # For check_bias_finite, which also keeps non-finite values from being deposited
 bias_description(md::Metadynamics) =
     "Metadynamics with CVs $(join(nameof.(typeof.(md.memory.cvs)), ", "))"
-
 
 # Host copies of the system made once per call: the coordinates each CV is evaluated on
 #   (unwrapped for correction=:pbc, as stored for :wrap), the atoms and the velocities

@@ -186,10 +186,10 @@ export function HeroLithographDesktop() {
       {/* Stage 01 Panel: Healthy Monomer Ensemble */}
       <rect x="0.5" y="0.5" width="248" height="241" rx="4" fill="#F4F7FC" stroke="#D9E2F2" />
       <text x="16" y="23" fill="#2457C5" fontSize="9.5" fontWeight="600" letterSpacing="0.06em" fontFamily="IBM Plex Mono, monospace">
-        01 · HEALTHY PROTEIN
+        01 · WILD-TYPE
       </text>
       <text x="16" y="40" fill="#14181F" fontSize="12.5" fontWeight="600" fontFamily="Instrument Sans, sans-serif">
-        Flexible strands stay dissolved
+        Dissolved monomers
       </text>
 
       {/* Shifting dynamic-ensemble ghost conformations */}
@@ -282,41 +282,29 @@ export function HeroLithographDesktop() {
       <circle cx="131" cy="178" r="5.3" fill="#3C69CC" stroke="#F4F7FC" strokeWidth="1" />
       <line x1="128.3" y1="178" x2="133.7" y2="178" stroke="#FFFFFF" strokeWidth="1.35" />
 
-      {/* 2-line bottom caption */}
-      <text x="16" y="213" fill="#47505E" fontSize="10.5" fontWeight="500" fontFamily="Instrument Sans, sans-serif">
-        Negative charges push strands apart
-      </text>
-      <text x="16" y="227" fill="#7A8494" fontSize="9.5" fontFamily="Instrument Sans, sans-serif">
-        Dashed lines show shifting shapes
+      {/* Bottom caption */}
+      <text x="16" y="220" fill="#47505E" fontSize="10.2" fontWeight="500" fontFamily="Instrument Sans, sans-serif">
+        Charges repel strands
       </text>
 
       {/* Center Mutation Transition */}
-      <rect x="267" y="90" width="66" height="24" rx="2.5" fill="#FFFFFF" stroke="#C84B31" strokeWidth="1.2" />
-      <text x="300" y="106" textAnchor="middle" fill="#A63923" fontSize="11.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      <rect x="267" y="96" width="66" height="24" rx="2.5" fill="#FFFFFF" stroke="#C84B31" strokeWidth="1.2" />
+      <text x="300" y="112" textAnchor="middle" fill="#A63923" fontSize="11.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
         E22G
       </text>
-      <line x1="259" y1="126" x2="337" y2="126" stroke="#47505E" strokeWidth="1.4" />
-      <path d="M332.5 121.8 L338.8 126 L332.5 130.2" stroke="#47505E" strokeWidth="1.4" fill="none" />
-      <text x="300" y="142" textAnchor="middle" fill="#646E7D" fontSize="10" fontFamily="Instrument Sans, sans-serif">
-        1-letter
-      </text>
-      <text x="300" y="154" textAnchor="middle" fill="#646E7D" fontSize="10" fontFamily="Instrument Sans, sans-serif">
-        mutation
-      </text>
+      <line x1="259" y1="132" x2="337" y2="132" stroke="#47505E" strokeWidth="1.4" />
+      <path d="M332.5 127.8 L338.8 132 L332.5 136.2" stroke="#47505E" strokeWidth="1.4" fill="none" />
 
       {/* Stage 02 Panel: 5-Layer Cryo-EM Cross-Beta Steric-Zipper Fibril */}
       <rect x="351.5" y="0.5" width="248" height="241" rx="4" fill="#FCF3F0" stroke="#ECD3CB" />
       <text x="368" y="23" fill="#A63923" fontSize="9.5" fontWeight="600" letterSpacing="0.06em" fontFamily="IBM Plex Mono, monospace">
-        02 · MUTATED PROTEIN
+        02 · E22G FIBRIL
       </text>
       <text x="368" y="40" fill="#14181F" fontSize="12.5" fontWeight="600" fontFamily="Instrument Sans, sans-serif">
-        Strands zip into stacked β-sheets
+        Stacked β-sheets
       </text>
 
       {/* Architectural fibril column labels */}
-      <text x="383" y="75" textAnchor="middle" fill="#646E7D" fontSize="8.8" fontFamily="Instrument Sans, sans-serif">
-        fuzzy coat
-      </text>
       <text x="433" y="75" textAnchor="middle" fill="#A63923" fontSize="9" fontWeight="600" fontFamily="Instrument Sans, sans-serif">
         β1 (KLVFF)
       </text>
@@ -324,7 +312,7 @@ export function HeroLithographDesktop() {
         G22
       </text>
       <text x="524" y="75" textAnchor="middle" fill="#A63923" fontSize="9" fontWeight="600" fontFamily="Instrument Sans, sans-serif">
-        β2 core
+        β2
       </text>
 
       {/* Vertical dotted backbone H-bond ladders across all 5 layers */}
@@ -411,12 +399,9 @@ export function HeroLithographDesktop() {
         4.8Å
       </text>
 
-      {/* 2-line bottom caption */}
-      <text x="368" y="213" fill="#47505E" fontSize="10.1" fontWeight="500" fontFamily="Instrument Sans, sans-serif">
-        Losing charge locks cores (<tspan fill="#A63923" fontWeight="600">ΔF +2.56 kcal/mol</tspan>)
-      </text>
-      <text x="368" y="227" fill="#7A8494" fontSize="9.5" fontFamily="Instrument Sans, sans-serif">
-        Vertical bonds lock the growing clump
+      {/* Bottom caption */}
+      <text x="368" y="220" fill="#A63923" fontSize="10.2" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+        ΔF +2.56 kcal/mol
       </text>
     </svg>
   );
@@ -520,16 +505,16 @@ export function FixedFoldRegimeSvg() {
       <circle cx="62" cy="48" r="2.6" fill="#14181F" stroke="#FFFFFF" strokeWidth="1.1" />
 
       <text x="102" y="35" fill="#2457C5" fontSize="10.5" fontWeight="600" letterSpacing="0.06em" fontFamily="IBM Plex Mono, monospace">
-        HIGH CONFIDENCE · ALPHAFOLD pLDDT ≥ 75
+        pLDDT ≥ 75
       </text>
 
       {/* Weight bar: z-scored AI model (0% physics) */}
       <rect x="102" y="45" width="432" height="10" fill="#2457C5" />
       <text x="102" y="72" fill="#14181F" fontSize="12" fontWeight="600" fontFamily="Instrument Sans, sans-serif">
-        z-scored AI model
+        AI only
       </text>
       <text x="534" y="72" textAnchor="end" fill="#646E7D" fontSize="11.5" fontFamily="Instrument Sans, sans-serif">
-        Physics weight = 0%
+        0% chemistry
       </text>
     </svg>
   );
@@ -555,17 +540,17 @@ export function FlexibleStrandRegimeSvg() {
       <rect x="50" y="32.5" width="6" height="6" fill="#FFFFFF" stroke="#14181F" strokeWidth="1.15" />
 
       <text x="102" y="35" fill="#A63923" fontSize="10.5" fontWeight="600" letterSpacing="0.06em" fontFamily="IBM Plex Mono, monospace">
-        LOW CONFIDENCE · ALPHAFOLD pLDDT &lt; 75
+        pLDDT &lt; 75
       </text>
 
       {/* Weight bar: AI + ThermoIDP chemistry active */}
       <rect x="102" y="45" width="248" height="10" fill="#2457C5" />
       <rect x="352" y="45" width="182" height="10" fill="#C84B31" />
       <text x="102" y="72" fill="#14181F" fontSize="12" fontWeight="600" fontFamily="Instrument Sans, sans-serif">
-        AI model
+        AI
       </text>
       <text x="534" y="72" textAnchor="end" fill="#A63923" fontSize="12" fontWeight="600" fontFamily="Instrument Sans, sans-serif">
-        + ThermoIDP chemistry active
+        + ThermoIDP
       </text>
     </svg>
   );

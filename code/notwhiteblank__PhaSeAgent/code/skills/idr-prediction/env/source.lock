@@ -1,0 +1,20 @@
+{
+  "tool": "MobiDB-lite",
+  "version": "4.0.0",
+  "repo": "https://github.com/BioComputingUP/MobiDB-lite",
+  "branch": "main",
+  "commit": "2b97a28ca3a74fc0a9ddc8be858010821e968705",
+  "tarball_url": "https://codeload.github.com/BioComputingUP/MobiDB-lite/tar.gz/refs/heads/main",
+  "tarball_sha256": "dcf3dd6fce689989b3ca8d6a56a3811b54d6614d264119e665f33cef11f0150e",
+  "retrieved_at": "2026-09-07",
+  "run_mode": "source",
+  "run_note": "上游 pip 打包损坏(wheel 丢失 src/mobidb_lite/bin/ 模型数据),只可源码模式运行:PYTHONPATH=<src>/src python <src>/src/mobidb_lite/__main__.py",
+  "verified_with": {
+    "python": "3.13.2",
+    "numba": "0.67.0",
+    "numpy": "2.2.6",
+    "scikit-learn": "1.9.0",
+    "pandas": "3.0.5",
+    "joblib": "1.6.0"
+  }
+}

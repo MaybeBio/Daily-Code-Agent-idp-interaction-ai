@@ -1,7 +1,7 @@
 ##########
 # Script for performing mutagenesis analysis for a given protein sequence.
 # For each position, substitute the amino acid with every other amino acid, 
-# and compute the delta LLPS mutation score.
+# and compute the Delta LLPS mutation score.
 #
 # Usage: 
 # cd LLPS_Predict
@@ -9,8 +9,11 @@
 #   [--uniprotid u] [--genesymbol g] [--data_path d] [--score_path s]
 #   [--dropout p]
 #
-# Override config parameters with command line arguments if provided
+# Use default parameters if config and command line arguments are not provided.
+# Use config parameters if config is provided.
+# Override config parameters with command line arguments.
 ##########
+
 
 # torch
 import torch
@@ -31,7 +34,7 @@ DEFAULTS = {
     'sqn_column2': 'SaProtSeq',
     'label_column': 'Label',
     'genesymbol_column': 'GeneSymbol',
-    'uniprotid_column': 'UniprotID',
+    'uniprotid_column': 'UniProtID',
     'sqn_embed_model1': 'esm2_650m',
     'sqn_embed_model2': 'saprot_650m',
     'sqn_embed_load_local': True,

@@ -1,0 +1,6 @@
+{
+  "name": "polymath-research-browser",
+  "private": true,
+  "version": "0.1.0",
+  "dependencies": {"@playwright/mcp": "0.0.83"}
+}

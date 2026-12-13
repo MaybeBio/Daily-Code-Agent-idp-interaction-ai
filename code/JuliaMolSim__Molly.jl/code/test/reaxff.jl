@@ -1,6 +1,4 @@
 @testset "ReaxFF Tests" begin
-    data_dir = normpath(@__DIR__, "..", "data")
-
     for array_type in array_list
         device = array_type === Array ? "CPU" : "GPU"
 
@@ -8,7 +6,7 @@
                 (1e-12, "crambin_qeq_charges_1e-12.txt", 1e-9),
                 (1e-6, "crambin_qeq_charges_1e-6.txt", 5e-5))
                 
-            reference_charge_data = readdlm(joinpath(data_dir, "ReaxFF", "data", reference_file), Float64)
+            reference_charge_data = readdlm(joinpath(data_dir, "ReaxFF", reference_file), Float64)
             reference_charges = vec(reference_charge_data)
 
             float_type = Float64
@@ -16,7 +14,7 @@
             qeq_float_type = Float64
 
             reaxff = ReaxFF(
-                force_field_file=joinpath(data_dir, "ReaxFF", "force_fields", "Monti_2013_CHONSMgPNaCuCl.ff"),
+                force_field_file=joinpath(ff_dir, "ReaxFF", "Monti_2013_CHONSMgPNaCuCl.ff"),
                 float_type=float_type,
                 array_type=array_type
             )
@@ -28,7 +26,7 @@
             end
 
             sys = System(
-                joinpath(data_dir, "ReaxFF", "data", "crambin.pdb"),
+                joinpath(data_dir, "crambin.pdb"),
                 reaxff,
                 boundary=boundary,
                 array_type=array_type,
@@ -80,7 +78,7 @@
             qeq_tolerance = 1e-12
 
             reaxff = ReaxFF(
-                force_field_file=joinpath(data_dir, "ReaxFF", "force_fields", "Chenoweth_2008_CHO.ff"),
+                force_field_file=joinpath(ff_dir, "ReaxFF", "Chenoweth_2008_CHO.ff"),
                 float_type=float_type,
                 array_type=array_type,
                 smoothness_correction=smoothness_correction,
@@ -93,7 +91,7 @@
             end
 
             sys = System(
-                joinpath(data_dir, "ReaxFF", "data", "ethane.pdb"),
+                joinpath(data_dir, "ReaxFF", "ethane.pdb"),
                 reaxff,
                 boundary=boundary,
                 array_type=array_type,
@@ -107,14 +105,14 @@
 
             function fdenergy(R)
                 reaxff_new = ReaxFF(
-                    force_field_file=joinpath(data_dir, "ReaxFF", "force_fields", "Chenoweth_2008_CHO.ff"),
+                    force_field_file=joinpath(ff_dir, "ReaxFF", "Chenoweth_2008_CHO.ff"),
                     float_type=float_type,
                     array_type=array_type,
                     smoothness_correction=smoothness_correction,
                 )
 
                 sys_new = System(
-                    joinpath(data_dir, "ReaxFF", "data", "ethane.pdb"),
+                    joinpath(data_dir, "ReaxFF", "ethane.pdb"),
                     reaxff_new,
                     boundary=boundary,
                     array_type=array_type,
@@ -136,14 +134,14 @@
             finite_diff_forces = -[Vector(ustrip.(coord)) for coord in F2[1]]
 
             reaxff_new = ReaxFF(
-                force_field_file=joinpath(data_dir, "ReaxFF", "force_fields", "Chenoweth_2008_CHO.ff"),
+                force_field_file=joinpath(ff_dir, "ReaxFF", "Chenoweth_2008_CHO.ff"),
                 float_type=float_type,
                 array_type=array_type,
                 smoothness_correction=smoothness_correction,
             )
 
             sys_new = System(
-                joinpath(data_dir, "ReaxFF", "data", "ethane.pdb"),
+                joinpath(data_dir, "ReaxFF", "ethane.pdb"),
                 reaxff_new,
                 boundary=boundary,
                 array_type=array_type,
@@ -160,7 +158,6 @@
         end
     end
 
-
     for array_type in array_list
         device = array_type === Array ? "CPU" : "GPU"
 
@@ -172,7 +169,7 @@
             qeq_tolerance = 1e-12
 
             reaxff = ReaxFF(
-                force_field_file=joinpath(data_dir, "ReaxFF", "force_fields", "Zhang_2017_HO.ff"),
+                force_field_file=joinpath(ff_dir, "ReaxFF", "Zhang_2017_HO.ff"),
                 float_type=float_type,
                 array_type=array_type,
                 smoothness_correction=smoothness_correction,
@@ -185,7 +182,7 @@
             end
 
             sys = System(
-                joinpath(data_dir, "ReaxFF", "data", "water.pdb"),
+                joinpath(data_dir, "ReaxFF", "water.pdb"),
                 reaxff,
                 boundary=boundary,
                 array_type=array_type,
@@ -199,14 +196,14 @@
 
             function fdenergy(R)
                 reaxff_new = ReaxFF(
-                    force_field_file=joinpath(data_dir, "ReaxFF", "force_fields", "Zhang_2017_HO.ff"),
+                    force_field_file=joinpath(ff_dir, "ReaxFF", "Zhang_2017_HO.ff"),
                     float_type=float_type,
                     array_type=array_type,
                     smoothness_correction=smoothness_correction,
                 )
 
                 sys_new = System(
-                    joinpath(data_dir, "ReaxFF", "data", "water.pdb"),
+                    joinpath(data_dir, "ReaxFF", "water.pdb"),
                     reaxff_new,
                     boundary=boundary,
                     array_type=array_type,
@@ -227,14 +224,14 @@
             finite_diff_forces = -[Vector(ustrip.(coord)) for coord in F2[1]]
 
             reaxff_new = ReaxFF(
-                force_field_file=joinpath(data_dir, "ReaxFF", "force_fields", "Zhang_2017_HO.ff"),
+                force_field_file=joinpath(ff_dir, "ReaxFF", "Zhang_2017_HO.ff"),
                 float_type=float_type,
                 array_type=array_type,
                 smoothness_correction=smoothness_correction,
             )
 
             sys_new = System(
-                joinpath(data_dir, "ReaxFF", "data", "water.pdb"),
+                joinpath(data_dir, "ReaxFF", "water.pdb"),
                 reaxff_new,
                 boundary=boundary,
                 array_type=array_type,
@@ -262,13 +259,13 @@
             temp = 300.0u"K"
 
             reaxff = ReaxFF(
-                force_field_file=joinpath(data_dir, "ReaxFF", "force_fields", "Chenoweth_2008_CHO.ff"),
+                force_field_file=joinpath(ff_dir, "ReaxFF", "Chenoweth_2008_CHO.ff"),
                 float_type=float_type,
                 array_type=array_type
             )
 
             sys = System(
-                joinpath(data_dir, "ReaxFF", "data", "methane_oxidation.pdb"),
+                joinpath(data_dir, "ReaxFF", "methane_oxidation.pdb"),
                 reaxff,
                 boundary=boundary,
                 array_type=array_type,
@@ -316,13 +313,13 @@
 
         @testset "Neighbor and CSR rebuilds $device" begin
             reaxff = ReaxFF(
-                force_field_file=joinpath(data_dir, "ReaxFF", "force_fields", "Chenoweth_2008_CHO.ff"),
+                force_field_file=joinpath(ff_dir, "ReaxFF", "Chenoweth_2008_CHO.ff"),
                 float_type=Float64, 
                 array_type=array_type
             )
 
             sys = System(
-                joinpath(data_dir, "ReaxFF", "data", "ethane.pdb"), 
+                joinpath(data_dir, "ReaxFF", "ethane.pdb"), 
                 reaxff;
                 boundary=CubicBoundary(3.5), 
                 array_type=array_type,
@@ -348,13 +345,13 @@
 
         @testset "AtomsCalculators interface $device" begin
             reaxff = ReaxFF(
-                force_field_file=joinpath(data_dir, "ReaxFF", "force_fields", "Chenoweth_2008_CHO.ff"),
+                force_field_file=joinpath(ff_dir, "ReaxFF", "Chenoweth_2008_CHO.ff"),
                 float_type=Float64,
                 array_type=array_type,
             )
 
             sys = System(
-                joinpath(data_dir, "ReaxFF", "data", "ethane.pdb"),
+                joinpath(data_dir, "ReaxFF", "ethane.pdb"),
                 reaxff;
                 boundary=CubicBoundary(3.5u"nm"),
                 array_type=array_type,
@@ -379,8 +376,8 @@
         end
 
         @testset "Setup checks $device" begin
-            ff_file = joinpath(data_dir, "ReaxFF", "force_fields", "Chenoweth_2008_CHO.ff")
-            ethane_file = joinpath(data_dir, "ReaxFF", "data", "ethane.pdb")
+            ff_file = joinpath(ff_dir, "ReaxFF", "Chenoweth_2008_CHO.ff")
+            ethane_file = joinpath(data_dir, "ReaxFF", "ethane.pdb")
             new_reaxff() = ReaxFF(force_field_file=ff_file, array_type=array_type)
             setup(reaxff=new_reaxff(); boundary=CubicBoundary(3.5u"nm"), kwargs...) =
                 System(ethane_file, reaxff; boundary=boundary, array_type=array_type,
@@ -418,13 +415,13 @@
             qeq_tolerance = 1e-12
 
             reaxff_units = ReaxFF(
-                force_field_file=joinpath(data_dir, "ReaxFF", "force_fields", "Chenoweth_2008_CHO.ff"),
+                force_field_file=joinpath(ff_dir, "ReaxFF", "Chenoweth_2008_CHO.ff"),
                 float_type=float_type,
                 array_type=array_type
             )
 
             sys_units = System(
-                joinpath(data_dir, "ReaxFF", "data", "ethane.pdb"),
+                joinpath(data_dir, "ReaxFF", "ethane.pdb"),
                 reaxff_units,
                 boundary=CubicBoundary(float_type(box_length)u"nm"),
                 array_type=array_type,
@@ -435,13 +432,13 @@
             )
 
             reaxff_unitless = ReaxFF(
-                force_field_file=joinpath(data_dir, "ReaxFF", "force_fields", "Chenoweth_2008_CHO.ff"),
+                force_field_file=joinpath(ff_dir, "ReaxFF", "Chenoweth_2008_CHO.ff"),
                 float_type=float_type,
                 array_type=array_type
             )
 
             sys_unitless = System(
-                joinpath(data_dir, "ReaxFF", "data", "ethane.pdb"),
+                joinpath(data_dir, "ReaxFF", "ethane.pdb"),
                 reaxff_unitless,
                 boundary=CubicBoundary(float_type(box_length)),
                 array_type=array_type,
@@ -473,13 +470,13 @@
             qeq_tolerance = 1e-12
 
             reaxff_double = ReaxFF(
-                force_field_file=joinpath(data_dir, "ReaxFF", "force_fields", "Chenoweth_2008_CHO.ff"),
+                force_field_file=joinpath(ff_dir, "ReaxFF", "Chenoweth_2008_CHO.ff"),
                 float_type=Float64,
                 array_type=array_type
             )
 
             sys_double = System(
-                joinpath(data_dir, "ReaxFF", "data", "ethane.pdb"),
+                joinpath(data_dir, "ReaxFF", "ethane.pdb"),
                 reaxff_double,
                 boundary=CubicBoundary(Float64(box_length)u"nm"),
                 array_type=array_type,
@@ -490,13 +487,13 @@
             )
 
             reaxff_single = ReaxFF(
-                force_field_file=joinpath(data_dir, "ReaxFF", "force_fields", "Chenoweth_2008_CHO.ff"),
+                force_field_file=joinpath(ff_dir, "ReaxFF", "Chenoweth_2008_CHO.ff"),
                 float_type=Float32,
                 array_type=array_type
             )
 
             sys_single = System(
-                joinpath(data_dir, "ReaxFF", "data", "ethane.pdb"),
+                joinpath(data_dir, "ReaxFF", "ethane.pdb"),
                 reaxff_single,
                 boundary=CubicBoundary(Float32(box_length)u"nm"),
                 array_type=array_type,
@@ -523,16 +520,14 @@ end
 @testset "ReaxFF QEq failure" begin
     # A charge equilibration that does not converge throws, and leaves the charges as they
     #   were before it, also on the GPU where they are restored by device work
-    data_dir = normpath(@__DIR__, "..", "data")
     for array_type in array_list
         reaxff = ReaxFF(
-            force_field_file=joinpath(data_dir, "ReaxFF", "force_fields",
-                                      "Monti_2013_CHONSMgPNaCuCl.ff"),
+            force_field_file=joinpath(ff_dir, "ReaxFF", "Monti_2013_CHONSMgPNaCuCl.ff"),
             float_type=Float64,
             array_type=array_type,
         )
         sys = System(
-            joinpath(data_dir, "ReaxFF", "data", "crambin.pdb"),
+            joinpath(data_dir, "crambin.pdb"),
             reaxff;
             boundary=CubicBoundary(5.3004u"nm"),
             array_type=array_type,

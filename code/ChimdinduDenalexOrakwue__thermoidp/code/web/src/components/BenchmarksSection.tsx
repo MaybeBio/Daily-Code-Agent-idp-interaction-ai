@@ -8,13 +8,13 @@ export function BenchmarksSection() {
       <div className="container">
         <div className="section-header-row" style={{ alignItems: 'flex-end' }}>
           <div>
-            <h2 className="section-title">Why pair chemistry with AI protein models?</h2>
+            <h2 className="section-title">Benchmarks</h2>
             <p className="section-subcopy">
-              Tested across all 217 ProteinGym v1.3 mutation studies (2,465,767 mutations) in 88.6 seconds on one CPU.
+              217 ProteinGym v1.3 assays · 2.47M variants
             </p>
           </div>
           <span className="section-verdigris section-verdigris-tip">
-            <span>6/6 positive shifts · 3/6 CIs &gt; 0</span>
+            <span>6/6 positive · 3/6 grouped CIs &gt; 0</span>
             <InfoTooltip
               ariaLabel="Explain bootstrap confidence intervals"
               align="right"
@@ -23,18 +23,16 @@ export function BenchmarksSection() {
           </span>
         </div>
 
-        {/* Two Illustrated Regime Cards (Crisp plain English + technical info tooltips) */}
+        {/* Two Illustrated Regime Cards */}
         <div className="regime-grid">
           <div className="regime-card-v2 folded">
             <FixedFoldRegimeSvg />
             <div className="regime-card-v2-body">
-              <h3 className="regime-title">AI leads on solid 3D shapes</h3>
+              <h3 className="regime-title">Folded regions (pLDDT ≥ 75)</h3>
               <p className="regime-copy">
-                AI models shine on solid 3D folds. At high AlphaFold2 confidence (pLDDT ≥ 75), each variant keeps its
-                own standardized AI score untouched (0% chemistry weight added). Chemistry only adjusts low-confidence
-                sites. In a mixed table, those shifted sites can still change relative{' '}
+                0% chemistry weight; standardized AI scores stay{' '}
                 <span style={{ whiteSpace: 'nowrap' }}>
-                  order.{' '}
+                  untouched.{' '}
                   <InfoTooltip
                     ariaLabel="Technical details for high-confidence sites"
                     align="left"
@@ -48,13 +46,11 @@ export function BenchmarksSection() {
           <div className="regime-card-v2 flexible">
             <FlexibleStrandRegimeSvg />
             <div className="regime-card-v2-body">
-              <h3 className="regime-title">Chemistry helps on loose strands</h3>
+              <h3 className="regime-title">Disordered regions (pLDDT &lt; 75)</h3>
               <p className="regime-copy">
-                Loose strands have no fixed fold, so AI models often guess poorly. ThermoIDP ranks #1 of 97 on the 3
-                amyloid benchmarks. Across all 217 tests, all 6 AI baselines show positive point shifts. Three of 6
-                have grouped 95% CIs strictly above zero (ESMC-600M, GEMME, ESM2-650M); the other 3 cross{' '}
+                #1 of 97 on 3 amyloids; 3/6 grouped CIs{' '}
                 <span style={{ whiteSpace: 'nowrap' }}>
-                  zero.{' '}
+                  &gt; 0.{' '}
                   <InfoTooltip
                     ariaLabel="Scope and statistical interval details"
                     align="right"
@@ -71,14 +67,14 @@ export function BenchmarksSection() {
           <div className="plate bench-card">
             <div className="bench-card-header">
               <h3 className="bench-card-title">
-                Amyloid clumping benchmarks (3 studies)
+                Amyloid benchmarks (3)
                 <InfoTooltip
                   ariaLabel="Explain amyloid clumping accuracy"
                   align="left"
                   content="Mean sign-invariant Spearman |ρ| strictly on the 3 ProteinGym v1.3 disordered amyloid benchmarks: Amyloid-β42 (A4_HUMAN, +0.475), TDP-43 (TADBP_HUMAN, −0.724), and α-Synuclein (SYUA_HUMAN, +0.513). '#1 of 97' applies strictly to these 3 benchmarks (all-217 standalone average is +0.1254). The '+ 3D sim' row adds offline CALVADOS-2 polymer simulation."
                 />
               </h3>
-              <span className="plate-meta">#1 of 97 (3 amyloid studies)</span>
+              <span className="plate-meta">#1 of 97</span>
             </div>
 
             <div className="bench-bar-list">
@@ -105,7 +101,7 @@ export function BenchmarksSection() {
             </div>
 
             <div className="bench-axis-row">
-              <span>Accuracy |ρ| (higher = better)</span>
+              <span>Spearman |ρ|</span>
               <div className="bench-axis-ticks">
                 <span>0</span>
                 <span>0.30</span>
@@ -121,21 +117,20 @@ export function BenchmarksSection() {
                 <span className="bench-pill mono">α-Syn: +0.513</span>
               </div>
               <p className="bench-strip-note">
-                Ranks #1 of 97 strictly on these 3 disordered amyloid benchmarks (all-217 standalone average:{' '}
-                <span className="mono">+0.1254</span>). *TDP-43 clumping protects yeast cells, flipping the sign.
+                #1 of 97 on 3 amyloids (all-217: <span className="mono">+0.1254</span>). *Inverted yeast polarity.
               </p>
             </div>
           </div>
 
           <div className="plate bench-card">
             <div className="bench-card-header">
-              <h3 className="bench-card-title">Adding ThermoIDP to AI models (217 studies)</h3>
-              <span className="plate-meta">5,000 bootstraps</span>
+              <h3 className="bench-card-title">AI fusion (217 assays)</h3>
+              <span className="plate-meta">5k bootstraps</span>
             </div>
 
             <div className="fusion-subhead">
               <span className="fusion-subhead-title">
-                Sequence-only blend (no AlphaFold needed)
+                Sequence-only blend
                 <InfoTooltip
                   ariaLabel="Explain sequence-only AI model fusion"
                   align="left"
@@ -148,13 +143,13 @@ export function BenchmarksSection() {
               <table className="compact-table">
                 <thead>
                   <tr>
-                    <th>AI model</th>
-                    <th>All 217 studies</th>
+                    <th>Model</th>
+                    <th>All 217</th>
                     <th>Gain</th>
-                    <th className="num hide-mobile-col">Studies won</th>
+                    <th className="num hide-mobile-col">Won</th>
                     <th className="num hide-mobile-col">
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                        <span>Stability studies</span>
+                        <span>Stability</span>
                         <InfoTooltip
                           ariaLabel="Explain Stability studies column"
                           align="right"
@@ -184,7 +179,7 @@ export function BenchmarksSection() {
 
             <div className="fusion-subhead fusion-subhead-spaced">
               <span className="fusion-subhead-title">
-                Confidence-gated blend (all 6 tested AI models)
+                pLDDT-gated blend
                 <InfoTooltip
                   ariaLabel="Explain structure-aware AI model fusion"
                   align="left"
@@ -197,11 +192,11 @@ export function BenchmarksSection() {
               <table className="compact-table">
                 <thead>
                   <tr>
-                    <th>AI model</th>
-                    <th>All 217 studies</th>
-                    <th>3 amyloid studies</th>
-                    <th className="num hide-mobile-col">pLDDT &lt;70</th>
-                    <th className="num hide-mobile-col">pLDDT ≥85</th>
+                    <th>Model</th>
+                    <th>All 217</th>
+                    <th>Amyloid (3)</th>
+                    <th className="num hide-mobile-col">&lt;70</th>
+                    <th className="num hide-mobile-col">≥85</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -226,7 +221,7 @@ export function BenchmarksSection() {
 
             <details className="tech-details-inline">
               <summary className="tech-details-summary">
-                <span>Technical details &amp; confidence intervals (3/6 strictly &gt; 0)</span>
+                <span>Confidence intervals &amp; notes</span>
                 <svg
                   className="tech-details-chevron"
                   width="12"
