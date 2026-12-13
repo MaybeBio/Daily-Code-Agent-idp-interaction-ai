@@ -1,0 +1,381 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "push",
+    "stars": 257816,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers",
+    "who": [
+      "Xilosopher",
+      "formal-papers-bot"
+    ],
+    "event": "mixed",
+    "stars": 1598,
+    "language": "Lean",
+    "description": "Open collection of machine-checked mathematical and computer science formalizations in Lean 4",
+    "url": "https://github.com/google-deepmind/formal-papers"
+  },
+  {
+    "full_name": "google-deepmind/formal-conjectures",
+    "who": [
+      "FireflySentinel",
+      "XLHsy"
+    ],
+    "event": "mixed",
+    "stars": 1527,
+    "language": "Lean",
+    "description": "A collection of formalized statements of conjectures in Lean.",
+    "url": "https://github.com/google-deepmind/formal-conjectures"
+  },
+  {
+    "full_name": "r-lib/usethis",
+    "who": [
+      "hadley"
+    ],
+    "event": "issue",
+    "stars": 926,
+    "language": "R",
+    "description": "Set up commonly used 📦 components",
+    "url": "https://github.com/r-lib/usethis"
+  },
+  {
+    "full_name": "google-deepmind/superhuman",
+    "who": [
+      "KiringYJ"
+    ],
+    "event": "star",
+    "stars": 851,
+    "language": "Lean",
+    "description": "",
+    "url": "https://github.com/google-deepmind/superhuman"
+  },
+  {
+    "full_name": "RConsortium/S7",
+    "who": [
+      "hadley"
+    ],
+    "event": "issue",
+    "stars": 500,
+    "language": "R",
+    "description": "S7: a new OO system for R",
+    "url": "https://github.com/RConsortium/S7"
+  },
+  {
+    "full_name": "google-deepmind/gbench",
+    "who": [
+      "RickyYii"
+    ],
+    "event": "issue",
+    "stars": 351,
+    "language": "Python",
+    "description": "Evaluation, serving performance, and release-readiness benchmark harness for Gemma and open-weights LLMs.",
+    "url": "https://github.com/google-deepmind/gbench"
+  },
+  {
+    "full_name": "google-deepmind/aloha_sim",
+    "who": [
+      "wjy20060456"
+    ],
+    "event": "star",
+    "stars": 328,
+    "language": "Python",
+    "description": "A collection of tabletop tasks in Mujoco",
+    "url": "https://github.com/google-deepmind/aloha_sim"
+  },
+  {
+    "full_name": "ai4protein/VenusFactory2",
+    "who": [
+      "tyang816"
+    ],
+    "event": "mixed",
+    "stars": 256,
+    "language": "Python",
+    "description": "🏭 AI agent platform with skills for protein engineering, the noob-friendly AI tutorial tool for life science professionals. (ACL Demo2025, arXiv 2026)",
+    "url": "https://github.com/ai4protein/VenusFactory2"
+  },
+  {
+    "full_name": "r-lib/conflicted",
+    "who": [
+      "hadley"
+    ],
+    "event": "mixed",
+    "stars": 253,
+    "language": "R",
+    "description": "An alternative conflict resolution strategy for R",
+    "url": "https://github.com/r-lib/conflicted"
+  },
+  {
+    "full_name": "tyang816/Awesome-TCM-LLM",
+    "who": [
+      "tyang816"
+    ],
+    "event": "push",
+    "stars": 156,
+    "language": "Python",
+    "description": "开源AI中医大模型、数据、新闻、专利、导师、学习资料合集 (Open-source Traditional Chinese Medical Large Language Models, Datasets, News and Patents hub.)",
+    "url": "https://github.com/tyang816/Awesome-TCM-LLM"
+  },
+  {
+    "full_name": "tidyverse/data-dict",
+    "who": [
+      "hadley"
+    ],
+    "event": "issue",
+    "stars": 128,
+    "language": "Rust",
+    "description": "",
+    "url": "https://github.com/tidyverse/data-dict"
+  },
+  {
+    "full_name": "blt2114/MotifBench",
+    "who": [
+      "Immortals-33"
+    ],
+    "event": "fork",
+    "stars": 85,
+    "language": "Jupyter Notebook",
+    "description": "A standardized protein design benchmark for motif-scaffolding problems",
+    "url": "https://github.com/blt2114/MotifBench"
+  },
+  {
+    "full_name": "THGLab/LP-PDBBind",
+    "who": [
+      "JerryJohnsonLee"
+    ],
+    "event": "pr",
+    "stars": 76,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/THGLab/LP-PDBBind"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-2026",
+    "who": [
+      "flyryan",
+      "formal-papers-bot",
+      "weiwenlan"
+    ],
+    "event": "mixed",
+    "stars": 50,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from 2026, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-2026"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-1500s",
+    "who": [
+      "Xilosopher"
+    ],
+    "event": "star",
+    "stars": 10,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from the 1500s, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-1500s"
+  },
+  {
+    "full_name": "THGLab/BioEdaDatabase",
+    "who": [
+      "fnmelo"
+    ],
+    "event": "fork",
+    "stars": 5,
+    "language": "",
+    "description": "EDA database for protein-ligand complexes",
+    "url": "https://github.com/THGLab/BioEdaDatabase"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-1600s",
+    "who": [
+      "Xilosopher"
+    ],
+    "event": "star",
+    "stars": 5,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from the 1600s, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-1600s"
+  },
+  {
+    "full_name": "SpiriteinTech/BaGround",
+    "who": [
+      "tyang816"
+    ],
+    "event": "mixed",
+    "stars": 5,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/SpiriteinTech/BaGround"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-pre1500",
+    "who": [
+      "Xilosopher"
+    ],
+    "event": "star",
+    "stars": 4,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works prior to 1500, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-pre1500"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-1700s",
+    "who": [
+      "Xilosopher"
+    ],
+    "event": "star",
+    "stars": 3,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from the 1700s, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-1700s"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-1910s",
+    "who": [
+      "Xilosopher",
+      "zianyan233"
+    ],
+    "event": "mixed",
+    "stars": 2,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from the 1910s, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-1910s"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-1960s",
+    "who": [
+      "Xilosopher"
+    ],
+    "event": "star",
+    "stars": 2,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from the 1960s, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-1960s"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-1950s",
+    "who": [
+      "Xilosopher"
+    ],
+    "event": "star",
+    "stars": 2,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from the 1950s, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-1950s"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-1940s",
+    "who": [
+      "Xilosopher"
+    ],
+    "event": "star",
+    "stars": 2,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from the 1940s, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-1940s"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-1930s",
+    "who": [
+      "Xilosopher"
+    ],
+    "event": "star",
+    "stars": 2,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from the 1930s, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-1930s"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-1920s",
+    "who": [
+      "Xilosopher"
+    ],
+    "event": "star",
+    "stars": 2,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from the 1920s, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-1920s"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-1900s",
+    "who": [
+      "Xilosopher"
+    ],
+    "event": "star",
+    "stars": 2,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from the 1900s, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-1900s"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-1800s",
+    "who": [
+      "Xilosopher"
+    ],
+    "event": "star",
+    "stars": 2,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from the 1800s, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-1800s"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-1990s",
+    "who": [
+      "Xilosopher"
+    ],
+    "event": "star",
+    "stars": 1,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from the 1990s, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-1990s"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-1970s",
+    "who": [
+      "Xilosopher"
+    ],
+    "event": "star",
+    "stars": 1,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from the 1970s, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-1970s"
+  },
+  {
+    "full_name": "hadley/limeaid",
+    "who": [
+      "hadley"
+    ],
+    "event": "other",
+    "stars": 1,
+    "language": "TypeScript",
+    "description": "",
+    "url": "https://github.com/hadley/limeaid"
+  },
+  {
+    "full_name": "BioComputingUP/BioComp_resource_monitor",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions",
+    "url": "https://github.com/BioComputingUP/BioComp_resource_monitor"
+  },
+  {
+    "full_name": "HelloLindo/karaoke",
+    "who": [
+      "Trinkle23897"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "一个包含地球上所有能唱的歌的免费KTV",
+    "url": "https://github.com/HelloLindo/karaoke"
+  }
+]

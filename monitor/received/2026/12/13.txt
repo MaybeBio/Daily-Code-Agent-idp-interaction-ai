@@ -1,0 +1,108 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-12-13 16:48:48 | ⭐️ FireflySentinel starred google-deepmind/formal-conjectures
+2026-12-13 16:46:17 | 🔀 zianyan233 opened PR in google-deepmind/formal-papers-1910s
+2026-12-13 16:43:16 | 🍴 zianyan233 forked google-deepmind/formal-papers-1910s
+2026-12-13 16:41:06 | 💬 RickyYii created issue 'fix(base): count an empty reply the judge failed on once' in google-deepmind/gbench
+2026-12-13 16:41:05 | 💬 RickyYii created issue 'fix(golden): python_exec must see the unit tests run before it passes' in google-deepmind/gbench
+2026-12-13 16:35:44 | ⭐️ wjy20060456 starred google-deepmind/aloha_sim
+2026-12-13 16:35:29 | ⭐️ KiringYJ starred google-deepmind/superhuman
+2026-12-13 16:20:27 | 🍴 XLHsy forked google-deepmind/formal-conjectures
+2026-12-13 16:18:22 | 💬 weiwenlan created issue 'Formalize arXiv:2612.09406: An elementary proof of Thomassé's directed path conjecture' in google-deepmind/formal-papers-2026
+2026-12-13 16:06:48 | 🔀 formal-papers-bot labeled PR in google-deepmind/formal-papers-2026
+2026-12-13 16:06:48 | 🔀 flyryan opened PR in google-deepmind/formal-papers-2026
+2026-12-13 16:06:28 | 🍴 flyryan forked google-deepmind/formal-papers-2026
+2026-12-13 16:05:48 | ⭐️ Xilosopher starred google-deepmind/formal-papers-1990s
+2026-12-13 16:05:36 | ⭐️ Xilosopher starred google-deepmind/formal-papers-1970s
+2026-12-13 16:05:29 | ⭐️ Xilosopher starred google-deepmind/formal-papers-1960s
+2026-12-13 16:05:13 | ⭐️ Xilosopher starred google-deepmind/formal-papers-1950s
+2026-12-13 16:04:55 | ⭐️ Xilosopher starred google-deepmind/formal-papers-pre1500
+2026-12-13 16:00:08 | ⭐️ Xilosopher starred google-deepmind/formal-papers-1940s
+2026-12-13 16:00:04 | ⭐️ Xilosopher starred google-deepmind/formal-papers-1930s
+2026-12-13 16:00:00 | ⭐️ Xilosopher starred google-deepmind/formal-papers-1910s
+2026-12-13 15:59:57 | ⭐️ Xilosopher starred google-deepmind/formal-papers-1920s
+2026-12-13 15:59:29 | ⭐️ Xilosopher starred google-deepmind/formal-papers-1900s
+2026-12-13 15:59:25 | ⭐️ Xilosopher starred google-deepmind/formal-papers-1800s
+2026-12-13 15:59:09 | ⭐️ Xilosopher starred google-deepmind/formal-papers
+2026-12-13 15:58:52 | 🔹 formal-papers-bot performed PullRequestReviewEvent on google-deepmind/formal-papers
+2026-12-13 15:58:27 | ⭐️ Xilosopher starred google-deepmind/formal-papers-1700s
+2026-12-13 15:56:59 | ⭐️ Xilosopher starred google-deepmind/formal-papers-1600s
+2026-12-13 15:56:38 | ⭐️ Xilosopher starred google-deepmind/formal-papers-1500s
+2026-12-13 15:04:07 | 🔀 formal-papers-bot labeled PR in google-deepmind/formal-papers
+2026-12-13 07:26:51 | 💬 hadley created issue 'conflicts from user-defined functions' in r-lib/conflicted
+2026-12-13 07:25:19 | 🔹 hadley performed PullRequestReviewEvent on hadley/limeaid
+2026-12-13 07:22:42 | 🔹 hadley performed PullRequestReviewCommentEvent on hadley/limeaid
+2026-12-13 07:21:51 | 🔹 hadley performed PullRequestReviewEvent on hadley/limeaid
+2026-12-13 07:21:50 | 🔹 hadley performed PullRequestReviewCommentEvent on hadley/limeaid
+2026-12-13 07:17:42 | 💬 hadley created issue 'Markdown output' in tidyverse/data-dict
+2026-12-13 03:57:31 | 🚀 hadley pushed to r-lib/conflicted
+    - [cbaa906] (expanded) Increase test coverage (#128)
+2026-12-13 03:57:30 | 🔀 hadley merged PR in r-lib/conflicted
+2026-12-13 03:07:22 | 🚀 Trinkle23897 pushed to HelloLindo/karaoke
+    - [a406ff8] (expanded) Keep independent controls and preview seeks through playback handoffs
+2026-12-13 01:44:47 | 🔹 tyang816 performed DeleteEvent on ai4protein/VenusFactory2
+2026-12-13 01:44:47 | 🔹 tyang816 performed DeleteEvent on ai4protein/VenusFactory2
+2026-12-13 01:15:01 | ⭐️ tyang816 starred SpiriteinTech/BaGround
+2026-12-12 23:11:12 | 🚀 hadley pushed to r-lib/conflicted
+    - [fe6dfc5] (expanded) Mock base getExportedValue without .package
+2026-12-12 22:56:32 | 🚀 hadley pushed to r-lib/conflicted
+    - [73c70e6] (expanded) Remove unused compact() helper
+2026-12-12 22:53:42 | 🔀 hadley opened PR in r-lib/conflicted
+2026-12-12 22:17:45 | 🚀 hadley pushed to r-lib/conflicted
+    - [b8f299e] (expanded) Require R >= 4.1 (#127)
+2026-12-12 22:17:44 | 🔀 hadley merged PR in r-lib/conflicted
+2026-12-12 22:12:30 | 🔀 hadley opened PR in r-lib/conflicted
+2026-12-12 22:12:28 | 🆕 hadley created branch 'r-4.1' at r-lib/conflicted
+2026-12-12 22:04:25 | 🚀 hadley pushed to r-lib/conflicted
+    - [8444d40] (expanded) `use_air()` (#126)
+2026-12-12 22:04:24 | 🔀 hadley merged PR in r-lib/conflicted
+2026-12-12 22:02:29 | 🐛 hadley opened issue in r-lib/usethis: 'New skill: package upkeep'
+2026-12-12 22:00:09 | 🔀 hadley opened PR in r-lib/conflicted
+2026-12-12 21:59:44 | 🆕 hadley created branch 'air' at r-lib/conflicted
+2026-12-12 21:35:40 | 🐛 hadley closed issue in RConsortium/S7: 'Reverse-dependency updates for the next S7 release'
+2026-12-12 21:35:26 | 💬 hadley created issue 'Release S7 1.0.0' in RConsortium/S7
+2026-12-12 21:35:02 | 🐛 hadley closed issue in RConsortium/S7: 'Release S7 1.0.0'
+2026-12-12 20:18:00 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [55b54b3] (expanded) Merge model fallback, tool discovery and report delivery fixes
+2026-12-12 20:14:07 | 🔹 tyang816 performed DeleteEvent on ai4protein/VenusFactory2
+2026-12-12 20:14:07 | 🔹 tyang816 performed DeleteEvent on ai4protein/VenusFactory2
+2026-12-12 19:58:31 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [e1ab97b] (expanded) Install the report renderer for registry delivery checks
+2026-12-12 17:56:46 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [cc152b4] (expanded) Preserve provider quota errors in Scientist episode diagnostics
+2026-12-12 17:34:43 | 🍴 Immortals-33 forked blt2114/MotifBench
+2026-12-12 17:02:56 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [6d6b90e] (expanded) Cover recovery and catalog reads in CI and tolerate old bytecode directories
+2026-12-12 15:59:37 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [8cb6f52] (expanded) Check queue readiness and supervise API, MCP and forwarding processes independently
+2026-12-12 15:25:24 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [703fb59] (expanded) Refresh the workspace guide and remove retired installation hints and artwork
+2026-12-12 15:02:53 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [77d41e4] (expanded) Keep usage tables inside the admin panel on small screens
+2026-12-12 14:56:50 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [aef07c2] (expanded) Align model cards and wrap long names at meaningful separators
+2026-12-12 14:02:35 | 🔹 tyang816 performed PublicEvent on SpiriteinTech/BaGround
+2026-12-12 13:46:50 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [8b9f6da] (expanded) Preserve uploaded identifiers in Model Plaza and avoid cold catalog import races
+2026-12-12 12:27:18 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [8995ca6] (expanded) Keep Agent drafts scoped to each conversation and pace run recovery
+2026-12-12 07:45:23 | 🚀 torvalds pushed to torvalds/linux
+    - [c7e6e95] (expanded) Merge tag 'ksmbd-for-7.4-rc7' of git://git.kernel.org/pub/scm/linux/kernel/git/linkinjeon/smb
+2026-12-12 07:41:15 | 🚀 torvalds pushed to torvalds/linux
+    - [a032b88] (expanded) Merge tag 'drm-fixes-2026-12-12' of https://gitlab.freedesktop.org/drm/kernel
+2026-12-12 07:29:57 | 🚀 torvalds pushed to torvalds/linux
+    - [9c5f627] (expanded) Merge tag 'selinux-pr-20261211' of git://git.kernel.org/pub/scm/linux/kernel/git/pcmoore/selinux
+2026-12-12 05:37:09 | 🚀 torvalds pushed to torvalds/linux
+    - [4ec72f1] (expanded) Merge tag 'pci-v7.4-fixes-2' of git://git.kernel.org/pub/scm/linux/kernel/git/pci/pci
+2026-12-12 03:03:46 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [f6ffd2e] (expanded) Fill clinical-norm and research expert refs; cross-list related news in wiki
+2026-12-12 02:09:56 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [1d0dce3] (expanded) Reset incompatible inputs when switching prediction modes
+2026-12-12 02:04:07 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [9a4748c] (expanded) Keep chat and job submissions usable on a local HTTP network
+2026-12-12 01:43:02 | 🚀 torvalds pushed to torvalds/linux
+    - [03b7d7c] (expanded) Merge tag 'block-7.4-20261210' of git://git.kernel.org/pub/scm/linux/kernel/git/axboe/linux
+2026-12-12 01:24:33 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [bc8d167] (expanded) Recognize the configured workspace behind host-rewriting HTTPS proxies
+2026-12-12 00:56:02 | 🚀 torvalds pushed to torvalds/linux
+    - [c283b6c] (expanded) Merge tag 'char-misc-7.4-rc7' of git://git.kernel.org/pub/scm/linux/kernel/git/gregkh/char-misc
