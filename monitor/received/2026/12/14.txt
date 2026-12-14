@@ -1,0 +1,65 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-12-14 17:18:06 | 🍴 MORII-LEI forked google-deepmind/mujoco
+2026-12-14 17:18:01 | ⭐️ MORII-LEI starred google-deepmind/mujoco
+2026-12-14 17:16:48 | 🐛 codrut3 closed issue in google-deepmind/formal-conjectures: 'TwinPrimes: add Chen's theorem and the 246 bounded-gap theorem as solved variants'
+2026-12-14 17:16:46 | 🔀 devsoniclk merged PR in google-deepmind/formal-conjectures
+2026-12-14 17:15:12 | 🔹 codrut3 performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-14 17:14:39 | 🍴 s-elim forked google-deepmind/mujoco_menagerie
+2026-12-14 17:14:31 | 🍴 s-elim forked google-deepmind/mujoco
+2026-12-14 17:14:23 | ⭐️ accompanykkk starred google-deepmind/mujoco
+2026-12-14 17:13:28 | 🐛 fREeN0O1 opened issue in google-deepmind/superhuman: 'simplify ope~abc.lean by 66million fold  via bareiss~sylvester wronskian plucker elimate: lean pass'
+2026-12-14 17:06:59 | 🐛 codrut3 closed issue in google-deepmind/formal-conjectures: 'PrimesAndPerfectSquares: add Iwaniec's 1978 almost-prime result as a solved variant'
+2026-12-14 17:06:59 | 🐛 codrut3 closed issue in google-deepmind/formal-conjectures: 'Add converse conjecture on totients of Fibonacci numbers (arXiv 2604.17847)'
+2026-12-14 17:06:57 | 🔀 Arav-Bhandari merged PR in google-deepmind/formal-conjectures
+2026-12-14 17:06:57 | 🔀 devsoniclk merged PR in google-deepmind/formal-conjectures
+2026-12-14 17:06:15 | 🔹 codrut3 performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-14 17:02:13 | ⭐️ zhluocn starred google-deepmind/science-skills
+2026-12-14 17:01:24 | 🔀 aksbhaskar opened PR in google-deepmind/mujoco
+2026-12-14 16:59:01 | 🔹 codrut3 performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-14 06:51:52 | 🔀 hadley opened PR in r-lib/conflicted
+2026-12-14 06:21:06 | 🐛 hadley closed issue in r-lib/conflicted: 'FR: Rank of preferred conflicted packages'
+2026-12-14 06:20:35 | 💬 hadley created issue 'FR: Rank of preferred conflicted packages' in r-lib/conflicted
+2026-12-14 06:15:31 | 💬 hadley created issue 'conflicts from user-defined functions' in r-lib/conflicted
+2026-12-14 06:15:31 | 🐛 hadley closed issue in r-lib/conflicted: 'conflicts from user-defined functions'
+2026-12-14 06:11:59 | 🐛 hadley closed issue in r-lib/conflicted: 'warning when preferred package is not loaded'
+2026-12-14 06:11:57 | 🔀 hadley merged PR in r-lib/conflicted
+2026-12-14 06:01:52 | 🐛 hadley closed issue in r-lib/conflicted: 'Using `conflicts_prefer()` et al. in `.Rprofile` no longer works'
+2026-12-14 05:57:17 | 🚀 hadley pushed to M-Colley/conflicted
+    - [a86e0b5] (expanded) Simplfiy test
+2026-12-14 05:27:24 | 💬 hadley created issue 'warning when preferred package is not loaded' in r-lib/conflicted
+2026-12-14 05:19:34 | ⭐️ Zuricho starred tailscale/tailcat
+2026-12-14 05:12:47 | 💬 hadley created issue 'Preserve conflict preferences after startup' in r-lib/conflicted
+2026-12-14 05:02:03 | 🚀 hadley pushed to M-Colley/conflicted
+    - [43dff93] (expanded) Clarify onUnload behaviour
+2026-12-14 04:32:02 | 🔀 hadley opened PR in r-lib/conflicted
+2026-12-14 04:32:01 | 🆕 hadley created branch 'prefs-winner-available' at r-lib/conflicted
+2026-12-14 04:30:03 | 🚀 hadley pushed to M-Colley/conflicted
+    - [377128e] (expanded) Move preference winner fix to a separate PR
+2026-12-14 00:05:59 | 🚀 hadley pushed to chenyangsu/conflicted
+    - [4ea5e58] (expanded) Add news bullet for pre-attached package detach fix
+2026-12-14 00:01:34 | 🚀 hadley pushed to M-Colley/conflicted
+    - [58dc730] (expanded) Polish news
+2026-12-13 23:16:06 | 🔹 hadley performed DeleteEvent on r-lib/conflicted
+2026-12-13 23:16:05 | 🚀 hadley pushed to r-lib/conflicted
+    - [fe828d5] (expanded) Replace on.exit() with defer() and local test helpers (#130)
+2026-12-13 22:56:03 | 🚀 hadley pushed to M-Colley/conflicted
+    - [5ddeaae] (expanded) Bind preferred winners when registering conflicts
+2026-12-13 18:49:54 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [ec373cf] (expanded) Document the Scientist climate runner and the absence of sustained gains
+2026-12-13 18:28:52 | 🆕 tyang816 created branch 'codex/scientist-climate-20261213' at ai4protein/VenusFactory2
+2026-12-13 17:40:18 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [4d44a73] (expanded) Record pre-score LINEAR prediction hashes and align numeric type checks
+2026-12-13 17:32:04 | 🆕 tyang816 created branch 'codex/rq3-linear-20261213' at ai4protein/VenusFactory2
+2026-12-13 12:37:34 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [d1ed4a4] (expanded) Extend the Scientist release checks with 17 document failure cases
+2026-12-13 11:29:44 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [24b1d79] (expanded) Preserve all 78 previous checks and register ten review regressions in v3
+2026-12-13 10:41:07 | 🚀 torvalds pushed to torvalds/linux
+    - [09a36f3] (expanded) Merge tag 'for-7.4-rc6-tag' of git://git.kernel.org/pub/scm/linux/kernel/git/kdave/linux
+2026-12-13 08:56:39 | 🚀 torvalds pushed to torvalds/linux
+    - [2398447] (expanded) Merge tag 'watchdog-for-v7.4-rc7' of git://git.kernel.org/pub/scm/linux/kernel/git/groeck/linux-staging
+2026-12-13 07:29:41 | 🚀 hadley pushed to hadley/limeaid
+    - [17b320c] (expanded) Manage schema with node-pg-migrate and a dumped snapshot
+2026-12-13 02:11:07 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [d7f34ec] (expanded) Keep the synthetic pytest probe independent of parent checkout paths
