@@ -1,0 +1,282 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "push",
+    "stars": 256817,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
+    "full_name": "google-deepmind/mujoco",
+    "who": [
+      "aulegabriel",
+      "crapthings",
+      "fsarrot",
+      "mmossg",
+      "saran-t"
+    ],
+    "event": "mixed",
+    "stars": 19003,
+    "language": "C++",
+    "description": "Multi-Joint dynamics with Contact. A general purpose physics simulator.",
+    "url": "https://github.com/google-deepmind/mujoco"
+  },
+  {
+    "full_name": "tailscale/tailcat",
+    "who": [
+      "Zuricho"
+    ],
+    "event": "star",
+    "stars": 12496,
+    "language": "Go",
+    "description": "like netcat, but over Tailscale's data plane, without Tailscale's control plane",
+    "url": "https://github.com/tailscale/tailcat"
+  },
+  {
+    "full_name": "google-deepmind/mujoco_menagerie",
+    "who": [
+      "cyclone-mind"
+    ],
+    "event": "star",
+    "stars": 4600,
+    "language": "Python",
+    "description": "A collection of high-quality models for the MuJoCo physics engine, curated by Google DeepMind.",
+    "url": "https://github.com/google-deepmind/mujoco_menagerie"
+  },
+  {
+    "full_name": "google-deepmind/mujoco_warp",
+    "who": [
+      "thowell"
+    ],
+    "event": "issue",
+    "stars": 1704,
+    "language": "Python",
+    "description": "GPU-optimized version of the MuJoCo physics simulator, designed for NVIDIA hardware.",
+    "url": "https://github.com/google-deepmind/mujoco_warp"
+  },
+  {
+    "full_name": "google-deepmind/formal-conjectures",
+    "who": [
+      "Kuberwastaken",
+      "Muaz-Koc"
+    ],
+    "event": "mixed",
+    "stars": 1540,
+    "language": "Lean",
+    "description": "A collection of formalized statements of conjectures in Lean.",
+    "url": "https://github.com/google-deepmind/formal-conjectures"
+  },
+  {
+    "full_name": "tidyverse/rvest",
+    "who": [
+      "hadley"
+    ],
+    "event": "mixed",
+    "stars": 1525,
+    "language": "R",
+    "description": "Simple web scraping for R",
+    "url": "https://github.com/tidyverse/rvest"
+  },
+  {
+    "full_name": "tidyverse/purrr",
+    "who": [
+      "hadley"
+    ],
+    "event": "mixed",
+    "stars": 1411,
+    "language": "R",
+    "description": "A functional programming toolkit for R",
+    "url": "https://github.com/tidyverse/purrr"
+  },
+  {
+    "full_name": "google-deepmind/xmanager",
+    "who": [
+      "alpiccioni"
+    ],
+    "event": "other",
+    "stars": 935,
+    "language": "Python",
+    "description": "A platform for managing machine learning experiments",
+    "url": "https://github.com/google-deepmind/xmanager"
+  },
+  {
+    "full_name": "r-dbi/bigrquery",
+    "who": [
+      "hadley"
+    ],
+    "event": "mixed",
+    "stars": 533,
+    "language": "R",
+    "description": "An interface to Google's BigQuery from R.",
+    "url": "https://github.com/r-dbi/bigrquery"
+  },
+  {
+    "full_name": "tidyverse/dbplyr",
+    "who": [
+      "hadley"
+    ],
+    "event": "mixed",
+    "stars": 519,
+    "language": "R",
+    "description": "Database (DBI) backend for dplyr",
+    "url": "https://github.com/tidyverse/dbplyr"
+  },
+  {
+    "full_name": "RosettaCommons/atomworks",
+    "who": [
+      "Junjie-Zhu"
+    ],
+    "event": "star",
+    "stars": 477,
+    "language": "Python",
+    "description": "A generalized computational framework for biomolecular modeling.",
+    "url": "https://github.com/RosettaCommons/atomworks"
+  },
+  {
+    "full_name": "google-deepmind/gbench",
+    "who": [
+      "mugenkyou"
+    ],
+    "event": "issue",
+    "stars": 352,
+    "language": "Python",
+    "description": "Evaluation, serving performance, and release-readiness benchmark harness for Gemma and open-weights LLMs.",
+    "url": "https://github.com/google-deepmind/gbench"
+  },
+  {
+    "full_name": "r-lib/conflicted",
+    "who": [
+      "hadley"
+    ],
+    "event": "mixed",
+    "stars": 253,
+    "language": "R",
+    "description": "An alternative conflict resolution strategy for R",
+    "url": "https://github.com/r-lib/conflicted"
+  },
+  {
+    "full_name": "posit-dev/open-source-website",
+    "who": [
+      "hadley"
+    ],
+    "event": "mixed",
+    "stars": 73,
+    "language": "HTML",
+    "description": "Posit Open Source Website",
+    "url": "https://github.com/posit-dev/open-source-website"
+  },
+  {
+    "full_name": "THGLab/IDPForge",
+    "who": [
+      "stefdecastro"
+    ],
+    "event": "pr",
+    "stars": 28,
+    "language": "Python",
+    "description": "Disordered protein ensemble prediction",
+    "url": "https://github.com/THGLab/IDPForge"
+  },
+  {
+    "full_name": "LingQiong-AI-Lab/LQ-Molecule",
+    "who": [
+      "Junjie-Zhu"
+    ],
+    "event": "star",
+    "stars": 14,
+    "language": "Python",
+    "description": "Modeling all-atom biomolecular dynamics with Molecular World Model",
+    "url": "https://github.com/LingQiong-AI-Lab/LQ-Molecule"
+  },
+  {
+    "full_name": "BioComputingUP/ngx-mol-viewers",
+    "who": [
+      "adelbke"
+    ],
+    "event": "branch",
+    "stars": 3,
+    "language": "HTML",
+    "description": "Angular wrapper for Mol* structure viewer, made simple",
+    "url": "https://github.com/BioComputingUP/ngx-mol-viewers"
+  },
+  {
+    "full_name": "BioComputingUP/OSAI_ecosystem",
+    "who": [
+      "dependabot"
+    ],
+    "event": "pr",
+    "stars": 0,
+    "language": "HTML",
+    "description": "A community-curated list of Open and Sustainable AI (OSAI) ecosystem components mapped to practical recommendations to guide their use for research. ",
+    "url": "https://github.com/BioComputingUP/OSAI_ecosystem"
+  },
+  {
+    "full_name": "BioComputingUP/BioComp_resource_monitor",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions",
+    "url": "https://github.com/BioComputingUP/BioComp_resource_monitor"
+  },
+  {
+    "full_name": "BioComputingUP/dome-tracking",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and code-activity tracking for the DOME ecosystem: DOME Registry, DOME-ML, DOME Copilot, OSAI, DOME Observatory",
+    "url": "https://github.com/BioComputingUP/dome-tracking"
+  },
+  {
+    "full_name": "MichaelChirico/bigrquery",
+    "who": [
+      "hadley"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "",
+    "description": "An interface to Google's BigQuery from R.",
+    "url": "https://github.com/MichaelChirico/bigrquery"
+  },
+  {
+    "full_name": "rplsmn/dbplyr",
+    "who": [
+      "hadley"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "R",
+    "description": "Database (DBI) backend for dplyr",
+    "url": "https://github.com/rplsmn/dbplyr"
+  },
+  {
+    "full_name": "erb24/bioemu2nmr",
+    "who": [
+      "erb24"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/erb24/bioemu2nmr"
+  },
+  {
+    "full_name": "M-Colley/conflicted",
+    "who": [
+      "hadley"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "",
+    "description": "An alternative conflict resolution strategy for R",
+    "url": "https://github.com/M-Colley/conflicted"
+  }
+]

@@ -1,0 +1,64 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-12-15 23:09:49 | ⭐️ aulegabriel starred google-deepmind/mujoco
+2026-12-15 23:08:44 | 🐛 hadley closed issue in r-dbi/bigrquery: 'Release bigrquery 1.6.3'
+2026-12-15 23:08:31 | 🏷️  hadley published release v1.6.3 in r-dbi/bigrquery
+2026-12-15 23:06:02 | 💬 Muaz-Koc created issue 'Formalize Conway's Dead Fly Problem' in google-deepmind/formal-conjectures
+2026-12-15 23:05:24 | 💬 Kuberwastaken created issue 'feat(Wikipedia/Transcendental): state that the fourth π tower is nonintegral under Schanuel' in google-deepmind/formal-conjectures
+2026-12-15 23:02:26 | 🔹 Muaz-Koc performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-15 22:59:27 | 🔹 Muaz-Koc performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-15 22:57:54 | ⭐️ cyclone-mind starred google-deepmind/mujoco_menagerie
+2026-12-15 22:57:12 | 🏷️  alpiccioni published release v0.9.0rc1 in google-deepmind/xmanager
+2026-12-15 22:56:43 | 🔹 mmossg performed PullRequestReviewEvent on google-deepmind/mujoco
+2026-12-15 22:55:45 | ⭐️ fsarrot starred google-deepmind/mujoco
+2026-12-15 22:52:19 | ⭐️ crapthings starred google-deepmind/mujoco
+2026-12-15 22:49:53 | 💬 mugenkyou created issue 'Fix false divergences in multi-pillar run comparisons' in google-deepmind/gbench
+2026-12-15 22:49:28 | 💬 thowell created issue 'Launch contact sensor sort only for mindist and maxforce sensors' in google-deepmind/mujoco_warp
+2026-12-15 22:48:56 | 🔹 saran-t performed PullRequestReviewEvent on google-deepmind/mujoco
+2026-12-15 22:48:44 | 🔀 saran-t reopened PR in google-deepmind/mujoco
+2026-12-15 22:48:36 | 🔹 mmossg performed PullRequestReviewEvent on google-deepmind/mujoco
+2026-12-15 22:48:22 | 🔹 saran-t performed PullRequestReviewEvent on google-deepmind/mujoco
+2026-12-15 22:47:37 | 🔹 mmossg performed PullRequestReviewEvent on google-deepmind/mujoco
+2026-12-15 22:47:27 | 🔹 saran-t performed PullRequestReviewEvent on google-deepmind/mujoco
+2026-12-15 22:39:21 | 🐛 hadley closed issue in tidyverse/rvest: 'Release rvest 1.1.0'
+2026-12-15 22:18:32 | 🏷️  hadley published release v1.1.0 in tidyverse/rvest
+2026-12-15 22:03:45 | 🔀 hadley merged PR in posit-dev/open-source-website
+2026-12-15 21:56:32 | 🐛 hadley closed issue in tidyverse/purrr: 'Release purrr 1.3.0'
+2026-12-15 21:54:19 | 🏷️  hadley published release v1.3.0 in tidyverse/purrr
+2026-12-15 21:44:48 | 🔀 hadley merged PR in posit-dev/open-source-website
+2026-12-15 21:43:36 | 🐛 hadley closed issue in tidyverse/dbplyr: 'Release dbplyr 2.6.1'
+2026-12-15 21:35:55 | 🏷️  hadley published release v2.6.1 in tidyverse/dbplyr
+2026-12-15 21:34:44 | 💬 hadley created issue 'purrr 1.3.0 blog post' in posit-dev/open-source-website
+2026-12-15 06:05:42 | 🐛 hadley opened issue in r-dbi/bigrquery: 'Release bigrquery 1.6.3'
+2026-12-15 05:41:15 | 🐛 hadley closed issue in r-dbi/bigrquery: 'Bump dbplyr dep'
+2026-12-15 05:27:35 | 🚀 hadley pushed to MichaelChirico/bigrquery
+    - [a5cf745] (expanded) Require development dbplyr for nested `$` translation
+2026-12-15 05:05:46 | 💬 hadley created issue 'Port all the underlying HTTP code to use httr2' in r-dbi/bigrquery
+2026-12-15 04:30:08 | 🚀 hadley pushed to tidyverse/dbplyr
+    - [7abeef2] (expanded) Let `tbl()` discover columns in Databricks metric views (#1898)
+2026-12-15 03:21:42 | 💬 hadley created issue 'Fix `filter_out` on teradata' in tidyverse/dbplyr
+2026-12-15 03:11:11 | 🚀 hadley pushed to tidyverse/dbplyr
+    - [88f7f66] (expanded) Export error helpers for backend authors (#1893)
+2026-12-15 02:59:44 | 🚀 hadley pushed to rplsmn/dbplyr
+    - [6a3bb45] (expanded) chore: rewrite LLM word soup comment
+2026-12-15 02:05:47 | 🔹 hadley performed DeleteEvent on tidyverse/dbplyr
+2026-12-15 01:54:18 | 🔹 hadley performed DeleteEvent on r-lib/conflicted
+2026-12-15 01:54:17 | 🚀 hadley pushed to r-lib/conflicted
+    - [01d2096] (expanded) Shim `?` and `help()` for conflicted functions (#132)
+2026-12-15 01:42:08 | 🚀 hadley pushed to r-lib/conflicted
+    - [7df4a4d] (expanded) Preserve `help()` options and character-valued topics
+2026-12-15 01:31:55 | 🚀 hadley pushed to tidyverse/dbplyr
+    - [17e5e4c] (expanded) Reorder dev bullets in NEWS.md alphabetically
+2026-12-14 21:30:21 | 🔹 hadley performed PullRequestReviewCommentEvent on posit-dev/open-source-website
+2026-12-14 06:07:29 | 🚀 hadley pushed to r-lib/conflicted
+    - [fb797b7] (expanded) Show in preference messages when the winner is not yet attached
+2026-12-14 05:26:59 | 🚀 hadley pushed to r-lib/conflicted
+    - [e6373c4] (expanded) Show in preference messages when the winner is not yet attached
+2026-12-14 03:31:35 | 🚀 erb24 pushed to erb24/bioemu2nmr
+    - [2db3b3d] (expanded) Add files via upload
+2026-12-14 01:09:25 | 🚀 torvalds pushed to torvalds/linux
+    - [e1a93c1] (expanded) Merge tag 'bootconfig-fixes-v7.4-rc7' of git://git.kernel.org/pub/scm/linux/kernel/git/trace/linux-trace
+2026-12-14 01:04:04 | 🚀 hadley pushed to M-Colley/conflicted
+    - [407ace1] (expanded) Refactor zzz tests to use local install helper
+2026-12-14 00:19:56 | 🚀 hadley pushed to M-Colley/conflicted
+    - [2e520ac] (expanded) Preserve conflict preferences after startup
