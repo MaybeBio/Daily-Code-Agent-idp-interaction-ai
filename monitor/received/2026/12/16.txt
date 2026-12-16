@@ -1,0 +1,47 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-12-16 17:17:54 | 🍴 recurshawn forked google-deepmind/formal-conjectures
+2026-12-16 17:16:29 | ⭐️ fanke-polimi starred google-deepmind/mujoco_mpc
+2026-12-16 17:11:05 | ⭐️ tomoking2004 starred google-deepmind/gemma
+2026-12-16 17:03:54 | ⭐️ mirabelleding starred google-deepmind/optax
+2026-12-16 16:59:30 | 🍴 TigerWindWood forked google-deepmind/acme
+2026-12-16 16:59:15 | ⭐️ clemsage starred google-deepmind/formal-papers
+2026-12-16 16:59:12 | ⭐️ TigerWindWood starred google-deepmind/acme
+2026-12-16 16:55:15 | 🔀 Tusm11 opened PR in google-deepmind/envlogger
+2026-12-16 16:54:50 | ⭐️ Johnsonirene starred google-deepmind/formal-papers
+2026-12-16 16:53:21 | ⭐️ utkarsh0420 starred google-deepmind/mujoco
+2026-12-16 16:51:46 | 💬 google-cla created issue 'Add MakerMods Metal Arm' in google-deepmind/mujoco_menagerie
+2026-12-16 16:51:39 | 🔀 IsaacSinn opened PR in google-deepmind/mujoco_menagerie
+2026-12-16 16:51:27 | 🍴 IsaacSinn forked google-deepmind/mujoco_menagerie
+2026-12-16 16:51:11 | 🐛 IsaacSinn opened issue in google-deepmind/mujoco_menagerie: 'Model request: MakerMods Metal Arm'
+2026-12-16 16:47:30 | ⭐️ ManishKhullar starred google-deepmind/formal-papers
+2026-12-16 16:38:11 | ⭐️ jerryliujy starred google-deepmind/mujoco_warp
+2026-12-16 16:25:51 | ⭐️ XHONG02 starred google-deepmind/science-skills
+2026-12-16 16:21:41 | 🔹 codrut3 performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-16 16:15:12 | 🔹 codrut3 performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-16 16:09:15 | 🔹 codrut3 performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-15 18:11:49 | 🔀 adenzler-nvidia closed PR in google-deepmind/mujoco_warp
+2026-12-15 03:13:51 | 🚀 hadley pushed to wklimowicz/dbplyr
+    - [5aaeac0] (expanded) 🤖 Written by AI 🤖 Update `NEWS.md` for Databricks metric views (#1897)
+2026-12-15 03:11:13 | 🔹 hadley performed DeleteEvent on tidyverse/dbplyr
+2026-12-15 02:58:20 | 🚀 torvalds pushed to torvalds/linux
+    - [741be8d] (expanded) Merge tag 'for_linus' of git://git.kernel.org/pub/scm/linux/kernel/git/mst/vhost
+2026-12-15 02:58:12 | 🚀 hadley pushed to tidyverse/dbplyr
+    - [19ddb0f] (expanded) Align backend error helpers and check caller dots
+2026-12-15 02:56:07 | 🚀 hadley pushed to tidyverse/dbplyr
+    - [5c2b246] (expanded) Align backend error helpers and check caller dots
+2026-12-15 02:10:10 | 🔹 hadley performed DeleteEvent on r-lib/conflicted
+2026-12-15 02:10:08 | 🚀 hadley pushed to r-lib/conflicted
+    - [1720ec1] (expanded) Silence attach-time conflict warnings via `conflicts.policy` (#133)
+2026-12-15 02:06:28 | 🚀 hadley pushed to r-lib/conflicted
+    - [3c0faaa] (expanded) Scope `conflicts.policy` to `library()` and `require()`
+2026-12-15 02:05:26 | 🚀 Trinkle23897 pushed to thu-ml/tianshou
+    - [8e4ecfe] (expanded) Sum absolute branch TD errors for BDQN replay priorities (#1361)
+2026-12-15 01:57:29 | 🚀 hadley pushed to tidyverse/dbplyr
+    - [d53eea7] (expanded) Export error helpers for backend authors
+2026-12-15 01:54:00 | 🚀 kepano pushed to obsidianmd/obsidian-skills
+    - [43d0e1f] (expanded) README: Add OpenClaw to the plugin README
+2026-12-15 01:45:08 | 🚀 hadley pushed to wklimowicz/dbplyr
+    - [7c82292] (expanded) 🤖 Written by AI 🤖 Simplify Spark SQL column discovery and snapshot the `SHOW COLUMNS` fallback
+2026-12-15 01:29:53 | 🚀 hadley pushed to tidyverse/dbplyr
+    - [fd05f11] (expanded) Skip CTE flattening for bare tables and literal SQL (#1896)
