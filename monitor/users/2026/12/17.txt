@@ -1,0 +1,6 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-12-17 02:24:42 | 🔀 alexholehouse merged PR in idptools/metapredict
+2026-12-16 21:58:19 | 🚀 alexholehouse pushed to holehouse-lab/titan-website
+    - [d6d48e7] (expanded) Added Trends in Genetics review
+2026-12-16 20:23:26 | 🔹 alexholehouse performed PublicEvent on holehouse-lab/titan-website
