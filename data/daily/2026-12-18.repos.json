@@ -1,0 +1,340 @@
+[
+  {
+    "full_name": "microsoft/FreeHand",
+    "who": [
+      "Zuricho"
+    ],
+    "event": "star",
+    "stars": 13009,
+    "language": "Python",
+    "description": "The bitter lesson, applied to agent harnesses: preset workflows help weaker models but hold frontier ones back. Freehand keeps only one bash tool, a ~200-word prompt, a context the model manages itself, and a meter for context, cost and time, and leaves the rest to the model.",
+    "url": "https://github.com/microsoft/FreeHand"
+  },
+  {
+    "full_name": "google-deepmind/sonnet",
+    "who": [
+      "chandler8140"
+    ],
+    "event": "fork",
+    "stars": 9982,
+    "language": "Python",
+    "description": "TensorFlow-based neural network library",
+    "url": "https://github.com/google-deepmind/sonnet"
+  },
+  {
+    "full_name": "google-deepmind/mujoco_warp",
+    "who": [
+      "dundysm"
+    ],
+    "event": "other",
+    "stars": 1715,
+    "language": "Python",
+    "description": "GPU-optimized version of the MuJoCo physics simulator, designed for NVIDIA hardware.",
+    "url": "https://github.com/google-deepmind/mujoco_warp"
+  },
+  {
+    "full_name": "google-deepmind/formal-conjectures",
+    "who": [
+      "Heman10x-NGU",
+      "Paul-Lez"
+    ],
+    "event": "mixed",
+    "stars": 1549,
+    "language": "Lean",
+    "description": "A collection of formalized statements of conjectures in Lean.",
+    "url": "https://github.com/google-deepmind/formal-conjectures"
+  },
+  {
+    "full_name": "google-deepmind/superhuman",
+    "who": [
+      "BenSFGamer"
+    ],
+    "event": "star",
+    "stars": 855,
+    "language": "Lean",
+    "description": "",
+    "url": "https://github.com/google-deepmind/superhuman"
+  },
+  {
+    "full_name": "tidyverse/haven",
+    "who": [
+      "hadley"
+    ],
+    "event": "issue",
+    "stars": 462,
+    "language": "C",
+    "description": "Read SPSS, Stata and SAS files from R",
+    "url": "https://github.com/tidyverse/haven"
+  },
+  {
+    "full_name": "google-deepmind/physics-IQ-benchmark",
+    "who": [
+      "sten2lu"
+    ],
+    "event": "pr",
+    "stars": 402,
+    "language": "Python",
+    "description": "Benchmarking physical understanding in generative video models",
+    "url": "https://github.com/google-deepmind/physics-IQ-benchmark"
+  },
+  {
+    "full_name": "google-deepmind/gbench",
+    "who": [
+      "lucianommartins"
+    ],
+    "event": "pr",
+    "stars": 354,
+    "language": "Python",
+    "description": "Evaluation, serving performance, and release-readiness benchmark harness for Gemma and open-weights LLMs.",
+    "url": "https://github.com/google-deepmind/gbench"
+  },
+  {
+    "full_name": "rstudio/pins-r",
+    "who": [
+      "hadley"
+    ],
+    "event": "issue",
+    "stars": 338,
+    "language": "R",
+    "description": "Pin, discover, and share resources",
+    "url": "https://github.com/rstudio/pins-r"
+  },
+  {
+    "full_name": "r-lib/conflicted",
+    "who": [
+      "hadley"
+    ],
+    "event": "issue",
+    "stars": 252,
+    "language": "R",
+    "description": "An alternative conflict resolution strategy for R",
+    "url": "https://github.com/r-lib/conflicted"
+  },
+  {
+    "full_name": "tyang816/Awesome-TCM-LLM",
+    "who": [
+      "tyang816"
+    ],
+    "event": "push",
+    "stars": 160,
+    "language": "Python",
+    "description": "开源AI中医大模型、数据、新闻、专利、导师、学习资料合集 (Open-source Traditional Chinese Medical Large Language Models, Datasets, News and Patents hub.)",
+    "url": "https://github.com/tyang816/Awesome-TCM-LLM"
+  },
+  {
+    "full_name": "tidyverse/data-dict",
+    "who": [
+      "hadley"
+    ],
+    "event": "mixed",
+    "stars": 131,
+    "language": "Rust",
+    "description": "",
+    "url": "https://github.com/tidyverse/data-dict"
+  },
+  {
+    "full_name": "google-deepmind/amplio",
+    "who": [
+      "dependabot",
+      "pluskid"
+    ],
+    "event": "mixed",
+    "stars": 112,
+    "language": "Go",
+    "description": "Amplio: A Lightweight Agent Harness for Robust and Long-Horizon Runs",
+    "url": "https://github.com/google-deepmind/amplio"
+  },
+  {
+    "full_name": "KULL-Centre/CALVADOS",
+    "who": [
+      "mechealeth"
+    ],
+    "event": "issue",
+    "stars": 110,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/KULL-Centre/CALVADOS"
+  },
+  {
+    "full_name": "THGLab/HiQBind",
+    "who": [
+      "rlaalswhd199"
+    ],
+    "event": "star",
+    "stars": 94,
+    "language": "Jupyter Notebook",
+    "description": "Workflow to clean up and fix structural problems in protein-ligand binding datasets",
+    "url": "https://github.com/THGLab/HiQBind"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-2026",
+    "who": [
+      "jonashertner"
+    ],
+    "event": "pr",
+    "stars": 51,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from 2026, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-2026"
+  },
+  {
+    "full_name": "Junjie-Zhu/IDPFold2",
+    "who": [
+      "DPmooncake",
+      "KrFrandsen",
+      "YAFANZ",
+      "aimura09",
+      "aliraza-aa",
+      "almeida85",
+      "emigmo",
+      "heqin-zhu",
+      "mcgilmore",
+      "mlzeng",
+      "nucloid1",
+      "sunrong90",
+      "tianjingsteve123",
+      "yashasdevasurmutt-locksmithbio",
+      "zackhenny",
+      "zephyrhex",
+      "zormanmarlo"
+    ],
+    "event": "mixed",
+    "stars": 49,
+    "language": "Python",
+    "description": "Code for generating ensembles with IDPFold2",
+    "url": "https://github.com/Junjie-Zhu/IDPFold2"
+  },
+  {
+    "full_name": "kennethreitz/onyx",
+    "who": [
+      "kennethreitz"
+    ],
+    "event": "mixed",
+    "stars": 41,
+    "language": "Swift",
+    "description": "A native macOS notes app for plain Markdown. Obsidian-compatible, quiet, and fast. Your vault stays yours.",
+    "url": "https://github.com/kennethreitz/onyx"
+  },
+  {
+    "full_name": "idptools/metapredict",
+    "who": [
+      "alexholehouse",
+      "ryanemenecker"
+    ],
+    "event": "mixed",
+    "stars": 34,
+    "language": "Python",
+    "description": "A machine learning based protein disorder predictor.",
+    "url": "https://github.com/idptools/metapredict"
+  },
+  {
+    "full_name": "THGLab/IDPForge",
+    "who": [
+      "JMB-Scripts"
+    ],
+    "event": "star",
+    "stars": 29,
+    "language": "Python",
+    "description": "Disordered protein ensemble prediction",
+    "url": "https://github.com/THGLab/IDPForge"
+  },
+  {
+    "full_name": "bindresearch/pkasso",
+    "who": [
+      "sobuelow"
+    ],
+    "event": "branch",
+    "stars": 24,
+    "language": "Python",
+    "description": "pKasso",
+    "url": "https://github.com/bindresearch/pkasso"
+  },
+  {
+    "full_name": "anthropics/via-align",
+    "who": [
+      "Zuricho"
+    ],
+    "event": "star",
+    "stars": 18,
+    "language": "C++",
+    "description": "Fast search and alignment of protein structures.",
+    "url": "https://github.com/anthropics/via-align"
+  },
+  {
+    "full_name": "permaverse/flipr",
+    "who": [
+      "hadley"
+    ],
+    "event": "pr",
+    "stars": 6,
+    "language": "R",
+    "description": "Flexible Inference via Permutations in R",
+    "url": "https://github.com/permaverse/flipr"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-2018",
+    "who": [
+      "kim-em"
+    ],
+    "event": "mixed",
+    "stars": 1,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from 2018, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-2018"
+  },
+  {
+    "full_name": "titan-science/titan-website",
+    "who": [
+      "alexholehouse"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Temporary titan website",
+    "url": "https://github.com/titan-science/titan-website"
+  },
+  {
+    "full_name": "BioComputingUP/BioComp_resource_monitor",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions",
+    "url": "https://github.com/BioComputingUP/BioComp_resource_monitor"
+  },
+  {
+    "full_name": "BioComputingUP/dome-tracking",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and code-activity tracking for the DOME ecosystem: DOME Registry, DOME-ML, DOME Copilot, OSAI, DOME Observatory",
+    "url": "https://github.com/BioComputingUP/dome-tracking"
+  },
+  {
+    "full_name": "BioComputingUP/OSAI_ecosystem",
+    "who": [
+      "dependabot"
+    ],
+    "event": "branch",
+    "stars": 0,
+    "language": "HTML",
+    "description": "A community-curated list of Open and Sustainable AI (OSAI) ecosystem components mapped to practical recommendations to guide their use for research. ",
+    "url": "https://github.com/BioComputingUP/OSAI_ecosystem"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-2010",
+    "who": [
+      "kim-em"
+    ],
+    "event": "mixed",
+    "stars": 0,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from 2010, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-2010"
+  }
+]

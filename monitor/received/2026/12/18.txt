@@ -1,0 +1,87 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-12-18 08:04:22 | 🐛 Paul-Lez closed issue in google-deepmind/formal-conjectures: 'OEIS A185636'
+2026-12-18 08:04:19 | 🔀 Heman10x-NGU merged PR in google-deepmind/formal-conjectures
+2026-12-18 08:03:18 | 🔀 kennethreitz merged PR in kennethreitz/onyx
+2026-12-18 07:53:39 | 🔀 sten2lu opened PR in google-deepmind/physics-IQ-benchmark
+2026-12-18 07:53:34 | 🔀 sten2lu opened PR in google-deepmind/physics-IQ-benchmark
+2026-12-18 07:51:38 | 💬 kim-em created issue 'feat: formalize arXiv:1004.0665v2 (cyclotomic integers, fusion categories, and subfactors)' in google-deepmind/formal-papers-2010
+2026-12-18 07:51:37 | 🔹 kim-em performed PullRequestReviewEvent on google-deepmind/formal-papers-2010
+2026-12-18 07:51:35 | 🔹 kim-em performed PullRequestReviewCommentEvent on google-deepmind/formal-papers-2010
+2026-12-18 07:51:34 | 🔹 kim-em performed PullRequestReviewEvent on google-deepmind/formal-papers-2010
+2026-12-18 07:51:32 | 🔹 kim-em performed PullRequestReviewEvent on google-deepmind/formal-papers-2010
+2026-12-18 07:47:13 | ⭐️ BenSFGamer starred google-deepmind/superhuman
+2026-12-18 07:46:23 | 🔀 lucianommartins opened PR in google-deepmind/gbench
+2026-12-18 07:30:20 | 🔀 lucianommartins merged PR in google-deepmind/gbench
+2026-12-18 07:29:23 | 💬 kim-em created issue 'feat: formalize arXiv:1809.09782 (completion for braided enriched monoidal categories)' in google-deepmind/formal-papers-2018
+2026-12-18 07:29:22 | 🔹 kim-em performed PullRequestReviewEvent on google-deepmind/formal-papers-2018
+2026-12-18 07:29:21 | 🔹 kim-em performed PullRequestReviewCommentEvent on google-deepmind/formal-papers-2018
+2026-12-18 07:29:19 | 🔹 kim-em performed PullRequestReviewCommentEvent on google-deepmind/formal-papers-2018
+2026-12-18 07:29:19 | 🔹 kim-em performed PullRequestReviewEvent on google-deepmind/formal-papers-2018
+2026-12-18 07:29:18 | 🔹 kim-em performed PullRequestReviewEvent on google-deepmind/formal-papers-2018
+2026-12-18 07:29:17 | 🔹 kim-em performed PullRequestReviewCommentEvent on google-deepmind/formal-papers-2018
+2026-12-18 07:26:41 | 🔹 kim-em performed PullRequestReviewEvent on google-deepmind/formal-papers-2010
+2026-12-18 07:26:40 | 🔹 kim-em performed PullRequestReviewCommentEvent on google-deepmind/formal-papers-2010
+2026-12-18 07:26:39 | 🔹 kim-em performed PullRequestReviewCommentEvent on google-deepmind/formal-papers-2010
+2026-12-18 07:26:39 | 🔹 kim-em performed PullRequestReviewEvent on google-deepmind/formal-papers-2010
+2026-12-18 07:26:38 | 🔹 kim-em performed PullRequestReviewEvent on google-deepmind/formal-papers-2010
+2026-12-18 07:15:18 | 🍴 chandler8140 forked google-deepmind/sonnet
+2026-12-18 07:12:52 | 🔀 jonashertner opened PR in google-deepmind/formal-papers-2026
+2026-12-18 07:06:20 | 💬 dependabot created issue 'Bump vite from 8.3.3 to 8.4.4 in /frontend' in google-deepmind/amplio
+2026-12-18 07:06:17 | 💬 pluskid created issue 'Bump vite from 8.3.3 to 8.4.4 in /frontend' in google-deepmind/amplio
+2026-12-18 06:59:33 | 💬 hadley created issue 'Add `compress` argument to `write_sas()`' in tidyverse/haven
+2026-12-18 06:59:33 | 🐛 hadley closed issue in tidyverse/haven: 'Add compression option to `write_sas()`'
+2026-12-18 06:19:35 | ⭐️ aimura09 starred Junjie-Zhu/IDPFold2
+2026-12-18 06:08:52 | 🍴 yashasdevasurmutt-locksmithbio forked Junjie-Zhu/IDPFold2
+2026-12-18 05:51:36 | ⭐️ sunrong90 starred Junjie-Zhu/IDPFold2
+2026-12-18 05:23:37 | 💬 hadley created issue 'Add optional data dictionaries and refresh Connect pin previews' in rstudio/pins-r
+2026-12-18 05:13:41 | 💬 hadley created issue 'Use ASCII-only case folding for tagged NAs' in tidyverse/haven
+2026-12-18 05:13:38 | 🐛 hadley closed issue in tidyverse/haven: 'tolower input should be unsigned char'
+2026-12-18 05:07:48 | ⭐️ KrFrandsen starred Junjie-Zhu/IDPFold2
+2026-12-18 05:02:51 | 🔹 hadley performed PullRequestReviewEvent on tidyverse/data-dict
+2026-12-18 05:02:42 | 🔹 hadley performed PullRequestReviewCommentEvent on tidyverse/data-dict
+2026-12-18 05:01:50 | 🔹 hadley performed PullRequestReviewCommentEvent on tidyverse/data-dict
+2026-12-18 05:01:17 | 🔹 hadley performed PullRequestReviewCommentEvent on tidyverse/data-dict
+2026-12-18 05:01:00 | 🐛 hadley opened issue in tidyverse/data-dict: 'Use cli in R package'
+2026-12-18 04:59:05 | 💬 hadley created issue 'Preserve CLI execute permissions when pip installs the wheel' in tidyverse/data-dict
+2026-12-18 04:56:45 | 💬 hadley created issue 'tolower input should be unsigned char' in tidyverse/haven
+2026-12-18 04:56:02 | 💬 hadley created issue 'Use {withr} to manage temporary files' in tidyverse/haven
+2026-12-18 04:49:22 | 💬 hadley created issue 'Add `compress` argument to `write_sas()`' in tidyverse/haven
+2026-12-18 04:13:28 | 🔀 kennethreitz merged PR in kennethreitz/onyx
+2026-12-18 04:13:00 | 🔀 kennethreitz opened PR in kennethreitz/onyx
+2026-12-18 04:11:13 | 🔀 kennethreitz opened PR in kennethreitz/onyx
+2026-12-18 04:06:31 | ⭐️ Zuricho starred microsoft/FreeHand
+2026-12-18 03:57:18 | 🔀 kennethreitz merged PR in kennethreitz/onyx
+2026-12-18 03:29:56 | 🔀 kennethreitz opened PR in kennethreitz/onyx
+2026-12-18 03:24:33 | 🔀 kennethreitz merged PR in kennethreitz/onyx
+2026-12-18 03:24:19 | 🔀 kennethreitz opened PR in kennethreitz/onyx
+2026-12-18 03:08:33 | ⭐️ zormanmarlo starred Junjie-Zhu/IDPFold2
+2026-12-18 03:06:30 | 🔀 kennethreitz merged PR in kennethreitz/onyx
+2026-12-18 03:04:57 | 🔀 kennethreitz opened PR in kennethreitz/onyx
+2026-12-18 03:04:03 | 💬 hadley created issue 'Add a class and fields to the ambiguity error' in r-lib/conflicted
+2026-12-18 03:03:28 | 💬 hadley created issue 'Use ASCII-only case folding for tagged NAs' in tidyverse/haven
+2026-12-18 02:48:39 | 🔀 kennethreitz merged PR in kennethreitz/onyx
+2026-12-18 02:45:40 | 🔀 kennethreitz opened PR in kennethreitz/onyx
+2026-12-18 02:34:25 | ⭐️ Zuricho starred anthropics/via-align
+2026-12-18 02:26:31 | ⭐️ aliraza-aa starred Junjie-Zhu/IDPFold2
+2026-12-18 02:16:21 | ⭐️ YAFANZ starred Junjie-Zhu/IDPFold2
+2026-12-18 02:11:29 | ⭐️ mcgilmore starred Junjie-Zhu/IDPFold2
+2026-12-18 01:02:57 | ⭐️ nucloid1 starred Junjie-Zhu/IDPFold2
+2026-12-18 00:11:32 | 🔀 hadley merged PR in permaverse/flipr
+2026-12-17 22:16:55 | ⭐️ emigmo starred Junjie-Zhu/IDPFold2
+2026-12-17 21:39:27 | ⭐️ tianjingsteve123 starred Junjie-Zhu/IDPFold2
+2026-12-17 21:25:01 | ⭐️ zephyrhex starred Junjie-Zhu/IDPFold2
+2026-12-17 19:25:28 | 🔹 dundysm performed PullRequestReviewCommentEvent on google-deepmind/mujoco_warp
+2026-12-17 17:20:59 | ⭐️ almeida85 starred Junjie-Zhu/IDPFold2
+2026-12-17 15:59:43 | ⭐️ mlzeng starred Junjie-Zhu/IDPFold2
+2026-12-17 15:19:43 | ⭐️ heqin-zhu starred Junjie-Zhu/IDPFold2
+2026-12-17 15:08:23 | ⭐️ DPmooncake starred Junjie-Zhu/IDPFold2
+2026-12-17 13:41:57 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [9f159ef] (expanded) Add verified TCM news, papers, surveys, courses, expert refs, and patents
+2026-12-17 11:59:28 | 💬 mechealeth created issue 'How to model MDP–IDR system with  pinned inter-chain contact sites in CALVADOS' in KULL-Centre/CALVADOS
+2026-12-17 11:59:28 | 🐛 mechealeth closed issue in KULL-Centre/CALVADOS: 'How to model MDP–IDR system with  pinned inter-chain contact sites in CALVADOS'
+2026-12-17 10:43:05 | ⭐️ zackhenny starred Junjie-Zhu/IDPFold2
+2026-12-17 03:52:01 | 🔀 pluskid closed PR in google-deepmind/amplio
+2026-12-17 02:19:06 | 🚀 kennethreitz pushed to kennethreitz/onyx
+    - [bc274b5] (expanded) ⌘W closes the focused pane while split even with a palette, switcher, or in-pane graph open
+2026-12-17 00:25:56 | 🆕 sobuelow created branch 'develop' at bindresearch/pkasso
