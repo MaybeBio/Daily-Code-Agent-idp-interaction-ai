@@ -1,0 +1,41 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-12-20 07:40:02 | 🐛 TWildberger opened issue in google-deepmind/formal-conjectures: 'Add FormalConjectures/ErdosProblems/1012.lean and unconditional Lean 4.36.0 formal_proof link (Erdős Problem #1012: Woodall 1972)'
+2026-12-20 07:37:32 | 💬 google-cla created issue 'Keep decimals intact when matching coordinate and list answers' in google-deepmind/polaris-bench
+2026-12-20 07:37:26 | 🔀 starryzac opened PR in google-deepmind/polaris-bench
+2026-12-20 07:35:53 | 🍴 starryzac forked google-deepmind/polaris-bench
+2026-12-20 07:31:13 | 💬 hadley created issue '`write_*()` ignore `format.*` and `width` attributes set on data read with `read_*()`' in tidyverse/haven
+2026-12-20 07:23:39 | 🔀 GurdjieffTrader opened PR in google-deepmind/formal-conjectures
+2026-12-20 07:17:39 | 🔀 github-actions unlabeled PR in google-deepmind/formal-conjectures
+2026-12-20 07:17:39 | 💬 ymontenegro created issue 'feat(Other/LovaszPathRemoval): add Lovasz's path removal conjecture' in google-deepmind/formal-conjectures
+2026-12-20 07:15:37 | ⭐️ Jutt6444 starred google-deepmind/mujoco_playground
+2026-12-20 07:14:17 | 🔀 github-actions unlabeled PR in google-deepmind/formal-conjectures
+2026-12-20 07:14:17 | 💬 ymontenegro created issue 'feat(Other/AdamConjecture): add Ádám's conjecture on arc reversals' in google-deepmind/formal-conjectures
+2026-12-20 07:13:35 | 🔀 github-actions unlabeled PR in google-deepmind/formal-conjectures
+2026-12-20 07:13:34 | 💬 ymontenegro created issue 'feat(Other/PentagonProblem): add Nešetřil's pentagon problem' in google-deepmind/formal-conjectures
+2026-12-20 07:06:09 | 🔹 Trinkle23897 performed PullRequestReviewEvent on thu-ml/tianshou
+2026-12-20 07:06:06 | 🔹 Trinkle23897 performed PullRequestReviewCommentEvent on thu-ml/tianshou
+2026-12-20 07:06:06 | 🔹 Trinkle23897 performed PullRequestReviewCommentEvent on thu-ml/tianshou
+2026-12-20 07:06:05 | 🔹 Trinkle23897 performed PullRequestReviewCommentEvent on thu-ml/tianshou
+2026-12-20 07:03:56 | 🐛 TWildberger opened issue in google-deepmind/formal-conjectures: 'Erdős Problem 908: unconditional Lean 4.36.0 proof of 908.lean (erdos_908 & erdos_908.variants.continuous, Laczkovich 1980)'
+2026-12-20 07:01:43 | 🔹 Trinkle23897 performed PullRequestReviewEvent on thu-ml/tianshou
+2026-12-20 07:01:40 | 🔹 Trinkle23897 performed PullRequestReviewCommentEvent on thu-ml/tianshou
+2026-12-20 07:01:40 | 🔹 Trinkle23897 performed PullRequestReviewCommentEvent on thu-ml/tianshou
+2026-12-20 07:01:40 | 🔹 Trinkle23897 performed PullRequestReviewCommentEvent on thu-ml/tianshou
+2026-12-20 06:56:23 | 🔀 henrykmichalewski merged PR in google-deepmind/formal-conjectures
+2026-12-20 06:41:57 | 🐛 github-actions closed issue in google-deepmind/formal-conjectures: 'Erdős Problem 1198: status mismatch (repo=formally solved, erdosproblems.com=solved)'
+2026-12-20 06:41:56 | 💬 github-actions created issue 'Erdős Problem 1198: status mismatch (repo=formally solved, erdosproblems.com=solved)' in google-deepmind/formal-conjectures
+2026-12-20 06:41:49 | 🐛 github-actions labeled issue in google-deepmind/formal-conjectures: 'Erdős Problem 1015: status mismatch (repo=formally solved, erdosproblems.com=solved)'
+2026-12-20 06:41:49 | 🐛 github-actions opened issue in google-deepmind/formal-conjectures: 'Erdős Problem 1015: status mismatch (repo=formally solved, erdosproblems.com=solved)'
+2026-12-20 06:38:18 | 🔀 github-actions unlabeled PR in google-deepmind/formal-conjectures
+2026-12-20 06:38:18 | 💬 AlexeyMilovanov created issue 'feat: Formalize Degree-1 Fourier Weight Conjecture (O'Donnell)' in google-deepmind/formal-conjectures
+2026-12-20 06:26:54 | ⭐️ ResearchChemicals5-HT2a starred google-deepmind/science-skills
+2026-12-19 21:04:15 | ⭐️ wanyang19880625 starred Junjie-Zhu/IDPFold2
+2026-12-19 16:44:12 | ⭐️ starpacker starred Junjie-Zhu/IDPFold2
+2026-12-19 06:09:56 | 🚀 Trinkle23897 pushed to sail-sg/envpool
+    - [57da2e7] (expanded) Compare raw and default play in eight Atari games
+2026-12-19 03:27:16 | 🚀 idpemery pushed to holehouse-lab/supportingdata
+    - [fa99af0] (expanded) Merge pull request #3 from holehouse-lab/idpemery-patch-1
+2026-12-19 03:26:30 | 🆕 idpemery created branch 'idpemery-patch-1' at holehouse-lab/supportingdata
+2026-12-19 01:19:59 | 🚀 tyang816 pushed to tyang816/tyang816
+    - [a3a4698] (expanded) Count all-time HF downloads and SpiriteinTech repos in profile stats.

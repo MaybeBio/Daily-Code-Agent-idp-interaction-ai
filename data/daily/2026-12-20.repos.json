@@ -1,0 +1,130 @@
+[
+  {
+    "full_name": "thu-ml/tianshou",
+    "who": [
+      "Trinkle23897"
+    ],
+    "event": "other",
+    "stars": 11087,
+    "language": "Python",
+    "description": "An elegant PyTorch deep reinforcement learning library.",
+    "url": "https://github.com/thu-ml/tianshou"
+  },
+  {
+    "full_name": "google-deepmind/science-skills",
+    "who": [
+      "ResearchChemicals5-HT2a"
+    ],
+    "event": "star",
+    "stars": 3866,
+    "language": "Python",
+    "description": "GDM Science Skills to speed up agentic scientific workflows with better grounding and higher token efficiency. Integrate insights from AlphaGenome, AFDB, UniProt and 30+ other databases and tools.",
+    "url": "https://github.com/google-deepmind/science-skills"
+  },
+  {
+    "full_name": "google-deepmind/mujoco_playground",
+    "who": [
+      "Jutt6444"
+    ],
+    "event": "star",
+    "stars": 2419,
+    "language": "Python",
+    "description": "An open-source library for sim and real robot demos curated by the MuJoCo team.",
+    "url": "https://github.com/google-deepmind/mujoco_playground"
+  },
+  {
+    "full_name": "google-deepmind/formal-conjectures",
+    "who": [
+      "AlexeyMilovanov",
+      "GurdjieffTrader",
+      "TWildberger",
+      "github-actions",
+      "henrykmichalewski",
+      "ymontenegro"
+    ],
+    "event": "mixed",
+    "stars": 1559,
+    "language": "Lean",
+    "description": "A collection of formalized statements of conjectures in Lean.",
+    "url": "https://github.com/google-deepmind/formal-conjectures"
+  },
+  {
+    "full_name": "sail-sg/envpool",
+    "who": [
+      "Trinkle23897"
+    ],
+    "event": "push",
+    "stars": 1547,
+    "language": "C++",
+    "description": "C++-based high-performance parallel environment execution engine (vectorized env) for general RL environments.",
+    "url": "https://github.com/sail-sg/envpool"
+  },
+  {
+    "full_name": "tidyverse/haven",
+    "who": [
+      "hadley"
+    ],
+    "event": "issue",
+    "stars": 462,
+    "language": "C",
+    "description": "Read SPSS, Stata and SAS files from R",
+    "url": "https://github.com/tidyverse/haven"
+  },
+  {
+    "full_name": "Junjie-Zhu/IDPFold2",
+    "who": [
+      "starpacker",
+      "wanyang19880625"
+    ],
+    "event": "star",
+    "stars": 61,
+    "language": "Python",
+    "description": "Code for generating ensembles with IDPFold2",
+    "url": "https://github.com/Junjie-Zhu/IDPFold2"
+  },
+  {
+    "full_name": "holehouse-lab/supportingdata",
+    "who": [
+      "idpemery"
+    ],
+    "event": "mixed",
+    "stars": 14,
+    "language": "Jupyter Notebook",
+    "description": "A general repository for additional supporting data for manuscripts published from the Holehouse lab",
+    "url": "https://github.com/holehouse-lab/supportingdata"
+  },
+  {
+    "full_name": "google-deepmind/polaris-bench",
+    "who": [
+      "google-cla",
+      "starryzac"
+    ],
+    "event": "mixed",
+    "stars": 4,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/google-deepmind/polaris-bench"
+  },
+  {
+    "full_name": "tyang816/tyang816",
+    "who": [
+      "tyang816"
+    ],
+    "event": "push",
+    "stars": 3,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/tyang816/tyang816"
+  },
+  {
+    "full_name": "FormalConjectures/ErdosProblems",
+    "who": [
+      "TWildberger"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": ""
+  }
+]
