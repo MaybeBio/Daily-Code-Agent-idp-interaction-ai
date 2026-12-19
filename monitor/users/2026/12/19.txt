@@ -1,0 +1,10 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-12-18 10:07:41 | 🚀 alexholehouse pushed to titan-science/titan-website
+    - [e1879b8] (expanded) Post postdoc ad on Join us page
+2026-12-18 05:19:47 | 🚀 alexholehouse pushed to titan-science/titan-website
+    - [1a139d2] (expanded) Fixed update for final release
+2026-12-18 04:34:38 | 🚀 alexholehouse pushed to titan-science/titan-website
+    - [699cb1e] (expanded) Create CNAME
+2026-12-18 04:06:31 | ⭐️ Zuricho starred microsoft/FreeHand
+2026-12-18 02:34:25 | ⭐️ Zuricho starred anthropics/via-align

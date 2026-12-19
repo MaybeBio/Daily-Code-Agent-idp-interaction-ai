@@ -1,0 +1,76 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-12-19 08:00:18 | 🔀 lucianommartins merged PR in google-deepmind/gbench
+2026-12-19 07:50:17 | 🔀 lucianommartins merged PR in google-deepmind/gbench
+2026-12-19 07:39:00 | 🔀 veljjanoski merged PR in google-deepmind/formal-conjectures
+2026-12-19 07:39:00 | 🔀 veljjanoski merged PR in google-deepmind/formal-conjectures
+2026-12-19 07:33:57 | 🔀 ahrazzle opened PR in google-deepmind/formal-conjectures
+2026-12-19 07:31:47 | 🔀 veljjanoski merged PR in google-deepmind/formal-conjectures
+2026-12-19 07:31:28 | 🔹 felixpernegger performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-19 07:25:22 | 🔀 ahrazzle opened PR in google-deepmind/formal-conjectures
+2026-12-19 07:05:40 | 🐛 mo271 closed issue in google-deepmind/formal-conjectures: 'Wikipedia/GoldbachConjecture: remove question tag on goldbach and add Hardy-Littlewood Conjecture A (extended Goldbach)'
+2026-12-19 07:05:38 | 🔀 Viking78Bot merged PR in google-deepmind/formal-conjectures
+2026-12-19 07:05:38 | 🔀 veljjanoski merged PR in google-deepmind/formal-conjectures
+2026-12-19 07:05:02 | 🔀 veljjanoski merged PR in google-deepmind/formal-conjectures
+2026-12-19 07:05:02 | 🔀 veljjanoski merged PR in google-deepmind/formal-conjectures
+2026-12-19 07:04:25 | 🔀 ahrazzle opened PR in google-deepmind/formal-conjectures
+2026-12-19 07:03:12 | 🔀 miraleung merged PR in google-deepmind/formal-conjectures
+2026-12-19 07:03:12 | 🔀 miraleung merged PR in google-deepmind/formal-conjectures
+2026-12-19 07:02:54 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-19 07:02:54 | 🔀 XIOQIGE opened PR in google-deepmind/formal-conjectures
+2026-12-19 07:00:16 | 🔀 miraleung merged PR in google-deepmind/formal-conjectures
+2026-12-19 07:00:16 | 🔀 ChironTheCentaur merged PR in google-deepmind/formal-conjectures
+2026-12-19 07:00:16 | 🔀 tomato414941 merged PR in google-deepmind/formal-conjectures
+2026-12-19 06:57:23 | 🔀 tomato414941 merged PR in google-deepmind/formal-conjectures
+2026-12-19 06:55:45 | 💬 Tariolle created issue 'feat(ErdosProblems/398): prove Overholt's finiteness theorem assuming abc' in google-deepmind/formal-conjectures
+2026-12-19 06:50:02 | 🔀 Tariolle opened PR in google-deepmind/formal-conjectures
+2026-12-19 06:50:00 | 🍴 Aravind-Sundararajan forked google-deepmind/mujoco
+2026-12-19 06:49:55 | ⭐️ Aravind-Sundararajan starred google-deepmind/mujoco
+2026-12-19 06:47:58 | ⭐️ Alyx-ML starred google-deepmind/code-verification
+2026-12-19 06:47:16 | 🔀 Chetansahney opened PR in google-deepmind/optax
+2026-12-19 06:42:54 | 🍴 bamoah30 forked google-deepmind/mujoco
+2026-12-19 04:16:49 | ⭐️ feross starred makenotion-security/vulnerability-factory
+2026-12-19 01:59:43 | 💬 hadley created issue 'Error when writing non-ASCII text to dta files before version 14' in tidyverse/haven
+2026-12-19 01:56:03 | 💬 hadley created issue 'Error when writing non-ASCII text to dta files before version 14' in tidyverse/haven
+2026-12-19 01:55:25 | 💬 hadley created issue 'Error when writing non-ASCII text to dta files before version 14' in tidyverse/haven
+2026-12-19 01:45:52 | 🔹 hadley performed PullRequestReviewEvent on rstudio/pins-r
+2026-12-19 01:43:35 | 💬 hadley created issue 'Restyle rendered pages to Posit branding and follow an embedding page's theme' in tidyverse/data-dict
+2026-12-19 00:29:00 | 🐛 hadley closed issue in r-lib/conflicted: 'Add a class and fields to the ambiguity error'
+2026-12-19 00:20:55 | 🐛 hadley opened issue in tidyverse/haven: 'Release haven 2.6.1'
+2026-12-19 00:20:12 | 💬 hadley created issue 'Forward `?` and `help()` for conflicts that were resolved automatically' in r-lib/conflicted
+2026-12-19 00:07:33 | 💬 hadley created issue 'Accept datasets in `conflict_prefer()` and `conflicts_prefer()`' in r-lib/conflicted
+2026-12-19 00:01:56 | 🐛 hadley opened issue in r-dbi/bigrquery: 'Release bigrquery 1.6.4'
+2026-12-19 00:01:26 | 🔀 hadley merged PR in tidyverse/haven
+2026-12-19 00:01:04 | 💬 hadley created issue 'write_dta(version < 14) writes UTF-8 text that read_dta() decodes as windows-1252' in tidyverse/haven
+2026-12-18 23:45:35 | 🔀 hadley opened PR in tidyverse/haven
+2026-12-18 23:42:39 | 🐛 hadley closed issue in tidyverse/haven: 'Feature Request: Reliably expose the effective encoding used for reading files'
+2026-12-18 23:13:08 | 🔀 hadley merged PR in tidyverse/haven
+2026-12-18 22:54:37 | 🚀 hadley pushed to hadley/r4ds
+    - [a295fa5] (expanded) Alphabetise
+2026-12-18 22:29:36 | 💬 hadley created issue 'Record the file encoding in meta() for sas7bdat and sav files' in tidyverse/haven
+2026-12-18 12:55:45 | 🚀 kennethreitz pushed to kennethreitz/onyx
+    - [b960c1e] (expanded) Load DataviewJS pages on demand instead of serializing the vault.
+2026-12-18 11:48:58 | 🚀 Trinkle23897 pushed to thu-ml/tianshou
+    - [1a59ced] (expanded) Set is_within_training_step on nested policies, e.g. the agents of a MultiAgentPolicy (#1375)
+2026-12-18 08:26:22 | 🚀 torvalds pushed to torvalds/linux
+    - [d0d7679] (expanded) Merge tag 'vfs-7.4-rc8.fixes' of git://git.kernel.org/pub/scm/linux/kernel/git/vfs/vfs
+2026-12-18 08:03:19 | 🚀 kennethreitz pushed to kennethreitz/onyx
+    - [08085ad] (expanded) Hide Obsidian color-emoji highlights in the reader. (#7)
+2026-12-18 05:20:12 | 🚀 hadley pushed to szimmer/haven
+    - [b1d4abb] (expanded) Polishing
+2026-12-18 05:14:14 | 🚀 hadley pushed to szimmer/haven
+    - [9f00eef] (expanded) Merge branch 'main' into readstat-dev
+2026-12-18 05:12:21 | 🚀 hadley pushed to MichaelChirico/haven
+    - [62d2cc3] (expanded) simpler tryCatch
+2026-12-18 05:00:25 | 🚀 hadley pushed to tidyverse/data-dict
+    - [e3e3eb0] (expanded) `use_tidy_agents()`
+2026-12-18 04:56:00 | 🚀 hadley pushed to tidyverse/haven
+    - [db4f907] (expanded) Use {withr} to manage temporary files (#871)
+2026-12-18 04:13:30 | 🚀 kennethreitz pushed to kennethreitz/onyx
+    - [fc01540] (expanded) Make CriticMarkup Accept/Reject undoable with ⌘Z. (#6)
+2026-12-18 03:46:45 | 🚀 torvalds pushed to torvalds/linux
+    - [426c963] (expanded) Merge tag 'pci-v7.4-fixes-3' of git://git.kernel.org/pub/scm/linux/kernel/git/pci/pci
+2026-12-18 03:24:34 | 🚀 kennethreitz pushed to kennethreitz/onyx
+    - [9704669] (expanded) Keep CriticMarkup Accept/Reject reachable on hover. (#4)
+2026-12-18 02:48:40 | 🚀 kennethreitz pushed to kennethreitz/onyx
+    - [e0e4105] (expanded) Light the focus graph, atlas, and link cards like a page under a lamp. (#2)
