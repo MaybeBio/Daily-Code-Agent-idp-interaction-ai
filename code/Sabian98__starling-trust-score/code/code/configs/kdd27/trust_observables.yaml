@@ -1,0 +1,12 @@
+# KDD 2027 trust score: cap and relaxation scores for the end-to-end distance and asphericity (scripts/trust_observables.py)
+paths: configs/paths.yaml
+heldout_index: E1/index_confirmatory
+heldout_labels: E1/profile_confirmatory
+milestone1: kdd27/trust_cap
+trust_gaivi: kdd27/trust_gaivi
+stage: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/gaivi/GAIVI_TRUST
+samples: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/results/starling_cache/trust/samples
+relaxed: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/results/starling_cache/trust/v2/relaxed
+seed: 20261216
+n_boot: 1000
+out_dir: kdd27/trust_observables

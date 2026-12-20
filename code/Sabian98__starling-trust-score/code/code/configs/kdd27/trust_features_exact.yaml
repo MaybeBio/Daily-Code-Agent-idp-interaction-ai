@@ -1,0 +1,11 @@
+# Robustness for scripts/trust_features.py: the same analysis with the exact (relaxation) crossing margin as the target
+paths: configs/paths.yaml
+proteome_table: kdd27/trust_gaivi/proteome_regions.csv
+regions: kdd27/regions/regions.tsv
+labeled: kdd27/trust_cap/per_region.csv
+stage: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/gaivi/GAIVI_TRUST
+target: exact
+exact_table: kdd27/trust_relax/per_region_v2_merged.csv
+folds: 5
+seed: 20261215
+out_dir: kdd27/trust_features_exact

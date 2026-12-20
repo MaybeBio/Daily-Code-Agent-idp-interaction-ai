@@ -4,6 +4,7 @@ import pathlib
 import random
 import re
 import shutil
+import tarfile
 import tempfile
 import copy
 import hashlib
@@ -30,7 +31,7 @@ from chemistry.energy import gmx_calc_subdir
 from data.data_classes import Biomolecule, c_alpha_class_name, c_alpha_sidechain_class_name, heavy_atoms_class_name, \
     all_atoms_class_name, element_classes, element_classes_abb, pdb_length_units, mda_length_units, prot_sel_crit, \
     stats_expiry_date, uni_from_top
-from data.download import download_dataset
+from data.download import download_dataset, download_url, get_zenodo_record_files, _request
 from data.forcefields import Forcefield, charmm36m, charmm22star, amber14sb_OL15, forcefields, canonical_aa_codes_3
 from analysis.stats import Statistics
 
@@ -63,6 +64,7 @@ chig_exp_gen_datasets = {'Folded_HA_2.5A_in_train': 'Diff_CS1_HA1_CLN025_FinTr2_
                          'Unfolded_HA_6A_in_train': 'Diff_CS1_HA1_CLN025_UinTr6_C1H1'}
 psi_heavy_scan_gen_datasets = {f'psi={k}': f'Diff_HA1_nup98_12_1_Psi{k}' for k in [0, 1, 2, 5, 10]}
 psi_coarse_scan_gen_datasets = {f'psi={k}': f'Diff_CS1_HA1_nup98_12_1_Psi{k}_2' for k in [0, 1, 2, 5, 10]}
+misc_gen_datasets = ['Diff_HA1_nup98_12_1_CondU', 'Diff_CS1_NoCP_HA1_NoCP_nup98_12_1_C1H1']
 
 all_gen_datasets = list(gen_datasets_min.values())
 all_gen_datasets += list(gen_datasets.values())
@@ -70,6 +72,7 @@ all_gen_datasets += list(thermalized_gen_datasets.values())
 all_gen_datasets += list(chig_exp_gen_datasets.values())
 all_gen_datasets += list(psi_heavy_scan_gen_datasets.values())
 all_gen_datasets += list(psi_coarse_scan_gen_datasets.values())
+all_gen_datasets += misc_gen_datasets
 
 # Create a temporary dataset directory for temporary datasets
 dataset_tempdir = Path(tempfile.gettempdir()) / f'{config.project_name}_datasets'
@@ -1688,6 +1691,130 @@ class PDBEnsDataset(BiomoleculeDataset):
             terminals_gmx_code = ['0', '0']
         super().__init__(forcefield=forcefield, terminals_gmx_code=terminals_gmx_code, **kwargs)
 
+    @staticmethod
+    def download_raw(raw_dir: str | Path, pdb_ID: str):
+        """
+        Downloads a structure ensemble (e.g. an NMR ensemble) from the RCSB Protein Data Bank and saves each model of
+        the ensemble in its own .pdb file, raw_dir/{pdb_ID}_{model_number}.pdb, as expected by process().
+        Args:
+            raw_dir: directory where the .pdb files of the models are saved
+            pdb_ID: 4-character ID of the PDB entry (e.g. '2RVD')
+
+        Returns:
+            list of the filepaths of the saved models
+        """
+        raw_dir = Path(raw_dir)
+        raw_dir.mkdir(parents=True, exist_ok=True)
+        entry_filepath = download_url(f'https://files.rcsb.org/download/{pdb_ID}.pdb', raw_dir / f'{pdb_ID}.pdb')
+
+        # Split the entry into its models. Each model keeps its ATOM, HETATM and TER records.
+        models: dict[int, list[str]] = {}
+        model_number = None
+        for line in entry_filepath.read_text().splitlines(keepends=True):
+            if line.startswith('MODEL'):
+                model_number = int(line.split()[1])
+                models[model_number] = []
+            elif line.startswith('ENDMDL'):
+                model_number = None
+            elif model_number is not None and line.startswith(('ATOM', 'HETATM', 'TER')):
+                models[model_number].append(line)
+        if not models:
+            raise ValueError(f"No MODEL records found in {str(entry_filepath)!r}. {pdb_ID!r} is not an ensemble.")
+
+        model_filepaths = []
+        for model_number, lines in models.items():
+            model_filepath = raw_dir / f'{pdb_ID}_{model_number}.pdb'
+            model_filepath.write_text(''.join(lines))
+            model_filepaths.append(model_filepath)
+
+        # Remove the entry file so that only the models are found when processing raw_dir
+        entry_filepath.unlink()
+        print(f"Saved {len(model_filepaths)} models of PDB entry {pdb_ID!r} in {str(raw_dir)!r}.")
+        return model_filepaths
+
+    @staticmethod
+    def apply_charmm_gui_patch(pdb_filepaths: list[str | Path], patched_dir: str | Path) -> list[Path]:
+        """
+        Applies to .pdb files the change that the PDB Reader of CHARMM-GUI (https://www.charmm-gui.org), with its
+        default terminal patches, makes to the heavy atoms of a protein: the oxygen O of the C-terminal residue of each
+        chain is deleted and the 2 oxygens OT1 and OT2 of a carboxylate group are built from ideal internal
+        coordinates (CTER patch): |C-OT1| = |C-OT2| = 1.26 A, angles CA-C-OT1 = CA-C-OT2 = 118 degrees and dihedrals
+        N-CA-C-OT1 = 0 and N-CA-C-OT2 = 180 degrees. All other atoms are kept. CHARMM-GUI also names the chain of a
+        single-chain protein 'P', which names its molecule type in the GROMACS topology (Protein_chain_P); this is
+        done here for single-chain files. The hydrogens that CHARMM-GUI adds are not reproduced, since process()
+        discards hydrogens and adds them with GROMACS.
+        Args:
+            pdb_filepaths: .pdb files to patch
+            patched_dir: directory where the patched files are saved as {stem}_patched.pdb
+
+        Returns:
+            list of the filepaths of the patched files
+        """
+        def build_atom(a: np.ndarray, b: np.ndarray, c: np.ndarray, bond: float, angle: float, dihedral: float):
+            # Position of the atom d such that |c-d| = bond, angle b-c-d = angle and dihedral a-b-c-d = dihedral
+            angle, dihedral = np.radians(angle), np.radians(dihedral)
+            bc = (c - b) / np.linalg.norm(c - b)
+            n = np.cross(b - a, bc)
+            n /= np.linalg.norm(n)
+            m = np.cross(n, bc)
+            d_local = bond * np.array([-np.cos(angle), np.sin(angle) * np.cos(dihedral), np.sin(angle) * np.sin(dihedral)])
+            return c + d_local[0] * bc + d_local[1] * m + d_local[2] * n
+
+        def atom_line(line: str, name: str, position: np.ndarray, element: str):
+            # Copy of an ATOM line with another atom name, position and element
+            line = line.rstrip('\n').ljust(80)
+            name_field = f' {name:<3}' if len(name) < 4 else name
+            return (line[:12] + name_field + line[16:30] + ''.join(f'{x:8.3f}' for x in position) + line[54:76]
+                    + f'{element:>2}' + line[78:]).rstrip() + '\n'
+
+        patched_dir = Path(patched_dir)
+        patched_dir.mkdir(parents=True, exist_ok=True)
+        patched_filepaths = []
+        for pdb_filepath in pdb_filepaths:
+            pdb_filepath = Path(pdb_filepath)
+            lines = pdb_filepath.read_text().splitlines(keepends=True)
+
+            # Find the line indices of the atoms of the last residue of each chain
+            last_residues: dict[str, tuple[str, dict[str, int]]] = {}
+            for i, line in enumerate(lines):
+                if line.startswith('ATOM'):
+                    chain, residue = line[21], line[22:27]
+                    if chain not in last_residues or last_residues[chain][0] != residue:
+                        last_residues[chain] = (residue, {})
+                    last_residues[chain][1][line[12:16].strip()] = i
+
+            # Replace the O of each C-terminal residue by OT1 and OT2
+            new_lines = {}
+            for chain, (residue, atoms_ind) in last_residues.items():
+                missing_atoms = {'N', 'CA', 'C', 'O'} - set(atoms_ind)
+                if missing_atoms:
+                    raise ValueError(f"C-terminal residue of chain {chain!r} in {str(pdb_filepath)!r} lacks the atoms "
+                                     f"{missing_atoms}.")
+                N, CA, C = (np.array([float(lines[atoms_ind[name]][k:k + 8]) for k in (30, 38, 46)])
+                            for name in ['N', 'CA', 'C'])
+                O_line = lines[atoms_ind['O']]
+                OT1 = build_atom(N, CA, C, bond=1.26, angle=118.0, dihedral=0.0)
+                OT2 = build_atom(N, CA, C, bond=1.26, angle=118.0, dihedral=180.0)
+                new_lines[atoms_ind['O']] = [atom_line(O_line, 'OT1', OT1, 'O'), atom_line(O_line, 'OT2', OT2, 'O')]
+            patched_lines = []
+            for i, line in enumerate(lines):
+                patched_lines += new_lines.get(i, [line])
+
+            # Renumber the atoms and name the chain of a single-chain protein 'P'
+            serial = 0
+            for i, line in enumerate(patched_lines):
+                if line.startswith(('ATOM', 'HETATM', 'TER')):
+                    serial += 1
+                    line = line[:6] + f'{serial:>5}' + line[11:]
+                    if len(last_residues) == 1 and len(line) > 21:
+                        line = line[:21] + 'P' + line[22:]
+                    patched_lines[i] = line
+
+            patched_filepath = patched_dir / f'{pdb_filepath.stem}_patched.pdb'
+            patched_filepath.write_text(''.join(patched_lines))
+            patched_filepaths.append(patched_filepath)
+        return patched_filepaths
+
     def process(self, save_top_file=True, **kwargs):
         # Directories
         temp_dir = Path(self.dir, 'pdb2gmx_temp')
@@ -1843,9 +1970,70 @@ class RichDataset(PDBEnsDataset):
     Reference: "High quality protein residues: Top2018 mainchain-filtered residues"
                 https://zenodo.org/records/5777651
     """
+    zenodo_record_ID = '5777651'  # Version 2.01 of the Top2018 mainchain-filtered dataset
+    hom_levels = ('30', '50', '70', '90')  # Homology levels of the PDB chains. Rich_2018 was built from all 4 levels.
 
     def __init__(self, **kwargs):
         super().__init__(save_top_file=False, **kwargs)
+
+    @classmethod
+    def download_raw(cls, raw_dir: str | Path, hom_levels: tuple[str, ...] = hom_levels, max_files: int = None,
+                     keep_archives: bool = False):
+        """
+        Downloads the Top2018 dataset from Zenodo into raw_dir: the README, chain lists and metadata files, and the
+        .pdb files of each homology level, extracted into raw_dir/top2018_pdbs_mc_filtered_hom<level>.
+        All 4 homology levels take 4.7 GB of archives and 24 GB once extracted (about 49,000 .pdb files).
+        Args:
+            raw_dir: directory where the dataset is saved
+            hom_levels: homology levels whose .pdb files are downloaded
+            max_files: if given, only the first max_files .pdb files of each homology level are extracted, read while
+                       streaming its archive (which is not saved). Useful to test the download and processing.
+            keep_archives: keep the downloaded .tar.gz archives after extraction (ignored if max_files is given)
+
+        Returns:
+            None
+        """
+        raw_dir = Path(raw_dir)
+        raw_dir.mkdir(parents=True, exist_ok=True)
+        record_files = get_zenodo_record_files(cls.zenodo_record_ID)
+
+        # Small files: README, chain lists, metadata
+        for filename, file in record_files.items():
+            if not filename.endswith('.tar.gz') and not (raw_dir / filename).exists():
+                download_url(file['url'], raw_dir / filename, md5=file['md5'])
+
+        # Archives of .pdb files
+        for hom_level in hom_levels:
+            archive_filename = f'top2018_pdbs_mc_filtered_hom{hom_level}.tar.gz'
+            file = record_files[archive_filename]
+            # A marker file records complete extractions, so that partial ones (max_files) are redone
+            complete_marker = raw_dir / f'.{archive_filename}.extracted'
+            if complete_marker.exists():
+                print(f"{archive_filename!r} was already downloaded and extracted. Skipping it.")
+                continue
+
+            if max_files is None:
+                archive_filepath = download_url(file['url'], raw_dir / archive_filename, md5=file['md5'])
+                print(f"Extracting {archive_filename!r}...")
+                with tarfile.open(archive_filepath, 'r:gz') as archive:
+                    archive.extractall(raw_dir, filter='data')
+                if not keep_archives:
+                    archive_filepath.unlink()
+                complete_marker.touch()
+            else:
+                # Stream the archive and extract its first max_files .pdb files only
+                response = _request("GET", file['url'], stream=True, params={})
+                response.raise_for_status()
+                n_extracted = 0
+                with tarfile.open(fileobj=response.raw, mode='r|gz') as archive:
+                    for member in archive:
+                        if member.isfile() and member.name.endswith('.pdb'):
+                            archive.extract(member, raw_dir, filter='data')
+                            n_extracted += 1
+                            if n_extracted >= max_files:
+                                break
+                response.close()
+                print(f"Extracted {n_extracted} .pdb files of {archive_filename!r}.")
 
 
 class Nup98Dataset(XTCDataset):
@@ -2190,7 +2378,10 @@ def load_dataset(name: str = None, directory: str | pathlib.Path = None, fetch_s
     elif name.startswith('PDB'):
         dataset_cls = PDBEnsDataset
     else:
-        raise ValueError(f"Dataset class for {name!r} is not configured.")
+        # Datasets without a dedicated class (e.g. processed from new MD trajectories with data.process) are loaded
+        # as XTCDatasets. They are not in the Zenodo and Figshare repositories, so they are never downloaded.
+        dataset_cls = XTCDataset
+        fetch_samples = False
 
     # Define the dataset directory based on the inferred class
     if not directory:
@@ -2202,7 +2393,7 @@ def load_dataset(name: str = None, directory: str | pathlib.Path = None, fetch_s
     # Fetch dataset from repository if it does not exist locally
     if issubclass(dataset_cls, GeneratedDataset):
         dataset_type = 'generated'
-    elif issubclass(dataset_cls, XTCDataset):
+    elif issubclass(dataset_cls, (XTCDataset, PDBEnsDataset)):
         dataset_type = 'processed'
     else:
         dataset_type = None
@@ -2210,8 +2401,12 @@ def load_dataset(name: str = None, directory: str | pathlib.Path = None, fetch_s
         download_dataset(name, dataset_type)
 
     # Check if the dataset exists after attempting to download it
-    if not directory.exists():
-        raise FileNotFoundError(f'dataset {name!r} does not exist in {str(directory.parent)!r}.')
+    is_missing = not directory.exists()
+    if dataset_cls is XTCDataset:  # A dataset without a dedicated class must already be processed
+        is_missing = is_missing or not Path(directory, XTCDataset.processed_npz_filename).exists()
+    if is_missing:
+        raise FileNotFoundError(f'dataset {name!r} does not exist in {str(directory.parent)!r}. '
+                                f'Datasets of new MD trajectories are created with data.process (see the README).')
 
     dataset = dataset_cls(name=name, directory=directory, **kwargs)
     if is_pruned_samples:
@@ -2287,7 +2482,7 @@ if __name__ == "__main__":
     nup98_dataset_debug = Nup98Dataset('nup98_12mer_debug', directory=dataset_tempdir / 'nup98_12mer_debug',
                                        element_class=all_atoms_class_name,
                                        sampling_dt=20000, reprocess=True, runs_ID=[3, 5, 9, 6, 4, 7],
-                                       align=True, raw_dir=Path(config.MD_sim_dir, 'nup98_12'))
+                                       align=True, raw_dir=Path(config.MD_datasets_dir, 'nup98_12'))
     nup98_dataset_debug.create_splits(ratio=[1, 1, 1], method='random_run')
     pass
 

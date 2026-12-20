@@ -1,0 +1,19 @@
+# GAIVI_TRUST_RELAX v2 (2026-12-11): part 2 of GAIVI_TRUST on its own (scripts/trust_stage_relax.py).
+# v1 used a personal LAMMPS (7 Feb 2024) found first on PATH and failed on 5,643 long regions (compressed MDS bonds left
+# unrelaxed after 200 minimization steps). v2 pins conda-forge LAMMPS 2025.07.22 in its own env, minimizes for up to
+# 1,000 steps and keeps going past any frame that still fails (recorded as NaN). Rest of the recipe as GAIVI_FIX/relax.
+from_stage: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/gaivi/GAIVI_TRUST
+stage: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/gaivi/GAIVI_TRUST_RELAX
+nas_samples: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/results/starling_cache/trust/samples
+copy_back: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/results/starling_cache/trust/v2
+relax_overrides:
+  maxiter: 1000
+  maxeval: 10000
+  max_failed_frames: 20
+env: trust_relax_v2
+lammps_version: "2025.07.22"
+out_root: /general/$USER/trust_relax_v2
+ms_per_residue_frame: 0.9      # local test 0.45 ms with 1,000 minimization steps, doubled for GAIVI CPUs
+gaivi:
+  shards: 200
+  time: "08:00:00"

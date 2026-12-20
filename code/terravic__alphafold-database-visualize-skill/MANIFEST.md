@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/terravic/alphafold-database-visualize-skill
-- 快照日期: 2026-12-13
-- 快照 commit: [`2ec99d1dd963`](https://github.com/terravic/alphafold-database-visualize-skill/commit/2ec99d1dd963c72b2f3d1bec5716d7aab2efd10b)
+- 快照日期: 2026-12-20
+- 快照 commit: [`9e0c87f73971`](https://github.com/terravic/alphafold-database-visualize-skill/commit/9e0c87f739710a3817c7d9af9d622542079b5614)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (19 个文件, 1.4 MB)
+## 保留 (19 个文件, 1.3 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 12 | 1.4 MB |
+| 源码 | 12 | 1.3 MB |
 | 文档 | 5 | 26.1 KB |
-| README | 1 | 13.6 KB |
+| README | 1 | 13.8 KB |
 | 构建/配置 | 1 | 126 B |
 
-按后缀: `.html` 1 (1.2 MB)、`.py` 11 (219.5 KB)、`.md` 4 (28.6 KB)、`无后缀` 1 (9.9 KB)、`.bib` 1 (1.2 KB)、`.txt` 1 (126 B)
+按后缀: `.html` 1 (1.1 MB)、`.py` 11 (253.3 KB)、`.md` 4 (28.8 KB)、`无后缀` 1 (9.9 KB)、`.bib` 1 (1.2 KB)、`.txt` 1 (126 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

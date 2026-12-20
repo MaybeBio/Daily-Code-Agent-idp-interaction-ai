@@ -51,6 +51,31 @@ def _mask(end=MASK_END, n=N_RES):
 # --------------------------------------------------------------------------- #
 # Range-compression helper for the IDR overlap log line
 # --------------------------------------------------------------------------- #
+def test_rmin_2_exclude_skips_disordered_partners():
+    """``exclude`` removes residues from the nearest-non-contact search only.
+
+    Toy chain on a line: residue 0's nearest eligible partner (|i-j| > 2, no contact)
+    is residue 3 at 4 A; residue 4 sits at 6 A. Excluding residue 3 must move residue
+    0's radius to the 6 A partner, and must not change residues whose nearest partner
+    was never excluded.
+    """
+    from topo.utils.nonbonded import calculate_rmin_2_values, RMIN_SCALE_FACTOR
+
+    x = np.array([0.0, 1.0, 2.0, 4.0, 6.0, 20.0])
+    D = np.abs(x[:, None] - x[None, :])
+    C = np.zeros_like(D, dtype=int)
+    exclude = np.array([False, False, False, True, False, False])
+
+    base = calculate_rmin_2_values(C, D, len(x))
+    ex = calculate_rmin_2_values(C, D, len(x), exclude=exclude)
+    half = 0.5 * RMIN_SCALE_FACTOR
+    assert base[0] == pytest.approx(half * 4.0)
+    assert ex[0] == pytest.approx(half * 6.0)          # skipped the excluded bead
+    assert ex[1] == pytest.approx(half * 5.0)          # 1 -> 4 (3 excluded, |1-3| = 2 local)
+    assert ex[5] == base[5]                            # nearest partner was never excluded
+    assert calculate_rmin_2_values(C, D, len(x), exclude=None) == base
+
+
 def test_format_residue_ranges():
     """Consecutive residues collapse to a-b so the overlap log stays short."""
     from topo.utils.nonbonded import format_residue_ranges as f
@@ -66,11 +91,12 @@ def test_format_residue_ranges():
 # Energy path — apply_disorder (§2.3)
 # --------------------------------------------------------------------------- #
 def test_contact_removal_self_avoiding(tmp_path, monkeypatch):
-    """§3 test 2 + 6: idr_scale=0 -> every IDR-involving pair is the excluded-volume
-    floor; folded-folded pairs and folded residues' K-B radius are untouched; IDR
+    """§3 test 2 + 6: every IDR-involving pair loses its native contact and takes
+    the model's weak well depth; folded-folded pairs and
+    folded residues' K-B radius are untouched; IDR
     residues take the per-AA radius."""
     from topo.utils.nonbonded import (
-        build_nonbonded_interaction, NON_NATIVE_KJ, IDR_RMIN_2_NM,
+        build_nonbonded_interaction, IDR_RMIN_2_NM,
     )
 
     monkeypatch.chdir(tmp_path)
@@ -80,7 +106,6 @@ def test_contact_removal_self_avoiding(tmp_path, monkeypatch):
         n_residues: {N_RES}
         disordered:
           residues: [1-{MASK_END}]
-          idr_scale: 0.0
         """)
     rmin_m, eps_m, r2_m = build_nonbonded_interaction(str(PDB), dm, return_rmin_2=True)
 
@@ -88,26 +113,83 @@ def test_contact_removal_self_avoiding(tmp_path, monkeypatch):
     involves = m[:, None] | m[None, :]
     ff = ~involves
 
-    # Every masked pair -> exactly the excluded-volume floor (idr_scale=0, floor guard).
-    assert np.allclose(eps_m[involves], NON_NATIVE_KJ)
-    # Folded-folded pairs are byte-identical to the folded-only run.
+    # Every masked pair -> the model's well depth, weaker than any native contact.
+    assert eps_m[involves].max() < 1.0
+    # Folded-folded well depths are byte-identical to the folded-only run.
     assert np.allclose(eps_m[ff], eps_f[ff])
-    assert np.allclose(rmin_m[ff], rmin_f[ff])
 
     # IDR residues' radius -> the per-AA table Rmin/2 *directly* (no 2^(1/6) sigma
-    # conversion: both bead classes carry an Rmin/2); folded residues' K-B Rmin/2
-    # unchanged.
+    # conversion: both bead classes carry an Rmin/2).
     resname = _resnames()
     for i in range(MASK_END):
         assert r2_m[i] == pytest.approx(IDR_RMIN_2_NM[resname[i]])
-    assert np.allclose(r2_m[MASK_END:], r2_f[MASK_END:])
-    # No native contact survives that touches a masked residue.
-    assert not np.any(eps_m[involves] > 0.01)
+
+    # Folded K-B Rmin/2 is derived from the folded residues alone, so IDR beads drop
+    # out of the nearest-non-contact search: a folded radius can only grow, and only
+    # where an IDR bead was the nearest partner. Everything else is untouched.
+    changed = (r2_m != r2_f) & ~m
+    assert np.all(r2_m[~m] >= r2_f[~m])
+    assert changed.any()                               # the fixture exercises the rule
+    assert r2_m[~m].max() <= r2_f[~m].max()            # no radius inflated past the fold's own range
+    keep = ff & ~(changed[:, None] | changed[None, :])
+    assert np.array_equal(rmin_m[keep], rmin_f[keep])
+
+
+@pytest.mark.parametrize("line", ["idr_scale: 0.10", "eps_ev_kj: 0.8368"])
+def test_removed_tuning_keys_rejected(tmp_path, monkeypatch, line):
+    """``idr_scale`` and ``eps_ev_kj`` are fixed by the model; a YAML that still sets
+    one fails with an error naming the key and pointing to ``model:``."""
+    from topo.utils.nonbonded import build_nonbonded_interaction
+
+    monkeypatch.chdir(tmp_path)
+    dm = _write_yaml(tmp_path / "removed.yaml", f"""
+        n_residues: {N_RES}
+        disordered:
+          residues: [1-{MASK_END}]
+          {line}
+        """)
+    with pytest.raises(ValueError, match=f"{line.split(':')[0]}.*model"):
+        build_nonbonded_interaction(str(PDB), dm)
+
+
+def test_unknown_model_rejected(tmp_path, monkeypatch):
+    """An unsupported ``model:`` fails listing the supported ones."""
+    from topo.utils.nonbonded import build_nonbonded_interaction
+
+    monkeypatch.chdir(tmp_path)
+    dm = _write_yaml(tmp_path / "unknown.yaml", f"""
+        n_residues: {N_RES}
+        disordered:
+          residues: [1-{MASK_END}]
+          model: mpipi
+        """)
+    with pytest.raises(ValueError, match="mpipi.*bt.*hps_urry.*calvados2"):
+        build_nonbonded_interaction(str(PDB), dm)
+
+
+def test_legacy_eps_gen_kj(tmp_path, monkeypatch):
+    """The removed ``eps_gen_kj``: 0.0 was a no-op and is accepted; a non-zero value
+    is refused."""
+    from topo.utils.nonbonded import build_nonbonded_interaction
+
+    monkeypatch.chdir(tmp_path)
+
+    def yaml_with(value):
+        return _write_yaml(tmp_path / f"gen_{value}.yaml", f"""
+            n_residues: {N_RES}
+            disordered:
+              residues: [1-{MASK_END}]
+              eps_gen_kj: {value}
+            """)
+
+    build_nonbonded_interaction(str(PDB), yaml_with(0.0))
+    with pytest.raises(ValueError, match="eps_gen_kj"):
+        build_nonbonded_interaction(str(PDB), yaml_with(2.25))
 
 
 def test_idr_folded_same_depth_rule_as_idr_idr(tmp_path, monkeypatch):
     """IDR-folded pairs (exactly one masked) take the SAME well depth rule as IDR-IDR:
-    ``max(NON_NATIVE_KJ, idr_scale * eps_BT)``. The interaction is a property of the two
+    ``lambda_ij * epsilon`` (bt: ``0.10 * eps_BT``). The interaction is a property of the two
     residue types, not of which region each one sits in -- so the folded/disordered
     status of the partner does not enter the depth.
 
@@ -126,7 +208,6 @@ def test_idr_folded_same_depth_rule_as_idr_idr(tmp_path, monkeypatch):
         n_residues: {N_RES}
         disordered:
           residues: [1-{MASK_END}]
-          idr_scale: {IDR_SCALE}
         """)
     rmin_m, eps_m, r2_m = build_nonbonded_interaction(str(PDB), dm, return_rmin_2=True)
 
@@ -139,7 +220,7 @@ def test_idr_folded_same_depth_rule_as_idr_idr(tmp_path, monkeypatch):
     dd = m[:, None] & m[None, :]
     cross = (m[:, None] | m[None, :]) & ~dd     # exactly one masked
 
-    expected = np.maximum(NON_NATIVE_KJ, IDR_SCALE * ss)
+    expected = IDR_SCALE * ss
     assert np.allclose(eps_m[cross], expected[cross])
     # ...the identical rule the IDR-IDR pairs get -- one formula, no branch on region.
     assert np.allclose(eps_m[dd], expected[dd])
@@ -151,11 +232,11 @@ def test_idr_folded_same_depth_rule_as_idr_idr(tmp_path, monkeypatch):
 
 
 def test_eps_construction(tmp_path, monkeypatch):
-    """§3 test 5: IDR-IDR eps == max(NON_NATIVE, idr_scale * ss_interaction_energy),
+    """§3 test 5: IDR-IDR eps == 0.10 * ss_interaction_energy (the bt model),
     with the raw BT identity ss == 4.184*|raw-0.6| and no nscale factor."""
     from topo.utils.nonbonded import (
         build_nonbonded_interaction, get_ss_interaction_energy, load_bt_potential,
-        NON_NATIVE_KJ, KCAL_TO_KJ, BT_SHIFT_KCAL,
+        KCAL_TO_KJ, BT_SHIFT_KCAL,
     )
     import MDAnalysis as mda
     import warnings
@@ -165,7 +246,6 @@ def test_eps_construction(tmp_path, monkeypatch):
         n_residues: {N_RES}
         disordered:
           residues: [1-{MASK_END}]
-          idr_scale: 0.03
         """)
     _, eps_m, _ = build_nonbonded_interaction(str(PDB), dm, return_rmin_2=True)
 
@@ -176,7 +256,7 @@ def test_eps_construction(tmp_path, monkeypatch):
 
     m = _mask()
     dd = m[:, None] & m[None, :]
-    expected = np.maximum(NON_NATIVE_KJ, 0.03 * ss)
+    expected = 0.10 * ss
     assert np.allclose(eps_m[dd], expected[dd])
 
     # Raw BT identity: the transferable per-pair energy is 4.184*|raw-0.6| from the CSV.
@@ -188,16 +268,10 @@ def test_eps_construction(tmp_path, monkeypatch):
     assert np.allclose(df.values, KCAL_TO_KJ * np.abs(raw.values - BT_SHIFT_KCAL))
 
 
-def test_default_idr_scale(tmp_path, monkeypatch):
-    """§3 test 9: omitting both knobs is identical to spelling out the calibrated
-    defaults (idr_scale = DEFAULT_IDR_SCALE, eps_ev_kj = DEFAULT_EPS_EV_KJ), and a
-    bare `disordered:` block yields exactly that calibrated pair."""
-    from topo.utils.nonbonded import (
-        build_nonbonded_interaction, DEFAULT_IDR_SCALE, DEFAULT_EPS_EV_KJ,
-    )
-
-    # the calibrated pair is what a bare `disordered:` block must produce
-    assert (DEFAULT_IDR_SCALE, DEFAULT_EPS_EV_KJ) == (0.10, 0.8368)
+def test_default_model(tmp_path, monkeypatch):
+    """§3 test 9: a bare `disordered:` block is identical to ``model: bt``, and its
+    handle carries that model's energy scale."""
+    from topo.utils.nonbonded import build_nonbonded_interaction
 
     monkeypatch.chdir(tmp_path)
     dm_default = _write_yaml(tmp_path / "default.yaml", f"""
@@ -209,16 +283,15 @@ def test_default_idr_scale(tmp_path, monkeypatch):
         n_residues: {N_RES}
         disordered:
           residues: [1-{MASK_END}]
-          idr_scale: {DEFAULT_IDR_SCALE}
-          eps_ev_kj: {DEFAULT_EPS_EV_KJ}
+          model: bt
         """)
     r1, e1, x1, i1 = build_nonbonded_interaction(str(PDB), dm_default,
                                                  return_rmin_2=True, return_idr=True)
     r2, e2, x2, i2 = build_nonbonded_interaction(str(PDB), dm_explicit,
                                                  return_rmin_2=True, return_idr=True)
-    assert np.allclose(r1, r2) and np.allclose(e1, e2) and np.allclose(x1, x2)
-    # The bare block's IDR handle carries the calibrated defaults.
-    assert i1["eps_ev_kj"] == DEFAULT_EPS_EV_KJ == i2["eps_ev_kj"]
+    assert np.array_equal(r1, r2) and np.array_equal(e1, e2) and np.array_equal(x1, x2)
+    assert i1["model"] == i2["model"] == "bt"
+    assert i1["epsilon_kj"] == i2["epsilon_kj"] == 0.8368
     assert np.array_equal(i1["idx"], np.arange(MASK_END))
 
 
@@ -236,7 +309,6 @@ def test_overlap_precedence(tmp_path, monkeypatch):
           A: {{ residues: [1-{N_RES}], nscale: 2.0 }}
         disordered:
           residues: [1-{MASK_END}]
-          idr_scale: 0.03
         """)
     # Run 2: domain A only over the folded residues; 1..20 disordered, in no domain.
     dm_disjoint = _write_yaml(tmp_path / "disjoint.yaml", f"""
@@ -245,7 +317,6 @@ def test_overlap_precedence(tmp_path, monkeypatch):
           A: {{ residues: [{MASK_END + 1}-{N_RES}], nscale: 2.0 }}
         disordered:
           residues: [1-{MASK_END}]
-          idr_scale: 0.03
         """)
     r1, e1, _ = build_nonbonded_interaction(str(PDB), dm_overlap, return_rmin_2=True)
     r2, e2, _ = build_nonbonded_interaction(str(PDB), dm_disjoint, return_rmin_2=True)
@@ -324,7 +395,7 @@ def test_native_contacts_no_disorder_regression():
 # --------------------------------------------------------------------------- #
 def test_fully_idp(tmp_path, monkeypatch):
     """§3 test 11: every residue disordered."""
-    from topo.utils.nonbonded import build_nonbonded_interaction, NON_NATIVE_KJ, get_ss_interaction_energy
+    from topo.utils.nonbonded import build_nonbonded_interaction, get_ss_interaction_energy
     from topo.analysis.native_contacts import (
         build_native_contacts, fraction_native_contacts, load_domains,
     )
@@ -336,7 +407,6 @@ def test_fully_idp(tmp_path, monkeypatch):
         n_residues: {N_RES}
         disordered:
           residues: [1-{N_RES}]
-          idr_scale: 0.03
         """)
 
     # (a) energy build finishes: all pairs IDR-IDR, all radii finite (no divide-by-zero).
@@ -347,7 +417,7 @@ def test_fully_idp(tmp_path, monkeypatch):
         warnings.filterwarnings("ignore")
         u = mda.Universe(str(PDB))
     ss = get_ss_interaction_energy(u)
-    assert np.allclose(eps, np.maximum(NON_NATIVE_KJ, 0.03 * ss))
+    assert np.allclose(eps, 0.10 * ss)
 
     # (b) analysis: no native contacts -> empty pairs, Q = NaN (not a crash).
     ca, heavy_pos, heavy_res = _heavy_geometry()
@@ -373,7 +443,6 @@ def test_optimizer_nothing_to_optimize(tmp_path, monkeypatch):
         n_residues: {N_RES}
         disordered:
           residues: [1-{N_RES}]
-          idr_scale: 0.03
         """)
     scorer = Scorer(str(PDB), dm)
     assert scorer.unit_keys() == []

@@ -1,0 +1,21 @@
+# Python 3.12.12 (macOS, arm64). Versions installed in the environment in which the
+# analyses, the figures and Supplementary Data 1 were produced.
+# Only packages imported by the scripts in 01_protein_table/ and 02_analyses/scripts/ are listed.
+pandas==3.0.3
+numpy==2.4.4
+scipy==1.17.1
+matplotlib==3.10.9
+networkx==3.6.1
+openpyxl==3.1.5
+xlrd==2.0.2
+requests==2.32.5
+biopython==1.87
+pillow==12.2.0
+
+# Needed only by 01_protein_table/08_run_fuzdrop.py (browser-driven FuzDrop submission, with Google Chrome).
+# These two packages were installed in a separate conda environment (Python 3.11.14).
+selenium==4.40.0
+webdriver-manager==4.0.2
+
+# Not a Python package: UCSF ChimeraX 1.11 renders the structure panels of
+# 02_analyses/scripts/24_render_alphafold_figures.py.

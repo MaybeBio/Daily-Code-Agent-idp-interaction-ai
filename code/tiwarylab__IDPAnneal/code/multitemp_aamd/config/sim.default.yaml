@@ -1,0 +1,35 @@
+# Module 3 (multitemp_aamd) config. All values are examples — edit per system.
+
+# --- system prep (GROMACS) ---
+forcefield: amber03ws        # folder name under forcefields/ (<name>.ff)
+water: tip4p2005s            # water model written into the topology
+water_gmx: tip4p             # -cs solvent box for gmx solvate
+salt_conc: 0.15              # M (NaCl)
+box_dist: 1.2               # nm, octahedron -d padding
+
+# gmx pdb2gmx selections:
+#   ff_select: force-field entry number (1 = the local .ff)
+#   water_select: the water-model NAME (e.g. tip4p2005s). Its menu number is
+#     derived from the force field's watermodels.dat automatically, so the
+#     number need not be set and is correct for each force field
+#     (tip4p2005s is #5 in amber03ws, #8 in amber99sbws-*). A number is also ok.
+ff_select: 1
+water_select: tip4p2005s
+
+# --- OpenMM equilibration + production ---
+engine: stock               # MD engine: stock (standard OpenMM) | cupotential
+                             # (NVIDIA plugin, ~2x on GPU; opt-in, needs
+                             #  tools/cupotential-env — see README). stock is the default.
+                             #  cupotential: tested on amber03ws; for other FFs run check_lj first (see README).
+equil_ns: 10                 # equilibration length (ns)
+train_ns: 200                # training target (ns), measured from the start of production
+walltime: "23:59:59"         # SLURM wall time per production job; raise it with train_ns
+total_ns: 1000               # extension target (ns), also absolute: raise it for each
+                             # staged pass (500, then 1000) and re-run --extend
+extend_walltime: "1-23:59:59"  # wall time per extension job
+temperatures: [280, 300, 340, 380, 420, 460]   # K; one production run per temperature
+
+# --- trajectory / checkpoint saving (storage controls) ---
+save_water_dcd: false        # also save the full system WITH water as DCD (large). false = only the no-water .nc
+water_dcd_ns: 10             # if save_water_dcd, DCD frame interval in ns
+save_xml_state: false        # also save state_latest.xml (portable but ~doubles checkpoint size). false = binary .chk only

@@ -31,6 +31,37 @@ PROVISIONAL_CLOCK = {"length_nm_per_unit": 47.2, "time_s_per_unit": 0.205,
                      "time_s_per_unit_range": [0.13, 0.32], "status": "needs_review",
                      "scope": "2,000 beads x 10 kb Fbn2 baseline mechanics only"}
 
+# Provisional mapping of the 200 bp nucleosome-unit polymer (status needs_review;
+# see references/nucleosome_msd and docs/PROJECT_STATUS.md). Length is geometric
+# (bead diameter = bond 0.85 = one 11 nm nucleosome core); time is fitted to
+# live-cell single-nucleosome MSD (HeLa, 0.05-0.5 s).
+NUCLEOSOME_CLOCK = {"length_nm_per_unit": 12.94, "time_s_per_unit": 1.34e-5,
+                    "time_s_per_unit_range": [9.5e-6, 1.78e-5], "status": "needs_review",
+                    "camera_model_range": [8.9e-6, 3.6e-5],
+                    "scope": "200 bp beads, bond 0.85, bond_k 45, persistence 2, repulsion 8, diffusion 0.08, "
+                             "0.34 mM domain (2,000 beads in radius 10.2)"}
+
+# Clock of the 1 kb Jusuf 2026 baseline (jusuf2026_1kb / coarse_1kb mechanics), fitted in the
+# source geometry: one 70,000-bead chain in a sphere of radius 38.2, two trajectories of 250,000
+# units at dt 0.004 (native OpenMM, 2026-12-06), against the Fbn2 515 kb pair in RAD21-depleted
+# mESC (Gabriele et al. 2022), 20-200 s. Pooled acquisitions: 21.3 nm, 3.40 ms per unit. The
+# two pre-registered acquisition halves give 4.01 ms (fit half) and 1.92 ms (holdout half): the
+# data differ by 1.5x in MSD between halves, so time is known to about a factor of two.
+KB1_CLOCK = {"length_nm_per_unit": 21.3, "time_s_per_unit": 3.40e-3,
+             "time_s_per_unit_range": [1.92e-3, 4.01e-3], "status": "needs_review",
+             "scope": "1 kb beads, jusuf2026 mechanics (bond 1, source density), 70,000-bead source geometry"}
+
+
+def clock_for(bp_per_bead):
+    """The provisional clock whose fingerprint scope matches this resolution."""
+    if int(bp_per_bead) == 200:
+        return NUCLEOSOME_CLOCK
+    if int(bp_per_bead) == 10000:
+        return PROVISIONAL_CLOCK
+    if int(bp_per_bead) == 1000:
+        return KB1_CLOCK
+    raise ValueError(f"No polymer clock exists for {bp_per_bead} bp per bead.")
+
 
 def bare_config(beads, *, seed=1, dt=0.002, radius=60.0, name="component study", **chromatin):
     """A validated model with chromatin only; every other mechanism is absent."""

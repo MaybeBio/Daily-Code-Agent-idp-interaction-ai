@@ -54,6 +54,10 @@ class Simulation:
         self.n_chromatin = int(config["chromatin"]["beads"])
         self.chrom = config["chromatin"]
         self.bond_length = float(self.chrom["bond_length"])
+        # Excluded-volume size of a chromatin bead. Defaults to the bond rest
+        # length (neighbours just touch); ``bead_diameter`` decouples the two,
+        # e.g. an 11 nm nucleosome core on a 15-20 nm centre spacing.
+        self.bead_radius = float(self.chrom.get("bead_diameter", self.bond_length)) / 2
         self.engine = backend
         self.dynamics = dynamics
         self.time = 0.0
@@ -106,6 +110,7 @@ class Simulation:
                 self._tether_owner.setdefault(bead, index)
         self._initialize_particles()
         self.bindings = []
+        self._init_reservoirs()
         self.interactions = {tuple(sorted((r["a"], r["b"]))): r for r in config.get("interactions", [])}
         self._attraction = self._build_attraction()
         self.barriers = {}
@@ -140,6 +145,9 @@ class Simulation:
         self._enabled_regions = [region for region in self.regulatory_regions if region.get("enabled", True)]
         self._regions_by_gene = {}
         self._region_affinity_multipliers = {}
+        # Optional per-region release factor for the region's TF (specific-site residence,
+        # e.g. Sox2 12-15 s against 0.8 s nonspecific); absent = 1. Overlaps take the smallest.
+        self._region_release_multipliers = {}
         coverage = {}
         for region in self._enabled_regions:
             self._regions_by_gene.setdefault(region["target_gene"], []).append(region)
@@ -154,6 +162,10 @@ class Simulation:
             covered = coverage[species][interval]
             multiplier = float(region.get("tf_affinity_multiplier", 1))
             values[:] = np.where(covered, np.maximum(values, multiplier), multiplier)
+            if region.get("tf_release_multiplier") is not None:
+                release = self._region_release_multipliers.setdefault(species, np.ones(self.n_chromatin))
+                factor = float(region["tf_release_multiplier"])
+                release[interval] = np.where(covered, np.minimum(release[interval], factor), factor)
             coverage[species][interval] = True
         self.nucleosome_config = copy.deepcopy(self.chrom.get("nucleosomes", {}))
         self.nucleosomes_enabled = bool(self.nucleosome_config.get("enabled", False))
@@ -176,6 +188,91 @@ class Simulation:
             from .transcription import ExplicitTranscription
             self.explicit_transcription = ExplicitTranscription(self)
 
+    # ------------------------------------------------------------------ reservoirs
+    def _init_reservoirs(self):
+        """Optional well-mixed free pool per species (``pool: "reservoir"``).
+
+        A free molecule of a reservoir species is not a particle in space: it is
+        parked (no forces, no motion, hidden from spatial capture) and counted
+        in the species' free pool. Every accessible site captures from the pool
+        with hazard  n_free x (site hazard) x V_capture / V,  the exact
+        well-mixed limit of the explicit capture rule (V_capture is the sphere
+        of radius particle radius + bond length within which an explicit
+        particle captures; V the confinement sphere). A captured molecule
+        becomes an explicit particle next to its site and stays explicit while
+        it has any bond, so bridging, protein-protein recruitment and clusters
+        work in 3D. Bound partners recruit pool molecules with hazard
+        on_rate x n_free x V_interaction / V. When a molecule loses its last
+        bond it returns to the pool at once (no local rebinding; see
+        tools/calibration/reservoir for how this compares with explicit
+        diffusion). In a reservoir pool free molecules do not bind each other; in a
+        hybrid pool two free molecules meet at the well-mixed rate (see below) and
+        become an explicit bonded pair, so condensates can also nucleate in solution.
+
+        Explicit molecules cannot overlap chromatin, so their density at capture
+        range is below n/V. ``reservoir_capture_factor`` (per species, default 1)
+        multiplies both pool hazards to correct for that depletion; it is measured
+        by tools/calibration/reservoir/measure_depletion.py.
+        Pool-pool pairing in hybrid pools is scaled by the geometric mean of the
+        two species' factors (free-free pair depletion measured 0.40-0.48 by
+        measure_pair_depletion.py, run 2026-12-10).
+
+        ``pool: "hybrid"`` is the same pool, except that a molecule losing its last
+        bond stays an explicit particle while it is within ``pool_release_distance``
+        (default 0.6, calibrated 2026-12-09 against explicit diffusion at D 5 in tools/calibration/reservoir/condensate.py) of any bonded protein particle, so it can rebind locally and
+        condensates keep their explicit halo; it is parked once it leaves that range.
+        """
+        self.pooled = np.zeros(len(self.positions), dtype=bool)
+        self._base_diffusion = self.diffusion.copy()
+        self.reservoir_species = {key for key, value in self.species.items()
+                                  if value.get("pool") in ("reservoir", "hybrid")}
+        # Hybrid pools keep a released molecule explicit while it is near bound protein
+        # (inside or around a condensate, where it can rebind locally); it joins the pool
+        # once it is farther than ``pool_release_distance`` from every bonded protein.
+        self._release_distance = {key: float(value.get("pool_release_distance", 0.6))
+                                  for key, value in self.species.items() if value.get("pool") == "hybrid"}
+        self._volume = 4.0 / 3.0 * math.pi * self.radius ** 3
+        for particle in self.protein_particles:
+            if particle["species"] in self.reservoir_species:
+                self._park(particle["index"])
+
+    def _park(self, index):
+        self.pooled[index] = True
+        self.positions[index] = 0.0
+        self.diffusion[index] = 0.0
+
+    def _unpark(self, index, position):
+        self.pooled[index] = False
+        self.positions[index] = position
+        self.diffusion[index] = self._base_diffusion[index]
+
+    def reservoir_free(self, species_id):
+        return [p for p in self.protein_particles if p["species"] == species_id and self.pooled[p["index"]]]
+
+    def reservoir_state(self):
+        return {key: {"free": len(self.reservoir_free(key)), "total": int(self.species[key].get("count", 0)),
+                      "volume": self._volume} for key in sorted(self.reservoir_species)}
+
+    def _pool_unbonded(self):
+        """Return reservoir molecules with no bond left to the pool."""
+        if not self.reservoir_species:
+            return
+        bonded = {index for bond in self.bindings for index in (bond["a"], bond["b"])}
+        loose = [p for p in self.protein_particles
+                 if p["species"] in self.reservoir_species and not self.pooled[p["index"]] and p["index"] not in bonded]
+        if not loose:
+            return
+        anchors = None
+        if self._release_distance:
+            anchor_idx = [i for i in bonded if i >= self.n_chromatin]
+            anchors = cKDTree(self.positions[anchor_idx]) if anchor_idx else None
+        for particle in loose:
+            reach = self._release_distance.get(particle["species"])
+            if reach is not None and anchors is not None:
+                if anchors.query(self.positions[particle["index"]], distance_upper_bound=reach)[0] <= reach:
+                    continue                                  # still near a condensate: stay explicit
+            self._park(particle["index"])
+
     def _random_direction(self):
         direction = self.rng.normal(size=3)
         return direction / np.linalg.norm(direction)
@@ -185,11 +282,11 @@ class Simulation:
 
     def _initialize_particles(self):
         positions = [np.zeros(3)]
-        radii = [self.bond_length / 2] * self.n_chromatin
+        radii = [self.bead_radius] * self.n_chromatin
         diffusion = [float(self.chrom.get("diffusion", 0.1))] * self.n_chromatin
-        max_radius = max([self.bond_length / 2] + [float(p.get("radius", 0.3)) for p in self.species.values()])
+        max_radius = max([self.bead_radius] + [float(p.get("radius", 0.3)) for p in self.species.values()])
         growing = GrowingNeighbors(cell_size=1.3 * max_radius, max_radius=max_radius)
-        growing.add(0, positions[0], self.bond_length / 2)
+        growing.add(0, positions[0], self.bead_radius)
         tangent = self._random_direction()
         persistence = float(self.chrom.get("persistence_length", 0.0))
         keep = math.exp(-self.bond_length / persistence) if persistence > 0 else 0.0
@@ -206,7 +303,7 @@ class Simulation:
                     direction += 0.5 * self._random_direction()
                     direction /= np.linalg.norm(direction)
                     point = positions[-1] + self.bond_length * direction
-                if growing.is_clear(point, self.bond_length / 2):
+                if growing.is_clear(point, self.bead_radius):
                     candidate = point
                     tangent = direction
                     break
@@ -222,7 +319,7 @@ class Simulation:
                 del positions[trim:]
                 tangent = self._random_direction()
                 continue
-            growing.add(len(positions), candidate, self.bond_length / 2)
+            growing.add(len(positions), candidate, self.bead_radius)
             positions.append(candidate)
         self.protein_particles = []
         self.molecules = []
@@ -275,6 +372,12 @@ class Simulation:
         excluded.update((a, b) for a, b, _, _ in self.idr_bonds)
         self._excluded_pair_codes = np.array(sorted(a * len(self.positions) + b for a, b in excluded), dtype=np.int64)
         self._repulsion_cutoff = 2 * float(np.max(self.radii))
+        # Optional uniform chromatin-chromatin well (nucleosome attraction).
+        well = self.chrom.get("self_attraction") or {}
+        self.self_attraction = None
+        if float(well.get("strength", 0)) > 0:
+            self.self_attraction = {"eps": float(well["strength"]), "sigma": 2 * self.bead_radius,
+                                    "cutoff": float(well.get("range", 1.5)) * 2 * self.bead_radius}
         self.initialization_backtracks = backtracks
         self._body_affinities = []
         for body in self.bodies:
@@ -396,6 +499,9 @@ class Simulation:
         delta = x[i] - x[j]
         r2 = np.einsum("ij,ij->i", delta, delta)
         keep = (eps > 0) & (r2 < rc2) & (a["molecule"][i] != a["molecule"][j])
+        pooled = getattr(self, "pooled", None)
+        if pooled is not None:
+            keep &= ~(pooled[i] | pooled[j])
         i, j, eps, rc2, delta, r2 = i[keep], j[keep], eps[keep], rc2[keep], delta[keep], r2[keep]
         sigma = self.radii[i] + self.radii[j]
         width = np.sqrt(rc2) - sigma
@@ -426,6 +532,39 @@ class Simulation:
         np.add.at(stiffness, j, curvature)
         return force, energy, stiffness, np.column_stack([i, j])
 
+    def _self_attraction_force(self, x):
+        """Uniform nucleosome-nucleosome well, U = -eps*(1-u^2)^2 with
+        u = clip((r-sigma)/(rc-sigma), 0, 1): flat at -eps inside contact,
+        smooth to zero at the cutoff rc. Bonded neighbours (i, i+1) are
+        excluded, as for the soft repulsion."""
+        a = self.self_attraction
+        n = self.n_chromatin
+        xc = x[:n]
+        forces = np.zeros((n, 3))
+        pairs = neighbor_pairs(xc, a["cutoff"])
+        if pairs.size:
+            pairs = pairs[pairs[:, 1] - pairs[:, 0] > 1]
+        if not pairs.size:
+            return forces, 0.0
+        delta = xc[pairs[:, 0]] - xc[pairs[:, 1]]
+        r = np.sqrt(np.einsum("ij,ij->i", delta, delta))
+        width = a["cutoff"] - a["sigma"]
+        u = np.clip((r - a["sigma"]) / width, 0.0, 1.0)
+        energy = float(-a["eps"] * np.sum((1 - u * u) ** 2))
+        dudr = np.where((u > 0) & (u < 1), 1.0 / width, 0.0)
+        du = 4 * a["eps"] * u * (1 - u * u) * dudr          # dU/dr >= 0: attractive
+        force = (-du / np.maximum(r, 1e-12))[:, None] * delta
+        np.add.at(forces, pairs[:, 0], force)
+        np.add.at(forces, pairs[:, 1], -force)
+        return forces, energy
+
+    def _self_attraction_curvature(self):
+        """Static per-bead Hessian bound: up to 12 contacts (close packing)."""
+        a = self.self_attraction
+        width = a["cutoff"] - a["sigma"]
+        pair = 4 * a["eps"] / width ** 2 + 1.54 * a["eps"] / (width * a["sigma"])
+        return 12 * pair
+
     def _repulsion_pairs(self):
         """Actual nonbonded soft-core contacts, with no stored N-by-N arrays."""
         pairs = neighbor_pairs(self.positions, self._repulsion_cutoff)
@@ -438,6 +577,9 @@ class Simulation:
             excluded = np.zeros(len(pairs), dtype=bool)
             excluded[in_range] = self._excluded_pair_codes[slots[in_range]] == codes[in_range]
             pairs = pairs[~excluded]
+        pooled = getattr(self, "pooled", None)
+        if pooled is not None and pooled.any():
+            pairs = pairs[~(pooled[pairs[:, 0]] | pooled[pairs[:, 1]])]
         sigma2 = (self.radii[pairs[:, 0]] + self.radii[pairs[:, 1]]) ** 2
         delta = self.positions[pairs[:, 0]] - self.positions[pairs[:, 1]]
         inside = np.einsum("ij,ij->i", delta, delta) < sigma2
@@ -500,6 +642,10 @@ class Simulation:
             np.add.at(f, pairs[:, 0], force)
             np.add.at(f, pairs[:, 1], -force)
             energy += float(0.5 * eps * np.sum(q ** 2))
+        if self.self_attraction is not None:
+            f_well, e_well = self._self_attraction_force(x)
+            f[:self.n_chromatin] += f_well
+            energy += e_well
         if self.chrom.get("state_interactions"):
             contacts = self._chromatin_contact_state()
             f[:self.n_chromatin] += contacts["forces"]
@@ -590,6 +736,8 @@ class Simulation:
             stiffness[right] += float(self.cohesin_config.get("spring_k", 0))
         stiffness[:self.n_chromatin] += 8 * self.local_persistence() / self.bond_length ** 3
         stiffness += 2 * float(self.chrom.get("repulsion", 0)) / (2 * self.radii) ** 2
+        if self.self_attraction is not None:
+            stiffness[:self.n_chromatin] += self._self_attraction_curvature()
         if self.chrom.get("state_interactions"):
             stiffness[:self.n_chromatin] += self._chromatin_contact_state()["stiffness"]
         if self._attraction is not None:
@@ -679,6 +827,58 @@ class Simulation:
         listed = [float(mapping[mark]) for mark, flags in self.marks.items() if mark in mapping and flags[site]]
         return min(listed) if listed else float(mapping.get("unmodified", 1))
 
+    def _bead_rate_kinds(self, species_id):
+        """Site kind index per site for a species' bead_rate_table (-1: not a listed kind).
+
+        Kinds are "vacant", "unmodified" and mark ids. A vacant site is "vacant" when that
+        kind is listed; otherwise a site takes its listed mark with the species' highest
+        affinity (the engine's strongest-mark rule), else "unmodified" when listed.
+        """
+        spec = self.species[species_id]["bead_rate_table"]
+        kinds = list(spec["kinds"])
+        affinity = self.species[species_id].get("chromatin_affinity", {})
+        out = np.full(self.n_sites, -1, dtype=int)
+        best = np.full(self.n_sites, -np.inf)
+        if "unmodified" in kinds:
+            out[:] = kinds.index("unmodified")
+        for index, kind in enumerate(kinds):
+            if kind in self.marks:
+                value = float(affinity.get(kind, 0.0))
+                take = self.marks[kind] & (value > best)
+                out[take] = index
+                best[take] = value
+        if "vacant" in kinds and self.nucleosomes_enabled:
+            out[~self.nucleosome_occupied] = kinds.index("vacant")
+        return out
+
+    def _bead_rate_factors(self, species_id, which, beads=None):
+        """Optional bead-interior correction (K > 1): per-bead capture ('on') or release ('off') factor.
+
+        ``bead_rate_table = {"kinds": [...], "classes": {"n1,n2,...": {"on", "off"}}}`` maps
+        the count class of a bead (how many of its K sites are of each listed kind, in
+        order) to factors on the engine's per-site rule, fitted against the nucleosome-
+        resolution reference (tools/calibration/bead-interior). Unlisted classes take 1.
+        Absent or K = 1: 1, and no extra random numbers are drawn.
+        """
+        spec = self.species[species_id].get("bead_rate_table")
+        scalar = beads is not None and np.ndim(beads) == 0
+        if not spec or self.sites_per_bead == 1:
+            return 1.0 if scalar else np.ones(self.n_chromatin if beads is None else len(beads))
+        k, nk = self.sites_per_bead, len(spec["kinds"])
+        cache = self.__dict__.setdefault("_bead_rate_grids", {})
+        if (species_id, which) not in cache:
+            grid = np.ones((k + 1) ** nk)
+            for key, value in spec["classes"].items():
+                counts = [int(x) for x in str(key).split(",")]
+                if len(counts) == nk and max(counts) <= k:
+                    grid[int(np.dot(counts, (k + 1) ** np.arange(nk)))] = float(value.get(which, 1.0))
+            cache[(species_id, which)] = grid
+        kinds = self._per_bead(self._bead_rate_kinds(species_id))
+        if beads is not None:
+            kinds = kinds[beads]
+        code = sum(((kinds == i).sum(axis=-1)) * (k + 1) ** i for i in range(nk))
+        return cache[(species_id, which)][code]
+
     def _chromatin_off_rates(self, species_id, base_rate=None):
         protein = self.species[species_id]
         rates = np.full(self.n_sites, float(protein.get("off_rate", 0) if base_rate is None else base_rate))
@@ -688,6 +888,10 @@ class Simulation:
                               float(factors.get("vacant", 1)))
         if protein.get("mark_off_rate_multiplier"):
             rates *= self._mark_release_factors(species_id)
+        if protein.get("bead_rate_table") and self.sites_per_bead > 1:
+            rates *= np.repeat(self._bead_rate_factors(species_id, "off"), self.sites_per_bead)
+        if species_id in self._region_release_multipliers:
+            rates *= np.repeat(self._region_release_multipliers[species_id], self.sites_per_bead)
         return rates
 
     def _bond_off_rate(self, bond):
@@ -699,6 +903,10 @@ class Simulation:
             rate *= float(self.species[particle["species"]].get("nucleosome_off_rate_multiplier", {}).get(state, 1))
         if bond["kind"] == "chromatin":
             rate *= self._mark_release_factor(particle["species"], self._site_of(bond))
+            if self.species[particle["species"]].get("bead_rate_table") and self.sites_per_bead > 1:
+                rate *= float(self._bead_rate_factors(particle["species"], "off", np.int64(bond["a"])))
+            if particle["species"] in self._region_release_multipliers:
+                rate *= float(self._region_release_multipliers[particle["species"]][bond["a"]])
             rate += self._facilitated_release(particle["species"], bond["a"])
         return rate
 
@@ -718,12 +926,17 @@ class Simulation:
         radius2 = float(spec["radius"]) ** 2
         centre = self.positions[bead]
         nearby = set()
+        pooled_mean = 0.0
         for p in self.protein_particles:
+            if self.pooled[p["index"]]:
+                if p["species"] in competitors:     # well-mixed: expected number within the radius
+                    pooled_mean += 4.0 / 3.0 * math.pi * float(spec["radius"]) ** 3 / self._volume
+                continue
             if p["species"] in competitors and p["molecule"] not in bound and p["molecule"] not in nearby:
                 delta = self.positions[p["index"]] - centre
                 if float(np.dot(delta, delta)) < radius2:
                     nearby.add(p["molecule"])
-        return float(spec["rate"]) * len(nearby)
+        return float(spec["rate"]) * (len(nearby) + pooled_mean)
 
     def _chromatin_affinity(self, species_id):
         mapping = self.species[species_id].get("chromatin_affinity", {})
@@ -931,6 +1144,7 @@ class Simulation:
             else:
                 retained.append(bond)
         self.bindings = retained
+        self._pool_unbonded()
         used_molecule = np.zeros(len(self.molecules), dtype=int)
         used_site = np.zeros(len(self.positions), dtype=int)
         # Optional limit on protein bonds per chromatin bead (all species together).
@@ -953,19 +1167,78 @@ class Simulation:
                 used_bead[self._site_of(bond)] += 1
 
         def available(particle):
-            return (particle["sticker"] and used_site[particle["index"]] < particle["capacity"]
+            return (not self.pooled[particle["index"]] and particle["sticker"] and used_site[particle["index"]] < particle["capacity"]
                     and used_molecule[particle["molecule"]] < self.molecules[particle["molecule"]]["valence"])
 
         candidates = []
         active = [p for p in self.protein_particles if available(p)]
-        if not active:
+        pool = {key: self.reservoir_free(key) for key in self.reservoir_species}
+        if not active and not any(pool.values()):
             return
         chromatin_tree = cKDTree(self.positions[:self.n_chromatin]) if chromatin_tree is None else chromatin_tree
         # Per-site encounter hazards. A bead's hazard is the sum over its sites.
         binding_rates = {key: float(value.get("on_rate", 0)) * self._chromatin_affinity(key)
                          for key, value in self.species.items()}
+        if k_sites > 1:
+            # Optional calibrated bead-interior correction of the capture hazard.
+            for key, value in self.species.items():
+                if value.get("bead_rate_table"):
+                    binding_rates[key] = binding_rates[key] * np.repeat(self._bead_rate_factors(key, "on"), k_sites)
         bead_rates = (binding_rates if k_sites == 1 else
                       {key: self._per_bead(value).sum(axis=1) for key, value in binding_rates.items()})
+        # Well-mixed captures from reservoir pools: one exponential clock per site.
+        for key, free in pool.items():
+            if not free:
+                continue
+            capture = float(self.species[key].get("radius", 0.3)) + self.bond_length
+            scale = (len(free) * 4.0 / 3.0 * math.pi * capture ** 3 / self._volume
+                     * float(self.species[key].get("reservoir_capture_factor", 1.0)))
+            hazards = np.asarray(binding_rates[key], dtype=float) * scale
+            if np.ndim(hazards) == 0:
+                hazards = np.full(self.n_sites, float(hazards))
+            hit = np.flatnonzero(hazards > 0)
+            if hit.size:
+                waiting = self.rng.exponential(1.0 / hazards[hit])
+                for site, wait in zip(hit[waiting < dt], waiting[waiting < dt]):
+                    bead = int(site) // k_sites
+                    candidates.append((float(wait), bead, key, "reservoir", None, int(site)))
+        # Bound partners recruit from reservoir pools.
+        for left in active:
+            for key, free in pool.items():
+                if not free:
+                    continue
+                interaction = self.interactions.get(tuple(sorted((left["species"], key))))
+                if not interaction or float(interaction.get("on_rate", 0)) <= 0:
+                    continue
+                hazard = (float(interaction["on_rate"]) * len(free) * 4.0 / 3.0 * math.pi
+                          * float(interaction["radius"]) ** 3 / self._volume
+                          * float(self.species[key].get("reservoir_capture_factor", 1.0)))
+                waiting = self.rng.exponential(1.0 / hazard)
+                if waiting < dt:
+                    candidates.append((float(waiting), left["index"], key, "recruit", interaction, None))
+        # Hybrid pools: two free molecules meet in solution (well-mixed limit of the explicit
+        # encounter rule) and become an explicit bonded pair, so condensates can nucleate
+        # away from chromatin. Each unordered pair of free molecules has hazard
+        # on_rate x V_interaction / V.
+        hybrid = sorted(k for k in pool if k in self._release_distance and pool[k])
+        for x, left_key in enumerate(hybrid):
+            for right_key in hybrid[x:]:
+                interaction = self.interactions.get(tuple(sorted((left_key, right_key))))
+                if not interaction or float(interaction.get("on_rate", 0)) <= 0:
+                    continue
+                n_l, n_r = len(pool[left_key]), len(pool[right_key])
+                pairs = n_l * (n_l - 1) / 2 if left_key == right_key else n_l * n_r
+                if pairs <= 0:
+                    continue
+                hazard = pairs * float(interaction["on_rate"]) * 4.0 / 3.0 * math.pi * float(interaction["radius"]) ** 3 / self._volume
+                # Explicit molecules repel each other too: pairs within interaction range are rarer
+                # than uniform (measured 0.40-0.48, close to the chromatin capture factor), so the
+                # geometric mean of the two species' capture factors scales nucleation as well.
+                hazard *= math.sqrt(float(self.species[left_key].get("reservoir_capture_factor", 1.0))
+                                    * float(self.species[right_key].get("reservoir_capture_factor", 1.0)))
+                waiting = self.rng.exponential(1.0 / hazard)
+                if waiting < dt:
+                    candidates.append((float(waiting), left_key, right_key, "nucleate", interaction, None))
         active_indices = np.array([p["index"] for p in active], dtype=int)
         captures = self.radii[active_indices] + self.bond_length
         neighborhoods = chromatin_tree.query_ball_point(self.positions[active_indices], captures, return_sorted=True)
@@ -996,7 +1269,8 @@ class Simulation:
                     if waiting < dt:
                         candidates.append((waiting, int(chromatin), index, "chromatin", None, site))
         cutoff = max([0] + [float(r["radius"]) for r in self.interactions.values() if float(r.get("on_rate", 0)) > 0])
-        encounter_pairs = neighbor_pairs(self.positions[active_indices], cutoff)
+        encounter_pairs = (neighbor_pairs(self.positions[active_indices], cutoff) if len(active_indices)
+                           else np.empty((0, 2), dtype=int))
         for left, right in encounter_pairs:
             a, b = active[left], active[right]
             if a["molecule"] == b["molecule"]:
@@ -1015,6 +1289,33 @@ class Simulation:
                 candidates.append((waiting, a["index"], b["index"], "protein", interaction, None))
         # Exponential clocks order competing encounters and prevent overbooking sites.
         for waiting, a, b, kind, interaction, site in sorted(candidates, key=lambda item: item[0]):
+            if kind == "nucleate":
+                first = [p for p in pool[a] if self.pooled[p["index"]]]
+                second = [p for p in pool[b] if self.pooled[p["index"]]]
+                if not first:
+                    continue
+                left = first[int(self.rng.integers(len(first)))]
+                second = [p for p in second if p["molecule"] != left["molecule"]]
+                if not second:
+                    continue
+                right = second[int(self.rng.integers(len(second)))]
+                self._unpark(left["index"], self._random_position())
+                rest = float(self.radii[left["index"]] + self.radii[right["index"]])
+                self._unpark(right["index"], self.positions[left["index"]] + rest * self._random_direction())
+                a, b, kind = left["index"], right["index"], "protein"
+            if kind in ("reservoir", "recruit"):
+                free = [p for p in pool[b] if self.pooled[p["index"]]]
+                if not free:
+                    continue
+                if kind == "recruit" and not available(self._particle_info[a]):
+                    continue
+                if kind == "reservoir" and bead_capacity is not None and used_bead[site] >= int(bead_capacity):
+                    continue
+                chosen = free[int(self.rng.integers(len(free)))]
+                rest = float(self.radii[a] + self.radii[chosen["index"]])
+                self._unpark(chosen["index"], self.positions[a] + rest * self._random_direction())
+                b = chosen["index"]
+                kind = "chromatin" if kind == "reservoir" else "protein"
             pa, pb = self._particle_info.get(a), self._particle_info[b]
             if not available(pb) or (pa is not None and not available(pa)):
                 continue
@@ -1045,10 +1346,13 @@ class Simulation:
             self._event("bind", kind)
             if kind == "chromatin":
                 self._genomic_event("chromatin_bind", a, dt, time=self.time + waiting,
-                    timing="sampled_encounter", reason="capture_encounter", particle=int(b),
+                    timing="sampled_encounter",
+                    reason="reservoir_capture" if pb["species"] in self.reservoir_species else "capture_encounter",
+                    particle=int(b),
                     molecule=int(pb["molecule"]), species=pb["species"],
                     on_rate=float(binding_rates[pb["species"]][site]),
                     off_rate=self._bond_off_rate(self.bindings[-1]), **self._site_field(site))
+        self._pool_unbonded()
 
     def _advance_marks(self, dt, chromatin_tree=None):
         if not self.marks:
@@ -1107,12 +1411,14 @@ class Simulation:
                     # Bead interior: donors are counted in nucleosome
                     # equivalents. A contacting bead contributes its marked
                     # fraction; the other sites of a site's own bead count the
-                    # same way (they are always within 1 kb). [Assumption: to
-                    # be calibrated against the nucleosome-resolution model.]
+                    # same way (they are always within 1 kb).
                     marked = self._per_bead(state).sum(axis=1).astype(float)
                     per_bead = np.bincount(pairs[:, 0], weights=marked[pairs[:, 1]], minlength=self.n_chromatin)
                     per_bead += np.bincount(pairs[:, 1], weights=marked[pairs[:, 0]], minlength=self.n_chromatin)
                     donors = (np.repeat(per_bead + marked, k) - state) / k
+                    # Optional calibrated factor (about 1.7 at 5 sites per bead,
+                    # tools/calibration/bead-interior); absent = 1.
+                    donors = donors * float(spec.get("interior_spread_factor", 1.0))
                 write[key] += spread * donors
             if self.nucleosomes_enabled:
                 write[key][~self.nucleosome_occupied] = 0
@@ -1847,7 +2153,9 @@ class Simulation:
         return {"time": float(self.time), "step": self.step_count, "engine": self.engine,
                 "chromatin": chromatin.tolist(),
                 "proteins": [{"id": p["index"], "species": p["species"], "molecule": p["molecule"],
-                              "position": self.positions[p["index"]].tolist(), "sticker": p["sticker"]} for p in self.protein_particles],
+                              "position": self.positions[p["index"]].tolist(), "sticker": p["sticker"],
+                              "pooled": bool(self.pooled[p["index"]])} for p in self.protein_particles],
+                "reservoirs": self.reservoir_state(),
                 "protein_chains": copy.deepcopy(self.protein_chains), "bonds": bonds,
                 "marks": self._bead_marks_view(),
                 "nucleosomes_per_bead": self.sites_per_bead,

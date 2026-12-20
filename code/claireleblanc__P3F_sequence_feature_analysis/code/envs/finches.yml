@@ -1,0 +1,17 @@
+name: finches
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.12
+  - numpy
+  - jupyter
+  - scipy
+  - cython
+  - matplotlib
+  - pytorch
+  - mdtraj
+  - seaborn
+  - pip
+  - pip:
+      - finches @ git+https://github.com/idptools/finches.git@5b52ba4

@@ -202,6 +202,16 @@ Ready-to-run, ordered examples live in [`tutorials/`](https://github.com/vuqv/to
 | 7  | `A7_idr_mixed_protein`           | Mark tails/loops intrinsically disordered (IDR regions).  |
 | 8  | `B1_translation_cylinder`        | Co-translational synthesis through an analytic tunnel.    |
 | 9  | `B2_ribosome_synthesis`          | Co-translational synthesis on a CG ribosome.             |
+| 10 | `C1_temperature_remd`            | T-REMD and MBAR: heat capacity, Tm, folding stability.    |
+
+## Running a full study (protocol for users and AI agents)
+
+[`TOPO_SIMULATION_PROTOCOL.md`](https://github.com/vuqv/topo/blob/HEAD/TOPO_SIMULATION_PROTOCOL.md) is a standalone, step-by-step
+protocol for temperature-quench refolding studies: from a protein structure, through domain setup,
+nscale optimization, the multi-copy quench, the mirror-image check and the Q/G order parameters, to
+a Markov state model and a misfolding propensity per protein. It is written so that a person or an
+AI agent can carry out every stage from that file alone; [`AGENTS.md`](https://github.com/vuqv/topo/blob/HEAD/AGENTS.md) points coding
+agents to it.
 
 ## Documentation
 
@@ -230,6 +240,8 @@ tutorials/       Ordered, ready-to-run examples (.ini-driven console commands)
 examples/        Hackable Python workflow scripts (copy and edit for custom runs)
 scripts/         Standalone analysis tools and install_deps.sh
 tests/           Test suite
+TOPO_SIMULATION_PROTOCOL.md  Step-by-step study protocol (structure -> misfolding propensity)
+AGENTS.md        Entry point for AI agents (points to the protocol)
 ```
 
 ## Citation

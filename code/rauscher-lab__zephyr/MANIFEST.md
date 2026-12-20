@@ -1,28 +1,28 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/rauscher-lab/zephyr
-- 快照日期: 2026-11-01
-- 快照 commit: [`3db94c07edc5`](https://github.com/rauscher-lab/zephyr/commit/3db94c07edc5140b2f77087f5d3e630f439525b3)
+- 快照日期: 2026-12-20
+- 快照 commit: [`80c57e75a9ad`](https://github.com/rauscher-lab/zephyr/commit/80c57e75a9ad88c2fdba61276eddaec7b0bb9bcf)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (40 个文件, 1.2 MB)
+## 保留 (42 个文件, 1.3 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 35 | 1.2 MB |
-| README | 1 | 6.2 KB |
-| 构建/配置 | 3 | 1.2 KB |
-| 文档 | 1 | 1.1 KB |
+| 源码 | 36 | 1.2 MB |
+| README | 1 | 24.5 KB |
+| 文档 | 2 | 12.7 KB |
+| 构建/配置 | 3 | 1.3 KB |
 
-按后缀: `.py` 33 (1.2 MB)、`.sh` 2 (15.4 KB)、`.md` 1 (6.2 KB)、`无后缀` 1 (1.1 KB)、`Makefile.am` 1 (661 B)、`.yml` 1 (375 B)、`.txt` 1 (215 B)
+按后缀: `.py` 33 (1.2 MB)、`.md` 2 (36.2 KB)、`.sh` 3 (29.6 KB)、`无后缀` 1 (1.1 KB)、`Makefile.am` 1 (661 B)、`.yml` 1 (435 B)、`.txt` 1 (285 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (115 个文件, 15.3 MB)
+## 省略 (116 个文件, 15.3 MB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 115 | 15.3 MB |
+| 后缀不在白名单 | 116 | 15.3 MB |
 
 体积最大的省略文件:
 

@@ -1,0 +1,19 @@
+# Convenience dependency list, NOT a validated lockfile. Use recorded environments for historical fidelity.
+numpy
+pandas
+scipy
+scikit-learn
+PyYAML
+joblib
+threadpoolctl
+xgboost
+matplotlib
+seaborn
+networkx
+biopython==1.85
+localcider==0.1.21
+nbformat
+pytest
+requests
+# Install torch and torch-geometric appropriate to the chosen runtime separately.
+# ESM-2 notebook retrieves its upstream pretrained model; weights are not distributed.

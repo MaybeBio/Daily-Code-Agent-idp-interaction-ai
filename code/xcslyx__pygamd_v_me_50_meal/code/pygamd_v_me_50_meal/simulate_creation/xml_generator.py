@@ -900,8 +900,11 @@ class XMLGenerator:
             particles_map = {"Ph": "Ph", "Su": "Su",
                              "A": "Arb", "U": "Urb", "G": "Grb", "C": "Crb", }
             f.write('<type num="{}">\n'.format(n_atoms))
-            for atom in new_seq_pos:
-                f.write("{}\n".format(particles_map[atom[0]]))
+            for atom_idx, atom in enumerate(new_seq_pos):
+                if atom[0] == 'Ph' or atom[0] == 'Su':
+                    f.write("{}\n".format(particles_map[atom[0]]))
+                elif atom[0] == 'A' or atom[0] == 'U' or atom[0] == 'G' or atom[0] == 'C':
+                    f.write(f"{particles_map[atom[0]]}{(atom_idx+1)//3}\n")
             f.write("</type>\n")
 
             # set mass

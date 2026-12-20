@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/jakob-steuer/splisoforms
-- 快照日期: 2026-12-06
-- 快照 commit: [`8aef846ca480`](https://github.com/jakob-steuer/splisoforms/commit/8aef846ca480205ceae1a87fffb21f1914dedab9)
+- 快照日期: 2026-12-20
+- 快照 commit: [`42e9d58a5449`](https://github.com/jakob-steuer/splisoforms/commit/42e9d58a5449b57abebc61fab04f3b20da57b963)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (251 个文件, 2.5 MB)
+## 保留 (253 个文件, 2.5 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 233 | 1.9 MB |
+| 源码 | 235 | 1.9 MB |
 | 构建/配置 | 9 | 546.7 KB |
 | 文档 | 6 | 44.8 KB |
 | README | 3 | 8.5 KB |
 
-按后缀: `.py` 132 (1018.0 KB)、`.tsx` 82 (851.2 KB)、`package-lock.json` 1 (536.2 KB)、`.md` 7 (52.1 KB)、`.sh` 4 (22.3 KB)、`.ts` 7 (20.0 KB)、`.css` 1 (7.5 KB)、`.sbatch` 3 (6.4 KB)、`.ini` 1 (4.9 KB)、`.sql` 2 (2.9 KB)、`Dockerfile` 2 (1.9 KB)、`无后缀` 2 (1.1 KB)、`.txt` 2 (1.0 KB)、`package.json` 1 (1020 B)、`.yml` 1 (1006 B)、`tsconfig.json` 1 (717 B)、`.mjs` 2 (487 B)
+按后缀: `.py` 134 (1.0 MB)、`.tsx` 82 (851.2 KB)、`package-lock.json` 1 (536.2 KB)、`.md` 7 (52.1 KB)、`.sh` 4 (22.3 KB)、`.ts` 7 (20.0 KB)、`.css` 1 (7.5 KB)、`.sbatch` 3 (6.4 KB)、`.ini` 1 (4.9 KB)、`.sql` 2 (2.9 KB)、`Dockerfile` 2 (1.9 KB)、`无后缀` 2 (1.1 KB)、`.txt` 2 (1.0 KB)、`package.json` 1 (1020 B)、`.yml` 1 (1006 B)、`tsconfig.json` 1 (717 B)、`.mjs` 2 (487 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

@@ -1,19 +1,19 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/xcslyx/pygamd_v_me_50_meal
-- 快照日期: 2026-12-13
-- 快照 commit: [`56756f200c9f`](https://github.com/xcslyx/pygamd_v_me_50_meal/commit/56756f200c9f1c4eae048efd590b1d1947668e33)
+- 快照日期: 2026-12-20
+- 快照 commit: [`4ac02e44a6b2`](https://github.com/xcslyx/pygamd_v_me_50_meal/commit/4ac02e44a6b29b4183cd7a833419f28660d75774)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (52 个文件, 391.7 KB)
+## 保留 (52 个文件, 392.0 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 48 | 370.3 KB |
+| 源码 | 48 | 370.6 KB |
 | README | 2 | 20.1 KB |
 | 构建/配置 | 2 | 1.3 KB |
 
-按后缀: `.py` 46 (370.3 KB)、`.md` 2 (20.1 KB)、`pyproject.toml` 1 (1.3 KB)、`setup.py` 1 (53 B)、`.pyi` 2 (48 B)
+按后缀: `.py` 46 (370.5 KB)、`.md` 2 (20.1 KB)、`pyproject.toml` 1 (1.3 KB)、`setup.py` 1 (53 B)、`.pyi` 2 (48 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

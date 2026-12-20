@@ -1,0 +1,53 @@
+\begin{table}[p]
+\centering
+\footnotesize
+\caption{Paired differences in viral $R^2$ between configurations (row $b-a$), with
+paired-bootstrap 95\% intervals underneath (2,000 resamples of the 1,015 sequences, per-seed
+differences averaged over three seeds). Bold differences have intervals that exclude zero.}
+\label{tab:app-paired}
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}l@{\hspace{5pt}}>{\raggedright\arraybackslash}m{1.45in}ccccc@{}}
+\toprule
+ & Comparison & $R_g$ & $R_{ee}$ & $\nu$ & $\Delta$ & $A_0$ \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Supervised ceiling}} \\
+A $-$ K & ESM2-8M scratch vs.\ KESTREL & \makecell{$+$.002\\[-1.5pt]{\scriptsize[$-$.011, .015]}} & \makecell{$+$.012\\[-1.5pt]{\scriptsize[$-$.002, .028]}} & \makecell{$+$.007\\[-1.5pt]{\scriptsize[$-$.003, .017]}} & \makecell{$-$.003\\[-1.5pt]{\scriptsize[$-$.014, .007]}} & \makecell{$+$.004\\[-1.5pt]{\scriptsize[$-$.018, .026]}} \\
+\addlinespace[3pt]
+\multicolumn{7}{@{}l}{\emph{Frozen evolutionary PLMs vs.\ the ceiling}} \\
+E $-$ K & IDP-ESM2-8M shallow vs.\ KESTREL & \makecell{\textbf{$-$.046}\\[-1.5pt]{\scriptsize[$-$.059, $-$.032]}} & \makecell{\textbf{$-$.047}\\[-1.5pt]{\scriptsize[$-$.060, $-$.034]}} & \makecell{\textbf{$-$.102}\\[-1.5pt]{\scriptsize[$-$.131, $-$.074]}} & \makecell{\textbf{$-$.078}\\[-1.5pt]{\scriptsize[$-$.099, $-$.057]}} & \makecell{\textbf{$-$.203}\\[-1.5pt]{\scriptsize[$-$.251, $-$.171]}} \\
+N $-$ K & IDP-ESM2-150M deep vs.\ KESTREL & \makecell{\textbf{$-$.021}\\[-1.5pt]{\scriptsize[$-$.031, $-$.007]}} & \makecell{$-$.012\\[-1.5pt]{\scriptsize[$-$.025, .006]}} & \makecell{\textbf{$-$.027}\\[-1.5pt]{\scriptsize[$-$.051, $-$.005]}} & \makecell{\textbf{$-$.036}\\[-1.5pt]{\scriptsize[$-$.055, $-$.017]}} & \makecell{$-$.034\\[-1.5pt]{\scriptsize[$-$.093, .013]}} \\
+C $-$ A & IDP-ESM2-8M deep vs.\ scratch & \makecell{\textbf{$-$.058}\\[-1.5pt]{\scriptsize[$-$.070, $-$.045]}} & \makecell{\textbf{$-$.055}\\[-1.5pt]{\scriptsize[$-$.067, $-$.042]}} & \makecell{\textbf{$-$.067}\\[-1.5pt]{\scriptsize[$-$.091, $-$.044]}} & \makecell{\textbf{$-$.064}\\[-1.5pt]{\scriptsize[$-$.084, $-$.045]}} & \makecell{\textbf{$-$.129}\\[-1.5pt]{\scriptsize[$-$.157, $-$.100]}} \\
+\addlinespace[3pt]
+\multicolumn{7}{@{}l}{\emph{Pretraining gain, frozen ($\Delta_{\mathrm{pre}}$)}} \\
+E $-$ F & IDP-ESM2-8M vs.\ random, shallow & \makecell{\textbf{$+$.062}\\[-1.5pt]{\scriptsize[.045, .082]}} & \makecell{\textbf{$+$.084}\\[-1.5pt]{\scriptsize[.055, .118]}} & \makecell{\textbf{$+$.233}\\[-1.5pt]{\scriptsize[.180, .280]}} & \makecell{\textbf{$+$.103}\\[-1.5pt]{\scriptsize[.068, .135]}} & \makecell{\textbf{$+$.385}\\[-1.5pt]{\scriptsize[.318, .431]}} \\
+C $-$ D & IDP-ESM2-8M vs.\ random, deep & \makecell{\textbf{$+$.075}\\[-1.5pt]{\scriptsize[.053, .103]}} & \makecell{\textbf{$+$.100}\\[-1.5pt]{\scriptsize[.073, .136]}} & \makecell{\textbf{$+$.249}\\[-1.5pt]{\scriptsize[.202, .290]}} & \makecell{\textbf{$+$.102}\\[-1.5pt]{\scriptsize[.070, .135]}} & \makecell{\textbf{$+$.436}\\[-1.5pt]{\scriptsize[.395, .469]}} \\
+\addlinespace[3pt]
+\multicolumn{7}{@{}l}{\emph{Readout (deep vs.\ shallow probe)}} \\
+C $-$ E & IDP-ESM2-8M & \makecell{$-$.010\\[-1.5pt]{\scriptsize[$-$.022, .000]}} & \makecell{$+$.004\\[-1.5pt]{\scriptsize[$-$.012, .021]}} & \makecell{\textbf{$+$.042}\\[-1.5pt]{\scriptsize[.015, .068]}} & \makecell{$+$.011\\[-1.5pt]{\scriptsize[$-$.009, .031]}} & \makecell{\textbf{$+$.079}\\[-1.5pt]{\scriptsize[.038, .127]}} \\
+N $-$ O & IDP-ESM2-150M & \makecell{$+$.006\\[-1.5pt]{\scriptsize[$-$.002, .015]}} & \makecell{\textbf{$+$.013}\\[-1.5pt]{\scriptsize[.003, .026]}} & \makecell{\textbf{$+$.064}\\[-1.5pt]{\scriptsize[.046, .082]}} & \makecell{\textbf{$+$.033}\\[-1.5pt]{\scriptsize[.015, .050]}} & \makecell{\textbf{$+$.162}\\[-1.5pt]{\scriptsize[.111, .209]}} \\
+D $-$ F & ESM2-8M, random weights & \makecell{\textbf{$-$.023}\\[-1.5pt]{\scriptsize[$-$.050, $-$.002]}} & \makecell{$-$.012\\[-1.5pt]{\scriptsize[$-$.041, .012]}} & \makecell{\textbf{$+$.026}\\[-1.5pt]{\scriptsize[.008, .044]}} & \makecell{$+$.012\\[-1.5pt]{\scriptsize[.000, .025]}} & \makecell{\textbf{$+$.028}\\[-1.5pt]{\scriptsize[.005, .050]}} \\
+I $-$ J & ProtT5-XL & \makecell{\textbf{$-$.027}\\[-1.5pt]{\scriptsize[$-$.042, $-$.012]}} & \makecell{\textbf{$-$.028}\\[-1.5pt]{\scriptsize[$-$.045, $-$.012]}} & \makecell{$+$.020\\[-1.5pt]{\scriptsize[$-$.005, .046]}} & \makecell{$-$.009\\[-1.5pt]{\scriptsize[$-$.035, .017]}} & \makecell{\textbf{$+$.120}\\[-1.5pt]{\scriptsize[.086, .154]}} \\
+G $-$ H & SeqDance-35M & \makecell{$+$.001\\[-1.5pt]{\scriptsize[$-$.002, .003]}} & \makecell{$-$.002\\[-1.5pt]{\scriptsize[$-$.006, .001]}} & \makecell{$+$.004\\[-1.5pt]{\scriptsize[$-$.004, .013]}} & \makecell{\textbf{$+$.014}\\[-1.5pt]{\scriptsize[.005, .024]}} & \makecell{$+$.006\\[-1.5pt]{\scriptsize[$-$.007, .021]}} \\
+L $-$ M & GeoGraph-2.2M & \makecell{$+$.001\\[-1.5pt]{\scriptsize[$-$.002, .004]}} & \makecell{$-$.002\\[-1.5pt]{\scriptsize[$-$.005, .000]}} & \makecell{$-$.005\\[-1.5pt]{\scriptsize[$-$.012, .002]}} & \makecell{$+$.002\\[-1.5pt]{\scriptsize[$-$.003, .008]}} & \makecell{\textbf{$-$.016}\\[-1.5pt]{\scriptsize[$-$.029, $-$.002]}} \\
+\addlinespace[3pt]
+\multicolumn{7}{@{}l}{\emph{Model scale and family}} \\
+O $-$ E & IDP-ESM2 150M vs.\ 8M, shallow & \makecell{\textbf{$+$.020}\\[-1.5pt]{\scriptsize[.007, .031]}} & \makecell{\textbf{$+$.022}\\[-1.5pt]{\scriptsize[.003, .040]}} & \makecell{$+$.010\\[-1.5pt]{\scriptsize[$-$.012, .032]}} & \makecell{$+$.010\\[-1.5pt]{\scriptsize[$-$.007, .026]}} & \makecell{$+$.007\\[-1.5pt]{\scriptsize[$-$.025, .044]}} \\
+N $-$ C & IDP-ESM2 150M vs.\ 8M, deep & \makecell{\textbf{$+$.036}\\[-1.5pt]{\scriptsize[.026, .046]}} & \makecell{\textbf{$+$.031}\\[-1.5pt]{\scriptsize[.020, .042]}} & \makecell{\textbf{$+$.033}\\[-1.5pt]{\scriptsize[.013, .051]}} & \makecell{\textbf{$+$.031}\\[-1.5pt]{\scriptsize[.013, .051]}} & \makecell{\textbf{$+$.091}\\[-1.5pt]{\scriptsize[.035, .131]}} \\
+C $-$ I & IDP-ESM2-8M vs.\ ProtT5-XL, deep & \makecell{$+$.007\\[-1.5pt]{\scriptsize[$-$.006, .020]}} & \makecell{\textbf{$+$.017}\\[-1.5pt]{\scriptsize[.003, .032]}} & \makecell{\textbf{$+$.049}\\[-1.5pt]{\scriptsize[.021, .081]}} & \makecell{\textbf{$+$.051}\\[-1.5pt]{\scriptsize[.025, .078]}} & \makecell{$-$.020\\[-1.5pt]{\scriptsize[$-$.054, .027]}} \\
+N $-$ I & IDP-ESM2-150M vs.\ ProtT5-XL, deep & \makecell{\textbf{$+$.043}\\[-1.5pt]{\scriptsize[.030, .056]}} & \makecell{\textbf{$+$.048}\\[-1.5pt]{\scriptsize[.033, .065]}} & \makecell{\textbf{$+$.082}\\[-1.5pt]{\scriptsize[.056, .111]}} & \makecell{\textbf{$+$.082}\\[-1.5pt]{\scriptsize[.057, .109]}} & \makecell{\textbf{$+$.071}\\[-1.5pt]{\scriptsize[.016, .113]}} \\
+\addlinespace[3pt]
+\multicolumn{7}{@{}l}{\emph{Simulator vs.\ evolutionary pretraining}} \\
+H $-$ E & SeqDance vs.\ IDP-ESM2-8M, shallow & \makecell{\textbf{$+$.056}\\[-1.5pt]{\scriptsize[.046, .067]}} & \makecell{\textbf{$+$.071}\\[-1.5pt]{\scriptsize[.054, .087]}} & \makecell{\textbf{$+$.123}\\[-1.5pt]{\scriptsize[.099, .149]}} & \makecell{\textbf{$+$.083}\\[-1.5pt]{\scriptsize[.064, .103]}} & \makecell{\textbf{$+$.225}\\[-1.5pt]{\scriptsize[.183, .274]}} \\
+G $-$ C & SeqDance vs.\ IDP-ESM2-8M, deep & \makecell{\textbf{$+$.067}\\[-1.5pt]{\scriptsize[.058, .078]}} & \makecell{\textbf{$+$.065}\\[-1.5pt]{\scriptsize[.054, .077]}} & \makecell{\textbf{$+$.085}\\[-1.5pt]{\scriptsize[.065, .108]}} & \makecell{\textbf{$+$.086}\\[-1.5pt]{\scriptsize[.069, .106]}} & \makecell{\textbf{$+$.151}\\[-1.5pt]{\scriptsize[.127, .173]}} \\
+L $-$ C & GeoGraph vs.\ IDP-ESM2-8M, deep & \makecell{\textbf{$+$.071}\\[-1.5pt]{\scriptsize[.061, .081]}} & \makecell{\textbf{$+$.067}\\[-1.5pt]{\scriptsize[.055, .079]}} & \makecell{\textbf{$+$.088}\\[-1.5pt]{\scriptsize[.069, .110]}} & \makecell{\textbf{$+$.103}\\[-1.5pt]{\scriptsize[.084, .124]}} & \makecell{\textbf{$+$.142}\\[-1.5pt]{\scriptsize[.115, .172]}} \\
+L $-$ N & GeoGraph vs.\ IDP-ESM2-150M, deep & \makecell{\textbf{$+$.035}\\[-1.5pt]{\scriptsize[.029, .042]}} & \makecell{\textbf{$+$.035}\\[-1.5pt]{\scriptsize[.027, .045]}} & \makecell{\textbf{$+$.055}\\[-1.5pt]{\scriptsize[.038, .074]}} & \makecell{\textbf{$+$.072}\\[-1.5pt]{\scriptsize[.055, .090]}} & \makecell{\textbf{$+$.051}\\[-1.5pt]{\scriptsize[.006, .116]}} \\
+G $-$ I & SeqDance vs.\ ProtT5-XL, deep & \makecell{\textbf{$+$.074}\\[-1.5pt]{\scriptsize[.061, .088]}} & \makecell{\textbf{$+$.082}\\[-1.5pt]{\scriptsize[.068, .098]}} & \makecell{\textbf{$+$.134}\\[-1.5pt]{\scriptsize[.112, .161]}} & \makecell{\textbf{$+$.137}\\[-1.5pt]{\scriptsize[.114, .163]}} & \makecell{\textbf{$+$.132}\\[-1.5pt]{\scriptsize[.106, .168]}} \\
+L $-$ G & GeoGraph vs.\ SeqDance, deep & \makecell{$+$.004\\[-1.5pt]{\scriptsize[$-$.001, .007]}} & \makecell{$+$.002\\[-1.5pt]{\scriptsize[$-$.003, .007]}} & \makecell{$+$.003\\[-1.5pt]{\scriptsize[$-$.005, .012]}} & \makecell{\textbf{$+$.017}\\[-1.5pt]{\scriptsize[.007, .028]}} & \makecell{$-$.009\\[-1.5pt]{\scriptsize[$-$.025, .011]}} \\
+\addlinespace[3pt]
+\multicolumn{7}{@{}l}{\emph{Fine-tuning}} \\
+B $-$ A & evolutionary vs.\ random init.\ ($\Delta_{\mathrm{ft}}$) & \makecell{$-$.002\\[-1.5pt]{\scriptsize[$-$.010, .008]}} & \makecell{$+$.000\\[-1.5pt]{\scriptsize[$-$.007, .010]}} & \makecell{\textbf{$+$.011}\\[-1.5pt]{\scriptsize[.002, .020]}} & \makecell{\textbf{$+$.017}\\[-1.5pt]{\scriptsize[.008, .027]}} & \makecell{$-$.010\\[-1.5pt]{\scriptsize[$-$.029, .014]}} \\
+B $-$ C & fine-tuned vs.\ frozen deep & \makecell{\textbf{$+$.056}\\[-1.5pt]{\scriptsize[.046, .067]}} & \makecell{\textbf{$+$.055}\\[-1.5pt]{\scriptsize[.044, .067]}} & \makecell{\textbf{$+$.078}\\[-1.5pt]{\scriptsize[.056, .102]}} & \makecell{\textbf{$+$.081}\\[-1.5pt]{\scriptsize[.062, .102]}} & \makecell{\textbf{$+$.119}\\[-1.5pt]{\scriptsize[.085, .157]}} \\
+\bottomrule
+\end{tabular}
+\end{table}

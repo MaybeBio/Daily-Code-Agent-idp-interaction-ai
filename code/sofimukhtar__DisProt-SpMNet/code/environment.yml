@@ -1,0 +1,12 @@
+name: disprot-spmnet
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - pip
+  - dssp          # mkdssp, for preprocessing/run_dssp_all.py
+  - cd-hit        # PSI-CD-HIT (30% clusters) also needs blast and the psi-cd-hit scripts
+  - blast
+  - pip:
+      - -r requirements.txt

@@ -1,0 +1,40 @@
+# GAIVI_TRUST: STARLING sampling (as GAIVI_M3_STARLING, kept as 3D coordinates and energies) and Mpipi-GG relaxation
+# (as GAIVI_FIX/relax) of the held-out set and the human disordered regions (scripts/trust_stage.py)
+paths: configs/paths.yaml
+heldout_index: E1/index_confirmatory
+heldout_labels: E1/temperature_confirmatory
+regions_from: kdd27/regions           # scripts/trust_regions.py
+proteome_seed: 20261209               # proteome region k (file order) uses seed + k
+starling:                             # as configs/m3.yaml
+  conformations: 400
+  steps: 30
+  sampler: ddim
+  batch_size: 100
+  ionic_strength_mM: 150
+  device: cuda
+mds:                                  # STARLING's own MDS, as configs/pilot_reconstruct.yaml (frames the relaxation starts from)
+  device: cuda
+  batch_size: 100
+  num_cpus_mds: 4
+  num_mds_init: 4
+caps: [0.5, 1, 2]
+hot_kT: 2.0
+relax:                                # as configs/relax.yaml (GAIVI_FIX/relax)
+  timestep_fs: 20
+  dmax_A: 0.1
+  ftol: 1.0e-6
+  maxiter: 200
+  maxeval: 2000
+  temperature_K: 300
+  damp_fs: 5000.0
+  md_steps: 500
+  seed: 49117
+gaivi:
+  sample_shards: 64
+  sample_time: "12:00:00"
+  exclude: GPU4,GPU6,GPU8
+  test_n: 3
+  relax_shards: 200
+  relax_time: "06:00:00"
+stage: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/gaivi/GAIVI_TRUST
+copy_back: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/results/starling_cache/trust

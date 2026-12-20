@@ -215,7 +215,7 @@ def generate_samples(config_name='', overwritten_configs: dict = None, model=Non
 
 
 def generate_end_to_end_samples(coarse_model_configs: str, fine_model_configs: str, ID_coarse: str, ID_fine: str,
-                                heavy_model_epoch='', regen=False, overwritten_configs: dict = None,
+                                model_epoch='', regen=False, overwritten_configs: dict = None,
                                 save_trajectory=False, **kwargs):
     # Remove overwritten configs for coarse sampling
     omitted_overwritten_coarse_configs = {'conditioners', 'dynamic_denoising'}
@@ -223,7 +223,7 @@ def generate_end_to_end_samples(coarse_model_configs: str, fine_model_configs: s
     overwritten_coarse_configs = {k: overwritten_configs[k] for k in omitted_coarse_configs_keys}
 
     # Generate coarse samples using the coarse model
-    coarse_gen_dataset = generate_samples(config_name=coarse_model_configs, ID=ID_coarse,
+    coarse_gen_dataset = generate_samples(config_name=coarse_model_configs, ID=ID_coarse, model_epoch=model_epoch,
                                           regen=regen, overwritten_configs=overwritten_coarse_configs,
                                           save_trajectory=save_trajectory, **kwargs)
     coarse_config_ID = config.ID
@@ -245,7 +245,7 @@ def generate_end_to_end_samples(coarse_model_configs: str, fine_model_configs: s
         torch._dynamo.reset()
 
     # Generate fine samples
-    fine_gen_dataset = generate_samples(config_name=fine_model_configs, ID=ID_end_to_end, model_epoch=heavy_model_epoch,
+    fine_gen_dataset = generate_samples(config_name=fine_model_configs, ID=ID_end_to_end, model_epoch=model_epoch,
                                         regen=regen, overwritten_configs=overwritten_configs,
                                         ref_dataset=coarse_gen_dataset, save_trajectory=save_trajectory,
                                         samples_dir=fine_samples_dir, **kwargs)
@@ -319,7 +319,7 @@ if __name__ == '__main__':
     elif args.configs_coarse and args.configs_fine:
         coarse_gen_dataset, gen_dataset = generate_end_to_end_samples(coarse_model_configs=args.configs_coarse,
                                                                       fine_model_configs=args.configs_fine,
-                                                                      heavy_model_epoch=args.model_epoch,
+                                                                      model_epoch=args.model_epoch,
                                                                       regen=args.regen,
                                                                       n_samples=args.n_samples,
                                                                       batch_size=args.batch_size,

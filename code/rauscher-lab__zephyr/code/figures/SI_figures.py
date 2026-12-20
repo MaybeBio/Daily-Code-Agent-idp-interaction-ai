@@ -842,56 +842,48 @@ def plot_CLN025_experiments():
 
 load_paper_mpl_configs()
 
-# # Create .pdb of example molecules for paper
-# fig1_gen_dataset = load_dataset('DiffGraph2_NU_CS3_182_NU_HA_172_E3', force_download=True)
-# fig1_gen_dataset.save_to_pdb()
-# samples_rmsd = torch.tensor([mol.R_g for mol in fig1_gen_dataset])
-# max_Rg_ind = torch.argmax(samples_rmsd)
-# nup98_AA = load_dataset('nup98_12mer_AA_411')
-# nup98_AA.save_to_pdb(ind=[0, 1, 2, 3, 4])
-
 # Assemble timing stats for benchmarking
 # assemble_benchmark_stats()
 
 # Plot the noise schedules used for the coarse-structure and fine-structure model
-# plot_noise_schedules()
+plot_noise_schedules()
 
 # Plot the tracked metrics of each trained model (both heavy-atom and coarse grain)
-# plot_training_metrics('CS')
-# plot_training_metrics('HA')
+plot_training_metrics('CS')
+plot_training_metrics('HA')
 
 # Plot training losses for models trained on minimal datasets
-# plot_minimal_dataset_training_losses()
+plot_minimal_dataset_training_losses()
 
 # Save a plot of the learning rate schedule for the heavy-atom and coarse-grain model
-# plot_lr_schedules()
+plot_lr_schedules()
 
 # Plot timeseries of the conditioners energy for the nup98_12mer system
-# plot_conditioner_energies()
+plot_conditioner_energies()
 
 # Plot examples of failures for models that do not have a cross-product module
-# plot_noCP_model_failures()
+plot_noCP_model_failures()
 
 # Plot the minimum rmsd to the train split to assessment model's overfitting
-# plot_overfitting_assessment()
+plot_overfitting_assessment()
 
 # Plot UMAPs for the main datasets
-# plot_main_UMAPs()
+plot_main_UMAPs()
 
 # Calculate the JS distance between various pairs of Ramachandran maps of the nup98-12 capped systems
-# plot_capped_systems_metrics()
+plot_capped_systems_metrics()
 
 # Plot grid of metrics to analyze the effect of psi
-# plot_psi_scan_assessments()
+plot_psi_scan_assessments()
 
 # Plot coarse and fine metrics of minimal datasets
-# plot_minimal_datasets_assessment()
+plot_minimal_datasets_assessment()
 
 # Plot coarse and fine metrics of minimal datasets
-# plot_thermalized_datasets_assessment()
+plot_thermalized_datasets_assessment()
 
 # Plot CLN025 experiments
-# plot_CLN025_experiments()
+plot_CLN025_experiments()
 
 # Print the fraction of pruned samples for each of the main GeneratedDatasets
 # for k, v in gen_datasets_main.items():

@@ -1,0 +1,7 @@
+numpy>=2.0.0
+scipy>=1.12.0
+networkx>=3.2
+matplotlib>=3.8.0
+localcider>=0.1.21
+requests>=2.31.0
+biopython>=1.83

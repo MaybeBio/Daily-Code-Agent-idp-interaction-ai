@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Target number of frames:
 Nsteps=500 #00000
-# Simulation timestep in fs
+# Simulation timestep in ps
 tstep=0.002
 # Save interval in number of steps.
 save_interval=50 #000

@@ -52,6 +52,13 @@ List of **molecules ( small molecules, RNA, peptide, protein, enzymes, antibody,
 
 
 
+* **Good Practices for Molecular Dynamics Simulations in the Era of FAIR Data** [2026]  
+A. Hospital, M. Wieczór, S. Aci-Sèche, et al.  
+[Wiley Interdiscip. Rev. Comput. Mol. Sci.(2026)](https://doi.org/10.1002/wcms.70100)  
+
+* **Simulations of Protein Structure and Dynamics Beyond AlphaFold: From Structure to Function** [2026]  
+B. Singh, G. Alvarez, J. Gaza, E. Rioual, Y. Sugita, and A. Perez.  
+[Wiley Interdiscip. Rev. Comput. Mol. Sci.(2026)](https://doi.org/10.1002/wcms.70091)  
 
 * **Simulations of Protein Structure and Dynamics Beyond AlphaFold: From Structure to Function** [2026]  
 B. Singh, G. Alvarez, J. Gaza, E. Rioual, Y. Sugita, and A. Perez.  
@@ -310,6 +317,11 @@ David S. Cerutti, Rafal Wiewiora, Simon Boothroyd, Woody Sherman.
 
 
 
+
+
+* **SURFF: A Simple, Universal and Robust Force Field** [2026]  
+ Dr. Bernardo de Souza, Dr. Markus Bursch, Dr. Hagen Neugebauer, et al.  
+[ChemRxiv. (2026)](https://doi.org/10.26434/chemrxiv.15013545/v1) | [code](https://github.com/faccts/surff-examples)  
 
 * **SMartini: automated small molecule parametrization for Martini 3 force field** [2026]  
 Danis Yangaliev, S. Banu Ozkan.  
@@ -631,6 +643,7 @@ Gregory Fonseca, Igor Poltavsky, Valentin Vassilev-Galindo, Alexandre Tkatchenko
 * [multiSMD](https://github.com/kszewc/multiSMD) - A Python Toolset for Multidirectional Steered Molecular Dynamics.
 * [CCD2MD](https://github.com/keb721/CCD2MD) - A Suite of Packages for Preparing Co-Folded Outputs for Molecular Dynamics Simulations.
 * [cuPotential](https://github.com/nvidia/cupotential) - A CUDA-X library for efficient computation of molecular interactions found in standard forcefields for molecular dynamics.
+* [Replix](https://github.com/transferable-samplers/replix) - A JAX library for high-throughput, massively parallel replica-exchange molecular dynamics.
 
 
 
@@ -1177,6 +1190,14 @@ Wang, Han, Linfeng Zhang, Jiequn Han, and E. Weinan.
 
 
 
+
+* **Transferable machine learning interatomic potential for Pd-catalyzed cross-coupling reactions** [2026]  
+Anstine, D.M., Zubatiuk, R., Gallegos, L.C. et al.  
+  [Nat Comput Sci (2026)](https://doi.org/10.1038/s43588-026-01106-6) | [code](https://github.com/isayevlab/aimnetcentral)  
+
+* **Neutron Spectroscopy Transformed: Deuterated ZIF-8 and Machine-Learned Potentials Catch Nitrogen Threading Its Gates** [2026]  
+Jeff Armstrong, Hamish Cavaye, Pankaj Sharma, Matthew E. Potter.  
+  [arXiv:2611.32739 (2026)](https://doi.org/10.48550/arXiv.2611.32739)  
 
 * **Decoupling Solute Alignment from Internal Sampling: Relative Solvation Free Energies with Empirical and Machine-Learned Potentials** [2026]  
 Anna Katharina Picha, Stefan Boresch.  
@@ -2042,7 +2063,9 @@ Zhang, Yuzhi, Haidi Wang, Weijie Chen, Jinzhe Zeng, Linfeng Zhang, Han Wang, and
 
 
 
-
+* **Transferable machine learning interatomic potential for Pd-catalyzed cross-coupling reactions** [2026]  
+Anstine, D.M., Zubatiuk, R., Gallegos, L.C. et al.  
+  [Nat Comput Sci (2026)](https://doi.org/10.1038/s43588-026-01106-6) | [code](https://github.com/isayevlab/aimnetcentral)  
 
 * **Label-Free, Quantum-Mechanically Informed Scoring of Protein–Ligand Complexes with Machine-Learned Interatomic Potentials** [2026]  
   ilkwon cho, Hatice Gokcan, Olexandr Isayev.  
@@ -2144,6 +2167,11 @@ Anstine DM, Zhao Q, Zubatiuk R, Zhang S, Singla V, Nikitin F, et al.
 
 
 
+
+
+* **Environment-Aware Partial Charges for Relative Binding Free Energy Calculations** [2026]  
+Mathias Hilfiker, Ola Engkvist, Alexandre Tkatchenko, Marco Klähn.  
+[arXiv:2612.27101(2026)](https://doi.org/10.48550/arXiv.2612.27101) | [Code](https://github.com/mathilfiker/xp_esp)
 
 * **Predictive RNA-Ligand Binding Free Energy Perturbation through Preparatory Simulations and Polarizable Force Fields** [2026]  
 Gianfranco Martino, Giuseppina La Sala, Anders Hogner, Jacopo Manigrasso, Marco De Vivo.  
@@ -2453,6 +2481,12 @@ Wieners, L., Garcia, M.E.
 
 
 
+
+
+* **Enhancing non-local interaction modelling for ab initio biomolecular calculations and simulations with ViSNet-PIMA** [2026]  
+ECui, T., Wang, Z., Wang, Z. et al.  
+[Nat Mach Intell (2026)](https://doi.org/10.1038/s42256-026-01367-w) | [Code](https://github.com/WangGroup-AI/AI2BMD/tree/ViSNet-PIMA)  
+
 * **Highly accurate first-principles models of molecular interactions** [2026]  
 Alexander G. Donchev, Elizabeth Decolvenaere, Michael Bergdorf, Xinyi Guo, Rian C. Kormos, Ka-Hei Law, Amrut Nadgir, Andrei Osipov, Andrew G. Taube, John L. Klepeis, Michael P. Eastwood, David E. Shaw.  
 [arXiv:2611.41399(2026)](https://doi.org/10.48550/arXiv.2611.41399)  
@@ -2637,9 +2671,13 @@ KYuan, E.CY., Kumar, A., Guan, X. et al.
 
 
 
+* **Ensemble of ∆-ML Models for Quantum Chemistry Level of Theory Selection for Interaction Energies** [2026]  
+Austin M. Wallace, Victor L. Lita, Giri P. Krishnan, et al.  
+[ChemRxiv.(2026)](https://doi.org/10.26434/chemrxiv.15011449/v1)  
 
-
-
+* **Enhancing non-local interaction modelling for ab initio biomolecular calculations and simulations with ViSNet-PIMA** [2026]  
+ECui, T., Wang, Z., Wang, Z. et al.  
+[Nat Mach Intell (2026)](https://doi.org/10.1038/s42256-026-01367-w) | [Code](https://github.com/WangGroup-AI/AI2BMD/tree/ViSNet-PIMA)  
 
 * **Electron Density as an Inductive Bias for Molecular Representation Learning** [2026]  
 Ellis Baker, Shriya Peruri, Timothy Somerset, Hilbert Yuen In Lam, Josef Hanke, Sebastian Pujalte Ojeda, Michaela Brezinova, Shengyu Zhang, Michele Vendruscolo.  
@@ -2853,7 +2891,9 @@ Do, Hung N., Jinan Wang, Apurba Bhattarai, and Yinglong Miao.
 
 
 
-
+* **Conformational ensemble prediction for multidomain proteins and complexes** [2026]  
+Zhu, J., von Bülow, S., Liu, H. et al.  
+[Nature (2026)](https://doi.org/10.1038/s41586-026-11440-4) | [Code](https://github.com/Junjie-Zhu/IDPFold2)  
 
 * **AFsample3 generates and selects multiple conformational states with AlphaFold3** [2026]  
 Kalakoti, Y., Korsunsky, A. & Wallner, B.  
@@ -3377,7 +3417,13 @@ Yuancheng Sun, Yuxuan Ren, Zhaoming Chen, Xu Han, Kang Liu, Qiwei Ye.
 
 
 
+* **Conformational ensemble prediction for multidomain proteins and complexes** [2026]  
+Zhu, J., von Bülow, S., Liu, H. et al.  
+[Nature (2026)](https://doi.org/10.1038/s41586-026-11440-4) | [Code](https://github.com/Junjie-Zhu/IDPFold2)  
 
+* **Scalable Low-Energy Molecular Conformer Generation with Quantum Mechanical Accuracy** [2026]  
+Filipp Nikitin, Dylan M. Anstine, Roman Zubatyuk, et alFilipp Nikitin, Dylan M. Anstine, Roman Zubatyuk, et al.  
+[Nat Comput Sci (2026)](https://doi.org/10.1038/s43588-026-01072-z) |  [ChemRxiv. (2025)](https://doi.org/10.26434/chemrxiv-2025-k4h7v/v2) |  [code](https://github.com/isayevlab/LoQI)  
 
 * **Generating Structural Ensembles of Disordered Proteins with Diffusion Models** [2026]  
 Olivier Trottier, Jack H. Gwozdecky, Sarah Rauscher.  
@@ -3605,6 +3651,12 @@ Huang, Ying, Huiling Zhang, Zhenli Lin, Yanjie Wei, and Wenhui Xi.
 
 
 
+
+
+* **Search, Edit, and Fold: LLM-Guided MSA Optimization for Protein Conformation Prediction** [2026]  
+Yu Pei, Jiangtao Feng, Hao Wang, Dongyu Xue, Keyue Qiu, Hao Zhou, Wei-Ying Ma.  
+[arXiv:2612.06780(2026)](https://doi.org/10.48550/arXiv.2612.06780)  
+
 * **MDAgent2: Large Language Model for Code Generation and Knowledge Q&A in Molecular Dynamics** [2026]  
 Zhuofan Shi, Hubao A, Yufei Shao, Mengyan Dai, Yadong Yu, Pan Xiang, Dongliang Huang, Hongxu An, Chunxiao Xin, Haiyang Shen, Zhenyu Wang, Yunshan Na, Gang Huang, Xiang Jing.  
 [arXiv:2601.02075 (2026)](https://doi.org/10.48550/arXiv.2601.02075) | [code](https://github.com/FredericVAN/PKU_MDAgent2)  
@@ -3678,7 +3730,9 @@ Salomé Guilbert, Cassandra Masschelein, Jeremy Goumaz, Bohdan Naida, Philippe S
 
 
 
-
+* **Scalable Low-Energy Molecular Conformer Generation with Quantum Mechanical Accuracy** [2026]  
+Filipp Nikitin, Dylan M. Anstine, Roman Zubatyuk, et alFilipp Nikitin, Dylan M. Anstine, Roman Zubatyuk, et al.  
+[Nat Comput Sci (2026)](https://doi.org/10.1038/s43588-026-01072-z) |  [ChemRxiv. (2025)](https://doi.org/10.26434/chemrxiv-2025-k4h7v/v2) |  [code](https://github.com/isayevlab/LoQI)  
 
 * **Conformer Generation Workflows for COSMO-RS Calculations: Are They All the Same?** [2026]  
 André M. M. Gomes, José F. O. Granjo, Paulo J. Costa.  
@@ -3687,10 +3741,6 @@ André M. M. Gomes, José F. O. Granjo, Paulo J. Costa.
 * **Rapid Generation of Transition-State Conformer Ensembles via Constrained Distance Geometry** [2026]  
 Stefan P. Schmid, Henrik Seng, Thibault Kläy, Kjell Jorner.  
 [J. Chem. Inf. Model.(2026)](https://doi.org/10.1021/acs.jcim.5c02794) |  [code](https://github.com/digital-chemistry-laboratory/racerts) |  [Zenodo](https://doi.org/10.5281/zenodo.17610186)  
-
-* **Scalable Low-Energy Molecular Conformer Generation with Quantum Mechanical Accuracy** [2025]  
-Filipp Nikitin, Dylan M. Anstine, Roman Zubatyuk, et alFilipp Nikitin, Dylan M. Anstine, Roman Zubatyuk, et al.  
-[ChemRxiv. (2025)](https://doi.org/10.26434/chemrxiv-2025-k4h7v/v2) |  [code](https://github.com/isayevlab/LoQI)  
 
 * **Artificial Intelligence for Predicting Small-Molecule Bioactive Conformations** [2026]  
 Yuanchen Liu, Suya Chen, Kejiang Lin, Shang Gao, and Xuanyi Li.  
@@ -3930,11 +3980,17 @@ Grambow, Colin A., Hayley Weir, Nathaniel Diamant, Alex Tseng, Tommaso Biancalan
 
 
 
+* **Conformational ensemble prediction for multidomain proteins and complexes** [2026]  
+Zhu, J., von Bülow, S., Liu, H. et al.  
+[Nature (2026)](https://doi.org/10.1038/s41586-026-11440-4) | [Code](https://github.com/Junjie-Zhu/IDPFold2)  
 
+* **ProtWorld: An Action-Conditioned World Model of Protein Molecular Dynamics** [2026]  
+Jeongchan Kim, Hongeun Kim, Jong Chul Ye.  
+[arXiv:2612.18259(2026)](https://doi.org/10.48550/arXiv.2612.18259)  
 
-
-
-
+* **Search, Edit, and Fold: LLM-Guided MSA Optimization for Protein Conformation Prediction** [2026]  
+Yu Pei, Jiangtao Feng, Hao Wang, Dongyu Xue, Keyue Qiu, Hao Zhou, Wei-Ying Ma.  
+[arXiv:2612.06780(2026)](https://doi.org/10.48550/arXiv.2612.06780)  
 
 * **A general framework for modelling realistic protein evolution in time** [2026]  
 Koehl, A., Prillo, S., Cao, Y. et al.   
@@ -4681,6 +4737,10 @@ Wu, Fang, Shuting Jin, Yinghui Jiang, Xurui Jin, Bowen Tang, Zhangming Niu, Xian
 
 
 
+
+* **Conformational ensemble prediction for multidomain proteins and complexes** [2026]  
+Zhu, J., von Bülow, S., Liu, H. et al.  
+[Nature (2026)](https://doi.org/10.1038/s41586-026-11440-4) | [Code](https://github.com/Junjie-Zhu/IDPFold2)  
 
 * **DynaPPI: A Large-scale Dynamic Protein Dataset for AI-driven Advances in Protein Interactomics** [2026]  
 Jiabao Wei, Zilong Geng, Yuze Wang, Jianjun Li, Ning Ding, Bowen Zhou, Bing Zhang, Zhiyuan Ma.  

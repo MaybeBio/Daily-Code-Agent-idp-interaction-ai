@@ -1,0 +1,9 @@
+# KDD 2027 trust score: sequence features that predict distrust at proteome scale (scripts/trust_features.py)
+paths: configs/paths.yaml
+proteome_table: kdd27/trust_gaivi/proteome_regions.csv
+regions: kdd27/regions/regions.tsv
+labeled: kdd27/trust_cap/per_region.csv
+stage: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/gaivi/GAIVI_TRUST
+folds: 5
+seed: 20261215
+out_dir: kdd27/trust_features

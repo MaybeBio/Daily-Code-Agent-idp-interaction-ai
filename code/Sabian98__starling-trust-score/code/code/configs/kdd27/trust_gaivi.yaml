@@ -1,0 +1,9 @@
+# KDD 2027 trust score on the GAIVI_TRUST samples (scripts/trust_gaivi.py)
+paths: configs/paths.yaml
+stage: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/gaivi/GAIVI_TRUST
+samples: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/results/starling_cache/trust/samples
+milestone1: kdd27/trust_cap
+regions_from: kdd27/regions
+seed: 20261210
+n_boot: 1000
+out_dir: kdd27/trust_gaivi

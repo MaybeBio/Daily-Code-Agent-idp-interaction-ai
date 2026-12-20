@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/amgualdron/noodle-md
-- 快照日期: 2026-11-22
-- 快照 commit: [`51081175c19c`](https://github.com/amgualdron/noodle-md/commit/51081175c19c50848a598034d76961f2aade68f6)
+- 快照日期: 2026-12-20
+- 快照 commit: [`5db3fa986452`](https://github.com/amgualdron/noodle-md/commit/5db3fa986452fdbf2acd3e6ba7fbefe7c1d9cd34)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (23 个文件, 286.9 KB)
@@ -30,7 +30,7 @@
 |---|---:|
 | [`sequences/mobidb_idps_15k.csv`](https://github.com/amgualdron/noodle-md/raw/HEAD/sequences/mobidb_idps_15k.csv) | 4.5 MB |
 | [`sequences/human_idrs_12k.csv`](https://github.com/amgualdron/noodle-md/raw/HEAD/sequences/human_idrs_12k.csv) | 3.2 MB |
-| [`noodle`](https://github.com/amgualdron/noodle-md/raw/HEAD/noodle) | 3.5 KB |
+| [`noodle`](https://github.com/amgualdron/noodle-md/raw/HEAD/noodle) | 3.6 KB |
 | [`sequences/sequences_round1.csv`](https://github.com/amgualdron/noodle-md/raw/HEAD/sequences/sequences_round1.csv) | 2.3 KB |
 | [`.gitignore`](https://github.com/amgualdron/noodle-md/raw/HEAD/.gitignore) | 1.7 KB |
 

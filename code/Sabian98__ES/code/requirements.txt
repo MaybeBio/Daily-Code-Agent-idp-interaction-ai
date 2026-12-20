@@ -1,0 +1,17 @@
+# Tested versions in comments: Apple silicon (Python 3.11) / GPU cluster
+torch>=2.1            # 2.14 / 2.5.1+cu121
+transformers>=4.40    # 5.17 / 4.57.6
+huggingface_hub       # 1.32
+safetensors           # 0.8
+sentencepiece         # ProtT5 tokenizer
+protobuf
+packaging
+numpy                 # 2.4
+pandas                # 3.0
+scipy                 # 1.17
+scikit-learn          # 1.9
+matplotlib            # 3.11
+tqdm
+# GeoGraph arms (L, M) only
+# loguru
+# omegaconf

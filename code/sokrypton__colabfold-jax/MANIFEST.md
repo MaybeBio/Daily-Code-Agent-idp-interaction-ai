@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/sokrypton/colabfold-jax
-- 快照日期: 2026-12-13
-- 快照 commit: [`ec2b883a3922`](https://github.com/sokrypton/colabfold-jax/commit/ec2b883a3922b4ee785606347142da7d13fa8fbd)
+- 快照日期: 2026-12-20
+- 快照 commit: [`14abf92828fe`](https://github.com/sokrypton/colabfold-jax/commit/14abf92828fe06fd1bca346941822a765018c6b7)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (561 个文件, 7.9 MB)
+## 保留 (563 个文件, 7.9 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 513 | 6.7 MB |
+| 源码 | 515 | 6.7 MB |
 | 文档 | 29 | 810.9 KB |
 | 构建/配置 | 7 | 285.4 KB |
-| README | 12 | 106.8 KB |
+| README | 12 | 107.6 KB |
 
-按后缀: `.py` 426 (5.9 MB)、`.md` 40 (906.6 KB)、`.ipynb` 18 (506.6 KB)、`.lock` 1 (269.9 KB)、`.cc` 21 (227.1 KB)、`.sh` 18 (70.5 KB)、`.h` 20 (40.9 KB)、`.pyi` 10 (21.2 KB)、`无后缀` 1 (11.1 KB)、`CMakeLists.txt` 1 (5.0 KB)、`Dockerfile` 1 (4.8 KB)、`.yaml` 2 (3.3 KB)、`pyproject.toml` 1 (2.4 KB)、`.yml` 1 (35 B)
+按后缀: `.py` 428 (5.9 MB)、`.md` 40 (907.4 KB)、`.ipynb` 18 (506.6 KB)、`.lock` 1 (269.9 KB)、`.cc` 21 (227.1 KB)、`.sh` 18 (70.5 KB)、`.h` 20 (40.9 KB)、`.pyi` 10 (21.2 KB)、`无后缀` 1 (11.1 KB)、`CMakeLists.txt` 1 (5.0 KB)、`Dockerfile` 1 (4.8 KB)、`.yaml` 2 (3.3 KB)、`pyproject.toml` 1 (2.4 KB)、`.yml` 1 (35 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

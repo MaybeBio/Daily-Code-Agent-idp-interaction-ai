@@ -1,0 +1,12 @@
+# KDD 2027 trust score: relaxation score against the cap score (scripts/trust_relax_score.py)
+paths: configs/paths.yaml
+stage: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/gaivi/GAIVI_TRUST
+samples: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/results/starling_cache/trust/samples
+relaxed:
+  v1: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/results/starling_cache/trust/relaxed
+  v2: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/results/starling_cache/trust/v2/relaxed
+trust_gaivi: kdd27/trust_gaivi
+milestone1: kdd27/trust_cap
+seed: 20261215
+n_boot: 1000
+out_dir: kdd27/trust_relax

@@ -1584,6 +1584,10 @@ def calculate_JS_dist_subsets(dataset: BiomoleculeDataset, ref_dataset: Biomolec
     if subset_size_max > len(dataset):
         warnings.warn(f'Reducing maximum subset size ({subset_size_max}) to {len(dataset)}.')
         subset_size_max = len(dataset)
+    # Each subset is at least one molecule larger than the previous one, so there cannot be more subsets than molecules
+    if n_subsets > subset_size_max:
+        warnings.warn(f'Reducing the number of subsets ({n_subsets}) to {subset_size_max}.')
+        n_subsets = subset_size_max
     subsets_size = np.logspace(0, np.log10(subset_size_max), n_subsets)
     subsets_size = np.cumsum(np.ceil(np.diff(subsets_size, prepend=0))).astype(int)  # Ensures step is at least 1
 

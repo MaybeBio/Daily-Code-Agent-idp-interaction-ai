@@ -1,0 +1,34 @@
+% Response to Reviewer comments 1.1 and 2 (homology-separated evaluation)
+% Entries marked [TRAIN] are filled in from the retrained models.
+
+\noindent\textbf{Comment 1.1.} \textit{Resolve the split contradiction and evaluate homology-separated generalization. [...]}
+
+\noindent\textbf{Response.} We thank the reviewer for identifying this inconsistency. The previous version described the clustering incorrectly, and we have rebuilt and verified the homology-separated evaluation from scratch. The revised manuscript uses one consistent description throughout (Section~III, Discussion and Conclusion):
+
+\begin{enumerate}
+\item \textit{Which procedure produced each table.} Tables~[main], [stats], [case], [ablfa] and [ablst] use the accession-grouped split; Tables~[homology] and [homology\_stats] use the homology-separated split. Each caption now names its split explicitly, and the sentences describing the accession split as ``non-redundant'' have been removed.
+
+\item \textit{Homology-separated split.} We correct an error in the original manuscript: the stated command (\texttt{cd-hit -c 0.3}) cannot be executed, because CD-HIT accepts identity thresholds only of 0.4 and above. We also evaluated PSI-CD-HIT, the CD-HIT suite's tool for lower identities. Its greedy clustering bounds only the identity between each member and its cluster representative, and it left homologous proteins in different sets (e.g., P62799 and P62805, 100\% identity, in training and test). We therefore adopted homology partitioning~\cite{teufel2023graphpart}. All 1,236 full-length UniProt sequences were aligned all-against-all (Needleman--Wunsch, BLOSUM62, gap opening $-10$, extension $-0.5$; 759,528 pairs). Proteins were linked when identity $\ge 25\%$ over $\ge 80\%$ of the shorter sequence, and every connected component was kept within a single set. This guarantees by construction that no cross-set pair reaches the threshold, which greedy representative-based clustering does not. The coverage and identity definitions are stated in Section~III. The three proteins shorter than 30 residues are singletons.
+
+\item \textit{Grouping.} All windows, overlapping and nested regions and isoforms of each protein, and all members of each cluster, are assigned to a single set.
+
+\item \textit{Counts.} Table~[splits] reports clusters, proteins, regions, windows, aligned residues and valid DSSP/RSA and $\phi/\psi$ labels for every set of both protocols. The 25\% test set contains 129 clusters, 161 proteins, 377 regions and 10,758 aligned residues.
+
+\item \textit{Maximum cross-split similarity.} Over all cross-split protein pairs with $\ge 80\%$ coverage, the maximum identity is 24.84\% (training--validation), 24.88\% (training--test) and 24.44\% (validation--test). A region-level audit ($\ge$20-residue regions) and its comparison with a composition-preserving shuffled background are reported in Section~III.
+
+\item \textit{Manifests.} We release S1 (accession, accession split, 25\% and 30\% cluster and split), S2 (region/window), S3 (cluster membership and representatives), S4 (PDB entry and chain) and S5 (coordinate coverage and label masks). We also release the pairwise identity and coverage of all 759,528 protein pairs and the scripts that regenerate the splits.
+
+\item \textit{Re-evaluation.} All central comparisons were retrained and re-evaluated on the homology-separated split (Tables~[homology] and [homology\_stats]). Confidence intervals come from a block bootstrap over the 129 test clusters, and paired tests and BH-FDR correction are computed over clusters. DisProt-SpMNet [TRAIN: summary of the result, e.g. ``retains a significant advantage over ProteinLM in Q8 ($\Delta$ = ..., 95\% CI ...)'' or ``performs comparably''].
+\end{enumerate}
+
+\noindent\textbf{Comment 2.} \textit{The UniProt-accession split does not control for sequence similarity [...]. Repeat the experiments using sequence-clustered splits (e.g., 25--30\% identity).}
+
+\noindent\textbf{Response.} We agree and have done so at both thresholds suggested. The primary homology-separated evaluation uses 25\% identity, matching the independent test sets of NetSurfP-2.0/3.0 [refs]. The full set of models was additionally retrained at 30\% identity as a sensitivity analysis (1,084 clusters; maximum cross-split identity 29.91\%; Supplementary Table~[X]). Cluster memberships for both thresholds are provided in S1 and S3. [TRAIN: one sentence comparing accession-split and homology-split performance, e.g. ``Q8 decreases from ... to ..., while the ranking of models is unchanged''.] The accession-grouped split is retained as a secondary benchmark and is described as protein-grouped, not homology-reduced.
+
+% ---- add to the bibliography ----
+% @article{teufel2023graphpart,
+%   author  = {Teufel, Felix and G{\'\i}slason, Magn{\'u}s Halld{\'o}r and Almagro Armenteros, Jos{\'e} Juan and Johansen, Alexander Rosenberg and Winther, Ole and Nielsen, Henrik},
+%   title   = {{GraphPart}: homology partitioning for biological sequence analysis},
+%   journal = {NAR Genomics and Bioinformatics},
+%   volume  = {5}, number = {4}, pages = {lqad088}, year = {2023},
+%   doi     = {10.1093/nargab/lqad088}}

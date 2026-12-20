@@ -1,0 +1,28 @@
+# Data locations (read only; never write here). Since 2026-11-18 copies inside STARLING-RESPONSE/data (see its README).
+nas_root: /Volumes/User Homes/Nu Project
+
+mpipi_gg:
+  # one folder per chain with run.in, seq.dat, traj.xtc, log.lammps (LAMMPS, Mpipi-GGv23-r1, 150 mM)
+  runs:
+    278: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/data/mpipi_gg/runs/278K
+    288: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/data/mpipi_gg/runs/288K
+    300: "/Volumes/User Homes/Nu Project/STARLING-RESPONSE/data/mpipi_gg/runs/300K"
+    310: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/data/mpipi_gg/runs/310K
+    320: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/data/mpipi_gg/runs/320K
+  compact_runs_300: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/data/mpipi_gg/compact_runs_300K
+  # per-frame PotEng, E_WF, E_DH, E_bond (kcal/mol) and observables on the 1,001 FDT frames
+  analysis: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/data/mpipi_gg/analysis
+  npz: "/Volumes/User Homes/Nu Project/STARLING-RESPONSE/data/mpipi_gg/analysis/npz_{T}K"
+  ensemble_table: "/Volumes/User Homes/Nu Project/STARLING-RESPONSE/data/mpipi_gg/analysis/mpipi_{T}K.csv"
+  fdt_table: "/Volumes/User Homes/Nu Project/STARLING-RESPONSE/data/mpipi_gg/analysis/mpipi_{T}K_fdt.csv"
+
+calvados2:
+  runs: "/Volumes/User Homes/Nu Project/BENDER-MT/trajectories/BENDER_{T}K"
+
+taxonomy: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/data/bender_mt/BENDER_300K_lineages.csv
+
+# Everything the scripts produce lives on the NAS, nothing in the local repo (owner's rule, 2026-11-01):
+# results/<milestone>/ for reports and tables, results/starling_cache/ for STARLING samples, gaivi/ for job stages
+project_root: /Volumes/User Homes/Nu Project/STARLING-RESPONSE
+results_root: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/results
+starling_cache: /Volumes/User Homes/Nu Project/STARLING-RESPONSE/results/starling_cache

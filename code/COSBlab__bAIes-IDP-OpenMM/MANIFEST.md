@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/COSBlab/bAIes-IDP-OpenMM
-- 快照日期: 2026-11-29
-- 快照 commit: [`646c016f9270`](https://github.com/COSBlab/bAIes-IDP-OpenMM/commit/646c016f9270761f41a34b3f20043ada25ae70fe)
+- 快照日期: 2026-12-20
+- 快照 commit: [`e959380527d9`](https://github.com/COSBlab/bAIes-IDP-OpenMM/commit/e959380527d97dcae96bdbe70175a3b2dcfd644f)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (9 个文件, 72.2 KB)

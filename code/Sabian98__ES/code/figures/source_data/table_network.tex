@@ -1,0 +1,21 @@
+\begin{table}[h]
+\centering
+\small
+\caption{Contact-network descriptors on the viral test set, $R^2$ (mean $\pm$ s.e.m., three seeds).
+KESTREL trains its contact-network heads jointly with the geometric ones, whereas the probes
+are trained on the network descriptors alone.}
+\label{tab:network}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \makecell{Global\\efficiency} & \makecell{Fragmentation\\index} & \makecell{Average\\clustering} & Transitivity & \makecell{Degree\\assortativity} \\
+\midrule
+KESTREL (K)                  & $.982\pm.000$ & $.408\pm.020$ & $.862\pm.003$ & $.844\pm.002$ & $.838\pm.002$ \\
+\midrule
+IDP-ESM2-150M, shallow (O)   & $.952\pm.002$ & $.357\pm.013$ & $.832\pm.005$ & $.829\pm.004$ & $.820\pm.001$ \\
+IDP-ESM2-150M, deep (N)      & $.935\pm.008$ & $.325\pm.021$ & $.853\pm.002$ & $.844\pm.001$ & $.795\pm.003$ \\
+SeqDance-35M, shallow (H)    & $.967\pm.006$ & $.421\pm.017$ & $.879\pm.003$ & $.859\pm.003$ & $.833\pm.004$ \\
+SeqDance-35M, deep (G)       & $.974\pm.004$ & $.408\pm.014$ & $.875\pm.002$ & $.861\pm.002$ & $.838\pm.003$ \\
+\bottomrule
+\end{tabular}
+\end{table}

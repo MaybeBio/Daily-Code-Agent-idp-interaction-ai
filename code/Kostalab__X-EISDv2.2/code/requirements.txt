@@ -1,0 +1,10 @@
+numpy>=1.22.4, <3
+numba>=0.53.0, <1
+pybind11>=2.9.2, <3
+pandas>=1.2.4, <3
+scipy>=1.8.1, <2
+matplotlib>=3.5.2, <4
+natsort>=8, <9
+tox>=3.25.0, <4
+idpconfgen @ https://codeload.github.com/julie-forman-kay-lab/IDPConformerGenerator/tar.gz/dde97bdcb0f2a0cf66b99a1c888b3747a3c42787
+spycipdb @ https://codeload.github.com/julie-forman-kay-lab/SPyCi-PDB/tar.gz/afe9b85c005e66d6f25fcedc30775ec5ac06db26

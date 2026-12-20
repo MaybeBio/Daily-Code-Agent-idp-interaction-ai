@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pygamd_v_me_50_meal"
-version = "0.8.9"
+version = "0.8.11"
 description = "MD analysis toolkit for cGAS-DNA simulations"
 authors = [
     { name = "Yuxi Leng", email = "1203969713@qq.com" }
 ]
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["numpy", "pandas", "matplotlib",
+dependencies = ["numpy==1.26", "pandas", "matplotlib",
                 "torch", "tqdm", "scipy",
                 "scikit-learn", "MDAnalysis",
                 "pygamd", "biopython",

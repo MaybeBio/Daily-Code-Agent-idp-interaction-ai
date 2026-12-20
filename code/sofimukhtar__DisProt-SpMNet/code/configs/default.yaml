@@ -1,0 +1,52 @@
+# Default settings for DisProt-SpMNet and the ProteinLM backbone.
+
+data:
+  dataset: data/processed/idp_dataset_L200.npz      # preprocessing/build_numpy_dataset.py
+  index: data/processed/idp_dataset_L200_index.tsv
+  embeddings: data/embeddings/prott5_L200.npy
+  uniprot_dir: data/raw/uniprot
+  splits_dir: data/splits
+  max_len: 200
+
+split:
+  protocol: accession          # accession or cluster
+  fractions: [0.70, 0.15, 0.15]
+  seed: 42
+
+model:
+  embedding_dim: 1024          # ProtT5-XL-U50
+  hidden: 256                  # FC and CNN channels
+  cnn_kernel: 9
+  lstm_hidden: 256             # per direction, two layers
+  lstm_layers: 2
+  head_dims: [512, 256]        # 768 -> 512 -> 256 -> d_t
+  dropout: 0.3
+  spm:
+    reduction: 8               # h = max(C / 8, 16)
+    kernel: 3
+    init_alpha: 0.1
+    positions: [A, B]          # A: after the CNN (C = 256), B: after the concatenation (C = 768)
+
+loss:
+  weights: {ss8: 1.0, rsa: 20.0, phi: 10.0, psi: 5.0}
+
+train:
+  optimizer: adam
+  lr: 1.0e-3
+  weight_decay: 0.0
+  lr_factor: 0.5               # halve the learning rate ...
+  lr_patience: 5               # ... after 5 epochs without a better validation Q8
+  max_epochs: 80
+  early_stopping_patience: 15  # on validation Q8
+  batch_size: 64
+  grad_clip: 1.0
+  amp: true
+  num_workers: 2
+  seeds: [0, 1, 2]
+
+evaluation:
+  ece_bins: 15
+  n_bootstrap: 1000
+  bootstrap_seed: 0
+
+output_dir: results

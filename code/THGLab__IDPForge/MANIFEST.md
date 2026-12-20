@@ -1,20 +1,20 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/THGLab/IDPForge
-- 快照日期: 2026-11-08
-- 快照 commit: [`e8da98924e95`](https://github.com/THGLab/IDPForge/commit/e8da98924e956fd307a6df903432e5a271637076)
+- 快照日期: 2026-12-20
+- 快照 commit: [`685533dbd61f`](https://github.com/THGLab/IDPForge/commit/685533dbd61fcb9f957897065a63d9ac7059ed54)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (69 个文件, 571.7 KB)
+## 保留 (68 个文件, 561.6 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 60 | 532.9 KB |
-| README | 3 | 31.2 KB |
-| 构建/配置 | 5 | 6.4 KB |
+| 源码 | 59 | 522.4 KB |
+| README | 3 | 31.6 KB |
+| 构建/配置 | 5 | 6.5 KB |
 | 文档 | 1 | 1.2 KB |
 
-按后缀: `.py` 60 (532.9 KB)、`.md` 3 (31.2 KB)、`.yml` 4 (5.8 KB)、`无后缀` 1 (1.2 KB)、`setup.py` 1 (673 B)
+按后缀: `.py` 59 (522.4 KB)、`.md` 3 (31.6 KB)、`.yml` 4 (5.8 KB)、`无后缀` 1 (1.2 KB)、`setup.py` 1 (673 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

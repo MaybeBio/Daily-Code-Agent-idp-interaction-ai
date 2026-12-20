@@ -1,0 +1,51 @@
+% Needs the bibliography entry teufel2023graphpart (see response_to_reviewers.tex).
+% ---------------------------------------------------------------------------
+% Replacement for "Dataset Splitting, Homology Separation, and Cross-Split Identity Audit",
+% Table tab:splits, the S3 row of Table tab:manifests, and the sentences that cite
+% "982 clusters", "29.2%", "355,323 pairs" or "cd-hit -c 0.3" elsewhere in the paper.
+% Every number below comes from the released split files. Entries marked [TRAIN] must be
+% filled in from the retrained models on the homology-separated split.
+% ---------------------------------------------------------------------------
+
+\textbf{Dataset Splitting and Homology Separation.} We evaluate under two grouped protocols (Table~\ref{tab:splits}). Regions longer than 200 residues (25 regions) were divided into consecutive windows of at most 200 residues, giving 2,534 samples from 1,236 UniProt proteins; in both protocols all windows, overlapping and nested regions, and isoforms of a protein are kept in the same set.
+
+(1) \textit{Accession-grouped split.} UniProt accessions were shuffled (seed 42) and assigned to training, validation and test sets until they held 70\% and 15\% of the windows, respectively; the remaining accessions form the test set (190 proteins, 378 regions, 379 windows, 9,164 aligned residues). This split prevents leakage between windows and regions of the same protein but does not control for similarity between different proteins.
+
+(2) \textit{Homology-separated split (25\% identity).} The full-length UniProt sequences of all 1,236 proteins were aligned all-against-all with the Needleman--Wunsch algorithm (BLOSUM62, gap opening $-10$, gap extension $-0.5$; 759,528 pairs among the 1,233 proteins of $\ge$30 residues). For each pair, \emph{coverage} is the number of aligned residues divided by the length of the shorter sequence, and \emph{identity} is the number of identical aligned residues divided by the number of alignment columns between the first and last aligned residue. Two proteins were linked when identity $\ge 25\%$ and coverage $\ge 80\%$, and clusters were defined as the connected components of this graph (single linkage), following the homology-partitioning principle of GraphPart~\cite{teufel2023graphpart}. CD-HIT was not used because it does not accept identity thresholds below 40\%. Its low-identity variant PSI-CD-HIT, like other greedy representative-based methods, bounds only the identity between each member and its cluster representative; on these data it left homologous proteins in different sets. Connected components instead guarantee that no protein has a linked partner outside its cluster. The three proteins shorter than 30 residues (P56917, P57104, Q8IVG9), for which identity over so few positions is not informative, were kept as singleton clusters. This produced 997 clusters (874 singletons; largest cluster 27 proteins), which were assigned to the three sets with the same grouped procedure (seed 42; 718, 150 and 129 clusters). The 25\% threshold follows the convention of recent structural-feature predictors, whose independent test sets share $<$25\% identity with the training data~\cite{klausen2019,hoie2022}. As a sensitivity analysis, the same procedure at 30\% identity gave 1,084 clusters (736/166/182).
+
+\textbf{Cross-Split Identity Audit.} Because clusters are connected components, the maximum cross-split identity is bounded by construction; we nevertheless report it from the stored pairwise alignments. Over all cross-split protein pairs with $\ge$80\% coverage (148,096 training--validation, 129,411 training--test and 27,049 validation--test pairs), the maximum identities in the 25\% split are 24.84\%, 24.88\% and 24.44\%, respectively (30\% split: 29.91\%, 29.77\%, 29.58\%). At the region level, regions of $\ge$20 residues were aligned across sets in the same way (200,676 training-versus-held-out pairs with $\ge$80\% coverage). Short disordered segments with biased composition can reach high identity by chance, so we compared the observed values with a composition-preserving background in which every training region was shuffled: the observed and background distributions are indistinguishable (99.9th percentile 0.364 vs.\ 0.360; maximum 0.550 vs.\ 0.522), and the highest-scoring pairs are Ser/Arg-, Lys- or Gly-rich low-complexity segments. Shorter regions are not assessable by alignment and are separated through their parent proteins.
+
+\begin{table*}[t]
+\caption{Split membership and valid-label residue counts for both protocols (total: 1,236 UniProt proteins, 2,505 regions, 2,534 windows, 70,920 aligned residues, 68,882 valid DSSP/RSA residues and 64,549 valid $\phi/\psi$ residues).}\label{tab:splits}
+\centering\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+Protocol & Set & Clusters & Proteins & Regions & Windows & Aligned res. & Valid DSSP/RSA & Valid $\phi/\psi$\\
+\midrule
+\multirow{3}{*}{Accession-grouped} & Training & -- & 863 & 1,749 & 1,774 & 51,175 & 49,769 & 47,319\\
+ & Validation & -- & 183 & 378 & 381 & 10,581 & 10,201 & 9,292\\
+ & Test & -- & 190 & 378 & 379 & 9,164 & 8,912 & 7,938\\
+\midrule
+\multirow{3}{*}{Homology-separated (25\%)} & Training & 718 & 889 & 1,748 & 1,774 & 50,162 & 48,864 & 46,296\\
+ & Validation & 150 & 186 & 380 & 381 & 10,000 & 9,743 & 8,534\\
+ & Test & 129 & 161 & 377 & 379 & 10,758 & 10,275 & 9,719\\
+\midrule
+\multirow{3}{*}{Homology-separated (30\%)} & Training & 736 & 849 & 1,758 & 1,779 & 49,583 & 48,110 & 45,069\\
+ & Validation & 166 & 186 & 377 & 380 & 10,956 & 10,608 & 9,917\\
+ & Test & 182 & 201 & 370 & 375 & 10,381 & 10,164 & 9,563\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% Manifest table, S1 and S3 rows:
+% S1 & \texttt{S1\_uniprot\_accession\_manifest.tsv} & 1,236 UniProt accessions, region/window counts, protein length, accession-split, 25\% and 30\% cluster and split assignments\\
+% S3 & \texttt{S3\_homology\_clusters\_25pct.tsv} (and \texttt{\_30pct}) & 997 (1,084) homology clusters, representatives (longest member), members and set\\
+
+% Statistical tests paragraph: replace "N=148 ... CD-HIT sequence clusters" with
+% "N=129 held-out 25%-identity homology clusters" and "N=186 held-out proteins" with "N=190".
+
+% Homology results section opening (numbers [TRAIN] from the retrained models):
+% Table~\ref{tab:homology} reports performance on the 25\% homology-separated test set (129 clusters,
+% 161 proteins, 377 regions, 10,758 aligned residues; 10,275 with DSSP/RSA and 9,719 with $\phi/\psi$ labels),
+% with all models retrained on the corresponding training set. DisProt-SpMNet reaches Q8 = [TRAIN] ...

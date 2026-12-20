@@ -1,0 +1,10 @@
+name: sparrow
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.13
+  - ipykernel
+  - pip
+  - pip:
+      - sparrow @ git+https://github.com/idptools/sparrow.git@035dd08

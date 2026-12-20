@@ -28,7 +28,7 @@ local_vars_begin = list(locals().keys()) + ['local_vars_begin']
 # Directories
 configs_dir = Path(root_dir, 'configs')  # Directory where configs are saved
 proc_datasets_dir = Path(root_dir, 'datasets', 'processed')  # Directory where processed datasets are saved
-MD_sim_dir = Path(root_dir, 'datasets', 'MD')  # Directory where raw MD trajectories are saved
+MD_datasets_dir = Path(root_dir, 'datasets', 'MD')  # Directory where raw MD trajectories are saved
 gen_datasets_dir = Path(root_dir, 'datasets', 'generated')  # Directory where generated datasets are saved
 weights_dir = Path(root_dir, 'weights')  # Directory where model weights are saved
 plots_dir = Path(root_dir, 'plots')  # Directory where plots are saved
@@ -36,7 +36,7 @@ wandb_logs_dir = ''  # Path where WandB (if used) saves logs
 
 # Training
 ID = 'default'  # ID of the configs
-project_name = 'myproject'  # Name of the project used by WandB logging
+project_name = 'zephyr'  # Name of the project used by WandB logging
 wandb = False  # Log various epoch stats with wandb
 wandb_log_params = False  # Log parameters and their gradients in wandb.
 optimizer = 'Adam'  # Name of the optimizer. Can be ['Adam','AdamW','AdamWScheduleFree','AdEMAMix','RAdam']

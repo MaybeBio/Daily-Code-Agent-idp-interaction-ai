@@ -1,0 +1,2 @@
+# Code licensing before public release
+The project authors authorized preparing a public code package. They have not selected a software license in this conversation. This package does not grant a new license to any material. The authors/institution must approve an appropriate license for their own code and retain upstream notices for dependencies and fixed published lookup parameters. Do not apply a blanket license to third-party materials. No source dataset, curated sequence table, graph shard, checkpoint, embedding matrix, or row-level prediction is included.

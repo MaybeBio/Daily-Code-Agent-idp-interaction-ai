@@ -10,13 +10,14 @@ import tqdm
 
 import config
 from chemistry.grains import coarse_grains_sets
-from data.forcefields import charmm22star
+from data.forcefields import charmm22star, forcefields
 from data.datasets import BiomoleculeDataset, XTCDataset, Nup98Dataset, Nup98ADataset, RSDataset, ChigDDataset, \
-    AAQAADataset, RichDataset, PDBEnsDataset, dataset_tempdir, supported_datasets, proc_datasets, main_datasets
+    AAQAADataset, RichDataset, PDBEnsDataset, dataset_tempdir, supported_datasets, proc_datasets, main_datasets, \
+    default_xtc_pattern, default_tpr_pattern, default_top_pattern
 from data.data_classes import Biomolecule, c_alpha_sidechain_class_name, heavy_atoms_class_name, all_atoms_class_name
 from data.download import download_dataset
 from analysis.metrics import analyze_dataset, calculate_gmx_energy, defined_props
-from utils import set_rng
+from utils import set_rng, parse_gmx_header
 
 element_classes_setup = [all_atoms_class_name, heavy_atoms_class_name, c_alpha_sidechain_class_name]
 
@@ -24,15 +25,17 @@ element_classes_setup = [all_atoms_class_name, heavy_atoms_class_name, c_alpha_s
 molecules_cache: dict[pathlib.Path, dict[str, dict[str, Biomolecule]]] = defaultdict(dict)
 
 # XTCDataset raw directories
-nup98_12_raw_dir = pathlib.Path(config.MD_sim_dir, 'nup98_12mer')
-nup98C_12_raw_dir = pathlib.Path(config.MD_sim_dir, 'nup98_12mer_capped_charmm')
-nup98AC_12_raw_dir = pathlib.Path(config.MD_sim_dir, 'nup98_12mer_capped_amber')
-nup98_24_raw_dir = pathlib.Path(config.MD_sim_dir, 'nup98_24mer')
-CLN_raw_dir = pathlib.Path(config.MD_sim_dir, 'DESRES-Trajectory_CLN025-0-protein')
-AAQ_raw_dir = pathlib.Path(config.MD_sim_dir, 'AAQAA3')
-RS_raw_dir = pathlib.Path(config.MD_sim_dir, 'RS')
-pdb_2rvd_raw_dir = pathlib.Path(config.MD_sim_dir.parent, 'pdb', '2RVD_raw', 'all_2RVD_patched_strucs')
-Rich_raw_dir = pathlib.Path(config.MD_sim_dir.parent, 'pdb', 'Richardson_top2018')
+nup98_12_raw_dir = pathlib.Path(config.MD_datasets_dir, 'nup98_12mer')
+nup98C_12_raw_dir = pathlib.Path(config.MD_datasets_dir, 'nup98_12mer_capped_charmm')
+nup98AC_12_raw_dir = pathlib.Path(config.MD_datasets_dir, 'nup98_12mer_capped_amber')
+nup98_24_raw_dir = pathlib.Path(config.MD_datasets_dir, 'nup98_24mer')
+CLN_raw_dir = pathlib.Path(config.MD_datasets_dir, 'DESRES-Trajectory_CLN025-0-protein')
+AAQ_raw_dir = pathlib.Path(config.MD_datasets_dir, 'AAQAA3')
+RS_raw_dir = pathlib.Path(config.MD_datasets_dir, 'RS')
+pdb_2rvd_raw_dir = pathlib.Path(config.MD_datasets_dir.parent, 'pdb', '2RVD_raw', 'all_2RVD_patched_strucs')
+pdb_2rvd_download_dir = pathlib.Path(config.MD_datasets_dir.parent, 'pdb', '2RVD_raw', 'all_2RVD_strucs')
+Rich_raw_dir = pathlib.Path(config.MD_datasets_dir.parent, 'pdb', 'Richardson_top2018')
+Rich_debug_raw_dir = pathlib.Path(config.MD_datasets_dir.parent, 'pdb', 'Richardson_top2018_subset')
 
 # Track which dataset has been processed at least once. Useful to perform one-time operations
 processed_datasets = set()
@@ -157,8 +160,10 @@ def preparation_wrapper(func):
         if dataset_name in datasets_name:
             # Check if the raw directory exists. If not, attempt download from repository
             raw_dir = pathlib.Path(raw_dir)
-            if not raw_dir.exists() and raw_dir.parent == config.MD_sim_dir:
+            if not raw_dir.exists() and raw_dir.parent == config.MD_datasets_dir:
                 download_dataset(raw_dir.name, 'MD')
+            if raw_dir != pathlib.Path(''):
+                func_kwargs['raw_dir'] = raw_dir
 
             # Remove directory of previous dataset if it will be regenerated
             if 'directory' in func_kwargs:
@@ -215,23 +220,31 @@ def preparation_wrapper(func):
 
 ############################################ PDB Datasets ############################################
 @preparation_wrapper
-def prepare_Rich(name, raw_dir=Rich_raw_dir, **kwargs):
+def prepare_Rich(name, raw_dir=Rich_raw_dir, debug=False, **kwargs):
     # Reference: "High quality protein residues: Top2018 mainchain-filtered residues"
     #            https://zenodo.org/records/5777651
-    # Richardson setup steps
-    # #1: wget "https://zenodo.org/api/records/5777651/files-archive"
-    # #2 untar all .tar.gz files in raw directory
-    if not raw_dir.exists():
-        raise FileNotFoundError("Raw directory of Top2018 dataset was not found.\n"
-                                "1) Download dataset from 'https://zenodo.org/records/5777651'\n"
-                                f"2) untar all .tar.gz files and move into {str(raw_dir)}.")
-    rich_dataset = RichDataset(name=name, raw_dir=raw_dir, **kwargs)
+    # The raw dataset (all 4 homology levels, 4.7 GB to download, 24 GB extracted) is downloaded if it is missing.
+    if debug and not raw_dir.exists():
+        # Without the full raw dataset, the debug dataset is built from 25 .pdb files of each homology level
+        raw_dir = Rich_debug_raw_dir
+        if not raw_dir.exists():
+            RichDataset.download_raw(raw_dir, max_files=25)
+    elif not raw_dir.exists():
+        RichDataset.download_raw(raw_dir)
+    rich_dataset = RichDataset(name=name, raw_dir=raw_dir, debug=debug, **kwargs)
 
     return rich_dataset
 
 
 @preparation_wrapper
 def prepare_2RVD(name='PDB_2RVD', raw_dir=pdb_2rvd_raw_dir, forcefield=charmm22star, terminals_gmx_code=None, **kwargs):
+    # PDB_2RVD was built from the 20 models of PDB entry 2RVD, after CHARMM-GUI was used to patch their terminal
+    # residues (all_2RVD_patched_strucs). If the patched models are missing, the models are downloaded from the PDB
+    # (all_2RVD_strucs) and the change that CHARMM-GUI made to their heavy atoms is applied to them.
+    if not raw_dir.exists():
+        if not pdb_2rvd_download_dir.exists():
+            PDBEnsDataset.download_raw(pdb_2rvd_download_dir, pdb_ID='2RVD')
+        PDBEnsDataset.apply_charmm_gui_patch(sorted(pdb_2rvd_download_dir.glob('*.pdb')), patched_dir=raw_dir)
     set_rng(2028)
     if terminals_gmx_code is None:
         terminals_gmx_code = ['0', '0']
@@ -275,6 +288,15 @@ def prepare_AAQAA(name, sampling_dt=1000, raw_dir=AAQ_raw_dir, **kwargs):
     return AAQAADataset(name=name, sampling_dt=sampling_dt, raw_dir=raw_dir, **kwargs)
 
 
+############################################ New MD Datasets ############################################
+@preparation_wrapper
+def prepare_XTC(name, raw_dir, forcefield: str, terminals_gmx_code: list[str], sampling_dt=None, seed=1, **kwargs):
+    # Dataset of new MD trajectories, given on the command line (see the README)
+    set_rng(seed)
+    return XTCDataset(name=name, raw_dir=raw_dir, forcefield=forcefields[forcefield],
+                      terminals_gmx_code=terminals_gmx_code, sampling_dt=sampling_dt, **kwargs)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--datasets', type=str, nargs='+', default='all', help='Filename of the dataset to setup')
@@ -284,7 +306,63 @@ if __name__ == '__main__':
     parser.add_argument('--delete_splits_sets', default=[], nargs='*', help='Name of split sets that will re-created.')
     parser.add_argument('--recalc_gmx_en', action='store_true', help='Recalculate GROMACS energies')
     parser.add_argument('--resave', action='store_true', help='Re-save dataset molecules and metadata')
+
+    # Options of a dataset of new MD trajectories (see the README)
+    new_group = parser.add_argument_group('new MD dataset', 'Process the MD trajectories of a new system')
+    new_group.add_argument('--raw_dir', type=pathlib.Path, help='Directory of the .xtc, .tpr and .top files')
+    new_group.add_argument('--forcefield', default=None, choices=sorted(forcefields),
+                           help='Force field of the MD simulations. Default: the force field named in the .top file')
+    new_group.add_argument('--terminals', nargs=2, default=['0', '0'], metavar=('N_CODE', 'C_CODE'),
+                           help='Choices given to "gmx pdb2gmx -ter" for the N and C terminals (as in the .top file)')
+    new_group.add_argument('--sampling_dt', type=float, default=None,
+                           help='Time (ps) between two saved structures. Default: keep every frame')
+    new_group.add_argument('--splits_ratio', type=float, nargs=3, default=[6, 1, 5], metavar=('TRAIN', 'VALID', 'TEST'),
+                           help='Ratio of trajectories in the train, valid and test splits')
+    new_group.add_argument('--split_set_ID', default='1', help='ID of the split set')
+    new_group.add_argument('--xtc_pattern', default=default_xtc_pattern,
+                           help='Regular expression of the .xtc files, with a group (?P<ID>...) for the trajectory ID')
+    new_group.add_argument('--tpr_pattern', default=default_tpr_pattern,
+                           help='Regular expression of the .tpr files. With a group (?P<ID>...), each trajectory has '
+                                'its own .tpr file; without it, one .tpr file is used for all trajectories')
+    new_group.add_argument('--top_pattern', default=default_top_pattern, help='Regular expression of the .top file')
     args = parser.parse_args()
+
+    # Process a dataset of new MD trajectories
+    if args.raw_dir is not None:
+        if len(args.datasets) != 1 or args.datasets[0] in supported_datasets:
+            raise ValueError(f"With --raw_dir, give the name of one new dataset to --datasets "
+                             f"(not one of {sorted(supported_datasets)}).")
+        if not args.raw_dir.is_dir():
+            raise FileNotFoundError(f"The raw directory {str(args.raw_dir)!r} does not exist.")
+        datasets_name = {args.datasets[0]}
+
+        # The .top file must be written by gmx pdb2gmx: its header gives the force field and the command that is
+        # rerun to make a topology without virtual sites and water
+        top_files = [f for f in args.raw_dir.rglob('*.top') if re.search(args.top_pattern, f.name)]
+        if len(top_files) != 1:
+            raise FileNotFoundError(f"Found {len(top_files)} .top files matching {args.top_pattern!r} in "
+                                    f"{str(args.raw_dir)!r} instead of 1: {top_files}")
+        top_header = parse_gmx_header(top_files[0])
+        if 'cmd' not in top_header or 'pdb2gmx' not in top_header['cmd']:
+            raise ValueError(f"{str(top_files[0])!r} has no 'gmx pdb2gmx' command line in its header. "
+                             f"Create the .top file with gmx pdb2gmx.")
+        top_forcefield = [name for name, f in forcefields.items()
+                          if f.dir.name.removesuffix('.ff') == top_header.get('forcefield')]
+        if args.forcefield is None:
+            if not top_forcefield:
+                raise ValueError(f"The force field of {str(top_files[0])!r} ({top_header.get('forcefield')!r}) is "
+                                 f"not in {str(config.data_dir)!r}. Add its directory there (see the README).")
+            args.forcefield = top_forcefield[0]
+        elif top_forcefield and args.forcefield not in top_forcefield:
+            raise ValueError(f"--forcefield {args.forcefield} does not match the force field of "
+                             f"{str(top_files[0])!r} ({top_header.get('forcefield')!r}).")
+        print(f"Force field: {args.forcefield!r} ({str(forcefields[args.forcefield].dir)!r})")
+
+        prepare_XTC(args.datasets[0], raw_dir=args.raw_dir.resolve(), forcefield=args.forcefield,
+                    terminals_gmx_code=args.terminals, sampling_dt=args.sampling_dt,
+                    split_sets_ID=[args.split_set_ID], splits_ratio=args.splits_ratio, xtc_pattern=args.xtc_pattern,
+                    tpr_pattern=args.tpr_pattern, top_pattern=args.top_pattern)
+        exit(0)
 
     # Determine which dataset will be generated
     datasets_name = set()

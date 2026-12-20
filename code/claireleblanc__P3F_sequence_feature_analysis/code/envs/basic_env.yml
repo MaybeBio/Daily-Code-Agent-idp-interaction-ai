@@ -1,0 +1,29 @@
+name: basic_env
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.13
+  - numpy
+  - pandas
+  - matplotlib
+  - seaborn
+  - ipykernel
+  - rich
+  - logomaker
+  - biopython
+  - tqdm
+  - openpyxl
+  - upsetplot
+  - statsmodels
+  - scikit-learn
+  - scikit-image
+  - xlrd
+  - editdistance
+  - requests
+  - markovify
+  - pip
+  - pip: 
+      - metapredict==3.0.1
+      - localcider==0.1.21
+      - mygene

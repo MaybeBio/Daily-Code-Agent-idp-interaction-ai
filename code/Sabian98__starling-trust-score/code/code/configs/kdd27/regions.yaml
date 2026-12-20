@@ -1,0 +1,12 @@
+# KDD 2027 trust score: human disordered regions (metapredict V3 on UniProt UP000005640), flagged for overlap
+paths: configs/paths.yaml
+proteome_fasta: "/Volumes/User Homes/Nu Project/STARLING-RESPONSE/external/uniprot/UP000005640_9606.fasta.gz"
+min_length: 30
+max_length: 380                # STARLING's limit
+albatross_dir: "/Volumes/User Homes/Nu Project/STARLING-RESPONSE/external/albatross_2024"
+albatross_files:
+  train: rg_bio_synth_training_data_cleaned_05_09_2023.tsv
+  test: rg_nat_meth_test.tsv
+k: 5
+near_identity_cover: 0.7       # as configs/overlap_albatross.yaml
+out_dir: kdd27/regions

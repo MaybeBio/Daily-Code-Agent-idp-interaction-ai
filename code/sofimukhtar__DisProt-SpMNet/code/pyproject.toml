@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "disprot-spmnet"
+version = "1.0.0"
+description = "Multi-task prediction of SS8/SS3, RSA and backbone torsion angles in intrinsically disordered regions"
+authors = [{ name = "Mukhtar Ahmad Sofi" }]
+license = { text = "MIT" }
+requires-python = ">=3.9"
+
+[tool.setuptools.packages.find]
+include = ["disprot_spmnet*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

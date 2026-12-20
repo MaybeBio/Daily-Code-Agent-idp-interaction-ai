@@ -1,5 +1,6 @@
 import pathlib
 import re
+import warnings
 from dataclasses import dataclass
 
 import MDAnalysis as mda
@@ -264,6 +265,59 @@ amber14sb_OL15 = Forcefield(name='amber14sb_OL15', dir=config.data_dir / 'amber1
                             rtp_basename='aminoacids', gmx_energy_names=amber_gmx_energy_names,
                             backbone_atoms_name=amber_backbone_atoms_name)
 forcefields: dict[str, Forcefield] = {f.name: f for f in [charmm36m, charmm22star, amber14sb_OL15]}
+
+
+def find_rtp_basename(force_field_dir: pathlib.Path) -> str | None:
+    """
+    Finds the residue topology database (.rtp) of a GROMACS force field directory that defines the most canonical amino
+    acids and has matching terminal databases (.n.tdb and .c.tdb).
+    Args:
+        force_field_dir: GROMACS force field directory
+    Returns:
+        basename of the .rtp file, or None if no .rtp file defines a canonical amino acid
+    """
+    best_basename, best_count = None, 0
+    for rtp_filepath in sorted(force_field_dir.glob('*.rtp')):
+        basename = rtp_filepath.stem
+        if not all((force_field_dir / f'{basename}.{ter}.tdb').exists() for ter in ('n', 'c')):
+            continue
+        residues = set(re.findall(r'^\s*\[\s*(\w+)\s*]', rtp_filepath.read_text(errors='ignore'), flags=re.MULTILINE))
+        count = len(residues & set(canonical_aa_codes_3))
+        if count > best_count:
+            best_basename, best_count = basename, count
+    return best_basename
+
+
+def register_forcefield_dirs(data_dir: pathlib.Path = config.data_dir):
+    """
+    Registers the GROMACS force field directories (*.ff) of data_dir that are not defined above. A directory
+    'name.ff' is registered under the name 'name', which must contain 'charmm' or 'amber': the energy terms, backbone
+    atom names and residue names of these two families of force fields are defined in this module.
+    """
+    known_dirs = {f.dir.resolve() for f in forcefields.values()}
+    for force_field_dir in sorted(pathlib.Path(data_dir).glob('*.ff')):
+        name = force_field_dir.name.removesuffix('.ff')
+        if not force_field_dir.is_dir() or force_field_dir.resolve() in known_dirs or name in forcefields:
+            continue
+        if 'charmm' in name:
+            family_kwargs = dict(gmx_energy_names=charmm_gmx_energy_names,
+                                 backbone_atoms_name=charmm_backbone_atoms_name,
+                                 vsite_types=['MNH3', 'MNH2', 'MCH3', 'MCH3S'])
+        elif 'amber' in name:
+            family_kwargs = dict(gmx_energy_names=amber_gmx_energy_names, backbone_atoms_name=amber_backbone_atoms_name)
+        else:
+            warnings.warn(f"Force field directory {str(force_field_dir)!r} is not used: its name must contain 'charmm' "
+                          f"or 'amber'.")
+            continue
+        rtp_basename = find_rtp_basename(force_field_dir)
+        if rtp_basename is None:
+            warnings.warn(f"Force field directory {str(force_field_dir)!r} is not used: no .rtp file with matching "
+                          f".n.tdb and .c.tdb files defines the canonical amino acids.")
+            continue
+        forcefields[name] = Forcefield(name=name, dir=force_field_dir, rtp_basename=rtp_basename, **family_kwargs)
+
+
+register_forcefield_dirs()
 
 # Combine all atom and residue types defined by the force fields
 force_field_atom_types = dict()

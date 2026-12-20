@@ -114,9 +114,9 @@ def _shipped_idr_expression():
 def _ah_context(expr, R, eps, eps_ev):
     """A 2-particle OpenMM context evaluating ``expr`` for one pair."""
     f = mm.CustomNonbondedForce(expr)
-    f.addGlobalParameter("epsEV", eps_ev)
+    f.addGlobalParameter("epsilon", eps_ev)
     f.addGlobalParameter("rmin_scale", 2.0 ** (1.0 / 6.0))
-    f.addTabulatedFunction("eps_table", mm.Discrete2DFunction(2, 2, [eps] * 4))
+    f.addTabulatedFunction("lambda_table", mm.Discrete2DFunction(2, 2, [eps / eps_ev] * 4))
     f.addTabulatedFunction("R_table", mm.Discrete2DFunction(2, 2, [R] * 4))
     f.addPerParticleParameter("id")
     f.addParticle((0,))
@@ -286,23 +286,22 @@ def test_forces_share_particles_and_exclusions(tmp_path, monkeypatch):
     assert _exclusions(cf) == _exclusions(idf)
 
 
-def test_eps_ev_reaches_the_force(tmp_path, monkeypatch):
-    """``eps_ev_kj`` is honoured, and defaults to the calibrated value when omitted."""
-    from topo.utils.nonbonded import DEFAULT_EPS_EV_KJ
+@pytest.mark.parametrize("model", ["bt", "hps_urry", "calvados2"])
+def test_model_epsilon_reaches_the_force(tmp_path, monkeypatch, model):
+    """The force's ``epsilon`` global is the selected model's energy scale."""
+    from topo.utils.nonbonded import load_idr_model
 
     monkeypatch.chdir(tmp_path)
-
-    def eps_ev_of(model):
-        f = model.idr_non_bonded_force
-        names = [f.getGlobalParameterName(i) for i in range(f.getNumGlobalParameters())]
-        return f.getGlobalParameterDefaultValue(names.index("epsEV"))
-
-    assert eps_ev_of(_build(PDB, _idr_yaml(tmp_path, "d.yaml"))) == DEFAULT_EPS_EV_KJ
-    assert eps_ev_of(_build(PDB, _idr_yaml(tmp_path, "e.yaml", eps_ev_kj=2.5))) == 2.5
+    cg = _build(PDB, _idr_yaml(tmp_path, f"{model}.yaml", model=model))
+    f = cg.idr_non_bonded_force          # owned by cg's System: keep cg alive
+    names = [f.getGlobalParameterName(i) for i in range(f.getNumGlobalParameters())]
+    assert f.getGlobalParameterDefaultValue(names.index("epsilon")) == load_idr_model(model)[1]
 
 
 def test_folded_folded_energy_is_unchanged_by_declaring_an_idr(tmp_path, monkeypatch):
-    """Folded–folded well positions and depths survive a ``disordered:`` section intact.
+    """Folded–folded well depths survive a ``disordered:`` section intact; well
+    positions too, except for the few folded residues whose nearest non-contact
+    partner was an IDR bead (folded radii are derived from the folded residues alone).
 
     Note this is about the *parameters*, not the total energy: declaring an IDR also
     deletes every native contact that crosses the boundary (a disordered residue's
@@ -318,9 +317,15 @@ def test_folded_folded_energy_is_unchanged_by_declaring_an_idr(tmp_path, monkeyp
     mask = np.zeros(N_RES, dtype=bool)
     mask[list(idr["idx"])] = True
     ff = ~(mask[:, None] | mask[None, :])
-    assert np.array_equal(rm[ff], rf[ff])          # exact, not approximate
-    assert np.array_equal(em[ff], ef[ff])
-    assert np.array_equal(r2m[~mask], r2f[~mask])
+    assert np.array_equal(em[ff], ef[ff])          # exact, not approximate
+    changed = (r2m != r2f) & ~mask
+    assert np.all(r2m[~mask] >= r2f[~mask])        # removing candidates only grows a radius
+    assert changed.any()                           # the fixture exercises the rule
+    keep = ff & ~(changed[:, None] | changed[None, :])
+    assert np.array_equal(rm[keep], rf[keep])
+    # Changed folded radii still enter non-native wells by the plain sum rule.
+    cf = ff & (changed[:, None] | changed[None, :]) & (ef < 0.01)
+    assert np.allclose(rm[cf], (r2m[:, None] + r2m[None, :])[cf])
 
 
 def test_fully_disordered_chain_builds(tmp_path, monkeypatch):
@@ -350,7 +355,7 @@ def _energy(system, positions):
         unit.kilojoule_per_mole)
 
 
-@pytest.mark.parametrize("domain", ["idr", "none"])
+@pytest.mark.parametrize("domain", ["idr", "hps_urry", "none"])
 def test_replicated_energy_is_exactly_n_times_one_copy(tmp_path, monkeypatch, domain):
     """N non-interacting copies have exactly N x the single-copy energy.
 
@@ -362,7 +367,9 @@ def test_replicated_energy_is_exactly_n_times_one_copy(tmp_path, monkeypatch, do
     from topo.utils.multichain import make_noninteracting_copies
 
     monkeypatch.chdir(tmp_path)
-    dm = _idr_yaml(tmp_path) if domain == "idr" else None
+    dm = {"idr": lambda: _idr_yaml(tmp_path),
+          "hps_urry": lambda: _idr_yaml(tmp_path, model="hps_urry"),
+          "none": lambda: None}[domain]()
     m = _build(PDB, dm)
 
     n_copies = 3
@@ -424,8 +431,7 @@ def test_fully_idr_build_pinned(tmp_path, monkeypatch):
     a real change to the disordered physics and worth reviewing.
     """
     from topo.utils.nonbonded import (
-        build_nonbonded_interaction, IDR_RMIN_2_NM, DEFAULT_IDR_SCALE,
-        DEFAULT_EPS_EV_KJ, NON_NATIVE_KJ, get_residue_mapping,
+        build_nonbonded_interaction, IDR_RMIN_2_NM, get_residue_mapping,
     )
     import MDAnalysis as mda
     import warnings
@@ -437,8 +443,7 @@ def test_fully_idr_build_pinned(tmp_path, monkeypatch):
 
     assert rmin.shape == (N_RES, N_RES) and eps.shape == (N_RES, N_RES)
     assert np.array_equal(idr["idx"], np.arange(N_RES))
-    assert idr["eps_ev_kj"] == DEFAULT_EPS_EV_KJ
-    assert DEFAULT_IDR_SCALE == 0.10
+    assert idr["epsilon_kj"] == 0.8368
 
     # Every radius is the per-AA table value, so the sum is a pure sequence property,
     # and every well sits at the plain sum rule.
@@ -452,11 +457,11 @@ def test_fully_idr_build_pinned(tmp_path, monkeypatch):
 
     # No native contact survives; every well is the IDR-IDR depth at the calibrated scale.
     assert eps.max() < 1.0
-    assert eps.min() >= NON_NATIVE_KJ
+    assert eps.min() > 0.0
 
     # Aggregate fingerprints (nm, kJ/mol).
-    assert r2.sum() == pytest.approx(34.942243, rel=1e-6)
-    assert rmin.sum() == pytest.approx(7407.7555, rel=1e-6)
+    assert r2.sum() == pytest.approx(35.019857, rel=1e-6)
+    assert rmin.sum() == pytest.approx(7424.2097, rel=1e-6)
     assert eps.sum() == pytest.approx(2724.9555, rel=1e-6)
 
 
@@ -478,8 +483,10 @@ def _toy_ribosome(m_beads=6, x0=5.0):
                     segids=["RB"] * m_beads)
 
 
+@pytest.mark.parametrize("model", ["bt", "hps_urry", "calvados2"])
 @pytest.mark.parametrize("regime,idr_end", [("fully-disordered", 12), ("mixed", 6)])
-def test_append_ribosome_preserves_the_partition(tmp_path, monkeypatch, regime, idr_end):
+def test_append_ribosome_preserves_the_partition(tmp_path, monkeypatch, regime, idr_end,
+                                                 model):
     """A ribosome append must not widen the contact force it did not create.
 
     ``append_ribosome`` used to assert ``{nascent} x {nascent}`` on the contact force
@@ -495,13 +502,13 @@ def test_append_ribosome_preserves_the_partition(tmp_path, monkeypatch, regime, 
 
     monkeypatch.chdir(tmp_path)
     L = 12                                     # emerged nascent length
-    dm = _idr_yaml(tmp_path, f"{regime}.yaml", end=idr_end)
+    dm = _idr_yaml(tmp_path, f"{regime}.yaml", end=idr_end, model=model)
     R_full, eps_full, _r2, idr_full = build_nonbonded_interaction(
         str(PDB), dm, return_rmin_2=True, return_idr=True)
 
     idx = np.asarray(idr_full["idx"], dtype=int)
     idx = idx[idx < L]
-    idr_L = {"idx": idx, "eps_ev_kj": idr_full["eps_ev_kj"]}
+    idr_L = {"idx": idx, "epsilon_kj": idr_full["epsilon_kj"]}
 
     sub_pdb = str(tmp_path / f"native_1_{L}.pdb")
     from topo.csp.core import write_subset_structure
