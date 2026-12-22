@@ -1,0 +1,151 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "push",
+    "stars": 257501,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
+    "full_name": "thu-ml/tianshou",
+    "who": [
+      "Trinkle23897"
+    ],
+    "event": "other",
+    "stars": 11088,
+    "language": "Python",
+    "description": "An elegant PyTorch deep reinforcement learning library.",
+    "url": "https://github.com/thu-ml/tianshou"
+  },
+  {
+    "full_name": "google-deepmind/formal-conjectures",
+    "who": [
+      "AIandLabor",
+      "dawncx0825",
+      "ecowan",
+      "github-actions"
+    ],
+    "event": "mixed",
+    "stars": 1563,
+    "language": "Lean",
+    "description": "A collection of formalized statements of conjectures in Lean.",
+    "url": "https://github.com/google-deepmind/formal-conjectures"
+  },
+  {
+    "full_name": "sail-sg/envpool",
+    "who": [
+      "Trinkle23897"
+    ],
+    "event": "push",
+    "stars": 1549,
+    "language": "C++",
+    "description": "C++-based high-performance parallel environment execution engine (vectorized env) for general RL environments.",
+    "url": "https://github.com/sail-sg/envpool"
+  },
+  {
+    "full_name": "google-deepmind/robotics-antigravity-plugin",
+    "who": [
+      "shenhao776"
+    ],
+    "event": "star",
+    "stars": 605,
+    "language": "Python",
+    "description": "GDM Robotics Skills for agentic robotics workflows across simulation and real robots.",
+    "url": "https://github.com/google-deepmind/robotics-antigravity-plugin"
+  },
+  {
+    "full_name": "google-deepmind/gbench",
+    "who": [
+      "Bortlesboat",
+      "caiosalgado",
+      "jeffrey-flo",
+      "lucianommartins"
+    ],
+    "event": "mixed",
+    "stars": 356,
+    "language": "Python",
+    "description": "Evaluation, serving performance, and release-readiness benchmark harness for Gemma and open-weights LLMs.",
+    "url": "https://github.com/google-deepmind/gbench"
+  },
+  {
+    "full_name": "google-deepmind/alphaevolve",
+    "who": [
+      "siposboting-dev"
+    ],
+    "event": "mixed",
+    "stars": 135,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/google-deepmind/alphaevolve"
+  },
+  {
+    "full_name": "bindresearch/pkasso",
+    "who": [
+      "sobuelow"
+    ],
+    "event": "push",
+    "stars": 24,
+    "language": "Python",
+    "description": "pKasso",
+    "url": "https://github.com/bindresearch/pkasso"
+  },
+  {
+    "full_name": "google-deepmind/tsuite",
+    "who": [
+      "dependabot"
+    ],
+    "event": "pr",
+    "stars": 5,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/google-deepmind/tsuite"
+  },
+  {
+    "full_name": "BioComputingUP/BioComp_resource_monitor",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions",
+    "url": "https://github.com/BioComputingUP/BioComp_resource_monitor"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-2014",
+    "who": [
+      "kim-em"
+    ],
+    "event": "mixed",
+    "stars": 0,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from 2014, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-2014"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-2017",
+    "who": [
+      "kim-em"
+    ],
+    "event": "mixed",
+    "stars": 0,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from 2017, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-2017"
+  },
+  {
+    "full_name": "jtlandis/OOP-WG",
+    "who": [
+      "hadley"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "R",
+    "description": "Collaboration space for the Object-oriented Programming Working Group",
+    "url": "https://github.com/jtlandis/OOP-WG"
+  }
+]
