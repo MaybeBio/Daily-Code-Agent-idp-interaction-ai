@@ -1,0 +1,203 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "push",
+    "stars": 257672,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
+    "full_name": "thu-ml/tianshou",
+    "who": [
+      "Trinkle23897"
+    ],
+    "event": "push",
+    "stars": 11089,
+    "language": "Python",
+    "description": "An elegant PyTorch deep reinforcement learning library.",
+    "url": "https://github.com/thu-ml/tianshou"
+  },
+  {
+    "full_name": "hadley/r4ds",
+    "who": [
+      "hadley"
+    ],
+    "event": "mixed",
+    "stars": 5225,
+    "language": "R",
+    "description": "R for data science: a book",
+    "url": "https://github.com/hadley/r4ds"
+  },
+  {
+    "full_name": "google-deepmind/concordia",
+    "who": [
+      "Hughhhhcoder"
+    ],
+    "event": "pr",
+    "stars": 2009,
+    "language": "Python",
+    "description": "A library for generative social simulation",
+    "url": "https://github.com/google-deepmind/concordia"
+  },
+  {
+    "full_name": "google-deepmind/formal-conjectures",
+    "who": [
+      "AIandLabor",
+      "GurdjieffTrader",
+      "github-actions"
+    ],
+    "event": "mixed",
+    "stars": 1565,
+    "language": "Lean",
+    "description": "A collection of formalized statements of conjectures in Lean.",
+    "url": "https://github.com/google-deepmind/formal-conjectures"
+  },
+  {
+    "full_name": "google-deepmind/gbench",
+    "who": [
+      "lucianommartins",
+      "lycaos"
+    ],
+    "event": "mixed",
+    "stars": 356,
+    "language": "Python",
+    "description": "Evaluation, serving performance, and release-readiness benchmark harness for Gemma and open-weights LLMs.",
+    "url": "https://github.com/google-deepmind/gbench"
+  },
+  {
+    "full_name": "ai4protein/VenusFactory2",
+    "who": [
+      "tyang816"
+    ],
+    "event": "mixed",
+    "stars": 257,
+    "language": "Python",
+    "description": "🏭 AI agent platform with skills for protein engineering, the noob-friendly AI tutorial tool for life science professionals. (ACL Demo2025, arXiv 2026)",
+    "url": "https://github.com/ai4protein/VenusFactory2"
+  },
+  {
+    "full_name": "edubruell/tidyllm",
+    "who": [
+      "hadley"
+    ],
+    "event": "pr",
+    "stars": 87,
+    "language": "R",
+    "description": "An tidy interface to large language model APIs for R",
+    "url": "https://github.com/edubruell/tidyllm"
+  },
+  {
+    "full_name": "Junjie-Zhu/IDPFold2",
+    "who": [
+      "koishizzp"
+    ],
+    "event": "star",
+    "stars": 64,
+    "language": "Python",
+    "description": "Code for generating ensembles with IDPFold2",
+    "url": "https://github.com/Junjie-Zhu/IDPFold2"
+  },
+  {
+    "full_name": "bindresearch/pkasso",
+    "who": [
+      "sobuelow"
+    ],
+    "event": "push",
+    "stars": 24,
+    "language": "Python",
+    "description": "pKasso",
+    "url": "https://github.com/bindresearch/pkasso"
+  },
+  {
+    "full_name": "OTeam-AI4S/OFold",
+    "who": [
+      "Immortals-33"
+    ],
+    "event": "star",
+    "stars": 19,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/OTeam-AI4S/OFold"
+  },
+  {
+    "full_name": "hadley/houston-pollen",
+    "who": [
+      "hadley"
+    ],
+    "event": "mixed",
+    "stars": 14,
+    "language": "HTML",
+    "description": "Scrape Houston pollen data",
+    "url": "https://github.com/hadley/houston-pollen"
+  },
+  {
+    "full_name": "hadley/limeaid",
+    "who": [
+      "hadley"
+    ],
+    "event": "push",
+    "stars": 1,
+    "language": "JavaScript",
+    "description": "",
+    "url": "https://github.com/hadley/limeaid"
+  },
+  {
+    "full_name": "BioComputingUP/BioComp_resource_monitor",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions",
+    "url": "https://github.com/BioComputingUP/BioComp_resource_monitor"
+  },
+  {
+    "full_name": "BioComputingUP/dome-tracking",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and code-activity tracking for the DOME ecosystem: DOME Registry, DOME-ML, DOME Copilot, OSAI, DOME Observatory",
+    "url": "https://github.com/BioComputingUP/dome-tracking"
+  },
+  {
+    "full_name": "Boulea7/tianshou",
+    "who": [
+      "Trinkle23897"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "",
+    "description": "An elegant PyTorch deep reinforcement learning library.",
+    "url": "https://github.com/Boulea7/tianshou"
+  },
+  {
+    "full_name": "nightcityblade/r4ds",
+    "who": [
+      "hadley"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "",
+    "description": "R for data science: a book",
+    "url": "https://github.com/nightcityblade/r4ds"
+  },
+  {
+    "full_name": "link/exercise",
+    "who": [
+      "hadley"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": ""
+  }
+]

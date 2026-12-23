@@ -1,0 +1,85 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-12-23 08:58:05 | 🔀 GurdjieffTrader merged PR in google-deepmind/formal-conjectures
+2026-12-23 08:55:33 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-23 08:55:33 | 🔀 AIandLabor opened PR in google-deepmind/formal-conjectures
+2026-12-23 08:53:17 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-23 08:53:17 | 🔀 AIandLabor opened PR in google-deepmind/formal-conjectures
+2026-12-23 08:51:07 | 💬 lucianommartins created issue 'Block nested Windows drive-letter segments in web path validation' in google-deepmind/gbench
+2026-12-23 08:50:00 | 🐛 github-actions closed issue in google-deepmind/formal-conjectures: 'Erdős Problem 521: status mismatch (repo=formally solved, erdosproblems.com=open)'
+2026-12-23 08:49:59 | 💬 github-actions created issue 'Erdős Problem 521: status mismatch (repo=formally solved, erdosproblems.com=open)' in google-deepmind/formal-conjectures
+2026-12-23 08:49:58 | 🐛 github-actions closed issue in google-deepmind/formal-conjectures: 'Erdős Problem 985: status mismatch (repo=solved, erdosproblems.com=open)'
+2026-12-23 08:49:57 | 💬 github-actions created issue 'Erdős Problem 985: status mismatch (repo=solved, erdosproblems.com=open)' in google-deepmind/formal-conjectures
+2026-12-23 08:49:53 | 🐛 github-actions labeled issue in google-deepmind/formal-conjectures: 'Erdős Problem 1127: status mismatch (repo=formally solved, erdosproblems.com=solved)'
+2026-12-23 08:49:53 | 🐛 github-actions opened issue in google-deepmind/formal-conjectures: 'Erdős Problem 1127: status mismatch (repo=formally solved, erdosproblems.com=solved)'
+2026-12-23 08:49:46 | 🐛 github-actions labeled issue in google-deepmind/formal-conjectures: 'Erdős Problem 833: status mismatch (repo=solved, erdosproblems.com=formally solved)'
+2026-12-23 08:49:46 | 🐛 github-actions labeled issue in google-deepmind/formal-conjectures: 'Erdős Problem 833: status mismatch (repo=solved, erdosproblems.com=formally solved)'
+2026-12-23 08:49:45 | 🐛 github-actions opened issue in google-deepmind/formal-conjectures: 'Erdős Problem 833: status mismatch (repo=solved, erdosproblems.com=formally solved)'
+2026-12-23 08:49:44 | 🐛 github-actions labeled issue in google-deepmind/formal-conjectures: 'Erdős Problem 800: status mismatch (repo=solved, erdosproblems.com=formally solved)'
+2026-12-23 08:49:44 | 🐛 github-actions labeled issue in google-deepmind/formal-conjectures: 'Erdős Problem 800: status mismatch (repo=solved, erdosproblems.com=formally solved)'
+2026-12-23 08:49:44 | 🐛 github-actions opened issue in google-deepmind/formal-conjectures: 'Erdős Problem 800: status mismatch (repo=solved, erdosproblems.com=formally solved)'
+2026-12-23 08:49:10 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-23 08:49:10 | 🔀 AIandLabor opened PR in google-deepmind/formal-conjectures
+2026-12-23 08:46:54 | ⭐️ lycaos starred google-deepmind/gbench
+2026-12-23 08:46:44 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-23 08:46:44 | 🔀 AIandLabor opened PR in google-deepmind/formal-conjectures
+2026-12-23 08:45:01 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-23 08:45:01 | 🔀 AIandLabor opened PR in google-deepmind/formal-conjectures
+2026-12-23 08:43:00 | 🔀 Hughhhhcoder opened PR in google-deepmind/concordia
+2026-12-23 08:42:56 | 🔀 lucianommartins merged PR in google-deepmind/gbench
+2026-12-23 07:18:05 | 🐛 hadley closed issue in hadley/r4ds: 'Section 12.3, Footnote 2'
+2026-12-23 05:45:42 | 🐛 hadley closed issue in hadley/r4ds: 'Three or more variables, exercise 1, mpg'
+2026-12-23 05:24:00 | 🐛 hadley closed issue in hadley/r4ds: 'Re-enable `crayon.enabled = TRUE`'
+2026-12-23 02:58:34 | 🐛 hadley closed issue in hadley/r4ds: 'Translation of R4DS 2ed in Japanese'
+2026-12-23 02:54:05 | 🐛 hadley closed issue in hadley/r4ds: 'Section 14.6.1 second code chunk throws an error'
+2026-12-23 02:51:18 | 🐛 hadley closed issue in hadley/houston-pollen: 'Put data in a separate branch'
+2026-12-23 02:48:50 | 🐛 hadley closed issue in hadley/r4ds: '3.3.1 Mutate - Typo'
+2026-12-23 02:48:44 | 💬 hadley created issue '3.3.1 Mutate - Typo' in hadley/r4ds
+2026-12-23 02:45:09 | 🐛 hadley closed issue in hadley/houston-pollen: 'Capture grass pollen counts from daily reports'
+2026-12-23 02:44:29 | 🐛 hadley closed issue in hadley/r4ds: 'Typo / inconsistency in chapter 1.5.1'
+2026-12-23 02:44:03 | 💬 hadley created issue 'Fix boxplot terminology in data visualization chapter' in hadley/r4ds
+2026-12-23 02:42:18 | 🚀 hadley pushed to hadley/limeaid
+    - [4c20af2] (expanded) Apply Prettier and include the weather test in `tsconfig.json`
+2026-12-23 02:37:09 | 🔀 hadley merged PR in edubruell/tidyllm
+2026-12-23 02:12:14 | 🚀 Trinkle23897 pushed to Boulea7/tianshou
+    - [0d441f2] (expanded) Merge branch 'master' into fix/collector-hook-full-lap
+2026-12-23 02:10:52 | 🚀 Trinkle23897 pushed to thu-ml/tianshou
+    - [3100421] (expanded) fix: sample prioritized replay from the buffer's random state (#1394)
+2026-12-23 02:08:33 | 🚀 Trinkle23897 pushed to thu-ml/tianshou
+    - [e9aa41a] (expanded) Reject n_step and n_episode given together in Collector.collect (#1392)
+2026-12-23 01:17:01 | 🐛 hadley closed issue in hadley/houston-pollen: 'Investigate and import Houston Health’s historical spreadsheets'
+2026-12-23 01:16:59 | 🔀 hadley merged PR in hadley/houston-pollen
+2026-12-23 01:13:43 | 🚀 hadley pushed to nightcityblade/r4ds
+    - [cbbd687] (expanded) Use `boxplot` consistently across the book
+2026-12-23 01:13:06 | 🐛 hadley closed issue in hadley/houston-pollen: 'Discover pollen report URLs from the Houston Health index'
+2026-12-23 01:07:11 | 🔹 hadley performed DeleteEvent on hadley/r4ds
+2026-12-23 01:06:36 | 🐛 hadley closed issue in hadley/r4ds: 'Stale link/exercise Chapter 6-3'
+2026-12-23 01:06:33 | 🔀 hadley merged PR in hadley/r4ds
+2026-12-23 01:06:02 | 🚀 hadley pushed to hadley/r4ds
+    - [991541d] (expanded) Update the book build workflow (#1827)
+2026-12-23 01:06:01 | 🔀 hadley merged PR in hadley/r4ds
+2026-12-23 01:03:30 | 🆕 hadley created branch 'issue-4' at hadley/houston-pollen
+2026-12-23 00:59:02 | 🚀 hadley pushed to hadley/r4ds
+    - [ce613b4] (expanded) Use rig to set up R for the book build
+2026-12-22 23:40:35 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [fe06867] (expanded) Report cumulative gains and limits of reversal evidence in protein literature screening
+2026-12-22 22:28:40 | 🆕 hadley created branch 'update-github-actions' at hadley/r4ds
+2026-12-22 22:14:29 | 🚀 hadley pushed to hadley/r4ds
+    - [e4963b2] (expanded) Update iteration.qmd (#1805)
+2026-12-22 22:14:07 | 🚀 hadley pushed to hadley/r4ds
+    - [05f1735] (expanded) Update joins.qmd (#1799)
+2026-12-22 22:06:35 | 🚀 hadley pushed to hadley/houston-pollen
+    - [ae3a24c] (expanded) 🤖 Written by AI 🤖 Add pollen dashboard and GitHub Pages deployment
+2026-12-22 21:52:56 | 🚀 hadley pushed to hadley/r4ds
+    - [24ee362] (expanded) Update index.qmd (#1818)
+2026-12-22 18:51:12 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [716629a] (expanded) Report negative transfer and missed improvements from the sealed Scientist study
+2026-12-22 18:23:27 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [b685678] (expanded) Publish the sealed checkpoint and shadow predictions before review scoring
+2026-12-22 17:30:47 | 🆕 tyang816 created branch 'codex/scientist-transfer-v3' at ai4protein/VenusFactory2
+2026-12-22 14:15:10 | ⭐️ Immortals-33 starred OTeam-AI4S/OFold
+2026-12-22 12:45:56 | ⭐️ koishizzp starred Junjie-Zhu/IDPFold2
+2026-12-22 09:43:36 | 🚀 torvalds pushed to torvalds/linux
+    - [c912c0c] (expanded) Merge tag 'for-linus' of git://git.kernel.org/pub/scm/linux/kernel/git/rdma/rdma
+2026-12-22 00:49:00 | 🚀 sobuelow pushed to bindresearch/pkasso
+    - [a2ef7d8] (expanded) Typing and pytest fixes
