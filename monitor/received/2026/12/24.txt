@@ -1,0 +1,61 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-12-24 09:05:18 | 🔀 devsoniclk merged PR in google-deepmind/formal-conjectures
+2026-12-24 09:04:47 | 🔹 formal-papers-bot performed PullRequestReviewEvent on google-deepmind/formal-papers
+2026-12-24 09:04:28 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-24 09:04:28 | 🔀 AIandLabor opened PR in google-deepmind/formal-conjectures
+2026-12-24 09:04:24 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-24 09:04:24 | 🔀 AIandLabor opened PR in google-deepmind/formal-conjectures
+2026-12-24 09:04:21 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-24 09:04:21 | 🔀 AIandLabor opened PR in google-deepmind/formal-conjectures
+2026-12-24 09:04:18 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-24 09:04:18 | 🔀 AIandLabor opened PR in google-deepmind/formal-conjectures
+2026-12-24 09:04:15 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-24 09:04:15 | 🔀 AIandLabor opened PR in google-deepmind/formal-conjectures
+2026-12-24 09:02:26 | 🔹 Trinkle23897 performed PullRequestReviewEvent on thu-ml/tianshou
+2026-12-24 09:02:24 | 🔹 Trinkle23897 performed PullRequestReviewCommentEvent on thu-ml/tianshou
+2026-12-24 09:02:23 | 🔹 Trinkle23897 performed PullRequestReviewCommentEvent on thu-ml/tianshou
+2026-12-24 08:57:07 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-24 08:57:07 | 🔀 AIandLabor opened PR in google-deepmind/formal-conjectures
+2026-12-24 08:57:04 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-24 08:57:04 | 🔀 AIandLabor opened PR in google-deepmind/formal-conjectures
+2026-12-24 08:57:02 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-24 08:57:02 | 🔀 AIandLabor opened PR in google-deepmind/formal-conjectures
+2026-12-24 08:57:00 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-24 08:57:00 | 🔀 AIandLabor opened PR in google-deepmind/formal-conjectures
+2026-12-24 08:56:57 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-24 08:56:57 | 🔀 AIandLabor opened PR in google-deepmind/formal-conjectures
+2026-12-24 08:51:51 | ⭐️ mlpoiuhbn starred OTeam-AI4S/OFold
+2026-12-24 08:48:57 | 🔹 formal-papers-bot performed PullRequestReviewEvent on google-deepmind/formal-papers
+2026-12-24 08:44:55 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-24 08:25:01 | 🔀 formal-papers-bot labeled PR in google-deepmind/formal-papers
+2026-12-24 08:09:27 | 🔀 formal-papers-bot labeled PR in google-deepmind/formal-papers
+2026-12-24 07:06:41 | 💬 hadley created issue 'Add a github actions lockfile' in hadley/r4ds
+2026-12-24 07:01:58 | 💬 hadley created issue 'Package upkeep for December 2026' in r-lib/evaluate
+2026-12-24 06:10:11 | 🍴 xlinkerk forked PDB-REDO/dssp
+2026-12-24 05:06:22 | ⭐️ Immortals-33 starred DivergenceLabs/promera2
+2026-12-24 05:04:42 | ⭐️ Immortals-33 starred KULL-Centre/_2026_xia_pepDockQ
+2026-12-24 04:38:11 | 🚀 torvalds pushed to torvalds/linux
+    - [86d355d] (expanded) Merge tag 'nfs-for-7.5-1' of git://git.linux-nfs.org/projects/trondmy/linux-nfs
+2026-12-24 03:37:00 | 🚀 torvalds pushed to torvalds/linux
+    - [be3ef4e] (expanded) Merge tag 'integrity-v7.5' of git://git.kernel.org/pub/scm/linux/kernel/git/zohar/linux-integrity
+2026-12-24 03:08:35 | 💬 hadley created issue 'Package upkeep for December 2026' in r-lib/evaluate
+2026-12-24 01:46:18 | ⭐️ Immortals-33 starred LBM-EPFL/PeSTo-Carbs
+2026-12-23 22:21:26 | 🔀 hadley opened PR in r-lib/evaluate
+2026-12-23 22:19:26 | 💬 hadley created issue 'Skill for package upkeep' in r-lib/usethis
+2026-12-23 21:59:30 | 🐛 hadley closed issue in hadley/r4ds: 'dplyr::group_nest() is advised in Iteration chapter, but may become deprecated'
+2026-12-23 21:51:56 | 🐛 hadley closed issue in hadley/r4ds: 'An emoji is broken and printed on a paperback book.'
+2026-12-23 07:18:04 | 🚀 hadley pushed to hadley/r4ds
+    - [30332a2] (expanded) Clarify inclusive and exclusive or
+2026-12-23 05:23:59 | 🚀 hadley pushed to hadley/r4ds
+    - [e727001] (expanded) Restore colour in rendered R output
+2026-12-23 04:51:06 | 🚀 torvalds pushed to torvalds/linux
+    - [204d9a6] (expanded) Merge tag 'liveupdate-v7.5-rc1' of git://git.kernel.org/pub/scm/linux/kernel/git/liveupdate/linux
+2026-12-23 02:54:03 | 🚀 hadley pushed to hadley/r4ds
+    - [1c275a1] (expanded) Fix encoding examples in the Strings chapter
+2026-12-23 01:14:50 | 🚀 hadley pushed to hadley/houston-pollen
+    - [e9b63c5] (expanded) Backfill yearly Houston pollen and mold reports from January 2013
+2026-12-23 01:09:17 | 🚀 torvalds pushed to torvalds/linux
+    - [72b3a0e] (expanded) Merge tag 'v7.5-p1' of git://git.kernel.org/pub/scm/linux/kernel/git/herbert/crypto-2.6
+2026-12-23 01:06:35 | 🚀 hadley pushed to hadley/r4ds
+    - [e11018a] (expanded) Update the RStudio shortcuts exercise (#1826)

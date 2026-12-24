@@ -1,0 +1,169 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "push",
+    "stars": 257644,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
+    "full_name": "thu-ml/tianshou",
+    "who": [
+      "Trinkle23897"
+    ],
+    "event": "other",
+    "stars": 11090,
+    "language": "Python",
+    "description": "An elegant PyTorch deep reinforcement learning library.",
+    "url": "https://github.com/thu-ml/tianshou"
+  },
+  {
+    "full_name": "hadley/r4ds",
+    "who": [
+      "hadley"
+    ],
+    "event": "mixed",
+    "stars": 5225,
+    "language": "R",
+    "description": "R for data science: a book",
+    "url": "https://github.com/hadley/r4ds"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers",
+    "who": [
+      "formal-papers-bot"
+    ],
+    "event": "mixed",
+    "stars": 1698,
+    "language": "Lean",
+    "description": "Open collection of machine-checked mathematical and computer science formalizations in Lean 4",
+    "url": "https://github.com/google-deepmind/formal-papers"
+  },
+  {
+    "full_name": "google-deepmind/formal-conjectures",
+    "who": [
+      "AIandLabor",
+      "devsoniclk",
+      "github-actions"
+    ],
+    "event": "pr",
+    "stars": 1569,
+    "language": "Lean",
+    "description": "A collection of formalized statements of conjectures in Lean.",
+    "url": "https://github.com/google-deepmind/formal-conjectures"
+  },
+  {
+    "full_name": "r-lib/usethis",
+    "who": [
+      "hadley"
+    ],
+    "event": "issue",
+    "stars": 927,
+    "language": "R",
+    "description": "Set up commonly used 📦 components",
+    "url": "https://github.com/r-lib/usethis"
+  },
+  {
+    "full_name": "PDB-REDO/dssp",
+    "who": [
+      "xlinkerk"
+    ],
+    "event": "fork",
+    "stars": 280,
+    "language": "C++",
+    "description": "Application to assign secondary structure to proteins",
+    "url": "https://github.com/PDB-REDO/dssp"
+  },
+  {
+    "full_name": "r-lib/evaluate",
+    "who": [
+      "hadley"
+    ],
+    "event": "mixed",
+    "stars": 139,
+    "language": "R",
+    "description": "A version of eval for R that returns more information about what happened",
+    "url": "https://github.com/r-lib/evaluate"
+  },
+  {
+    "full_name": "OTeam-AI4S/OFold",
+    "who": [
+      "mlpoiuhbn"
+    ],
+    "event": "star",
+    "stars": 41,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/OTeam-AI4S/OFold"
+  },
+  {
+    "full_name": "Pappulab/localCIDER",
+    "who": [
+      "weizhou25"
+    ],
+    "event": "star",
+    "stars": 28,
+    "language": "Python",
+    "description": "localCIDER - sequence analysis tool for disordered protein sequences",
+    "url": "https://github.com/Pappulab/localCIDER"
+  },
+  {
+    "full_name": "hadley/houston-pollen",
+    "who": [
+      "hadley"
+    ],
+    "event": "push",
+    "stars": 14,
+    "language": "HTML",
+    "description": "Scrape Houston pollen data",
+    "url": "https://github.com/hadley/houston-pollen"
+  },
+  {
+    "full_name": "LBM-EPFL/PeSTo-Carbs",
+    "who": [
+      "Immortals-33"
+    ],
+    "event": "star",
+    "stars": 12,
+    "language": "Jupyter Notebook",
+    "description": "Geometric Deep Learning for Prediction of Protein-Carbohydrate Binding Interfaces",
+    "url": "https://github.com/LBM-EPFL/PeSTo-Carbs"
+  },
+  {
+    "full_name": "DivergenceLabs/promera2",
+    "who": [
+      "Immortals-33"
+    ],
+    "event": "star",
+    "stars": 10,
+    "language": "Python",
+    "description": "Promera-2 biomolecular structure prediction and nanobody design",
+    "url": "https://github.com/DivergenceLabs/promera2"
+  },
+  {
+    "full_name": "BioComputingUP/BioComp_resource_monitor",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 1,
+    "language": "Python",
+    "description": "Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions",
+    "url": "https://github.com/BioComputingUP/BioComp_resource_monitor"
+  },
+  {
+    "full_name": "KULL-Centre/_2026_xia_pepDockQ",
+    "who": [
+      "Immortals-33"
+    ],
+    "event": "star",
+    "stars": 1,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/KULL-Centre/_2026_xia_pepDockQ"
+  }
+]
