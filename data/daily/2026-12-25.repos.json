@@ -1,0 +1,191 @@
+[
+  {
+    "full_name": "google-deepmind/mujoco",
+    "who": [
+      "funny8kids"
+    ],
+    "event": "star",
+    "stars": 19247,
+    "language": "C++",
+    "description": "Multi-Joint dynamics with Contact. A general purpose physics simulator.",
+    "url": "https://github.com/google-deepmind/mujoco"
+  },
+  {
+    "full_name": "google-deepmind/optax",
+    "who": [
+      "hparik11"
+    ],
+    "event": "mixed",
+    "stars": 2392,
+    "language": "Python",
+    "description": "Optax is a gradient processing and optimization library for JAX.",
+    "url": "https://github.com/google-deepmind/optax"
+  },
+  {
+    "full_name": "obsidianmd/obsidian-help",
+    "who": [
+      "kepano"
+    ],
+    "event": "pr",
+    "stars": 2136,
+    "language": "JavaScript",
+    "description": "Help documentation for Obsidian.",
+    "url": "https://github.com/obsidianmd/obsidian-help"
+  },
+  {
+    "full_name": "google-deepmind/concordia",
+    "who": [
+      "AshikaAnand12"
+    ],
+    "event": "fork",
+    "stars": 2015,
+    "language": "Python",
+    "description": "A library for generative social simulation",
+    "url": "https://github.com/google-deepmind/concordia"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers",
+    "who": [
+      "formal-papers-bot"
+    ],
+    "event": "mixed",
+    "stars": 1701,
+    "language": "Lean",
+    "description": "Open collection of machine-checked mathematical and computer science formalizations in Lean 4",
+    "url": "https://github.com/google-deepmind/formal-papers"
+  },
+  {
+    "full_name": "google-deepmind/gbench",
+    "who": [
+      "Hughhhhcoder",
+      "lucianommartins",
+      "siddhant-rajhans"
+    ],
+    "event": "pr",
+    "stars": 357,
+    "language": "Python",
+    "description": "Evaluation, serving performance, and release-readiness benchmark harness for Gemma and open-weights LLMs.",
+    "url": "https://github.com/google-deepmind/gbench"
+  },
+  {
+    "full_name": "Junjie-Zhu/IDPFold2",
+    "who": [
+      "sdf2019"
+    ],
+    "event": "mixed",
+    "stars": 69,
+    "language": "Python",
+    "description": "Code for generating ensembles with IDPFold2",
+    "url": "https://github.com/Junjie-Zhu/IDPFold2"
+  },
+  {
+    "full_name": "OTeam-AI4S/OFold",
+    "who": [
+      "zhaoze2020"
+    ],
+    "event": "star",
+    "stars": 60,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/OTeam-AI4S/OFold"
+  },
+  {
+    "full_name": "Pappulab/localCIDER",
+    "who": [
+      "weizhou25"
+    ],
+    "event": "star",
+    "stars": 28,
+    "language": "Python",
+    "description": "localCIDER - sequence analysis tool for disordered protein sequences",
+    "url": "https://github.com/Pappulab/localCIDER"
+  },
+  {
+    "full_name": "t-j-fryer/iProteinStudio",
+    "who": [
+      "Immortals-33"
+    ],
+    "event": "star",
+    "stars": 11,
+    "language": "Python",
+    "description": "Bringing protein design to the laptop. A native macOS application combining state-of-the-art models with efficient search, intuitive graphical workflows and AI-assisted protein design.",
+    "url": "https://github.com/t-j-fryer/iProteinStudio"
+  },
+  {
+    "full_name": "idptools/dodo",
+    "who": [
+      "ryanemenecker"
+    ],
+    "event": "push",
+    "stars": 9,
+    "language": "Python",
+    "description": "DODO is a Python package for taking an AF2 structure and redesigning the IDRs to look more 'IDR like'.",
+    "url": "https://github.com/idptools/dodo"
+  },
+  {
+    "full_name": "kt-korbeld/Limitations-refolding-pipeline-data",
+    "who": [
+      "Immortals-33"
+    ],
+    "event": "star",
+    "stars": 5,
+    "language": "Jupyter Notebook",
+    "description": "Data and source code for the paper \"Limitations of the refolding pipeline for de novo protein design\"",
+    "url": "https://github.com/kt-korbeld/Limitations-refolding-pipeline-data"
+  },
+  {
+    "full_name": "hrlblab/Img2ST-Net",
+    "who": [
+      "Junchao-Zhu"
+    ],
+    "event": "issue",
+    "stars": 3,
+    "language": "Python",
+    "description": "Img2ST-Net: Efficient High-Resolution Spatial Transcriptomics Prediction from Histology via a Fully Convolutional Image-to-Image Approach",
+    "url": "https://github.com/hrlblab/Img2ST-Net"
+  },
+  {
+    "full_name": "tyang816/tyang816.github.io",
+    "who": [
+      "tyang816"
+    ],
+    "event": "push",
+    "stars": 3,
+    "language": "HTML",
+    "description": "Homepage",
+    "url": "https://github.com/tyang816/tyang816.github.io"
+  },
+  {
+    "full_name": "BioComputingUP/BioComp_resource_monitor",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 1,
+    "language": "Python",
+    "description": "Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions",
+    "url": "https://github.com/BioComputingUP/BioComp_resource_monitor"
+  },
+  {
+    "full_name": "BioComputingUP/contribution-event-tracker",
+    "who": [
+      "dependabot"
+    ],
+    "event": "branch",
+    "stars": 0,
+    "language": "TypeScript",
+    "description": "A contributions tracker for GH activities that exposes standarised events to an external publisher ",
+    "url": "https://github.com/BioComputingUP/contribution-event-tracker"
+  },
+  {
+    "full_name": "BioComputingUP/dome-tracking",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and code-activity tracking for the DOME ecosystem: DOME Registry, DOME-ML, DOME Copilot, OSAI, DOME Observatory",
+    "url": "https://github.com/BioComputingUP/dome-tracking"
+  }
+]
