@@ -1,0 +1,116 @@
+[
+  {
+    "full_name": "google-deepmind/mujoco_menagerie",
+    "who": [
+      "yywe"
+    ],
+    "event": "star",
+    "stars": 4698,
+    "language": "Python",
+    "description": "A collection of high-quality models for the MuJoCo physics engine, curated by Google DeepMind.",
+    "url": "https://github.com/google-deepmind/mujoco_menagerie"
+  },
+  {
+    "full_name": "google-deepmind/mujoco_playground",
+    "who": [
+      "AiPetDevs"
+    ],
+    "event": "star",
+    "stars": 2435,
+    "language": "Python",
+    "description": "An open-source library for sim and real robot demos curated by the MuJoCo team.",
+    "url": "https://github.com/google-deepmind/mujoco_playground"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers",
+    "who": [
+      "formal-papers-bot"
+    ],
+    "event": "mixed",
+    "stars": 1707,
+    "language": "Lean",
+    "description": "Open collection of machine-checked mathematical and computer science formalizations in Lean 4",
+    "url": "https://github.com/google-deepmind/formal-papers"
+  },
+  {
+    "full_name": "google-deepmind/formal-conjectures",
+    "who": [
+      "github-actions"
+    ],
+    "event": "pr",
+    "stars": 1573,
+    "language": "Lean",
+    "description": "A collection of formalized statements of conjectures in Lean.",
+    "url": "https://github.com/google-deepmind/formal-conjectures"
+  },
+  {
+    "full_name": "google-deepmind/gbench",
+    "who": [
+      "Hughhhhcoder",
+      "VelVet8418",
+      "davidcelekli",
+      "lucianommartins",
+      "siddhant-rajhans"
+    ],
+    "event": "mixed",
+    "stars": 359,
+    "language": "Python",
+    "description": "Evaluation, serving performance, and release-readiness benchmark harness for Gemma and open-weights LLMs.",
+    "url": "https://github.com/google-deepmind/gbench"
+  },
+  {
+    "full_name": "OTeam-AI4S/OFold",
+    "who": [
+      "candcdev"
+    ],
+    "event": "star",
+    "stars": 67,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/OTeam-AI4S/OFold"
+  },
+  {
+    "full_name": "OTeam-AI4S/OFoldX",
+    "who": [
+      "luuhai"
+    ],
+    "event": "star",
+    "stars": 16,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/OTeam-AI4S/OFoldX"
+  },
+  {
+    "full_name": "KULL-Centre/_2026_xia_pepDockQ",
+    "who": [
+      "Junjie-Zhu"
+    ],
+    "event": "star",
+    "stars": 2,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/KULL-Centre/_2026_xia_pepDockQ"
+  },
+  {
+    "full_name": "BioComputingUP/BioComp_resource_monitor",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 1,
+    "language": "Python",
+    "description": "Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions",
+    "url": "https://github.com/BioComputingUP/BioComp_resource_monitor"
+  },
+  {
+    "full_name": "OpenQuantumProblems/34",
+    "who": [
+      "Kuprel"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": ""
+  }
+]
