@@ -1,0 +1,67 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-12-27 08:16:10 | 🔀 zianyan233 opened PR in google-deepmind/formal-papers
+2026-12-27 08:14:30 | ⭐️ hejared starred google-deepmind/mujoco
+2026-12-27 08:14:23 | ⭐️ Oldbury starred google-deepmind/mujoco_warp
+2026-12-27 08:12:32 | 💬 Trinkle23897 created issue 'Add minimal Fashion-MNIST baseline controls' in Trinkle23897/beating-neural-nets
+2026-12-27 08:10:14 | 🔀 pragyaangaur opened PR in google-deepmind/formal-conjectures
+2026-12-27 08:09:13 | 🔀 ChinmayShringi opened PR in google-deepmind/concordia
+2026-12-27 08:07:10 | 🍴 ChinmayShringi forked google-deepmind/concordia
+2026-12-27 08:06:09 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-27 08:06:09 | 🔀 ronak14p opened PR in google-deepmind/formal-conjectures
+2026-12-27 08:02:21 | 🐛 pragyaangaur opened issue in google-deepmind/formal-conjectures: 'Formalize the Kovács–Nagy density conjecture for binary affine flats'
+2026-12-27 08:02:10 | 🔀 formal-papers-bot labeled PR in google-deepmind/formal-papers
+2026-12-27 08:02:10 | 🔀 zianyan233 opened PR in google-deepmind/formal-papers
+2026-12-27 08:01:24 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-27 08:01:24 | 🔀 ronak14p opened PR in google-deepmind/formal-conjectures
+2026-12-27 08:01:09 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-27 08:01:09 | 🔀 ronak14p opened PR in google-deepmind/formal-conjectures
+2026-12-27 08:00:15 | 🍴 rog77 forked google-deepmind/mujoco_menagerie
+2026-12-27 08:00:09 | ⭐️ rog77 starred google-deepmind/mujoco_menagerie
+2026-12-27 07:59:49 | 🔹 formal-papers-bot performed PullRequestReviewEvent on google-deepmind/formal-papers
+2026-12-27 07:59:48 | 🔀 formal-papers-bot labeled PR in google-deepmind/formal-papers
+2026-12-27 07:59:48 | 💬 formal-papers-bot created issue 'PaperLib: prove the planar triangle-forest partition theorem (Thomassen 1995)' in google-deepmind/formal-papers
+2026-12-27 07:59:46 | 🔹 formal-papers-bot performed PullRequestReviewCommentEvent on google-deepmind/formal-papers
+2026-12-27 07:59:46 | 🔹 formal-papers-bot performed PullRequestReviewCommentEvent on google-deepmind/formal-papers
+2026-12-27 07:59:46 | 🔹 formal-papers-bot performed PullRequestReviewCommentEvent on google-deepmind/formal-papers
+2026-12-27 07:59:46 | 🔹 formal-papers-bot performed PullRequestReviewCommentEvent on google-deepmind/formal-papers
+2026-12-27 07:59:22 | 🔀 github-actions labeled PR in google-deepmind/formal-conjectures
+2026-12-27 00:25:54 | 🔀 formal-papers-bot labeled PR in google-deepmind/formal-papers
+2026-12-27 00:12:52 | 🔀 formal-papers-bot labeled PR in google-deepmind/formal-papers
+2026-12-26 22:34:50 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [dd44a38] (expanded) Separate TCMLLM-PR from Lingdan and trace scoring and weight releases beyond the first search page
+2026-12-26 19:57:57 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [52a4a92] (expanded) Add eleven indexed studies and connect protocols, research reports and a journal correction
+2026-12-26 18:54:37 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [f283d97] (expanded) Archive decision trials and citation transfer with all attempts and independent audits
+2026-12-26 18:42:37 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [8dcc3bd] (expanded) Index medicinal plant images and database papers with release and correction links
+2026-12-26 18:09:21 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [db9c0f7] (expanded) Normalize line endings in the trial threshold note
+2026-12-26 17:59:58 | ⭐️ 13146853898zr-sketch starred Junjie-Zhu/IDPFold2
+2026-12-26 17:50:40 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [bc3c1d9] (expanded) Index acupuncture and tongue data, reconcile repository versions and flag unclear licenses
+2026-12-26 17:31:01 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [3d43acb] (expanded) Curate tongue imaging, pulse terminology and Japanese medical text editions
+2026-12-26 17:11:27 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [126344f] (expanded) Make all ten catalog pages navigable by section or year and validate local links
+2026-12-26 17:05:07 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [d7d33ae] (expanded) Distinguish Korean medicine AI study protocols from reported findings
+2026-12-26 17:02:39 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [016cb65] (expanded) Index eight studies on language models in TCM care and industry
+2026-12-26 16:55:52 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [03cf289] (expanded) Deduplicate five historical paper listings by DOI and test ID preservation
+2026-12-26 16:52:17 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [d0082a6] (expanded) Add seven international medical collections and teaching references with access notes
+2026-12-26 16:45:03 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [9da2ee8] (expanded) Measure when error-based calibration changes decisions on held-out literature rankings
+2026-12-26 16:30:14 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [300b00c] (expanded) Organize ten catalog sections and document multilingual source review
+2026-12-26 15:51:35 | 🚀 Trinkle23897 pushed to sail-sg/envpool
+    - [681c344] (expanded) Bump EnvPool to 1.4.0
+2026-12-26 11:52:48 | 🚀 tyang816 pushed to tyang816/tyang816.github.io
+    - [23e64be] (expanded) Fix bilingual metadata, note snippets, sitemaps, homepage images and benchmark indexing
+2026-12-26 03:51:43 | 🚀 Trinkle23897 pushed to sail-sg/envpool
+    - [5558b54] (expanded) When a Seaquest fare is short, show which crew it was
+2026-12-26 01:15:41 | 🚀 tyang816 pushed to tyang816/tyang816.github.io
+    - [bf2d509] (expanded) Localize the interactive Harness and VenusX pages and rewrite three bilingual research articles

@@ -1,0 +1,15 @@
+Fetching events for target(s): holehouse-lab, Pappulab, BioComputingUP, THGLab, idptools...
+
+2026-12-26 19:22:32 | 🔀 Nezhinskiy opened PR in idptools/sparrow
+2026-12-26 19:22:26 | 🍴 Nezhinskiy forked idptools/sparrow
+2026-12-26 19:15:35 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [78de038] (expanded) monitor data 2026-12-26
+2026-12-26 16:49:19 | 🚀 github-actions pushed to BioComputingUP/dome-tracking
+    - [4724b4c] (expanded) tracker data 2026-12-26
+2026-12-26 14:24:39 | 💬 menoliu created issue '`self.calc_scores` indices bugfix' in THGLab/X-EISDv2
+2026-12-26 10:40:17 | 🚀 github-actions pushed to BioComputingUP/dome-tracking
+    - [04c5935] (expanded) tracker data 2026-12-26
+2026-12-26 10:36:49 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [fda2f92] (expanded) monitor data 2026-12-26
+2026-12-26 06:10:44 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [8b9d9a8] (expanded) monitor data 2026-12-25
