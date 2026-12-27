@@ -5,6 +5,10 @@ Changelog
 2.2.3
 ------------------------------------------------------------
 
+* Document the Linux collaborator installation, reproducible toy study and
+  editable development workflow; exercise joint and SAXS-only tutorials in
+  isolated Python environments on the Linux test runners.
+
 * Prepare the stable release with a reproducible synthetic workflow, branch
   documentation, automated tests, and academic citation metadata. Correct the
   distribution metadata to reflect the existing Regents license.

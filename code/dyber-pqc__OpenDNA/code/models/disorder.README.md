@@ -1,5 +1,7 @@
 ---
-license: apache-2.0
+license: other
+license_name: opendna-community-1.0
+license_link: https://github.com/dyber-pqc/OpenDNA/blob/main/LICENSE-MODELS.md
 library_name: opendna
 pipeline_tag: token-classification
 tags:
@@ -38,7 +40,7 @@ opendna predict --task disorder -i candidates.fasta -o disorder.csv
 
 The output carries the head version, the embedding model, the device and the limitations below as `#` comments, and a `disorder.manifest.json` beside it records the digests of what went in and what came out. The first run downloads the embedding model; after that `opendna stage` makes a directory that works with no network at all.
 
-`opendna models` checks that the file is the one it claims to be. `opendna selftest` goes further and re-runs the heads over a known sequence to check they reproduce recorded values — worth doing, and it needs all four heads installed.
+`opendna models` checks that the file is the one it claims to be. `opendna selftest` goes further and re-runs the heads over a known sequence to check they reproduce recorded values — worth doing, and it tests whichever heads are installed, so this one on its own is enough. It reports the checks it could not make and why.
 
 For a CAID submission, add `--format caid`.
 
@@ -65,6 +67,10 @@ Baseline: Labelling every residue disordered.
 F1, balanced accuracy and MCC above are computed at a probability of 0.5 on the head's raw output, which is how the training report records them. The head's own decision threshold is lower and is stated under Calibration, along with the Matthews correlation it achieves — a different and better number, measured a different way. AUROC and AUPRC are rank statistics and do not depend on either threshold.
 
 Validation chose the epoch that was kept (epoch 5 of 15 run). The test split was evaluated once, afterwards. Splits come from the dataset builder, which clusters by sequence identity so near-identical proteins cannot appear on both sides.
+
+Train 2,455 chains from 2,031 groups; validation 327 from 271; test 404 from 297.
+
+**The row count is not the sample size.** 2,031 independent training groups is the broadest coverage of any head here, and this is the only head whose external score matches its held-out score rather than falling below it.
 
 ### Against published benchmarks
 
@@ -97,7 +103,13 @@ Validation chose the epoch that was kept (epoch 5 of 15 run). The test split was
 
 ### Licence of these weights
 
-Both sources ask for attribution and place no condition on the licence of derived work, so the weights are Apache-2.0. Cite the dataset.
+DisProt is CC BY 4.0 and the CAID3 reference set, used only to hold proteins out, is CC BY 3.0. Both ask for attribution and place no condition on the licence of derived work. **So the data did not decide this, and the licence below is a choice rather than an inheritance.**
+
+These weights are under the [OpenDNA Community Model Licence 1.0](https://github.com/dyber-pqc/OpenDNA/blob/main/LICENSE-MODELS.md): research, evaluation and internal use are free and need no permission; shipping them to a third party in a product, or serving predictions from them over a network to anyone outside your own organisation, needs a commercial agreement. The earlier releases of this head were Apache-2.0 and that grant cannot be withdrawn from the files it was given with.
+
+Worth knowing what the restriction does not buy. This head is under 1 MB and trains in minutes on DisProt 2025_12, which anybody can download, with the recipe in [training/README.md](https://github.com/dyber-pqc/OpenDNA/blob/main/training/README.md) and a fixed seed. Anyone determined to have these numbers can retrain them without this file. The licence asks the people who would rather not to talk to us first; it is not a moat, and the dataset work and the measurements beside it are the part that is actually hard to reproduce.
+
+Cite the dataset. That is the dataset licence's requirement and is not ours to waive.
 
 ### Reproducing this run
 

@@ -8,7 +8,7 @@ Outputs: results/control_*.tsv
 import glob, os
 import numpy as np, pandas as pd
 from scipy import stats
-from common import PART1, EXTERNAL, RES, CLASS_ORDER, classify, protein_table
+from common import PART1, EXTERNAL, RES, CLASS_ORDER, classify, protein_table, consensus
 
 t = protein_table()
 out = []
@@ -85,10 +85,12 @@ else:
     for f in glob.glob(str(PART1 / 'membrane_control' / 'membrane_control_ridao' / 'MDP-MODE' / '*.dat')):
         acc = os.path.basename(f)[:-4].split('-')[-1]
         try:
-            a = np.loadtxt(f, comments='#', usecols=[3, 6, 9], ndmin=2)
+            six = np.loadtxt(f, comments='#', usecols=[2, 3, 4, 5, 6, 7], ndmin=2)
         except Exception:
             continue
-        if a.size:
+        if six.size:
+            # VSL2B, IUPred-long, and the consensus = mean of the six predictors (the server's MDP column is not used)
+            a = np.column_stack([six[:, 1], six[:, 4], consensus(six)])
             v = (a >= 0.5).mean(axis=0) * 100
             rows.append((acc, len(a), v[0], v[1], v[2]))
     mem = pd.DataFrame(rows, columns=['acc', 'Length', 'PPIDR_VSL2B', 'PPIDR_IUPred_L', 'PPIDR_MDP'])
@@ -157,13 +159,7 @@ main = mem['Subcellular main location'].fillna('').replace('', 'no location in t
 say('main subcellular location in the Atlas (a protein can have several):', main.head(8).to_dict())
 
 # ------------------------------------------------------------------ C. whole proteome
-say('\n=== C. TNTome versus the whole-proteome figures quoted in the manuscript (VSL2B) ===')
-base_pct = np.array([5.5, 33.7, 23.5, 37.4]); N = 20317
-base = np.round(base_pct / 100 * N)
-td = dist(t.PPIDR_VSL2B.dropna())
-chi = stats.chi2_contingency([td, base])
-say('TNTome VSL2B classes:', dict(zip(CLASS_ORDER, td)), '=', np.round(td / td.sum() * 100, 1).tolist(), '%')
-say(f'whole proteome (source not verified): {base_pct.tolist()} % of {N}; chi-square = {chi[0]:.1f}, p = {chi[1]:.2e}')
-hd = [[td[3], td.sum() - td[3]], [base[3], N - base[3]]]
-say(f'highly disordered only: {td[3]/td.sum()*100:.1f}% vs {base_pct[3]}%, odds ratio = {stats.fisher_exact(hd)[0]:.2f}, p = {stats.fisher_exact(hd)[1]:.2e}')
+say('\n=== C. TNTome versus the whole human proteome (PONDR VSL2) ===')
+say('The whole-proteome values (Figure 8A of Mohammed & Uversky, Biology 2022, 11, 1704) classify proteins by PPIDR and mean VSL2 score together;')
+say('the comparison on that scheme is made by 01_protein_table/membrane_control/step6_vsl2_paper_scheme.py (vsl2_paper_scheme_tests.tsv).')
 (RES / 'control_report.txt').write_text('\n'.join(out) + '\n')

@@ -26,13 +26,22 @@ it possible to check the two agree.
 
 `--format` takes `csv`, `tsv`, `json`, or `caid` for a CAID submission — see
 [CAID.md](https://github.com/dyber-pqc/OpenDNA/blob/HEAD/crates/opendna-cli/CAID.md). With no `-o`, the table goes to standard output and
-progress goes to standard error, so a pipe stays clean.
+progress goes to standard error, so a pipe stays clean. `--caid-dir` writes
+the one-file-per-target layout CAID's harness reads, and needs `--format
+caid`; `--timings` writes the `timings.csv` a submission has to carry beside
+it, one row of milliseconds per target, which costs the batching because a
+batch's time belongs to no one sequence in it. The container that puts both in
+front of their harness is `caid/Dockerfile`.
 
 Sequences are read as written rather than validated against the twenty
 standard amino acids. Real target files contain selenocysteine, pyrrolysine
 and the ambiguity codes — CAID's own `DP03745` has a `U` at position 48 — and
 ESM-2 has distinct tokens for all of them, so collapsing them to `X` would
-feed the model a residue the file does not specify.
+feed the model a residue the file does not specify. A `-` is the exception:
+it is not a residue in any alphabet, and a file with one is either an aligned
+FASTA or CAID's reference file with its label lines still attached, so
+`predict` refuses it rather than scoring the gaps. [CAID.md](https://github.com/dyber-pqc/OpenDNA/blob/HEAD/crates/opendna-cli/CAID.md) explains
+why it is not stripped for you.
 
 Heads are found via `--models`, then `$OPENDNA_MODELS`, then `./models`:
 
@@ -345,8 +354,10 @@ digest, and if they did not, something is wrong that is worth finding.
 
 `opendna selftest` is the tool for this. Its pinned values were recorded on
 CPU; running it on a GPU checks that the GPU reproduces them inside the
-fixture's tolerances, and on the hardware here all seventeen checks pass on
-both.
+fixture's tolerances, and on the hardware here all eighteen checks pass on
+both. Eighteen is the count with all four heads installed: it tests whichever
+are present, so a partial install gets fewer, and the ones it could not make
+are listed with the head that is missing.
 
 The one thing to avoid: driving one model from several threads at once on
 CUDA changes the low bits, because cuBLAS picks differently shaped reductions
@@ -369,15 +380,20 @@ opendna split -i candidates.fasta --out-dir parts --parts 20
 opendna merge --output disorder.csv parts/part-*.csv
 ```
 
-**Stage the bundle first if parts will run at the same time.** This is not an
-optimisation. Two runs that both load the embedding model through the Hugging
-Face cache cannot do it at once: on Windows the second is refused the weights
-file by the operating system and exits 3 saying the installation needs
-fixing, which is unhelpful but not wrong — what needs fixing is that the
-model is being read out of a cache instead of a bundle. Measured here: two
-concurrent runs through the cache, one failed; three concurrent runs against a
-staged directory, all three fine. A staged bundle is opened read-only and
-shares without trouble, which is also why `--offline` is the right flag for a
+**Stage the bundle, though parts running at the same time no longer require
+it.** Concurrent runs through the Hugging Face cache used to fail — the second
+process was refused the weights file on Windows — and staging was the
+workaround. That is fixed: a cached repository is resolved and read directly
+now, and three concurrent runs through the cache produce byte-identical
+output. The one case still left is the very first download on a machine that
+has never fetched the model, where several runs starting at once download over
+each other; let one finish, or stage.
+
+The reasons to stage anyway are the ones it was always for: one copy on shared
+storage instead of a cache per node, a digest recorded in every manifest, and
+`--offline` so nothing on a compute node reaches the network. A staged bundle
+is opened read-only and shares without trouble, which is also why `--offline`
+is the right flag for a
 cluster task.
 
 Nextflow and Snakemake modules are in [pipelines/](https://github.com/dyber-pqc/OpenDNA/blob/HEAD/pipelines), along with
@@ -463,9 +479,23 @@ a residue the sequence does not have, a sequence longer than the embedding
 model takes, and an antibody with no 9-mer `humanness` can score. 5 comes from
 `selftest`; from `fold` when an engine exits cleanly having returned a
 structure that is not the sequence it was sent; and from `humanness` when the
-threshold asked for is finer than the table can express.
+threshold asked for is finer than the table can express. For `design`, 3 also
+covers a checkpoint whose digest no longer matches what its `provenance.json`
+recorded, and 4 a residue with an incomplete backbone. For `dock`, 5 covers
+every way Vina can report success without answering the question — no poses
+written, poses of another molecule, poses out of order or outside the box — and
+4 covers an unprepared input and a box that holds none of the receptor. For
+`md`, 2 covers a run with no force field named, a timestep the constraints
+do not support, and a cutoff larger than half the periodic box; 4 covers a
+structure with no hydrogens in it, a force field that will not load, and a
+structure the force field cannot parameterise; and 5 covers
+everything OpenMM can report while exiting 0 without having answered the
+question — no report written, a structure with different atoms in it, an
+energy that is not a number, a minimisation that raised the energy, the wrong
+number of samples, a trajectory whose frames do not match the samples or the
+atoms that were sent, or a thermostat that never acted.
 
-A folding engine that fails outright is 1, deliberately. The cause could be the
+An engine that fails outright is 1, deliberately. The cause could be the
 installation (a missing CUDA library), the input (a sequence longer than the
 engine's memory allows) or the engine itself, and nothing here can tell those
 apart; filing it under a category a caller would act on would be guessing at
@@ -561,6 +591,458 @@ conventions and a different check than "one chain, this sequence"; and any use
 of the predicted coordinates beyond writing them out. The desktop application
 opens a PDB file, so a folded model can be viewed; nothing yet feeds one back
 into a head.
+
+## Docking a ligand
+
+`opendna dock` docks a prepared ligand into a prepared receptor by driving an
+installed AutoDock Vina. OpenDNA does not dock and has nothing to fall back on:
+a scoring function and a conformational search written here would be a worse
+Vina, and with no Vina installed this exits 3 naming what it looked for.
+
+```bash
+opendna dock -r 1iep_receptor.pdbqt -l 1iep_ligand.pdbqt -o poses/ \
+  --center 15.190 53.903 16.917 --size 20 20 20 --seed 42
+```
+
+```text
+1iep_ligand.pdbqt (40 atoms) into 1iep_receptor.pdbqt (2702 atoms, 396 of them in the box) through AutoDock Vina v1.2.7
+Box: centre (15.190, 53.903, 16.917) A, size 20.000 x 20.000 x 20.000 A
+Running: /usr/local/bin/vina --receptor=/work/1iep_receptor.pdbqt --ligand=/work/1iep_ligand.pdbqt --out=/work/poses/engine/poses.pdbqt --scoring=vina --center_x=15.19 --center_y=53.903 --center_z=16.917 --size_x=20 --size_y=20 --size_z=20 --seed=42 --exhaustiveness=8 --num_modes=9
+pose     affinity rmsd l.b. rmsd u.b.            centre (x, y, z)    outside
+   1      -13.201     0.000     0.000         15.78, 53.14, 15.57       0.00
+   2      -11.269     3.019    12.414         17.03, 52.85, 15.92       0.00
+   3      -11.136     3.823    12.270         18.22, 52.08, 16.27       0.00
+   4      -10.416     2.481    12.518         16.54, 51.62, 16.49       0.00
+```
+
+That is a real run, not an illustration: it is the imatinib example from
+AutoDock Vina's own repository, which is also where the box comes from, with
+the paths shortened. Upstream's committed solution for that system reads
+−13.234 kcal/mol where this reaches −13.201, which is the same pose within a
+stochastic search.
+
+The poses are written to `poses/poses.pdbqt`, which is the file Vina wrote,
+byte for byte, with a `.manifest.json` beside it. Everything the engine wrote
+is kept under `poses/engine/`.
+
+### The inputs have to be prepared, and this will not prepare them
+
+Both files must already be PDBQT — PDB's columns plus a partial charge and an
+AutoDock atom type per atom, and, for a ligand, the records saying which bonds
+may rotate. Making those is real chemistry with a published procedure behind
+it, so it is left to the tools that implement it:
+
+```bash
+prepare_receptor -r receptor.pdb -o receptor.pdbqt     # ADFR suite
+mk_prepare_ligand.py -i ligand.sdf -o ligand.pdbqt     # Meeko
+```
+
+A file that was not prepared is refused with the name of the tool that
+prepares it, rather than converted. A PDB has its coordinates in the same
+columns as a PDBQT, so it parses; what it does not have is the types and
+charges the scoring function reads, and inventing those here would be exactly
+the plausible-looking arithmetic this project was rewritten to delete.
+Different preparation of the same molecule gives a different score, which is
+why the manifest says the inputs were prepared by tools OpenDNA did not run
+and cannot identify.
+
+### There is no default search box
+
+The box decides which pocket is being asked about. That is a scientific claim,
+not a default, so with no box given this exits 2 and says why. There are two
+ways to give one:
+
+```bash
+--center X Y Z --size X Y Z          # the box, in the receptor's frame
+--box-from site.pdbqt --padding 4    # the box around a file's atoms
+```
+
+`--box-from` reads PDBQT or PDB and takes the smallest box enclosing its
+atoms, grown by the padding. It is arithmetic on coordinates and not a
+pocket-finder: whoever chose the file chose the site. A known ligand pulled out
+of a crystal structure is the usual choice.
+
+**A box that holds none of the receptor's atoms is refused before the engine
+runs**, with both extents printed side by side:
+
+```text
+Error: the search box holds none of the receptor's 4576 atoms, so this run
+would score the ligand against empty space.
+
+Box (--center/--size): centre (15.190, 53.903, 16.917), size 20.000 x 20.000 x 20.000
+Receptor:  x -31.204 to 18.339, y 2.118 to 51.882, z -9.440 to 40.118
+```
+
+That is a run which otherwise completes, scores the ligand against nothing, and
+reports affinities for it. The usual cause is coordinates taken from a
+different frame of reference, and the fix is visible as soon as the two ranges
+are next to each other.
+
+### What is checked, and what is not
+
+Docking fails quietly in ways folding does not, and each of these is caught by
+reading the output back rather than by trusting the exit status:
+
+- **Vina can succeed and write nothing.** When the search finds no pose it
+  prints a warning to standard error and exits 0. An absent or empty output
+  file is exit 5 here, with the engine's own warning printed, not a silent
+  success.
+- **A stale output file looks like a result.** Every pose is compared with the
+  ligand that was sent, atom for atom by AutoDock type — not by atom count,
+  which does not separate a molecule of the same size. A pose of something
+  else is exit 5.
+- **Poses are confirmed to be in the order Vina writes them**, best affinity
+  first, and to number no more than were asked for. A file that is not in that
+  shape was not written by the run that just finished.
+- **Each pose's centre is confirmed to be inside the search box.** Its
+  individual atoms may reach past a face — that is ordinary, and the `outside`
+  column reports how far the furthest one does, in Ångström, rather than
+  correcting it.
+
+What is *not* checked is anything about the chemistry. The affinity is Vina's
+own scoring-function estimate in kcal/mol, lower being better; it is not a
+measured binding constant, and nothing here compared a pose with an
+experimental structure. Scores are comparable between ligands docked into the
+same receptor with the same box and the same scoring function, and across
+receptors or boxes they are not comparable at all.
+
+### Repeating a run
+
+Vina's search is stochastic. `--seed` is passed explicitly on every run and
+recorded in the manifest, so the same inputs, box and seed give the same
+poses; Vina's own default of 0 means "choose one", which makes a run that did
+not pass a seed unrepeatable. `--exhaustiveness` and `--num-modes` are left at
+the engine's own defaults of 8 and 9.
+
+Anything else Vina should be told goes through `--engine-arg`, verbatim and
+repeatable, and lands in the manifest with the rest of the command line:
+
+```bash
+opendna dock -r r.pdbqt -l l.pdbqt -o poses/ --box-from site.pdbqt \
+  --engine-arg --cpu --engine-arg 8
+```
+
+`--scoring vinardo` asks for the re-parameterised variant instead. `--check
+engines.lock` refuses to start unless the installed engines are the pinned
+ones.
+
+### What is not here
+
+`ad4` scoring, which needs affinity maps `autogrid4` has to compute first from
+a grid parameter file: that is a second integration, not another value for a
+flag, and offering it here to fail later would be worse than not offering it.
+Flexible side chains (`--flex`), which change what a pose is and what checking
+one means. Batch docking over a directory of ligands, which is Vina's
+`--batch`. Any use of the poses beyond writing them out: nothing scores them
+again, clusters them, or feeds one back into a head.
+
+## Running dynamics
+
+`opendna md` minimises a structure and then integrates it, by driving an
+OpenMM you installed.
+
+```bash
+opendna md -i dipeptide.pdb -o run/ \
+  --forcefield amber14-all.xml \
+  --steps 2000 --report-every 500 --platform Reference --seed 11 \
+  --minimise-iterations 200
+```
+
+```text
+dipeptide.pdb (22 atoms) through openmm 8.6.1
+Force field: amber14-all.xml
+Dynamics: 2000 steps x 2 fs = 4.000 ps at 300 K, constraints hbonds, seed 11
+Running: python.exe run/engine/md.py run/engine/settings.json
+8.6.1 on Reference: 22 atoms, 51 degrees of freedom, 12 constraints, NoCutoff
+Potential energy: -38.305 kJ/mol as given, -38.185 constrained, -38.193 after minimisation
+        step        potential          kinetic     T (K)
+         500           27.560           36.783     173.5
+        1000           11.445           55.291     260.8
+        1500           20.487           56.344     265.8
+        2000           39.070           80.197     378.3
+Mean temperature: 269.6 K against a target of 300.0 K
+Furthest any atom moved: 5.186 A (reported, not checked)
+```
+
+That is a real run against OpenMM 8.6.1, on an alanine dipeptide built and
+minimised with OpenMM directly beforehand -- the preparation this command
+refuses to do. The numbers are small because the system is: twenty-two atoms
+for four picoseconds is a smoke test, not science. What it establishes is
+that the script runs, the report comes back, and the checks read it.
+
+A 232-atom water box through the PME path was run as well, and so was the
+minimisation-only case, the unconstrained 1 fs case, and a repeat of the same
+seed. **The mean temperature here is 269.6 K against a target of 300 K and
+that passed**, which is the thermostat check working as documented rather
+than failing: with 51 degrees of freedom one standard deviation is 59 K, so
+the band is enormous. On a system this small the check cannot say much. It is
+there to catch a thermostat that is not acting at all.
+
+### The method is a file, not a flag
+
+Every other engine here is a program: OpenDNA builds a command line and the
+program makes its own choices. OpenMM is a library, so there is no command
+line and no choices of its own. Something has to pick the force field, the
+integrator, the timestep, the constraints and the treatment of non-bonded
+interactions, and that something is OpenDNA.
+
+So the method is a Python script this binary carries. It is written to
+`run/engine/md.py` before the run, executed from there, and recorded in the
+manifest by SHA-256 — along with `run/engine/settings.json`, which holds every
+value it was given. A number out of this command can be traced to the exact
+program that produced it, rather than to a version string and a hope. The
+script is about 200 lines and is meant to be read.
+
+What that does *not* buy is the usual defence. OpenDNA cannot say "the engine
+chose that" about anything here, which is why the choices that are scientific
+claims have no defaults.
+
+### There is no default force field
+
+A force field decides what every energy means. Naming one is a claim, so with
+none named this exits 2 rather than picking `amber14-all.xml` for you. A
+protein in vacuum needs that one file; a solvated system also needs its water
+model, such as `amber14/tip3pfb.xml`, and `--forcefield` is repeatable for
+exactly that.
+
+Energies from different force fields are not comparable, and nothing here
+checks that the force field suits the molecule.
+
+### A timestep the constraints do not support is refused
+
+Bond vibrations involving hydrogen have a period near 10 fs. Integrating them
+at 2 fs without holding those bonds rigid produces a trajectory that runs to
+the end and is wrong, which is worse than one that crashes. So `--timestep 2`
+with `--constraints none` exits 2 and says why. The rule is the conventional
+one: 1 fs unconstrained, 2 fs with `hbonds`, and 4 fs not offered at all
+because it needs hydrogen mass repartitioning that this script does not do.
+
+### The structure has to be prepared, and this will not prepare it
+
+Hydrogens, missing atoms, protonation states, solvent and counter-ions are all
+decisions taken before this command. Which tautomer a histidine is at pH 7 is a
+scientific choice, not a default, so a structure with no hydrogen atoms in it
+is refused with the command that adds them:
+
+```text
+prepared.pdb contains no hydrogen atoms, and an all-atom force field cannot
+parameterise a structure without them -- OpenMM will fail partway in with a
+message about a missing residue template. Hydrogens are added, missing atoms
+built and protonation states chosen with `pdbfixer --pdb prepared.pdb ...`
+```
+
+`--allow-no-hydrogens` is there for a united-atom or coarse-grained force
+field, where having none is correct.
+
+### What is checked, and what is not
+
+The structures the engine wrote are read back and compared with the structure
+sent to it: same atom count, in the file and in the report, and every
+coordinate a finite number. Minimisation must not have raised the potential
+energy. The run must have reported as many samples as were asked for, each
+with finite energies. And the mean temperature must be within ten standard
+deviations of the thermostat's target.
+
+That last band is deliberately far too loose to be a measurement. A short run
+started from a minimised structure legitimately heats as potential energy
+becomes kinetic, and a check tight enough to notice that would fail honest
+runs. What it catches is a thermostat that is not acting at all — velocities
+never set, a friction of zero, a system flying apart — which misses by
+hundreds of kelvin, not tens. The expected fluctuation it scales by is
+`T * sqrt(2/N)` for *N* degrees of freedom: 2.6% of the target at 3000, 20% at
+50.
+
+Every frame of the trajectory is read, not just the final structure: the
+number of models must match the number of samples the run reported, each model
+must hold the atoms that were sent, and every coordinate in every model must
+parse as a finite number. A frame short of an atom, a frame of some other
+molecule, or a `nan` halfway through a run would all have passed before this,
+because only the last structure was being read.
+
+What a frame check cannot do is chemistry. A frame whose atoms are the right
+number of finite numbers in the wrong places is not something reading the file
+can tell, and nothing here computes an energy of its own to compare against the
+one the engine reported.
+
+Not checked: the furthest an atom moved. That is reported rather than refused,
+because minimisation moves atoms, dynamics moves them further, and in a
+periodic box a molecule that diffuses across a face comes back with coordinates
+far from where it started while nothing has gone wrong.
+
+### Where minimisation is measured from
+
+Minimisation does not begin at the structure in the file. OpenMM moves the
+atoms onto the constraints first, and that move can raise the energy on its
+own — most visibly when the input is already at a minimum, where a bond a hair
+off its constrained length is pulled onto it and nothing is left to recover.
+So the comparison starts where the minimiser does, and the report carries both
+numbers: `as given` and `constrained`.
+
+This is not a refinement thought up in advance. The first real run of this
+command refused a working OpenMM, because it compared the minimised energy
+against the file's energy and a 0.11 kJ/mol rise looked like a minimiser that
+had not run. The example above is that structure, and the three numbers it
+prints are why.
+
+### A cutoff the box cannot hold is refused
+
+A periodic input runs under PME, and OpenMM will not build a system whose
+cutoff is more than half the shortest box edge. OpenDNA reads the `CRYST1`
+record and refuses that combination itself, at exit 2, naming the largest
+cutoff the box allows. Without this the refusal still happens — as a Python
+traceback asking to be reported, which is what a 1.44 nm water box produced
+against the default 1 nm cutoff. Only an orthogonal box is checked; for
+anything else the engine's own refusal is what you get.
+
+Two things the script checks for itself — a force field that will not load,
+and a structure the force field cannot parameterise — come back as exit 4 with
+OpenMM's own diagnosis, not as a request for a bug report. A misspelled force
+field name asked for one before that was separated out.
+
+### Repeating a run
+
+`--seed` fixes the starting velocities and the integrator's noise, and is
+recorded. On OpenMM's Reference platform, repeating a run with the same seed
+reproduced the final structure byte for byte when this was tested. That is not
+a promise: the same seed on the CPU platform gave a different structure, and
+on a GPU results are not bitwise reproducible even on the same machine.
+OpenMM's results depend on the platform, the thread count and the hardware, so
+compare digests only within one platform. This is the one place where a seed
+buys less than it does for `dock`.
+
+`--platform` demands CPU, CUDA or OpenCL; left unset, OpenMM chooses, and the
+manifest records which it chose rather than which was asked for.
+
+### What is not here
+
+Free energy of any kind — no alchemical transformations, no umbrella sampling,
+no MM/PBSA. Replica exchange. Implicit solvent, membranes and barostats: this
+runs NVT, and a system that should be at constant pressure needs a barostat
+that is not wired. Any analysis of the trajectory — no RMSD, no RMSF, no
+radius of gyration, no clustering. Earlier versions of OpenDNA printed those
+numbers, and some of them came from a heuristic fallback when OpenMM was
+absent, which is the specific thing this rewrite exists to delete.
+
+## Designing a sequence for a backbone
+
+`opendna design` takes coordinates and says what sequence would fold into
+them. Every other command here takes a sequence and says something about it;
+this is the question the other way round, and it is most of what protein
+engineering consists of.
+
+It runs a port of [ProteinMPNN](https://github.com/dauparas/ProteinMPNN) (MIT)
+in process — nothing external is driven and nothing is downloaded. The weights
+are not redistributed by OpenDNA. Fetch `v_48_020.pt` from that repository and
+convert it once:
+
+```bash
+python scripts/convert_proteinmpnn.py --weights v_48_020.pt --out models/proteinmpnn
+```
+
+The converter checks the source digest rather than recording it: a converter
+that accepts whatever it is given produces a file whose provenance is a guess.
+It writes the tensors as safetensors — the published `.pt` is a pickle, and
+unpickling executes what is in the file, so a `.pt` is a program and not a
+document — plus a `provenance.json` saying what they came from.
+
+```bash
+opendna design -i 1crn.pdb --chain A --designs 4 --temperature 0.1
+```
+
+```text
+; opendna design 0.6.0-rc1
+; backbone: 1crn.pdb chain A
+; 46 residues, all of them designed
+; model: ProteinMPNN v_48_020.pt, the published checkpoint this port was written against
+; temperature 0.1, seed 0
+>native description="the deposited sequence, for comparison"
+TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN
+>design_1 recovery=0.543 confidence=-0.827 length=46
+TVCCPSEEAKKRYEECLKPGTPAEECAKATGCIIIPGTTCPSNYPY
+>design_2 recovery=0.587 confidence=-0.754 length=46
+TVCCPSEAARKAYEECRKSGTPDEECAKATGCIIIPGTTCPPDYPY
+```
+
+A chain whose records are not all amino acids says so rather than leaving a
+difference for the reader to notice: on 1UBQ, whose chain A carries 58 waters,
+the line reads `76 amino acids designed; the chain's other 58 records are not
+amino acids (waters, ligands or modified residues) and are not part of the
+graph`. Those records are dropped from the sequence and the backbone together,
+by one filter, so the designed sequence is never offset against its own
+coordinates — which is asserted rather than assumed, because a shifted sequence
+would still produce a recovery figure that looked like a percentage.
+
+(The limitation lines are elided above; the real output carries them.)
+
+**Nothing here says whether a design folds.** The model was trained to recover
+native sequences from backbones. This repository has no way to test a design
+computationally or experimentally, and nothing in it will acquire one by
+accident.
+
+**`recovery` is not a success rate.** It is agreement with the deposited
+sequence, which is one solution to this backbone rather than the solution. A
+low recovery is not by itself a worse design and a high one is not a validated
+design. It is reported because it is the only check available without a lab,
+and labelled rather than left for the reader to infer.
+
+**`confidence` is the model's own mean log-probability for the residues it
+chose**, at temperature one whatever temperature they were drawn at. It ranks
+designs of the same backbone against each other. It is not calibrated and it
+does not compare across backbones: a longer or differently packed chain is a
+different problem.
+
+### Why the designs differ from each other
+
+Each design gets a fresh random decoding order, which is what the reference
+does. The order decides what each position is allowed to see — a position
+scored late sees the residues chosen before it, and one scored early sees
+almost nothing — so a fixed order would give the same backbone the same answer
+for reasons that have nothing to do with the structure.
+
+That holds at `--temperature 0` too. Greedy decoding takes the most likely
+residue at each step rather than drawing one, but the orders still vary, so the
+designs still differ. What `--seed` fixes is the whole run: the same seed,
+checkpoint, structure and chain give the same set of designs, in the same
+order.
+
+The unknown residue `X` is taken off the table before each position is chosen,
+which is the reference's default (`omit_AAs='X'`). The log-probabilities
+`--format json` reports are unmasked — that changes what gets chosen, not what
+the model thought.
+
+### What is checked, and what is not
+
+The port is compared against the published model rather than argued about. On
+two structures it reproduces the reference's encoder output to 3.1e-6 and its
+per-position log-probabilities to 2.3e-5, and its designed sequences match the
+reference's character for character. Those comparisons need the weights, so
+they are `#[ignore]`d and run deliberately:
+
+```bash
+OPENDNA_PROTEINMPNN=models/proteinmpnn/v_48_020.safetensors   cargo test --release -p opendna-design -- --ignored
+```
+
+What continuous integration checks without the weights is the geometry — the
+neighbour graph and the radial basis, index for index against committed
+reference activations — and that this build's idea of the checkpoint's 118
+tensors and 1,660,485 parameters is the real one. So: **CI verifies the shapes,
+and a local run verifies the numbers.** Said plainly because the distinction
+matters and is easy to let slide.
+
+A checkpoint whose digest no longer matches what its `provenance.json`
+recorded is refused with exit 3. That case is not a crash and not a bad input:
+the file opens, the tensors load, and the sequences would be accounted for by
+nothing. One flipped byte in the 6.6 MB file is caught.
+
+### What is not here
+
+One chain at a time. The published model conditions on every chain in an
+assembly, so a chain designed out of its complex ignores the interface that
+shaped it — which for an antibody or any binder is most of the problem. Nor is
+there position-fixing, residue-biasing, tied positions, or the soluble and
+side-chain variants of the model. The backbone is taken as given, errors
+included: missing density, a badly refined loop and coordinates from a
+prediction are all designed against as measured fact.
 
 ## How human an antibody looks
 
@@ -734,9 +1216,34 @@ described above. Vina and openmm are listed so an installation can be checked
 and pinned before the commands that use them exist; the order those arrive in
 is in [docs/ROADMAP.md](https://github.com/dyber-pqc/OpenDNA/blob/HEAD/docs/ROADMAP.md).
 
+## Humanness, as data
+
+`--format json` writes the same measurement the text report prints, with the
+caveats carried as a field rather than printed under a table. The text report
+is for a person and nothing parses it, so `--output` is refused without
+`--format json` rather than producing a file something would then try to read.
+
+```bash
+opendna humanness -i antibodies.fasta -t table.bin --format json -o scores.json
+```
+
+With a path it writes `scores.manifest.json` beside it, recording the table's
+digest, its donor count and the smallest prevalence it can express. The digest
+is computed even though the table was already read: a manifest naming a path
+and not a digest records which file was opened, not which table was used.
+
+`identity` is null, not zero, where a threshold could not be evaluated. Zero
+would say the sequence looks unlike a human antibody, and that is not what was
+measured. Per-window detail follows `--all-windows` as it does in the text
+report, and the file states which it is, so a reader cannot mistake "not asked
+for" for "none found".
+
 ## Licences travel with the weights
 
-Three heads are Apache-2.0. The solubility head is not: it is trained on eSOL,
+Three heads are under the OpenDNA Community Model Licence 1.0, which reserves
+redistribution and network serving while leaving research and internal use
+free. The solubility head is under neither that nor a permissive licence: it
+is trained on eSOL,
 which is CC BY-SA 2.1 JP, and because that licence is share-alike — and
 because whether trained weights are a derivative work of their training data
 is an open legal question this project will not answer in its own favour — the
@@ -768,8 +1275,10 @@ not, and both reach the compiled binary:
 The MPL is file-level copyleft: distributing a binary containing those files
 obliges whoever distributes it to say so and to make their source available.
 Neither crate is modified here, so their source is the published crate at the
-version in `Cargo.lock`, and this table is the notice. OpenDNA's own code stays
-Apache-2.0.
+version in `Cargo.lock`, and this table is the notice. OpenDNA's own code is
+AGPL-3.0-only, which the MPL is compatible with; a commercial licence for
+OpenDNA does not change these two crates' terms, and the notice is owed either
+way. See [COMMERCIAL.md](https://github.com/dyber-pqc/OpenDNA/blob/HEAD/COMMERCIAL.md).
 
 They are not optional. `hf-hub` 1.0 has no feature that turns off Xet support,
 and `hf-hub` is how the embedding model is fetched. A build that never needs to
@@ -782,8 +1291,10 @@ allowed set.
 ## What it will not do
 
 There is no fallback. A missing head is an error naming the files it looked
-for and the command to fetch one, and a missing folding engine is an error
-naming what it looked for rather than coordinates from something else. A sequence longer than the embedding model's
+for and the command to fetch one, a missing folding engine is an error naming
+what it looked for rather than coordinates from something else, and a missing
+design checkpoint is an error naming the file and the command to convert one
+rather than sequences from something that is not the model. A sequence longer than the embedding model's
 limit is refused for solubility, because that head pools over a single pass
 and pooling across windows is a different quantity than the one it was trained
 on — disorder windows instead, and says so in the output.

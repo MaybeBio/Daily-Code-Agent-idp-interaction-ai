@@ -3,7 +3,7 @@
 18_analyze_afflecto.py — Conformational-ensemble analysis of AFflecto results
 ==========================================================================
 AFflecto (https://moma.laas.fr/) was run on the most
-ORDERED TNTome proteins to generate conformational ensembles around their
+ORDERED TNTome proteins (PPIDR < 0.5%; tnt_disorder_extremes.csv) to generate conformational ensembles around their
 AlphaFold models. AlphaFold gives a single static "ordered" structure; AFflecto
 reveals the residual flexibility (breathing motions / flexible regions).
 
@@ -12,12 +12,12 @@ This script quantifies each ensemble from the downloaded conformer PDBs:
   2. Per-residue Cα RMSF (after Kabsch superposition) -> WHICH regions flex
   3. Cα RMSD of each conformer to the ensemble mean -> overall heterogeneity
 
-Inputs : AFflecto/<UniProt>_AFflecto_results/<UniProt>PDBs/*.pdb   (12 proteins)
+Inputs : AFflecto/<UniProt>_AFflecto_results/<UniProt>PDBs/*.pdb   (one folder per protein of the list)
 Outputs: outputs/afflecto_rg.json          (full per-protein metrics)
          outputs/afflecto_summary.tsv       (one row per protein)
          figures/afflecto_ensembles.png      (Figure 10 of the paper)
-Note   : GLRX (P35754), UBE2K (P61086), UBL5 (Q9BZL1) returned NO ensemble —
-         AFflecto found no flexible region (truly rigid) — reported as such.
+Note   : UBL5 (Q9BZL1) and ANXA3 (P12429) returned NO ensemble: AFflecto found no flexible region. They are reported as such.
+         Folders of proteins that are not in the list are not read.
 """
 import glob, os, json
 import numpy as np
@@ -37,7 +37,9 @@ FIGD = 'figures'; os.makedirs(FIGD, exist_ok=True)
 C_BLUE = '#3465A4'
 FLEX_THRESH = 1.0     # Cα RMSF (Å) above which a residue is called "flexible"
 
-RIGID = {'P35754': 'GLRX', 'P61086': 'UBE2K', 'Q9BZL1': 'UBL5'}  # no ensemble
+RIGID = {'Q9BZL1': 'UBL5', 'P12429': 'ANXA3'}  # AFflecto classified the whole chain as rigid and returned no ensemble
+_ext = pd.read_csv('tnt_disorder_extremes.csv')
+LISTED = _ext[_ext['Category'] == 'Most_Ordered']['Protein_ID'].tolist()   # the most ordered proteins (PPIDR < 0.5%)
 
 # gene names from the master table (fallback to UniProt)
 try:
@@ -68,6 +70,8 @@ def kabsch(P, Q):
 results = {}
 for d in sorted(glob.glob(f'{AF}/*_AFflecto_results')):
     uid = os.path.basename(d).split('_')[0]
+    if uid not in LISTED:
+        continue
     pdbs = sorted(glob.glob(f'{d}/{uid}PDBs/*.pdb'))
     if not pdbs:
         continue
@@ -100,6 +104,9 @@ for d in sorted(glob.glob(f'{AF}/*_AFflecto_results')):
           f"Rg {rgs.mean():5.1f}±{rgs.std():.2f} Å  RMSFmax {rmsf.max():4.1f} Å  "
           f"flex {(rmsf>FLEX_THRESH).mean()*100:4.1f}%")
 
+missing = [u for u in LISTED if u not in results and u not in RIGID]
+if missing:
+    print('  NO AFflecto RESULT YET for: ' + ', '.join(f'{GENE.get(u, u)} ({u})' for u in missing))
 # add the rigid (no-ensemble) proteins for completeness
 for uid, g in RIGID.items():
     results[uid] = {'gene': g, 'n_conf': 0, 'n_res': None, 'note': 'no ensemble (AFflecto found no flexible region)'}

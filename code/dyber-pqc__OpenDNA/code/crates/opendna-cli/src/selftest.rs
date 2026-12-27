@@ -6,11 +6,19 @@
 //! the machine resolved a different BLAS, because the GPU path is broken, or
 //! because the embedding model in the cache is not the one the head expects.
 //!
-//! So this runs all four heads over a bundled sequence and compares the
-//! results against values recorded from a named build. It deliberately goes
-//! through the same functions the `predict` subcommand calls, formatting
-//! included, so a pass means the path a user takes works and not that some
-//! parallel test harness does.
+//! So this runs the heads over a bundled sequence and compares the results
+//! against values recorded from a named build. It deliberately goes through
+//! the same functions the `predict` subcommand calls, formatting included, so
+//! a pass means the path a user takes works and not that some parallel test
+//! harness does.
+//!
+//! It tests whichever heads are installed. It used to need all four and exit 3
+//! with fewer, which was wrong for the ordinary case: a lab that licensed only
+//! disorder could not check the head it had. A head that is absent now makes
+//! its checks *not checked* and says so, which is the same thing this file
+//! already did for a pinned value recorded from another build. A head that is
+//! present but corrupt is still an install failure, because that is a broken
+//! file rather than a choice not to install one.
 //!
 //! Two kinds of check, because they fail for different reasons:
 //!
@@ -27,6 +35,13 @@
 //! A retrain is therefore expected to leave the pinned checks unchecked until
 //! someone records new values. That is the honest state: nobody has measured
 //! what the new head does on this fixture yet.
+//!
+//! What a partial run cannot tell you is anything about the heads that are not
+//! there, and the report says which those were rather than printing a bare
+//! "passed" that reads like the whole installation was tested. Note also that
+//! solubility has no invariant of its own -- it is one number per sequence,
+//! with no shape or ordering to assert -- so an installation with only that
+//! head gets its pinned value and nothing else.
 
 use crate::exit::{Classify as _, Fault::Install};
 use anyhow::{anyhow, bail, Context, Result};
@@ -194,18 +209,27 @@ impl Check {
     }
 }
 
-/// What the four heads said about the fixture.
+/// What the installed heads said about the fixture.
+///
+/// Every field is optional because every head is. `None` means the head is not
+/// installed, which is reported rather than treated as a zero -- a default
+/// would turn an absent head into a passing check about nothing.
 struct Numbers {
     /// Per-residue disorder probability.
-    probabilities: Vec<f64>,
+    probabilities: Option<Vec<f64>>,
     /// Per-residue relative solvent accessibility.
-    accessibility: Vec<f64>,
+    accessibility: Option<Vec<f64>>,
     /// Whole-protein solubility percentage.
-    percent: f64,
+    percent: Option<f64>,
     /// One score per entry of `MUTATIONS`, in that order.
-    ddg: Vec<f64>,
-    /// Disorder from a second, identical run.
-    repeated: Vec<f64>,
+    ddg: Option<Vec<f64>>,
+    /// Which task was run a second time for the determinism check, and whether
+    /// the two runs agreed.
+    ///
+    /// The task is recorded because it is no longer always disorder: with that
+    /// head absent the check runs against whatever is installed, and a report
+    /// saying a second run agreed should name what was run.
+    repeated: Option<(&'static str, bool)>,
     /// The threshold the head says to call a residue disordered at.
     threshold: f64,
 }
@@ -263,102 +287,146 @@ fn mean_at(values: &[f64], positions: &[usize]) -> f64 {
 /// fails one.
 fn invariants(n: &Numbers) -> Vec<Check> {
     let residues = SEQUENCE.len();
+    let mut checks = Vec::new();
 
     // Shape. A head that silently drops or duplicates residues produces a
     // table that reads correctly and is wrong at every position after the
     // first, which is the hardest kind of error to notice downstream.
-    let mut checks = vec![
-        Check::holds(
-            "disorder returns one value per residue",
-            n.probabilities.len() == residues,
-            format!("{} values for {residues} residues", n.probabilities.len()),
-        ),
-        Check::holds(
-            "burial returns one value per residue",
-            n.accessibility.len() == residues,
-            format!("{} values for {residues} residues", n.accessibility.len()),
-        ),
-        Check::holds(
-            "stability scores every mutation asked for",
-            n.ddg.len() == MUTATIONS.len(),
-            format!("{} scores for {} mutations", n.ddg.len(), MUTATIONS.len()),
-        ),
-    ];
+    checks.push(needs("disorder returns one value per residue", "disorder", n.probabilities.as_ref(), |p| {
+        (p.len() == residues, format!("{} values for {residues} residues", p.len()))
+    }));
+    checks.push(needs("burial returns one value per residue", "burial", n.accessibility.as_ref(), |a| {
+        (a.len() == residues, format!("{} values for {residues} residues", a.len()))
+    }));
+    checks.push(needs("stability scores every mutation asked for", "stability", n.ddg.as_ref(), |d| {
+        (d.len() == MUTATIONS.len(), format!("{} scores for {} mutations", d.len(), MUTATIONS.len()))
+    }));
 
     // Scale. Both per-residue heads squash their output, so a value outside
     // the range means the wrong tensor is being read, not a bad prediction.
-    let off_scale = n.probabilities.iter().filter(|&&p| !(0.0..=1.0).contains(&p)).count();
-    checks.push(Check::holds(
-        "disorder probabilities lie in [0, 1]",
-        off_scale == 0,
-        format!("{off_scale} values outside the range"),
-    ));
-    let off_rsa = n.accessibility.iter().filter(|&&a| !(0.0..=1.25).contains(&a)).count();
-    checks.push(Check::holds(
-        "accessibility lies in [0, 1.25]",
-        off_rsa == 0,
-        format!("{off_rsa} values outside the range"),
-    ));
+    checks.push(needs("disorder probabilities lie in [0, 1]", "disorder", n.probabilities.as_ref(), |p| {
+        let off = p.iter().filter(|&&v| !(0.0..=1.0).contains(&v)).count();
+        (off == 0, format!("{off} values outside the range"))
+    }));
+    checks.push(needs("accessibility lies in [0, 1.25]", "burial", n.accessibility.as_ref(), |a| {
+        let off = a.iter().filter(|&&v| !(0.0..=1.25).contains(&v)).count();
+        (off == 0, format!("{off} values outside the range"))
+    }));
 
     // Structure. Ubiquitin's core is buried and its chain-forming lysines are
     // not. A head that has stopped reading structure at all passes every check
     // above and fails this one.
-    let core = mean_at(&n.accessibility, &CORE);
-    let surface = mean_at(&n.accessibility, &SURFACE);
-    checks.push(Check::holds(
+    checks.push(needs(
         "the hydrophobic core reads as less accessible than the surface lysines",
-        core + 0.1 < surface,
-        format!("core {core:.3}, surface lysines {surface:.3}"),
+        "burial",
+        n.accessibility.as_ref(),
+        |a| {
+            let (core, surface) = (mean_at(a, &CORE), mean_at(a, &SURFACE));
+            (core + 0.1 < surface, format!("core {core:.3}, surface lysines {surface:.3}"))
+        },
     ));
 
     // Biology. Ubiquitin is the textbook folded protein: a compact beta-grasp
     // domain with no intrinsic disorder. A head that calls a substantial part
     // of it disordered has stopped predicting disorder, and no tolerance on
     // three individual positions would notice.
-    let called = n.probabilities.iter().filter(|p| **p >= n.threshold).count();
-    checks.push(Check::holds(
+    let threshold = n.threshold;
+    checks.push(needs(
         "almost none of ubiquitin is called disordered",
-        called <= residues / 10,
-        format!("{called} of {residues} residues called at threshold {:.2}", n.threshold),
+        "disorder",
+        n.probabilities.as_ref(),
+        |p| {
+            let called = p.iter().filter(|v| **v >= threshold).count();
+            (
+                called <= residues / 10,
+                format!("{called} of {residues} residues called at threshold {threshold:.2}"),
+            )
+        },
     ));
 
     // Chemistry. A proline in the middle of ubiquitin's first beta strand
     // breaks the backbone hydrogen bonding; L8M is conservative. Any head
     // worth running puts them in this order.
-    let (l8p, l8m) = (at(&n.ddg, 1), at(&n.ddg, 2));
-    checks.push(Check::holds(
-        "L8P is predicted more destabilising than L8M",
-        l8p < l8m,
-        format!("L8P {l8p:+.3}, L8M {l8m:+.3}"),
-    ));
+    checks.push(needs("L8P is predicted more destabilising than L8M", "stability", n.ddg.as_ref(), |d| {
+        let (l8p, l8m) = (at(d, 1), at(d, 2));
+        (l8p < l8m, format!("L8P {l8p:+.3}, L8M {l8m:+.3}"))
+    }));
 
     // Determinism. When this fails every number the installation produces is
-    // unreproducible, and nothing else it reports matters.
-    checks.push(Check::holds(
-        "a second identical run gives identical values",
-        n.repeated == n.probabilities,
-        "the two runs differ".to_string(),
-    ));
+    // unreproducible, and nothing else it reports matters. Which is why it is
+    // run against whatever head is installed rather than against disorder
+    // specifically: tied to one head, the most important check in this file
+    // would go missing for exactly the partial installs this now supports.
+    checks.push(match &n.repeated {
+        None => Check::not_checked("a second identical run gives identical values", "no head is installed"),
+        Some((task, agreed)) => Check::holds(
+            format!("a second identical {task} run gives identical values"),
+            *agreed,
+            "the two runs differ".to_string(),
+        ),
+    });
     checks
 }
 
+/// A check that needs a head's output, reported as not checked without it.
+///
+/// The reason names the head, so the report distinguishes "this was not tested
+/// because you did not install that head" from "this was tested and failed".
+fn needs<T>(
+    what: impl Into<String>,
+    task: &str,
+    value: Option<&T>,
+    test: impl FnOnce(&T) -> (bool, String),
+) -> Check {
+    match value {
+        None => Check::not_checked(what, format!("the {task} head is not installed")),
+        Some(value) => {
+            let (held, saw) = test(value);
+            Check::holds(what, held, saw)
+        }
+    }
+}
+
 /// The recorded numbers, each against the build it was measured from.
-fn pinned(n: &Numbers, build_of: &impl Fn(&str) -> Option<String>) -> Vec<Check> {
+///
+/// `installed` is separate from `build_of` because both answer `None`-ish for
+/// a head that is not there, and they are not the same finding. "Recorded for
+/// burial build X, this install runs an unidentified build" is a true sentence
+/// about a head whose metadata lacks a build id, and a false one about a head
+/// nobody installed -- which would also be counted as numerical drift in the
+/// summary, sending someone to re-record values for a head they do not have.
+fn pinned(
+    n: &Numbers,
+    build_of: &impl Fn(&str) -> Option<String>,
+    installed: &impl Fn(&str) -> bool,
+) -> Vec<Check> {
+    // An absent head is caught by `build_of` below, which returns None and
+    // reports the pin as not checked, so these only have to avoid indexing a
+    // vector that is not there. `at` on an empty slice gives NaN, which fails
+    // every comparison rather than passing as a zero.
+    let empty: Vec<f64> = Vec::new();
+    let probabilities = n.probabilities.as_ref().unwrap_or(&empty);
+    let accessibility = n.accessibility.as_ref().unwrap_or(&empty);
+    let ddg = n.ddg.as_ref().unwrap_or(&empty);
     let measured = Measured {
         values: vec![
-            ("disorder", "disorder probability at 3".into(), at(&n.probabilities, 3)),
-            ("disorder", "disorder probability at 5".into(), at(&n.probabilities, 5)),
-            ("disorder", "disorder probability at 47".into(), at(&n.probabilities, 47)),
-            ("burial", "accessibility at 5".into(), at(&n.accessibility, 5)),
-            ("burial", "accessibility at 47".into(), at(&n.accessibility, 47)),
-            ("burial", "accessibility at 48".into(), at(&n.accessibility, 48)),
-            ("stability", "ddg of L8P".into(), at(&n.ddg, 1)),
-            ("stability", "ddg of L8M".into(), at(&n.ddg, 2)),
-            ("solubility", "solubility percent".into(), n.percent),
+            ("disorder", "disorder probability at 3".into(), at(probabilities, 3)),
+            ("disorder", "disorder probability at 5".into(), at(probabilities, 5)),
+            ("disorder", "disorder probability at 47".into(), at(probabilities, 47)),
+            ("burial", "accessibility at 5".into(), at(accessibility, 5)),
+            ("burial", "accessibility at 47".into(), at(accessibility, 47)),
+            ("burial", "accessibility at 48".into(), at(accessibility, 48)),
+            ("stability", "ddg of L8P".into(), at(ddg, 1)),
+            ("stability", "ddg of L8M".into(), at(ddg, 2)),
+            ("solubility", "solubility percent".into(), n.percent.unwrap_or(f64::NAN)),
         ],
     };
     let mut checks = Vec::with_capacity(PINNED.len());
     for pin in &PINNED {
+        if !installed(pin.task) {
+            checks.push(Check::not_checked(pin.what, format!("the {} head is not installed", pin.task)));
+            continue;
+        }
         let installed = build_of(pin.task);
         if installed.as_deref() != Some(pin.build) {
             checks.push(Check::not_checked(
@@ -412,18 +480,46 @@ pub fn run(
     budget: usize,
 ) -> Result<(), crate::exit::Failure> {
     let found = crate::inventory::scan(dir, embedder);
-    let unusable: Vec<String> =
-        found.iter().filter(|h| !h.ready()).map(|h| format!("  {:11} {}", h.task, h.describe())).collect();
-    if !unusable.is_empty() {
+    // Absent and broken are different problems and get different answers. A
+    // head nobody installed is a choice; a head whose files are there and do
+    // not verify is an installation to fix before trusting any number from it,
+    // so that stays an exit-3 failure even though the rest could be tested.
+    let absent = |task: &str| !opendna_ml::heads::HeadFiles::in_dir(dir, task).exist();
+    let broken: Vec<String> = found
+        .iter()
+        .filter(|h| !h.ready() && !absent(h.task))
+        .map(|h| format!("  {:11} {}", h.task, h.describe()))
+        .collect();
+    if !broken.is_empty() {
         return Err(crate::exit::Failure {
             fault: crate::exit::Fault::Install,
             error: anyhow!(
-                "selftest needs all four heads installed and intact. In {}:\n{}",
+                "these heads are installed but cannot be used, so this installation cannot be \
+                 tested. In {}:\n{}",
                 dir.display(),
-                unusable.join("\n")
+                broken.join("\n")
             ),
         });
     }
+    let testable: Vec<&'static str> = found.iter().filter(|h| h.ready()).map(|h| h.task).collect();
+    if testable.is_empty() {
+        return Err(crate::exit::Failure {
+            fault: crate::exit::Fault::Install,
+            // Names what a head is on disk rather than a command to run: there
+            // is no install subcommand, heads are either downloaded or built by
+            // the training workspace, and an error citing a flag that does not
+            // exist is worse than one that says where to look.
+            error: anyhow!(
+                "no heads are installed in {}, so there is nothing to test. A head is four files \
+                 there -- <task>.safetensors, .metadata.json, .metrics.json and .README.md -- and \
+                 selftest checks whichever tasks are present. `opendna models` lists what it \
+                 finds; models/README.md says where they come from.",
+                dir.display()
+            ),
+        });
+    }
+    let has = |task: &str| testable.contains(&task);
+    let missing: Vec<&str> = crate::inventory::TASKS.iter().copied().filter(|t| !has(t)).collect();
     let metadata_of = |task: &str| -> Option<opendna_ml::heads::HeadMetadata> {
         found.iter().find(|h| h.task == task).and_then(|h| h.metadata.clone())
     };
@@ -438,6 +534,10 @@ pub fn run(
     let description = opendna_ml::device_description(&device);
     println!("Self-test on {description}");
     println!("Fixture: {NAME}, {} residues", SEQUENCE.len());
+    println!("Testing: {}", testable.join(", "));
+    if !missing.is_empty() {
+        println!("Not installed, so not tested: {}", missing.join(", "));
+    }
 
     let heads = Heads::load(dir, embedder, &device).blame(Install)?;
     let model = crate::staging::open_embedder(dir, embedder, &device, offline).blame(Install)?;
@@ -451,46 +551,93 @@ pub fn run(
         }
     );
     let proteins = vec![(NAME.to_string(), SEQUENCE.to_string())];
-    let mutations: Vec<(String, String)> =
-        MUTATIONS.iter().map(|m| (NAME.to_string(), (*m).to_string())).collect();
-    // Through the same resolution the CLI does, so the fixture exercises the
-    // wild-type agreement check as well as the head.
-    let resolved = crate::resolve_mutations(&proteins, &mutations).blame(Install)?;
+    let measure = |task: &str| one_task(task, &proteins, &heads, &model, &device, budget, threshold);
 
-    // The same calls `predict` makes, in the same order.
-    let disorder_runs =
-        crate::disorder(&proteins, &heads, &model, &device, budget, threshold).blame(Install)?;
-    let disorder_table = crate::disorder_table(&disorder_runs, threshold, None);
-    let burial_table = crate::burial(&proteins, &heads, &model, &device, budget).blame(Install)?;
-    let solubility_table = crate::solubility(&proteins, &heads, &model, &device, budget).blame(Install)?;
-    let stability_table = crate::stability(&proteins, &resolved, &heads, &model, &device).blame(Install)?;
+    // Each installed head once, in TASKS order. Keyed by task rather than held
+    // in named variables so that re-running one for the determinism check
+    // below does not need a second copy of the same match.
+    let mut measured: Vec<(&'static str, Vec<f64>)> = Vec::new();
+    for task in crate::inventory::TASKS {
+        if has(task) {
+            measured.push((task, measure(task)?));
+        }
+    }
+    let values = |task: &str| measured.iter().find(|(t, _)| *t == task).map(|(_, v)| v.clone());
+
+    // Nothing here is sampled, so a second run on this machine has to agree
+    // with the first. Disorder answers it when installed, which keeps a full
+    // installation testing exactly what it tested before; otherwise whichever
+    // head is here does, because tied to one head the most important check in
+    // this file would go missing for precisely the partial installs this now
+    // supports.
+    let repeated = match measured.iter().find(|(t, _)| *t == "disorder").or_else(|| measured.first()) {
+        None => None,
+        Some((task, first)) => {
+            let again = measure(task)?;
+            Some((*task, *first == again))
+        }
+    };
 
     let numbers = Numbers {
-        repeated: {
-            // Nothing here is sampled, so a second run on this machine has to
-            // agree with the first. Run it before anything is compared, so the
-            // determinism check cannot be skipped by an earlier failure.
-            let again = crate::disorder_table(
-                &crate::disorder(&proteins, &heads, &model, &device, budget, threshold)?,
-                threshold,
-                None,
-            );
-            column(&again, "probability")?
-        },
-        probabilities: column(&disorder_table, "probability")?,
-        accessibility: column(&burial_table, "accessibility")?,
-        percent: at(&column(&solubility_table, "solubility_percent")?, 1),
-        ddg: column(&stability_table, "ddg_kcal_per_mol")?,
+        repeated,
+        probabilities: values("disorder"),
+        accessibility: values("burial"),
+        percent: values("solubility").map(|v| at(&v, 1)),
+        ddg: values("stability"),
         threshold,
     };
 
     let mut checks = invariants(&numbers);
-    checks.extend(pinned(&numbers, &build_of));
-    report(&checks).blame(crate::exit::Fault::Checks)
+    checks.extend(pinned(&numbers, &build_of, &has));
+    report(&checks, &missing).blame(crate::exit::Fault::Checks)
+}
+
+/// One task's numbers, through the same calls `predict` makes.
+///
+/// Every task comes back as a vector so that one function covers all four and
+/// the determinism check can re-run any of them; solubility's is one element,
+/// which the caller takes with `at`.
+fn one_task(
+    task: &str,
+    proteins: &[(String, String)],
+    heads: &Heads,
+    model: &opendna_ml::esm2::Esm2,
+    device: &candle_core::Device,
+    budget: usize,
+    threshold: f64,
+) -> Result<Vec<f64>, crate::exit::Failure> {
+    Ok(match task {
+        "disorder" => {
+            let runs = crate::disorder(proteins, heads, model, device, budget, threshold).blame(Install)?;
+            column(&crate::disorder_table(&runs, threshold, None), "probability").blame(Install)?
+        }
+        "burial" => {
+            let table = crate::burial(proteins, heads, model, device, budget).blame(Install)?;
+            column(&table, "accessibility").blame(Install)?
+        }
+        "solubility" => {
+            let table = crate::solubility(proteins, heads, model, device, budget).blame(Install)?;
+            column(&table, "solubility_percent").blame(Install)?
+        }
+        _ => {
+            let mutations: Vec<(String, String)> =
+                MUTATIONS.iter().map(|m| (NAME.to_string(), (*m).to_string())).collect();
+            // Through the same resolution the CLI does, so the fixture
+            // exercises the wild-type agreement check as well as the head.
+            let resolved = crate::resolve_mutations(proteins, &mutations).blame(Install)?;
+            let table = crate::stability(proteins, &resolved, heads, model, device).blame(Install)?;
+            column(&table, "ddg_kcal_per_mol").blame(Install)?
+        }
+    })
 }
 
 /// Print the checks and decide the exit status.
-fn report(checks: &[Check]) -> Result<()> {
+///
+/// `missing` names the heads that are not installed, so a passing partial run
+/// says what it did not cover. A bare "9 passed" after testing one head of four
+/// would be true and misleading, which is the failure mode this whole file
+/// exists to avoid.
+fn report(checks: &[Check], missing: &[&str]) -> Result<()> {
     println!();
     let mut failed = 0_usize;
     let mut unchecked = 0_usize;
@@ -516,11 +663,28 @@ fn report(checks: &[Check]) -> Result<()> {
              them with the machine, the device line above and this output."
         );
     }
-    if unchecked > 0 {
+    if !missing.is_empty() {
         println!(
-            "\nThe numeric checks above were recorded from particular builds and this install \
-             runs others, so only the invariants were tested. Record values for these builds to \
-             get the rest back."
+            "\nNot tested: {}. {} not installed here, so nothing above says whether {} would \
+             work on this machine. This is a pass for what is installed, not for OpenDNA.",
+            missing.join(", "),
+            if missing.len() == 1 { "That head is" } else { "Those heads are" },
+            if missing.len() == 1 { "it" } else { "they" }
+        );
+    }
+    // Said separately from the missing heads, because it is a different reason
+    // for the same word in the output: these heads are here, and nobody has
+    // recorded what they do on this fixture yet.
+    let drifted = checks
+        .iter()
+        .filter(|c| matches!(&c.outcome, Outcome::NotChecked(why) if why.contains("recorded for")))
+        .count();
+    if drifted > 0 {
+        println!(
+            "\n{drifted} numeric check{} recorded from a build this install does not run, so \
+             only the invariants cover {}. Record values for these builds to get the rest back.",
+            if drifted == 1 { " was" } else { "s were" },
+            if drifted == 1 { "it" } else { "them" }
         );
     }
     Ok(())
@@ -568,17 +732,154 @@ mod tests {
 
     #[test]
     fn a_failing_check_makes_the_report_an_error() {
-        let ok = report(&[Check::pass("something")]);
+        let ok = report(&[Check::pass("something")], &[]);
         assert!(ok.is_ok());
 
-        let bad = report(&[Check::holds("something", false, "a wrong number")]);
+        let bad = report(&[Check::holds("something", false, "a wrong number")], &[]);
         let err = bad.unwrap_err().to_string();
         assert!(err.contains("does not reproduce"), "{err}");
 
         // Not checked is not a failure: a retrained head has not been measured
         // on this fixture, which is different from being wrong on it.
-        let partial = report(&[Check::not_checked("something", "another build")]);
+        let partial = report(&[Check::not_checked("something", "another build")], &[]);
         assert!(partial.is_ok());
+    }
+
+    /// An absent head and a head on another build are both "not checked", and
+    /// the reason must say which -- one asks you to install something, the
+    /// other to record values. Conflating them sends people to re-measure a
+    /// head they do not have.
+    #[test]
+    fn an_absent_head_is_not_reported_as_a_build_mismatch() {
+        let n = Numbers {
+            probabilities: None,
+            accessibility: None,
+            percent: None,
+            ddg: None,
+            repeated: None,
+            threshold: 0.5,
+        };
+        // Nothing installed: every pin must blame the absence.
+        let nothing = pinned(&n, &|_| None, &|_| false);
+        assert_eq!(nothing.len(), PINNED.len());
+        for check in &nothing {
+            let Outcome::NotChecked(why) = &check.outcome else {
+                panic!("{} was decided with no head installed", check.what);
+            };
+            assert!(why.contains("is not installed"), "{}: {why}", check.what);
+            assert!(!why.contains("recorded for"), "{}: {why}", check.what);
+        }
+
+        // Installed, but no build id: that is the mismatch message, and it
+        // must still be reachable.
+        let unidentified = pinned(&n, &|_| None, &|_| true);
+        for check in &unidentified {
+            let Outcome::NotChecked(why) = &check.outcome else {
+                panic!("{} was decided against an unknown build", check.what);
+            };
+            assert!(why.contains("recorded for"), "{}: {why}", check.what);
+        }
+    }
+
+    /// A head nobody installed must not make the run fail. This is the whole
+    /// point of the change: a lab with one head gets a verdict on that head.
+    #[test]
+    fn an_absent_head_does_not_fail_the_report() {
+        let checks = [
+            Check::pass("disorder works"),
+            Check::not_checked("burial works", "the burial head is not installed"),
+        ];
+        assert!(report(&checks, &["burial", "solubility", "stability"]).is_ok());
+    }
+
+    /// A check that is present and wrong still fails, even when other heads
+    /// are absent -- a partial install must not become a way to pass.
+    #[test]
+    fn a_failure_still_fails_when_other_heads_are_absent() {
+        let checks = [Check::holds("disorder works", false, "a wrong number")];
+        let err = report(&checks, &["burial"]).unwrap_err().to_string();
+        assert!(err.contains("does not reproduce"), "{err}");
+    }
+
+    /// Every invariant must be attributable to a head, so that a partial
+    /// install reports it as not checked rather than silently dropping it.
+    /// Written against a `Numbers` with nothing in it: every check must come
+    /// back not checked, and none may pass or fail on absent data.
+    #[test]
+    fn with_no_heads_every_invariant_is_not_checked() {
+        let empty = Numbers {
+            probabilities: None,
+            accessibility: None,
+            percent: None,
+            ddg: None,
+            repeated: None,
+            threshold: 0.5,
+        };
+        let checks = invariants(&empty);
+        assert!(!checks.is_empty(), "the invariants vanished entirely");
+        for check in &checks {
+            assert!(
+                matches!(check.outcome, Outcome::NotChecked(_)),
+                "{} was decided with no head installed",
+                check.what
+            );
+        }
+    }
+
+    /// With every head's output present, nothing should report as not checked
+    /// for want of a head -- the guards must not have broken the ordinary case.
+    #[test]
+    fn with_every_head_no_invariant_is_skipped_for_a_missing_head() {
+        let n = Numbers {
+            probabilities: Some(vec![0.05; SEQUENCE.len()]),
+            accessibility: Some(vec![0.5; SEQUENCE.len()]),
+            percent: Some(50.0),
+            ddg: Some(vec![-2.0, -0.5]),
+            repeated: Some(("disorder", true)),
+            threshold: 0.5,
+        };
+        for check in &invariants(&n) {
+            if let Outcome::NotChecked(why) = &check.outcome {
+                assert!(!why.contains("not installed"), "{}: {why}", check.what);
+            }
+        }
+    }
+
+    /// The determinism check is the most important one here, so it must be
+    /// made against whatever head is installed rather than disorder alone.
+    #[test]
+    fn determinism_is_checked_against_whichever_head_ran() {
+        let only_burial = Numbers {
+            probabilities: None,
+            accessibility: Some(vec![0.5; SEQUENCE.len()]),
+            percent: None,
+            ddg: None,
+            repeated: Some(("burial", true)),
+            threshold: 0.5,
+        };
+        let checks = invariants(&only_burial);
+        let determinism =
+            checks.iter().find(|c| c.what.contains("second identical")).expect("no determinism check");
+        assert!(matches!(determinism.outcome, Outcome::Pass), "{}", determinism.what);
+        assert!(determinism.what.contains("burial"), "{}", determinism.what);
+    }
+
+    /// Disagreement between two runs of the same head is a failure, not a
+    /// missing check.
+    #[test]
+    fn two_runs_that_disagree_fail() {
+        let n = Numbers {
+            probabilities: Some(vec![0.05; SEQUENCE.len()]),
+            accessibility: None,
+            percent: None,
+            ddg: None,
+            repeated: Some(("disorder", false)),
+            threshold: 0.5,
+        };
+        let checks = invariants(&n);
+        let determinism =
+            checks.iter().find(|c| c.what.contains("second identical")).expect("no determinism check");
+        assert!(matches!(determinism.outcome, Outcome::Fail(_)), "{}", determinism.what);
     }
 
     #[test]

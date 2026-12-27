@@ -12,62 +12,70 @@
   "sources": {
     "cath-4_4_0-domain-list-s100": "9a202046a68c80436f76a3631fe0f84fc4f027a89c53657a5dcd4c97231cf562",
     "cath-4_4_0-domain-seqs-s100": "d7d1efdf9a169456ad762faca0dc80b64f734ddeaf31481c69eb68ce5a77cd83",
-    "wwpdb-entries-idx": "b9d6b90c4b1c4bdfbccb61210276e199aecfdefe73ed754fb6792468e174e55f"
+    "wwpdb-entries-idx": "8b378201fffaad4b627d80d43677da0af5a627b0a2132f8ec55e234b7b12057d"
   },
   "files": [
     {
       "path": "data/train.parquet",
-      "rows": 751,
-      "bytes": 619913,
-      "sha256": "38262915e34c7e1672d0749ad132c94736730385a1e1f0981edef0a07b51d331"
+      "rows": 7363,
+      "bytes": 4796494,
+      "sha256": "db285e9ad43cb9df24f2995fbe491e11308324b277c877c2a3e2909aa92e7d08"
     },
     {
       "path": "data/validation.parquet",
-      "rows": 95,
-      "bytes": 119223,
-      "sha256": "5537921667b8d0ab8bf91bc557bda82b42208806b16125f31ce6e13b772bdf6d"
+      "rows": 970,
+      "bytes": 1145478,
+      "sha256": "9cc0814aaf59fd0b5327e80bc5a5452234a55bc949905a296c67b0adcdf42b78"
     },
     {
       "path": "data/test.parquet",
-      "rows": 93,
-      "bytes": 88926,
-      "sha256": "71ba99880182835adf37e3f784b7817617aa3639468d3286c5a40abd354b7322"
+      "rows": 909,
+      "bytes": 897545,
+      "sha256": "b9265b3b8dcd4f8d50a79c2a343c19f8c5f890272687279a61f86f4f481d1560"
     }
   ],
   "splits": {
     "train": {
-      "rows": 751,
-      "groups": 751
+      "rows": 7363,
+      "groups": 547
     },
     "validation": {
-      "rows": 95,
-      "groups": 95
+      "rows": 970,
+      "groups": 91
     },
     "test": {
-      "rows": 93,
-      "groups": 93
+      "rows": 909,
+      "groups": 126
     }
   },
   "statistics": [
     [
+      "dropped: chain absent from the entry",
+      "2"
+    ],
+    [
+      "dropped: coordinate file did not parse",
+      "4"
+    ],
+    [
       "dropped: domain sequence is not contiguous in the chain",
-      "561"
+      "5752"
     ],
     [
       "domains annotated",
-      "939"
+      "9242"
     ],
     [
       "residues labelled",
-      "139794"
+      "1385452"
     ],
     [
       "residues buried (rsa <= 0.25)",
-      "73742 (52.8%)"
+      "730293 (52.7%)"
     ],
     [
       "coordinate files read",
-      "1480"
+      "13885"
     ]
   ]
 }

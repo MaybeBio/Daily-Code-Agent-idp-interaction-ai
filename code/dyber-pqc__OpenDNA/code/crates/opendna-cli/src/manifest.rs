@@ -45,7 +45,14 @@ pub fn path_for(output: &Path) -> PathBuf {
 /// — which is valid for the operating system and awkward for everything that
 /// reads the manifest afterwards.
 fn shown(path: &Path) -> String {
-    path.display().to_string().replace('\\', "/")
+    let text = path.display().to_string();
+    // Windows verbatim prefix. The cache resolver hands back paths the
+    // operating system canonicalised, which carry `\\?\` -- and replacing the
+    // separators below turns that into `//?/H:/...`, which reads like a
+    // malformed URL in a file a person is meant to check. The prefix says
+    // nothing a reader needs; the path without it is the same file.
+    let text = text.strip_prefix(r"\\?\").map_or(text.as_str(), |rest| rest);
+    text.replace('\\', "/")
 }
 
 /// SHA-256 of bytes already in hand.
@@ -181,6 +188,11 @@ pub fn render(run: &Run<'_>) -> String {
                 "name": l.label(),
                 "link": l.link,
                 "share_alike": l.share_alike(),
+                // The question a redistributor actually has. `share_alike`
+                // answers "is this copyleft"; this answers "does passing it
+                // on carry conditions", which a licence can do without being
+                // copyleft at all.
+                "carries_obligations": l.carries_obligations(),
             })),
         },
         "embedding_model": {
@@ -324,6 +336,546 @@ pub fn write_fold(run: &FoldRun<'_>, output: &Path) -> Result<PathBuf> {
     Ok(path)
 }
 
+/// What produced a `humanness` table.
+///
+/// There is no head here and no embedding model, because nothing is predicted:
+/// the measure is a lookup against a prevalence table. So this manifest records
+/// the table instead, which is the only thing that decides what the numbers
+/// mean.
+pub struct HumannessRun<'a> {
+    /// When the run started.
+    pub started: chrono::DateTime<chrono::Utc>,
+    /// How long it took.
+    pub elapsed: std::time::Duration,
+    /// The sequences that were scored.
+    pub input: Input<'a>,
+    /// Where the prevalence table came from.
+    pub table: &'a Path,
+    /// The table's digest, so a later run can be shown to have used the same
+    /// one.
+    pub table_sha256: &'a str,
+    /// How many donors it counts.
+    pub donors: u32,
+    /// How many peptides it holds.
+    pub peptides: usize,
+    /// Which threshold the reported identity was computed at.
+    pub stringency: &'a str,
+    /// Where the table was written, if anywhere.
+    pub output: Option<&'a Path>,
+    /// The rendered output, hashed into the manifest.
+    pub rendered: &'a str,
+    /// How many sequences were scored.
+    pub rows: usize,
+}
+
+/// Render the manifest for a `humanness` run.
+pub fn render_humanness(run: &HumannessRun<'_>) -> String {
+    let smallest = if run.donors == 0 { 0.0 } else { 1.0 / f64::from(run.donors) };
+    let doc = json!({
+        "opendna_version": env!("CARGO_PKG_VERSION"),
+        "manifest_version": 1,
+        "task": "humanness",
+        "run": {
+            "started_utc": run.started.to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+            "seconds": (run.elapsed.as_millis() as f64) / 1000.0,
+            "arguments": std::env::args().skip(1).collect::<Vec<_>>(),
+            "stringency": run.stringency,
+        },
+        "input": {
+            "path": run.input.label.replace('\\', "/"),
+            "sha256": sha256(run.input.bytes),
+            "bytes": run.input.bytes.len(),
+            "sequences": run.input.sequences,
+            "residues": run.input.residues,
+        },
+        "table": {
+            "path": shown(run.table),
+            "sha256": run.table_sha256,
+            "donors": run.donors,
+            "peptides": run.peptides,
+            // The floor on what a prevalence can say. A threshold finer than
+            // this is refused rather than reported, and a reader of the
+            // manifest should be able to check that for themselves.
+            "smallest_expressible_prevalence": (smallest * 1e6).round() / 1e6,
+        },
+        "output": run.output.map(|p| json!({
+            "path": shown(p),
+            "sha256": sha256(run.rendered.as_bytes()),
+            "bytes": run.rendered.len(),
+            "rows": run.rows,
+        })),
+        "model": serde_json::Value::Null,
+        "model_covers": "none. Nothing was trained and nothing was predicted: every number here \
+                         is a count of donors in the table named above.",
+        "limitations": [
+            "Prevalence is the fraction of the table's donors whose repertoire contains that \
+             exact peptide. It is a count, not a prediction, so there is no accuracy to quote \
+             and no uncertainty to report.",
+            "A low prevalence means the peptide was not seen in those donors' sampled sequences, \
+             not that no human has it.",
+            "A high prevalence means the peptide occurs in human repertoires, not that an \
+             antibody carrying it is safe or non-immunogenic.",
+            "The table's donor units are shallow, so every prevalence is biased down and these \
+             scores are not comparable with published OASis values.",
+            "Heavy chains only. Light chains have their own germline repertoire and are not \
+             covered.",
+        ],
+    });
+    format!("{}\n", serde_json::to_string_pretty(&doc).unwrap_or_else(|e| format!("{{\"error\":\"{e}\"}}")))
+}
+
+/// Write the humanness manifest beside `output`.
+///
+/// # Errors
+/// If the file cannot be written, for the same reason as [`fn@write`].
+pub fn write_humanness(run: &HumannessRun<'_>, output: &Path) -> Result<PathBuf> {
+    let path = path_for(output);
+    std::fs::write(&path, render_humanness(run)).with_context(|| format!("writing {}", path.display()))?;
+    Ok(path)
+}
+
+/// What produced a `design` output file.
+///
+/// No head and no embedding model: the only thing that decides what these
+/// sequences are is which `ProteinMPNN` checkpoint produced them, so that is
+/// what this records -- the converted file, the published `.pt` it came from
+/// when that was written down, and whether that `.pt` is the one the port was
+/// checked against.
+///
+/// The seed and the temperature are here because they are the whole of the
+/// run's randomness. With the same checkpoint, the same structure, the same
+/// chain and the same seed, the designs are the same designs.
+pub struct DesignRun<'a> {
+    /// When the run started.
+    pub started: chrono::DateTime<chrono::Utc>,
+    /// How long it took.
+    pub elapsed: std::time::Duration,
+    /// The structure that was designed against.
+    pub input: &'a Path,
+    /// Its digest, hashed from the bytes that were read.
+    pub input_sha256: &'a str,
+    /// Which chain.
+    pub chain: &'a str,
+    /// How many residues were designed.
+    pub residues: usize,
+    /// How many residues that chain has in the file, which is larger when the
+    /// chain holds waters, ligands or modified residues.
+    pub residues_in_chain: usize,
+    /// Neighbours per residue in the graph, clamped to the chain length.
+    pub neighbours: usize,
+    /// The checkpoint that was loaded.
+    pub weights: &'a Path,
+    /// The published file it was converted from, if recorded.
+    pub weights_source: Option<&'a str>,
+    /// That file's digest, if recorded.
+    pub weights_source_sha256: Option<&'a str>,
+    /// Whether that digest is the checkpoint this port was written against.
+    pub weights_source_known: bool,
+    /// The sampling temperature.
+    pub temperature: f64,
+    /// The seed for the decoding orders and the draws.
+    pub seed: u64,
+    /// Where the designs were written.
+    pub output: &'a Path,
+    /// The rendered output, hashed into the manifest.
+    pub rendered: &'a str,
+    /// How many designs were produced.
+    pub designs: usize,
+    /// Each design's sequence recovery, in the order they were written.
+    pub recovery: Vec<f64>,
+}
+
+/// Render the manifest for a `design` run.
+pub fn render_design(run: &DesignRun<'_>) -> String {
+    let doc = json!({
+        "opendna_version": env!("CARGO_PKG_VERSION"),
+        "manifest_version": 1,
+        "task": "design",
+        "run": {
+            "started_utc": run.started.to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+            "seconds": (run.elapsed.as_millis() as f64) / 1000.0,
+            "arguments": std::env::args().skip(1).collect::<Vec<_>>(),
+            "temperature": run.temperature,
+            "greedy": run.temperature <= 0.0,
+            "seed": run.seed,
+        },
+        "input": {
+            "path": shown(run.input),
+            "sha256": run.input_sha256,
+            "chain": run.chain,
+            "residues_designed": run.residues,
+            "residues_in_chain": run.residues_in_chain,
+            "neighbours": run.neighbours,
+        },
+        "output": {
+            "path": shown(run.output),
+            "sha256": sha256(run.rendered.as_bytes()),
+            "bytes": run.rendered.len(),
+            "designs": run.designs,
+            "recovery": run.recovery.iter().map(|r| (r * 1e6).round() / 1e6).collect::<Vec<_>>(),
+        },
+        "model": {
+            "name": "ProteinMPNN",
+            "upstream": "https://github.com/dauparas/ProteinMPNN",
+            "licence": "MIT",
+            "checkpoint": shown(run.weights),
+            "source": run.weights_source,
+            "source_sha256": run.weights_source_sha256,
+            "source_is_the_checked_one": run.weights_source_known,
+        },
+        "model_covers": "backbone-conditioned sequence design. The model was trained to recover \
+                         native sequences from backbone coordinates; it was not trained, and is \
+                         not evaluated here, on whether its sequences fold.",
+        "limitations": [
+            "Nothing in this run says whether a designed sequence folds. There is no \
+             computational or experimental check of that anywhere in this repository.",
+            "Sequence recovery is agreement with the deposited sequence, which is one solution \
+             to this backbone rather than the solution. It is not a success rate.",
+            "Confidence is an uncalibrated mean log-probability. It ranks designs of the same \
+             backbone against each other and says nothing across backbones.",
+            "The backbone is taken as given, errors included. Missing density, a badly refined \
+             loop and coordinates from a prediction are all designed against as measured fact.",
+            "One chain at a time. The published model conditions on a whole assembly, so a chain \
+             designed out of its complex ignores the interface that shaped it.",
+            "The unknown residue X is taken off the table before each position is chosen, which \
+             is the reference's default. The recorded log-probabilities are unmasked.",
+        ],
+    });
+    format!("{}\n", serde_json::to_string_pretty(&doc).unwrap_or_else(|e| format!("{{\"error\":\"{e}\"}}")))
+}
+
+/// Write the design manifest beside `output`.
+///
+/// # Errors
+/// If the file cannot be written, for the same reason as [`fn@write`].
+pub fn write_design(run: &DesignRun<'_>, output: &Path) -> Result<PathBuf> {
+    let path = path_for(output);
+    std::fs::write(&path, render_design(run)).with_context(|| format!("writing {}", path.display()))?;
+    Ok(path)
+}
+
+/// One of the two files a docking run reads.
+pub struct DockInput<'a> {
+    /// The path as given.
+    pub label: &'a str,
+    /// The bytes as read, which is what gets hashed.
+    pub bytes: &'a [u8],
+    /// How many atoms were parsed out of it.
+    pub atoms: usize,
+}
+
+/// What one docking run should be able to say about itself.
+///
+/// Beyond the engine, which [`FoldRun`] already records the same way, the
+/// thing that has to be written down here is the search box. A docking score
+/// is an answer to "how well does this ligand fit in this volume", and a
+/// manifest that recorded the score without the volume would record half the
+/// question. The seed is here for the same reason: Vina's search is
+/// stochastic, and a run without a recorded seed cannot be repeated.
+pub struct DockRun<'a> {
+    /// The engine as discovered.
+    pub engine: &'a opendna_engine::Engine,
+    /// The command as run, program first.
+    pub command: &'a [String],
+    /// When it started, UTC.
+    pub started: chrono::DateTime<chrono::Utc>,
+    /// Wall clock for the run.
+    pub elapsed: std::time::Duration,
+    /// The receptor.
+    pub receptor: DockInput<'a>,
+    /// The ligand.
+    pub ligand: DockInput<'a>,
+    /// The box, the seed and the rest of what was asked for.
+    pub settings: &'a opendna_engine::dock::Settings,
+    /// The file the box was built around, if it was built rather than given.
+    pub box_from: Option<&'a Path>,
+    /// The padding used to build it, if it was built.
+    pub padding: Option<f64>,
+    /// Where the poses were written.
+    pub output: &'a Path,
+    /// The run as the engine left it.
+    pub docked: &'a opendna_engine::dock::Docked,
+    /// The engine's own output file, kept rather than deleted.
+    pub engine_file: &'a Path,
+}
+
+/// Render a docking manifest.
+pub fn render_dock(run: &DockRun<'_>) -> String {
+    let site = run.settings.site;
+    let doc = json!({
+        "opendna_version": env!("CARGO_PKG_VERSION"),
+        "manifest_version": 1,
+        "task": "dock",
+        "run": {
+            "started_utc": run.started.to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+            "seconds": (run.elapsed.as_millis() as f64) / 1000.0,
+            "arguments": std::env::args().skip(1).collect::<Vec<_>>(),
+            "engine_command": run.command,
+        },
+        "engine": {
+            "name": run.engine.name,
+            "version": run.engine.version,
+            "path": shown(&run.engine.path),
+            "sha256": run.engine.sha256,
+            "identification": match run.engine.identification {
+                opendna_engine::Identification::Executable => "executable",
+                opendna_engine::Identification::EntryPoint => "entry-point",
+            },
+            "identification_covers": "the digest identifies the vina executable that ran. It says \
+                                      nothing about the tools that prepared the inputs, which are \
+                                      not run by OpenDNA and are not recorded here.",
+        },
+        "input": {
+            "receptor": {
+                "path": run.receptor.label.replace('\\', "/"),
+                "sha256": sha256(run.receptor.bytes),
+                "bytes": run.receptor.bytes.len(),
+                "atoms": run.receptor.atoms,
+            },
+            "ligand": {
+                "path": run.ligand.label.replace('\\', "/"),
+                "sha256": sha256(run.ligand.bytes),
+                "bytes": run.ligand.bytes.len(),
+                "atoms": run.ligand.atoms,
+            },
+        },
+        "search_box": {
+            "centre_angstrom": site.centre,
+            "size_angstrom": site.size,
+            "chosen_by": if run.box_from.is_some() { "box-from" } else { "centre and size given" },
+            "built_around": run.box_from.map(shown),
+            "padding_angstrom": run.padding,
+            "receptor_atoms_inside": run.docked.receptor_atoms_in_box,
+        },
+        "settings": {
+            "scoring": run.settings.scoring.flag(),
+            "seed": run.settings.seed,
+            "exhaustiveness": run.settings.exhaustiveness,
+            "num_modes": run.settings.num_modes,
+        },
+        "output": {
+            "path": shown(run.output),
+            "sha256": sha256(&run.docked.bytes),
+            "bytes": run.docked.bytes.len(),
+            "engine_file": shown(run.engine_file),
+            "poses": run.docked.poses.iter().map(|pose| json!({
+                "model": pose.model,
+                "affinity_kcal_per_mol": pose.result.affinity,
+                "rmsd_lower_bound_angstrom": pose.result.rmsd_lb,
+                "rmsd_upper_bound_angstrom": pose.result.rmsd_ub,
+                "atoms": pose.atoms,
+                "centroid_angstrom": pose.centroid,
+                "furthest_atom_outside_box_angstrom":
+                    (pose.furthest_atom_outside * 1000.0).round() / 1000.0,
+            })).collect::<Vec<_>>(),
+        },
+        "verification": "every pose was read back and compared with the ligand that was sent, \
+                         atom for atom by AutoDock type; each pose's centre was confirmed to be \
+                         inside the search box; and the poses were confirmed to be ordered by \
+                         affinity, as Vina writes them. A run that produced no poses is an error \
+                         here rather than an empty success, because Vina exits 0 in that case.",
+        "limitations": [
+            "OpenDNA did not dock anything. It ran the engine named above and checked that what \
+             came back is the ligand that was sent, in the box that was asked for.",
+            "The affinity is the scoring function's own estimate in kcal/mol. It is not a \
+             measured binding constant, and nothing here compared these poses with an \
+             experimental structure.",
+            "The receptor was rigid. No side chain was allowed to move, there is no explicit \
+             water, and nothing was minimised afterwards.",
+            "The search box was chosen by whoever ran the command. A different box can give a \
+             different answer, and nothing here checked that this box is a binding site.",
+            "Scores are comparable between ligands docked into the same receptor with the same \
+             box and the same scoring function. Across receptors, boxes or scoring functions \
+             they are not.",
+            "The inputs were prepared by tools OpenDNA did not run and cannot identify. \
+             Different preparation of the same molecule gives different atom types and partial \
+             charges, and so a different score.",
+        ],
+    });
+    format!("{}\n", serde_json::to_string_pretty(&doc).unwrap_or_else(|e| format!("{{\"error\":\"{e}\"}}")))
+}
+
+/// Write the docking manifest beside `output`.
+///
+/// # Errors
+/// If the file cannot be written, for the same reason as [`fn@write`].
+pub fn write_dock(run: &DockRun<'_>, output: &Path) -> Result<PathBuf> {
+    let path = path_for(output);
+    std::fs::write(&path, render_dock(run)).with_context(|| format!("writing {}", path.display()))?;
+    Ok(path)
+}
+
+/// One molecular dynamics run, for the manifest.
+pub struct MdRun<'a> {
+    /// The interpreter as discovered.
+    pub engine: &'a opendna_engine::Engine,
+    /// The command as run, program first.
+    pub command: &'a [String],
+    /// When it started, UTC.
+    pub started: chrono::DateTime<chrono::Utc>,
+    /// Wall clock for the run.
+    pub elapsed: std::time::Duration,
+    /// The input structure's path, as given.
+    pub input: &'a str,
+    /// Its bytes, for the digest.
+    pub input_bytes: &'a [u8],
+    /// How many atoms were read from it.
+    pub input_atoms: usize,
+    /// SHA-256 of the Python that ran.
+    pub script_digest: &'a str,
+    /// Everything that was asked for.
+    pub settings: &'a opendna_engine::md::Settings,
+    /// The run as it came back.
+    pub simulated: &'a opendna_engine::md::Simulated,
+    /// The files written beside this manifest.
+    pub written: &'a [std::path::PathBuf],
+}
+
+/// Render the molecular dynamics manifest.
+/// The method block: what ran, and the fact that the program is OpenDNA's.
+fn method_of(run: &MdRun<'_>) -> serde_json::Value {
+    let settings = run.settings;
+    let simulated = run.simulated;
+    json!({
+            "script": "md.py, written into the engine directory beside this manifest",
+            "script_sha256": run.script_digest,
+            "script_is_opendnas": "OpenMM is a library and has no command line, so the program \
+                                   that ran is OpenDNA's rather than the engine's. It is embedded \
+                                   in the binary, written out next to this result, and hashed \
+                                   above. A result from this command can be traced to the exact \
+                                   program that produced it.",
+            "forcefields": settings.forcefields,
+            "constraints": settings.constraints.flag(),
+            "rigid_water": settings.rigid_water,
+            "nonbonded_method": simulated.nonbonded_method,
+            "nonbonded_cutoff_nm": if simulated.periodic { json!(settings.nonbonded_cutoff_nm) } else { json!(null) },
+            "periodic": simulated.periodic,
+            "integrator": "LangevinMiddleIntegrator",
+            "timestep_fs": settings.timestep_fs,
+            "temperature_k": settings.temperature_k,
+            "friction_per_ps": settings.friction_per_ps,
+            "minimise_iterations": settings.minimise_iterations,
+            "seed": settings.seed,
+            "platform_requested": settings.platform,
+            "platform_used": simulated.platform,
+    })
+}
+
+#[must_use]
+pub fn render_md(run: &MdRun<'_>) -> String {
+    let settings = run.settings;
+    let simulated = run.simulated;
+    let frames: Vec<_> = simulated
+        .frames
+        .iter()
+        .map(|f| {
+            json!({
+                "step": f.step,
+                "potential_kj_per_mol": f.potential_kj_per_mol,
+                "kinetic_kj_per_mol": f.kinetic_kj_per_mol,
+                "temperature_k": f.temperature_k,
+            })
+        })
+        .collect();
+
+    let doc = json!({
+        "opendna_version": env!("CARGO_PKG_VERSION"),
+        "manifest_version": 1,
+        "task": "md",
+        "run": {
+            "started_utc": run.started.to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+            "seconds": (run.elapsed.as_millis() as f64) / 1000.0,
+            "arguments": std::env::args().skip(1).collect::<Vec<_>>(),
+            "engine_command": run.command,
+        },
+        "engine": {
+            "name": run.engine.name,
+            "version": run.engine.version,
+            "path": shown(&run.engine.path),
+            "sha256": run.engine.sha256,
+            "identification": "entry-point",
+            "identification_covers": "the digest identifies the Python interpreter, not OpenMM. \
+                                      OpenMM is a library inside that interpreter's environment, \
+                                      and the version string above is what it reported when asked. \
+                                      Nothing here identifies the compiled kernels it used.",
+        },
+        "method": method_of(run),
+        "input": {
+            "path": run.input.replace('\\', "/"),
+            "sha256": sha256(run.input_bytes),
+            "bytes": run.input_bytes.len(),
+            "atoms": run.input_atoms,
+            "preparation": "prepared by tools OpenDNA did not run. Hydrogens, missing atoms, \
+                            protonation states, solvent and counter-ions are all decisions taken \
+                            before this command and are not recorded here.",
+        },
+        "system": {
+            "atoms": simulated.atoms,
+            "degrees_of_freedom": simulated.degrees_of_freedom,
+            "constraints": simulated.constraints,
+        },
+        "output": {
+            "steps": settings.steps,
+            "simulated_ps": (settings.steps as f64) * settings.timestep_fs / 1000.0,
+            "potential_as_given_kj_per_mol": simulated.potential_as_given_kj_per_mol,
+            "potential_before_kj_per_mol": simulated.potential_before_kj_per_mol,
+            "potential_after_minimisation_kj_per_mol": simulated.potential_after_minimisation_kj_per_mol,
+            "mean_temperature_k": simulated.mean_temperature_k,
+            "max_displacement_angstrom": simulated.max_displacement_angstrom,
+            "frames": frames,
+            "files": run.written.iter().map(|p| shown(p)).collect::<Vec<_>>(),
+        },
+        "verification": "the structures the engine wrote were read back and confirmed to hold the \
+                         same atoms as the structure sent to it, with every coordinate a finite \
+                         number; minimisation was confirmed not to have raised the potential \
+                         energy, measured from the constrained structure the minimiser starts at \
+                         rather than from the file as given; \
+                         the run was confirmed to have reported as many samples as were asked for, \
+                         each with finite energies; the trajectory was read frame by frame and \
+                         confirmed to hold one model per sample, each with the atoms that were \
+                         sent and every coordinate a finite number; and the mean temperature was confirmed to be \
+                         within ten standard deviations of the thermostat's target, which detects \
+                         a thermostat that is not acting and is far too loose to detect anything \
+                         subtler.",
+        "limitations": [
+            "OpenDNA did not integrate anything. It ran the script named above through the \
+             interpreter named above, and checked that what came back describes the system that \
+             was sent.",
+            "This is a trajectory and a set of energies. It is not a measurement of stability, \
+             binding affinity, or free energy of any kind: those are analyses that sit on top of \
+             dynamics and none of them is in this release.",
+            "The force field was chosen by whoever ran the command, and it decides what every \
+             energy here means. Energies from different force fields are not comparable.",
+            "A short run samples almost nothing. Equilibration alone is conventionally tens to \
+             hundreds of picoseconds, and a run started from a minimised structure spends its \
+             first part heating.",
+            "Every frame of the trajectory was read -- model count against the samples \
+             reported, atom count per model, and every coordinate parsed as a finite number -- \
+             but that is a check on the file, not on the physics. A frame holding the right \
+             number of finite numbers in the wrong places would pass, and nothing here \
+             recomputes an energy to compare against the one the engine reported.",
+            "Repeating this run is not promised to reproduce it bit for bit. The seed fixes the \
+             starting velocities and the integrator's noise, and on OpenMM's Reference platform a \
+             repeat of the same seed did reproduce the final structure byte for byte when this \
+             was tested -- but OpenMM's results depend on the platform, the thread count and the \
+             hardware. The same seed on the CPU platform gave a different structure, and GPU \
+             platforms are not bitwise reproducible even on the same machine. Compare digests \
+             only within one platform.",
+        ],
+    });
+    format!("{}\n", serde_json::to_string_pretty(&doc).unwrap_or_else(|e| format!("{{\"error\":\"{e}\"}}")))
+}
+
+/// Write the dynamics manifest beside `output`.
+///
+/// # Errors
+/// If the file cannot be written, for the same reason as [`fn@write`].
+pub fn write_md(run: &MdRun<'_>, output: &Path) -> Result<PathBuf> {
+    let path = path_for(output);
+    std::fs::write(&path, render_md(run)).with_context(|| format!("writing {}", path.display()))?;
+    Ok(path)
+}
+
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod tests {
@@ -343,6 +895,24 @@ mod tests {
             abstention: None,
             intervals: None,
         }
+    }
+
+    /// A manifest is read by a person checking where a number came from, and
+    /// `//?/H:/...` reads like a malformed URL. The prefix arrives on any path
+    /// the operating system canonicalised, which is every path the Hugging
+    /// Face cache resolver returns.
+    #[test]
+    fn a_windows_verbatim_prefix_is_not_carried_into_the_manifest() {
+        let shown_path = shown(Path::new(r"\\?\H:\cache\model.safetensors"));
+        assert_eq!(shown_path, "H:/cache/model.safetensors");
+        assert!(!shown_path.contains('?'), "{shown_path}");
+    }
+
+    /// An ordinary path must come through unchanged apart from its separators.
+    #[test]
+    fn a_plain_path_only_has_its_separators_swapped() {
+        assert_eq!(shown(Path::new(r"models\disorder.safetensors")), "models/disorder.safetensors");
+        assert_eq!(shown(Path::new("models/disorder.safetensors")), "models/disorder.safetensors");
     }
 
     fn embedder() -> Embedder {

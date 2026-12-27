@@ -56,16 +56,49 @@ impl License {
         }
     }
 
-    /// Whether the terms oblige a redistributor to keep them.
+    /// Whether the terms are share-alike: a redistributor must pass on the
+    /// same licence.
     ///
-    /// Matched on the identifier rather than parsed, because the only thing
-    /// this is used for is deciding whether to say "this one is share-alike"
-    /// in a notice -- and a wrong "no" there is the expensive direction.
-    /// Anything unrecognised is treated as possibly share-alike.
+    /// Matched on the identifier rather than parsed. This is the narrow
+    /// question and it is not the one a redistributor needs answered -- a
+    /// licence can restrict them far more than share-alike does without
+    /// containing any of these markers. Use [`Self::carries_obligations`] for
+    /// that; this is here because a manifest that said "share-alike" about a
+    /// licence that is not one would be wrong in the other direction.
     pub fn share_alike(&self) -> bool {
         let text = format!("{} {}", self.identifier, self.name.as_deref().unwrap_or_default());
         let text = text.to_ascii_lowercase();
         text.contains("-sa") || text.contains("share") || text.contains("gpl")
+    }
+
+    /// Whether passing these weights on carries conditions beyond attribution.
+    ///
+    /// An allowlist, and deliberately not a pattern match. `share_alike` asks
+    /// whether a licence is copyleft and answers "no" for anything it does not
+    /// recognise, which is the expensive direction: the project's own
+    /// `opendna-community-1.0` reserves redistribution entirely and contains
+    /// none of that function's markers, so it was reported as carrying no
+    /// obligations -- the most restrictive licence in the set, flagged as the
+    /// least. Every licence that is not known to be permissive is treated as
+    /// obliging, so an unfamiliar one is reported as needing a look rather
+    /// than waved through.
+    pub fn carries_obligations(&self) -> bool {
+        /// Licences whose only condition is attribution or less.
+        const PERMISSIVE: [&str; 11] = [
+            "apache-2.0",
+            "mit",
+            "bsd-2-clause",
+            "bsd-3-clause",
+            "isc",
+            "cc0-1.0",
+            "cc-by-4.0",
+            "cc-by-3.0",
+            "unlicense",
+            "zlib",
+            "0bsd",
+        ];
+        let label = self.label().trim().to_ascii_lowercase();
+        !PERMISSIVE.contains(&label.as_str())
     }
 }
 
@@ -443,11 +476,13 @@ tags:
         );
     }
 
-    /// Anything unrecognised is treated as possibly share-alike, because a
-    /// wrong "no" is the expensive direction when the question is whether a
-    /// redistribution carries obligations.
+    /// `share_alike` is the narrow question and answers "no" for a licence it
+    /// does not recognise. That is correct for what it claims and wrong for
+    /// what a redistributor needs, which is why `carries_obligations` exists;
+    /// this pins both so the difference cannot be mistaken for a bug in
+    /// either.
     #[test]
-    fn an_unfamiliar_licence_is_assumed_to_carry_obligations() {
+    fn an_unfamiliar_licence_carries_obligations_even_when_it_is_not_share_alike() {
         let files = card_with(
             "odd",
             "---
@@ -456,7 +491,10 @@ license_name: some-copyleft-thing
 ---
 ",
         );
-        assert!(!files.license().expect("a licence").share_alike(), "no marker, so not flagged");
+        let found = files.license().expect("a licence");
+        assert!(!found.share_alike(), "no -sa, -share or gpl marker, so not share-alike");
+        assert!(found.carries_obligations(), "but unrecognised, so it must not be waved through");
+
         let gpl = card_with(
             "gpl",
             "---
@@ -464,7 +502,39 @@ license: gpl-3.0
 ---
 ",
         );
-        assert!(gpl.license().expect("a licence").share_alike());
+        let found = gpl.license().expect("a licence");
+        assert!(found.share_alike());
+        assert!(found.carries_obligations());
+    }
+
+    /// The licence this project puts on three of its own heads. It reserves
+    /// redistribution outright, so reporting it as carrying no obligations
+    /// would be the worst answer the notice could give.
+    #[test]
+    fn the_projects_own_model_licence_carries_obligations() {
+        let files = card_with(
+            "community",
+            "---
+license: other
+license_name: opendna-community-1.0
+---
+",
+        );
+        let found = files.license().expect("a licence");
+        assert_eq!(found.label(), "opendna-community-1.0");
+        assert!(!found.share_alike(), "it is not share-alike; it is more restrictive than that");
+        assert!(found.carries_obligations());
+    }
+
+    /// A permissive licence is the only thing that may be waved through, and
+    /// the list is matched exactly rather than by substring.
+    #[test]
+    fn a_permissive_licence_carries_nothing_beyond_attribution() {
+        for identifier in ["apache-2.0", "mit", "cc0-1.0", "cc-by-4.0"] {
+            let files = card_with("p", &format!("---\nlicense: {identifier}\n---\n"));
+            let found = files.license().expect("a licence");
+            assert!(!found.carries_obligations(), "{identifier} should be permissive");
+        }
     }
 
     /// A head can be used without its card; the caller points at the card

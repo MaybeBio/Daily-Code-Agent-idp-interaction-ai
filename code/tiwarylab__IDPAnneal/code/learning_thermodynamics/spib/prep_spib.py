@@ -21,6 +21,8 @@ import sys
 import glob
 import argparse
 import configparser
+import json
+import re
 import numpy as np
 
 
@@ -55,24 +57,22 @@ def discover_colvars(amino_dir, temps=None):
     return ordered, all_temps, centers
 
 
-def pca_kmeans_labels(colvar_list, n_comp=50, num_init_labels=100, seed=42):
-    """PCA -> KMeans on the pooled colvars; return one-hot initial labels per
-    trajectory (matches the spib_prep notebook)."""
-    from sklearn.decomposition import PCA
+def pca_kmeans_labels(colvar_list, n_comp=50, num_init_labels=100, seed=42, do_pca=True):
+    """KMeans initial labels on the pooled colvars, one-hot per trajectory. do_pca:
+    PCA(n_comp) first (raw/AMINO features); False when the colvars are already
+    PCA-reduced (reduce=pca) -> KMeans only, no second PCA."""
     from sklearn.cluster import KMeans
     pooled = np.concatenate(colvar_list)
-    n_comp = min(n_comp, pooled.shape[1])
-    pca = PCA(n_components=n_comp).fit(pooled)
-    proj = pca.transform(pooled)
-    km = KMeans(n_clusters=num_init_labels, random_state=seed, n_init=10).fit(proj)
+    if do_pca:
+        from sklearn.decomposition import PCA
+        pooled = PCA(n_components=min(n_comp, pooled.shape[1])).fit_transform(pooled)
+    km = KMeans(n_clusters=num_init_labels, random_state=seed, n_init=10).fit(pooled)
     onehot = np.eye(num_init_labels, dtype=np.int8)[km.labels_]
-    # split back per trajectory
     labels, start = [], 0
     for tr in colvar_list:
         stop = start + tr.shape[0]
-        labels.append(onehot[start:stop, :])
-        start = stop
-    return labels, pca, proj
+        labels.append(onehot[start:stop, :]); start = stop
+    return labels
 
 
 def write_config(template, out_ini, colvar_paths, label_paths, overrides):
@@ -103,20 +103,21 @@ def main():
 
     import yaml
     cfg = yaml.safe_load(open(a.config))
-    amino_dir = a.amino_dir or cfg.get("amino_colvar_dir")
+    amino_dir = a.amino_dir or cfg.get("feature_dir") or cfg.get("amino_colvar_dir")
     out_dir = a.out_dir or cfg.get("out_dir")
     if not amino_dir or not out_dir:
-        raise SystemExit("ERROR: set amino_colvar_dir and out_dir (config or CLI)")
+        raise SystemExit("ERROR: set feature_dir (or amino_colvar_dir) and out_dir (config or CLI)")
     os.makedirs(out_dir, exist_ok=True)
+    features = str(cfg.get("features", "amino")).lower()
 
     colvar_paths, temps, centers = discover_colvars(amino_dir, cfg.get("temps"))
     print(f"[spib-prep] {len(colvar_paths)} colvars  temps={temps} centers={centers}")
 
-    # Initial state labels: compute them (PCA + KMeans), or reuse a shared set.
-    # Lags in a screening scan share one label set, so --labels-from points each
-    # scan sub-dir at the base run's pca_labels/ instead of recomputing them.
-    if a.labels_from:
-        src = os.path.abspath(a.labels_from)
+    # Initial state labels: explicit reuse only (--labels-from, for screening sub-dirs);
+    # otherwise compute here. Producers no longer bake labels -- SPIB prep owns labeling.
+    labels_src = a.labels_from
+    if labels_src:
+        src = os.path.abspath(labels_src)
         label_paths = [os.path.join(src, f"labels_{n}_pca.npy")
                        for n in range(len(colvar_paths))]
         missing = [p for p in label_paths if not os.path.isfile(p)]
@@ -129,12 +130,16 @@ def main():
         print(f"[spib-prep] reusing {len(label_paths)} labels from {src}")
     else:
         colvar_list = [np.load(p) for p in colvar_paths]
-        print(f"[spib-prep] colvar shapes: {colvar_list[0].shape} ... x{len(colvar_list)}")
-        labels, pca, proj = pca_kmeans_labels(
+        # colvars already PCA-reduced by the producer (reduce=pca) -> KMeans only
+        man = os.path.join(amino_dir, "feature_manifest.json")
+        already_pca = os.path.isfile(man) and json.load(open(man)).get("reduce") == "pca"
+        print(f"[spib-prep] colvar shapes: {colvar_list[0].shape} ... x{len(colvar_list)}; "
+              f"labels: {'KMeans' if already_pca else 'PCA+KMeans'}")
+        labels = pca_kmeans_labels(
             colvar_list,
             n_comp=int(cfg.get("pca_n_comp", 50)),
             num_init_labels=int(cfg.get("num_init_labels", 100)),
-            seed=int(cfg.get("random_seed", 42)))
+            seed=int(cfg.get("random_seed", 42)), do_pca=not already_pca)
         labels_dir = os.path.join(out_dir, "pca_labels")
         os.makedirs(labels_dir, exist_ok=True)
         label_paths = []
@@ -176,8 +181,6 @@ def main():
     # Each SPIB trajectory index k (in traj_data / colvar_paths order) maps to a
     # temperature (parsed from colvar_<i>_<T>.npy) and pressure (0 by default).
     # TM's loader consumes this instead of re-deriving the file->temperature map.
-    import re
-    import json
     if not a.labels_from:
         pressures_cfg = cfg.get("pressures")   # optional list aligned with temps
         manifest = []
@@ -191,7 +194,8 @@ def main():
             manifest.append({"traj": k, "temp": T, "pressure": P,
                              "file": os.path.basename(p)})
         with open(os.path.join(out_dir, "tm_manifest.json"), "w") as fh:
-            json.dump({"spib_prefix": None, "trajectories": manifest}, fh, indent=2)
+            json.dump({"spib_prefix": None, "features": features,
+                       "trajectories": manifest}, fh, indent=2)
         print(f"[spib-prep] wrote tm_manifest.json ({len(manifest)} trajectories) "
               f"-> {out_dir}/tm_manifest.json")
     print(f"[spib-prep] done. Next: run SPIB with  test_model_advanced.py -config {out_ini}")

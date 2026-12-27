@@ -38,7 +38,7 @@ opendna predict --task solubility -i candidates.fasta -o solubility.csv
 
 The output carries the head version, the embedding model, the device and the limitations below as `#` comments, and a `solubility.manifest.json` beside it records the digests of what went in and what came out. The first run downloads the embedding model; after that `opendna stage` makes a directory that works with no network at all.
 
-`opendna models` checks that the file is the one it claims to be. `opendna selftest` goes further and re-runs the heads over a known sequence to check they reproduce recorded values — worth doing, and it needs all four heads installed.
+`opendna models` checks that the file is the one it claims to be. `opendna selftest` goes further and re-runs the heads over a known sequence to check they reproduce recorded values — worth doing, and it tests whichever heads are installed, so this one on its own is enough. It reports the checks it could not make and why.
 
 ## Inputs and outputs
 
@@ -61,9 +61,31 @@ Baseline: Predicting the training-set mean for every protein.
 
 Validation chose the epoch that was kept (epoch 35 of 45 run). The test split was evaluated once, afterwards. Splits come from the dataset builder, which clusters by sequence identity so near-identical proteins cannot appear on both sides.
 
+Train 2,501 proteins from 2,144 groups; validation 313 from 284; test 313 from 255.
+
+**The row count is not the sample size.** 2,144 independent training groups is reasonable coverage, but this head has no external benchmark at all, so nothing confirms it.
+
 ### Against published benchmarks
 
-None. The external benchmarks for this task come from sources whose terms do not permit redistribution, or from services that have been retired, so there is no set this head can be scored on alongside other published methods. The figures above are therefore not evidence of where it stands relative to the field — only of how it does on data drawn the way its training data was drawn.
+**DeepSol independent test set** — 1,980 of 1,999 sequences scored, 993 soluble and 987 insoluble.
+
+| Metric | This head | DeepSol (abstract) |
+|---|---:|---:|
+| AUROC | **0.5854** | not reported there |
+| AUPRC | 0.5760 | — |
+| Accuracy at a 50% cut | 0.5626 | 0.77 |
+| MCC at a 50% cut | +0.1256 | 0.55 |
+| Accuracy at the best cut | 0.5697 | — |
+
+A coin flip scores AUROC 0.500 and AUPRC 0.5015 on this balance. The best-cut row is an upper bound rather than a result: that threshold was chosen with knowledge of the labels.
+
+**This is not a like-for-like comparison, and the mismatch is not a get-out.** This head predicts a continuous eSOL percentage measured in an *E. coli* cell-free system; DeepSol's labels are binary soluble-or-not for recombinant expression. Different experiment, different system, different readout. A head could score 0.59 here and still be sound on its own task. But the only claim this comparison was ever able to support is the weaker one — that the head ranks proteins by a *related* property — and 0.59 is weak for that too.
+
+19 sequences could not be scored at all, being longer than the embedding model's 1024-residue limit: 12 insoluble and 7 soluble, so the exclusion barely shifts the balance. DeepSol scored the whole set; this head cannot.
+
+**Separately, the head emits values outside its own units.** Predictions on this set span −21.7 to 116.6. A solubility percentage below zero or above one hundred has no meaning, and nothing clamps the regression output to the range its units define.
+
+Reproduce with `scripts/bench_solubility.py score`. Nothing external in the same units validates the held-out figures above.
 
 ## Training
 
@@ -78,7 +100,11 @@ None. The external benchmarks for this task come from sources whose terms do not
 
 ### Licence of these weights
 
-The eSOL measurements are licensed CC BY-SA 2.1 JP, which is share-alike. Whether trained weights are a derivative work of their training data is an open legal question, and this project is not going to answer it in its own favour, so these weights are released under the same share-alike terms rather than the Apache-2.0 used for the other heads.
+The eSOL measurements are licensed CC BY-SA 2.1 JP, which is share-alike. Whether trained weights are a derivative work of their training data is an open legal question, and this project is not going to answer it in its own favour, so these weights are released under the same share-alike terms.
+
+**This is the one head that had no choice, and the one that cannot be licensed commercially at any price.** The other three were trained on data that placed no condition on derived work, so their terms were a decision; this head's were made for it upstream. Share-alike runs the other way as well: anyone may redistribute these weights, including in a product, provided they pass on the same terms.
+
+Cite the dataset. That is the dataset licence's requirement and is not ours to waive.
 
 ### Reproducing this run
 
@@ -99,6 +125,7 @@ Both commands take `--datasets <dir>` if the dataset is not at the default `../d
 - Trained on E. coli cell-free expression measurements. Solubility in other hosts, or under different expression conditions, is a different quantity.
 - Sequences are UniProtKB canonical sequences, not the exact expressed constructs; tags and truncations in the real experiments are not represented.
 - A few thousand proteins is a small training set. Treat the output as a ranking signal for prioritising constructs, not as a predicted assay value.
+- **Proteins longer than 1024 residues cannot be scored at all.** This head pools over a single embedding pass and has no windowed equivalent, so unlike the disorder and burial heads it refuses rather than covering a long sequence in overlapping windows. The refusal is deliberate and the exit status says the input needs fixing, but it means any set containing long proteins can only be scored in part: on the DeepSol independent test set it excluded 19 of 1,999 sequences, 1.0%.
 
 ## Intended use
 

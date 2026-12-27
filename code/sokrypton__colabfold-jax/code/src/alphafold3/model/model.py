@@ -24,6 +24,7 @@ import concurrent
 import copy
 import dataclasses
 import functools
+import math
 import os
 from typing import Any, TypeAlias
 
@@ -371,21 +372,19 @@ def create_target_feat_embedding(
     target_feat = jnp.concatenate([target_feat, enc.token_act], axis=-1).astype(
         dtype
     )
-    if global_config.model in model_config.HF3_DN_CLASS:
+    if global_config.model in model_config.TARGET_DN_CLASS:
       target_feat = hf3_dn_columns(target_feat, batch.token_features.is_dna)
 
   return target_feat
 
 
 def hf3_dn_columns(target_feat, is_dna):
-  """[447 | restype DN, profile DN]: HelixFold3's DNA unknown (DN, its class 26).
+  """[447 | restype DN, profile DN]: DNA unknown (HelixFold3 26, Protenix 30).
 
-  Our nucleic unknown (30) is one class for RNA and DNA; HelixFold3 keeps them
-  apart, and types a DNA N and every token of a modified DNA residue DN. So on a
-  DNA token the class-30 entry of the restype and profile one-hots MOVES into
-  two trailing columns, which the converter maps to HelixFold3's DN rows -- and
-  which fill the two unknown-DNA columns its diffusion and confidence
-  LayerNorms normalise over (model_config.HF3_DN_CLASS).
+  AF3 shares one unknown class (30) between RNA and DNA. On DNA tokens,
+  move that class's restype and profile values into two trailing columns.
+  The converted projections and the padded diffusion LayerNorm both use
+  these channels (model_config.TARGET_DN_CLASS).
   """
   n = residue_names.POLYMER_TYPES_NUM_WITH_UNKNOWN_AND_GAP
   dna = is_dna.astype(target_feat.dtype)[:, None]
@@ -512,6 +511,26 @@ def _structural_atoms_to_residue(positions, book):
   out = jnp.take(flat, jnp.where(valid, gather, 0).reshape(-1), axis=1)
   out = out.reshape((positions.shape[0], n_res, max_atoms, positions.shape[-1]))
   return jnp.where(valid[None, :, :, None], out, 0.0), valid
+
+
+def _output_chain_asym_ids(batch, pred_structure) -> np.ndarray:
+  """Per token, 1 + the position of its chain among `pred_structure.chains` (padding 0).
+
+  The chain is the token layout's (the job's chain id); for AF3 this is exactly
+  its asym_id. Refuses a token whose chain the structure does not have.
+  """
+  layout = batch.convert_model_output.token_atoms_layout
+  position = {c: k for k, c in enumerate(pred_structure.chains, start=1)}
+  token_chains = layout.chain_id[:, 0]
+  out = np.zeros(token_chains.shape[0], dtype=np.asarray(batch.token_features.asym_id).dtype)
+  num_tokens = int(batch.token_features.seq_length.item())
+  for t in range(num_tokens):
+    c = str(token_chains[t])
+    if c not in position:
+      raise ValueError(f'token {t} is on chain {c!r}, which the predicted structure does not have '
+                       f'({list(pred_structure.chains)})')
+    out[t] = position[c]
+  return out
 
 
 def _opendde_confidence(conf, atom_valid, seq_mask, asym_id,
@@ -988,32 +1007,38 @@ class Model(hk.Module):
         'residue_index': residue_batch.token_features.residue_index,
         'asym_id': residue_batch.token_features.asym_id,
     }
-    tf_struct, s_struct, z_struct, attn_bias = (
-        structural_tokens.StructuralTokenExpander(c_s, c_z, c_s_inputs, gc)(
-            batch_struct, embeddings['target_feat'], embeddings['single'],
-            embeddings['pair'].astype(jnp.float32)))
+    # in the trunk's precision: stock OpenDDE (v1.1.0 and 2.0.0) runs the expander and
+    # the refiner under its bf16 autocast at every size -- unlike its confidence head
+    # (model_config.FP32_CONFIDENCE_HEAD), they have no skip_amp switch
+    dtype = utils.compute_dtype(gc)
+    with utils.bfloat16_context():
+      tf_struct, s_struct, z_struct, attn_bias = (
+          structural_tokens.StructuralTokenExpander(c_s, c_z, c_s_inputs, gc)(
+              batch_struct,
+              embeddings['target_feat'].astype(dtype),
+              embeddings['single'].astype(dtype),
+              embeddings['pair'].astype(dtype)))
 
-    # 4-block refiner (identical block to the trunk pairformer). n_heads=8 single,
-    # tri-att 12 heads via hidden_scale_up, pair transition x2 / single transition x4.
-    ref_cfg = pairformer_modules.PairFormerIteration.Config(
-        num_layer=1,
-        pair_attention=pairformer_modules.GridSelfAttention.Config(num_head=c_z // 32),
-        single_attention=diffusion_transformer.SelfAttentionConfig(num_head=8),
-        pair_transition=pairformer_modules.TransitionBlock.Config(num_intermediate_factor=2),
-        single_transition=pairformer_modules.TransitionBlock.Config(num_intermediate_factor=4))
-    ref_cfg.shard_transition_blocks = False
-    seq_mask = struct_mask.astype(jnp.float32)
-    pair_mask = seq_mask[:, None] * seq_mask[None, :]
+      # 4-block refiner (identical block to the trunk pairformer). n_heads=8 single,
+      # tri-att 12 heads via hidden_scale_up, pair transition x2 / single transition x4.
+      ref_cfg = pairformer_modules.PairFormerIteration.Config(
+          num_layer=1,
+          pair_attention=pairformer_modules.GridSelfAttention.Config(num_head=c_z // 32),
+          single_attention=diffusion_transformer.SelfAttentionConfig(num_head=8),
+          pair_transition=pairformer_modules.TransitionBlock.Config(num_intermediate_factor=2),
+          single_transition=pairformer_modules.TransitionBlock.Config(num_intermediate_factor=4))
+      seq_mask = struct_mask.astype(dtype)
+      pair_mask = seq_mask[:, None] * seq_mask[None, :]
 
-    def blk(carry):
-      zz, ss = carry
-      return pairformer_modules.PairFormerIteration(
-          ref_cfg, gc, with_single=True, name='trunk_pairformer')(
-              zz, pair_mask, single_act=ss, seq_mask=seq_mask,
-              extra_pair_bias=attn_bias)
+      def blk(carry):
+        zz, ss = carry
+        return pairformer_modules.PairFormerIteration(
+            ref_cfg, gc, with_single=True, name='trunk_pairformer')(
+                zz, pair_mask, single_act=ss, seq_mask=seq_mask,
+                extra_pair_bias=attn_bias)
 
-    z_struct, s_struct = hk.experimental.layer_stack(
-        4, name='structural_token_refiner')(blk)((z_struct, s_struct))
+      z_struct, s_struct = hk.experimental.layer_stack(
+          4, name='structural_token_refiner')(blk)((z_struct, s_struct))
     return s_struct, z_struct, tf_struct, attn_bias
 
   def __call__(
@@ -1176,14 +1201,40 @@ class Model(hk.Module):
     if self.global_config.model in model_config.PAIR_ONLY_TRUNK:
       # ESMFold2's parcae recurrence carries the trunk stack's output, while the
       # `pair` the trunk RETURNS has been through parcae_readout + the coda. Two
-      # different tensors, so two carry entries; seeded with zeros like `pair`.
-      embeddings['pair_pre_coda'] = jnp.zeros(
-          [num_res, num_res, self.config.evoformer.pair_channel],
-          dtype=jnp.float32)
+      # different tensors, so two carry entries.
+      c_pair = self.config.evoformer.pair_channel
+      has_carried_pair_pre_coda = (
+          stage != 'all'
+          and recycle_carry is not None
+          and 'pair_pre_coda' in recycle_carry
+      )
       if 'pair_state0' in injected:
-        # native draws this state, trunc_normal(std=sqrt(2 / (5 c)), +-3 std)
-        # (esm EsmFold2Model._init_pair_state); ours starts from its mean
-        embeddings['pair_pre_coda'] = jnp.asarray(injected['pair_state0'], jnp.float32)
+        embeddings['pair_pre_coda'] = jnp.asarray(
+            injected['pair_state0'], jnp.float32
+        )
+      elif (
+          self.global_config.model in model_config.SSM_RECYCLE
+          and not has_carried_pair_pre_coda
+      ):
+        # Stock EsmFold2Model._init_pair_state draws trunc_normal(0, std, +-3 std)
+        # with std = sqrt(2 / (5 * c_pair)). Experimental models (non-Parcae)
+        # zero-initialise z instead.
+        key, pair_key = jax.random.split(key)
+        std = math.sqrt(2.0 / (5.0 * c_pair))
+        embeddings['pair_pre_coda'] = (
+            jax.random.truncated_normal(
+                pair_key,
+                -3.0,
+                3.0,
+                shape=(num_res, num_res, c_pair),
+                dtype=jnp.float32,
+            )
+            * std
+        )
+      else:
+        embeddings['pair_pre_coda'] = jnp.zeros(
+            [num_res, num_res, c_pair], dtype=jnp.float32
+        )
     if self.global_config.model == 'chai1':
       # chai's diffusion conditions on z_init as well as z_trunk. The recycle
       # loop carries `embeddings` as a scan carry, so this key has to exist in
@@ -1399,14 +1450,19 @@ class Model(hk.Module):
       # the pLDDT/resolved einsum runs over the dense (token, atom-slot) layout
       a2t = jnp.repeat(jnp.arange(n_res), max_atoms)
       a2ta = jnp.tile(jnp.arange(max_atoms), n_res)
+      conf_config = self.global_config
+      if n_res <= model_config.FP32_CONFIDENCE_HEAD.get(self.global_config.model, -1):
+        # stock OpenDDE's float32 confidence head (model_config.FP32_CONFIDENCE_HEAD)
+        conf_config = copy.copy(self.global_config)
+        conf_config.bfloat16 = 'none'
       def _conf(dense_atom_positions):
         rep = atom_layout.convert(
             batch.pseudo_beta_info.token_atoms_to_pseudo_beta,
             dense_atom_positions, layout_axes=(-3, -2))         # (n_res, 3)
         return opendde_confidence.OpenDDEConfidenceHead(
             self.config.evoformer.seq_channel, self.config.evoformer.pair_channel,
-            embeddings['target_feat'].shape[-1], self.global_config)(
-                embeddings['target_feat'], embeddings['single'], embeddings['pair'].astype(jnp.float32), rep,
+            embeddings['target_feat'].shape[-1], conf_config)(
+                embeddings['target_feat'], embeddings['single'], embeddings['pair'], rep,
                 a2t, a2ta, batch.token_features.mask)
       logits = mapping.sharded_map(_conf, in_axes=0)(samples['atom_positions'])
       confidence_output = _opendde_confidence(
@@ -1512,11 +1568,14 @@ class Model(hk.Module):
       fm = np.asarray(batch.frames.mask).astype(bool)  # pyrefly: ignore[missing-attribute]
       pae_single_mask = fm[:, None] & fm[None, :]
     asym_ids = batch.token_features.asym_id[:num_tokens]  # pyrefly: ignore[missing-attribute]
-    # Map asym IDs back to chain IDs. Asym IDs are constructed from chain IDs by
-    # iterating over the chain IDs, and for each unique chain ID incrementing
-    # the asym ID by 1 and mapping it to the particular chain ID. Asym IDs are
-    # 1-indexed, so subtract 1 to get back to the chain ID.
-    chain_ids = [pred_structure.chains[asym_id - 1] for asym_id in asym_ids]
+    # Every per-chain output is the JOB's chains in job order. The model's
+    # asym_id is not always that: a family may renumber it (RoseTTAFold3 ranks
+    # atomworks' pn_unit ids as text and joins bonded ligand chains into one
+    # unit), so the chain of each token is read from the token layout and
+    # numbered by its position among the structure's chains -- for AF3, whose
+    # asym IDs are 1 + that position, this is the asym_id itself.
+    chain_asym_ids = _output_chain_asym_ids(batch, pred_structure)
+    chain_ids = [pred_structure.chains[a - 1] for a in chain_asym_ids[:num_tokens]]
     res_ids = batch.token_features.residue_index[:num_tokens]  # pyrefly: ignore[missing-attribute]
 
     # A model with no confidence head predicts a structure and nothing about
@@ -1555,7 +1614,7 @@ class Model(hk.Module):
     # opendde too: native OpenDDE is built on Protenix and scores as it does (opendde/model/sample_confidence.py:
     # calculate_ptm/calculate_iptm, ranking 0.8 ipTM + 0.2 pTM + 0.5 * disorder(= 0) - 100 has_clash, the chain-pair
     # clash) -- with AF3's +0.5 * fraction_disordered its near-tied samples were ranked by disorder alone
-    px = model_name in model_config.PROTENIX_FAMILY or model_name == 'opendde'
+    px = model_name in model_config.PROTENIX_FAMILY or model_name in ('opendde', 'opendde_v2')
     if px:
       # the Protenix family's own pTM / ipTM (sample_confidence.py): rows averaged over all
       # tokens (pTM) or the other chains' (ipTM), the max over framed rows; a monomer's ipTM is 0
@@ -1584,7 +1643,7 @@ class Model(hk.Module):
     # Compute PAE related summaries.
     _, chain_pair_pae_min, _ = confidences.chain_pair_pae(
         num_tokens=num_tokens,
-        asym_ids=batch.token_features.asym_id,  # pyrefly: ignore[missing-attribute]
+        asym_ids=chain_asym_ids,
         full_pae=result['full_pae'],
         mask=pae_single_mask,
     )
@@ -1596,12 +1655,12 @@ class Model(hk.Module):
     if 'full_pde' in result:
       chain_pair_pde_mean, chain_pair_pde_min = confidences.chain_pair_pde(
           num_tokens=num_tokens,
-          asym_ids=batch.token_features.asym_id,  # pyrefly: ignore[missing-attribute]
+          asym_ids=chain_asym_ids,
           full_pde=result['full_pde'],
       )
       intra_chain_single_pde, cross_chain_single_pde, _ = confidences.pde_single(
           num_tokens,
-          batch.token_features.asym_id,  # pyrefly: ignore[missing-attribute]
+          chain_asym_ids,
           result['full_pde'],
           contact_probs,
       )
@@ -1610,7 +1669,7 @@ class Model(hk.Module):
       intra_chain_single_pde = cross_chain_single_pde = None
     pae_metrics = confidences.pae_metrics(
         num_tokens=num_tokens,
-        asym_ids=batch.token_features.asym_id,  # pyrefly: ignore[missing-attribute]
+        asym_ids=chain_asym_ids,
         full_pae=result['full_pae'],
         mask=pae_single_mask,
         contact_probs=contact_probs,
@@ -1622,7 +1681,7 @@ class Model(hk.Module):
     )
     chain_pair_iptm = _compute_chain_pair_iptm(
         num_tokens=num_tokens,
-        asym_ids=batch.token_features.asym_id,  # pyrefly: ignore[missing-attribute]
+        asym_ids=chain_asym_ids,
         mask=pae_single_mask,
         tm_adjusted_pae=result['tmscore_adjusted_pae_interface'],
     )

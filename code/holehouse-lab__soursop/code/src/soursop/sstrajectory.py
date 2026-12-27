@@ -107,9 +107,54 @@ def _try_read_one_xtc_frame(
         return None
 
 
+def _concatenate_xtc_boxes(
+    first_box: Optional[np.ndarray],
+    n_first_frames: int,
+    second_box: Optional[np.ndarray],
+    n_second_frames: int,
+) -> Optional[np.ndarray]:
+    """Join the box vectors from two consecutive reads of one XTC file.
+
+    ``XTCTrajectoryFile.read`` returns ``None`` rather than an array of box
+    vectors when every frame it read has an all-zero box, which is how a
+    trajectory with no periodic box (a droplet boundary, say) is stored.
+    The two reads are joined the way a single read of all the frames would
+    have come back: ``None`` if neither read found a box, and otherwise one
+    array in which the frames of a read that found no box are zero. Prior
+    to 2.0.9 the two were passed straight to ``np.concatenate``, which
+    raised a ``ValueError`` for a trajectory with no box.
+
+    Parameters
+    ----------
+    first_box : numpy.ndarray or None
+        Box vectors from the first read, ``(n_first_frames, 3, 3)`` in nm,
+        or ``None`` if every one of its frames had an all-zero box.
+    n_first_frames : int
+        Number of frames in the first read.
+    second_box : numpy.ndarray or None
+        Box vectors from the second read, ``(n_second_frames, 3, 3)`` in
+        nm, or ``None`` if every one of its frames had an all-zero box.
+    n_second_frames : int
+        Number of frames in the second read.
+
+    Returns
+    -------
+    numpy.ndarray or None
+        Box vectors ``(n_first_frames + n_second_frames, 3, 3)`` in nm, or
+        ``None`` if neither read found a box.
+    """
+    if first_box is None and second_box is None:
+        return None
+    if first_box is None:
+        first_box = np.zeros((n_first_frames, 3, 3), dtype=second_box.dtype)
+    if second_box is None:
+        second_box = np.zeros((n_second_frames, 3, 3), dtype=first_box.dtype)
+    return np.concatenate((first_box, second_box))
+
+
 def _read_complete_frames_compressed_xtc(
     xtc_path: str, error: Exception
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+) -> Tuple[np.ndarray, np.ndarray, Optional[np.ndarray]]:
     """Read every complete frame of a compressed XTC file with an incomplete final frame.
 
     mdtraj indexes an XTC file by walking from one frame header to the next,
@@ -139,7 +184,8 @@ def _read_complete_frames_compressed_xtc(
     tuple of numpy.ndarray
         ``(xyz, time, box)`` for the complete frames: coordinates
         ``(n_frames, n_atoms, 3)`` in nm, times ``(n_frames,)`` in ps and
-        box vectors ``(n_frames, 3, 3)`` in nm.
+        box vectors ``(n_frames, 3, 3)`` in nm (``None`` in place of the box
+        vectors if the trajectory has no box).
 
     Raises
     ------
@@ -183,13 +229,13 @@ def _read_complete_frames_compressed_xtc(
     return (
         np.concatenate((leading[0], last[0])),
         np.concatenate((leading[1], last[1])),
-        np.concatenate((leading[3], last[3])),
+        _concatenate_xtc_boxes(leading[3], len(leading[0]), last[3], len(last[0])),
     )
 
 
 def _read_complete_frames_uncompressed_xtc(
     xtc_path: str, n_atoms: int, error: Exception
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+) -> Tuple[np.ndarray, np.ndarray, Optional[np.ndarray]]:
     """Read every complete frame of an uncompressed XTC file with an incomplete final frame.
 
     Systems of ``XTC_MAX_ATOMS_UNCOMPRESSED`` atoms or fewer (e.g. a short
@@ -216,7 +262,8 @@ def _read_complete_frames_uncompressed_xtc(
     tuple of numpy.ndarray
         ``(xyz, time, box)`` for the complete frames: coordinates
         ``(n_frames, n_atoms, 3)`` in nm, times ``(n_frames,)`` in ps and
-        box vectors ``(n_frames, 3, 3)`` in nm.
+        box vectors ``(n_frames, 3, 3)`` in nm (``None`` in place of the box
+        vectors if the trajectory has no box).
 
     Raises
     ------

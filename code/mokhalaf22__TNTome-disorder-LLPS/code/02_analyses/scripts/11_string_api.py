@@ -2,7 +2,7 @@
 """STRING networks and enrichment at a fixed database version (default 12.0, the version of the paper; pass "current" for the live one).
 These tables are behind Section 3.7, Supplementary Tables S2 and S3 and Supplementary Figure S6.
 1. Full TNTome network (all 1,177 proteins) with per-channel scores.
-2. Driver network (219 predicted LLPS drivers) at the same version.
+2. Driver network (the 220 predicted LLPS drivers of the highly disordered class) at the same version.
 3. PPI-enrichment tests: is the driver network denser than expected, against the genome and against the TNTome?
 4. Functional enrichment of the drivers with the mapped TNTome as statistical background (GO, KEGG, Reactome ...).
 Outputs: results/string_*.tsv

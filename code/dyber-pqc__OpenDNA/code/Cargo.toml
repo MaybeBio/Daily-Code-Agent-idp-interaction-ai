@@ -8,6 +8,7 @@ members = [
     "crates/opendna-engine",
     "crates/opendna-ml",
     "crates/opendna-hal",
+    "crates/opendna-design",
     "crates/opendna-cli",
 ]
 # No excludes: each other workspace (app, datasets, training) sits in its own
@@ -17,7 +18,7 @@ members = [
 version = "0.6.0-rc1"
 edition = "2021"
 rust-version = "1.95"
-license = "Apache-2.0"
+license = "AGPL-3.0-only"
 repository = "https://github.com/dyber-pqc/OpenDNA"
 homepage = "https://github.com/dyber-pqc/OpenDNA"
 authors = ["OpenDNA contributors"]

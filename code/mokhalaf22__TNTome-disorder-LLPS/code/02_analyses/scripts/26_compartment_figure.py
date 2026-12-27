@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Draws the compartment figure (Figure 15 of the paper): the 219 predicted LLPS drivers of the highly disordered class
-against the other 958 TNTome proteins. The comparison group leaves out the drivers; the whole TNTome would contain them.
+"""Draws the compartment figure (Figure 15 of the paper): the 220 predicted LLPS drivers of the highly disordered class
+against the other 957 TNTome proteins. The comparison group leaves out the drivers; the whole TNTome would contain them.
 
   python3 scripts/26_compartment_figure.py
 
@@ -20,9 +20,9 @@ plt.rcParams.update({'font.family': 'sans-serif', 'font.sans-serif': ['Arial', '
                      'axes.labelsize': 11, 'savefig.bbox': 'tight', 'axes.spines.top': False, 'axes.spines.right': False, 'pdf.fonttype': 42})
 
 c = pd.read_csv(RES / 'compartment_contingency_tables.tsv', sep='\t')
-c = c[c.comparison == 'Predicted drivers (219) vs all other TNTome proteins (958)'].set_index('compartment').loc[ORDER]
+c = c[c.comparison.str.startswith('Predicted drivers (')].set_index('compartment').loc[ORDER]
 n_drv, n_rest = int((c.group_in + c.group_out).iloc[0]), int((c.rest_in + c.rest_out).iloc[0])
-assert (n_drv, n_rest) == (219, 958) and ((c.group_in + c.group_out) == n_drv).all() and ((c.rest_in + c.rest_out) == n_rest).all()
+assert (n_drv, n_rest) == (220, 957) and ((c.group_in + c.group_out) == n_drv).all() and ((c.rest_in + c.rest_out) == n_rest).all()
 assert np.allclose(c.group_pct, c.group_in / n_drv * 100) and np.allclose(c.rest_pct, c.rest_in / n_rest * 100)
 
 fig, ax = plt.subplots(figsize=(9, 5)); x = np.arange(len(ORDER)); w = 0.38

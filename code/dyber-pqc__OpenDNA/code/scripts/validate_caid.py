@@ -1,6 +1,6 @@
 """Validate a .caid submission, independently of the Rust that produced it.
 
-    python scripts/validate_caid.py predictions.caid reference.fasta
+    python scripts/validate_caid.py predictions.caid reference.fasta [threshold]
 
 This reimplements the rules in `vectorized_metrics/parsers.py` from
 BioComputingUP/CAID rather than executing that repository, and recomputes
@@ -23,7 +23,16 @@ Checks, each of which corresponds to a way a submission fails silently:
   - body lines split on tabs into 3 columns or 4
   - positions run 1..n contiguously (their scorer joins on position)
   - the residue column equals the reference sequence
-  - the binary column equals the published score thresholded at 0.5
+  - the binary column equals the published score thresholded at the head's
+    threshold, which is 0.5 by CAID's convention but is NOT 0.5 for this head
+
+The last one needs saying. Calibration moved the disorder head's decision
+threshold to 0.34, recorded in `disorder.metadata.json`, and the CLI writes
+the binary column at that threshold rather than at 0.5. So this checker
+rejected the CLI's own output until it was told the threshold, which is the
+kind of disagreement between a tool and its checker that the checker exists to
+find. Pass the threshold as a third argument, or let it read the metadata
+beside the models.
 """
 
 import sys
@@ -31,7 +40,35 @@ from itertools import groupby
 
 import numpy as np
 
-THRESHOLD = 0.5
+# CAID's own convention, and the fallback when the head's metadata cannot be
+# found. It is not this head's threshold; see the module docstring.
+CAID_CONVENTION = 0.5
+
+
+def head_threshold(given):
+    """The threshold to hold the binary column to.
+
+    An explicit argument wins. Otherwise the head's own metadata is read, so
+    that the checker follows the model rather than a number written twice.
+    """
+    if given is not None:
+        return float(given)
+    import json
+    import os
+
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    card = os.path.join(here, "models", "disorder.metadata.json")
+    try:
+        with open(card, encoding="utf-8") as handle:
+            found = json.load(handle)["calibration"]["threshold"]
+    except (OSError, KeyError, ValueError):
+        print(
+            f"note: {card} was not readable, so the binary column is held to "
+            f"CAID's {CAID_CONVENTION} convention rather than to this head's threshold"
+        )
+        return CAID_CONVENTION
+    print(f"binary column held to: {found} (from disorder.metadata.json)")
+    return float(found)
 
 
 def read_reference(path):
@@ -83,9 +120,10 @@ def auroc(scores, truth):
 
 
 def main(argv):
-    if len(argv) != 3:
+    if len(argv) not in (3, 4):
         sys.exit(__doc__)
     pred_path, ref_path = argv[1], argv[2]
+    threshold = head_threshold(argv[3] if len(argv) == 4 else None)
     ref = read_reference(ref_path)
     pred = read_predictions(pred_path)
 
@@ -109,11 +147,12 @@ def main(argv):
             continue
         if not set(np.unique(states)) <= {0.0, 1.0}:
             sys.exit(f"{acc}: the binary column is not 0/1")
-        if not np.array_equal(states, (got["scores"] >= THRESHOLD).astype(float)):
+        if not np.array_equal(states, (got["scores"] >= threshold).astype(float)):
             sys.exit(
                 f"{acc}: the binary column is not the published score thresholded at "
-                f"{THRESHOLD}. The file contradicts itself, which reads as malformed even "
-                f"though their parser prefers the state column."
+                f"{threshold}. The file contradicts itself, which reads as malformed even "
+                f"though their parser prefers the state column. If the head's threshold has "
+                f"changed, pass it as a third argument."
             )
 
     scores, truth = [], []

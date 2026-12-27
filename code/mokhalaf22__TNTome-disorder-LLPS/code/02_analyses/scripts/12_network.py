@@ -96,8 +96,10 @@ for s in range(100):
     nx.double_edge_swap(r, nswap=5 * r.number_of_edges(), max_tries=200 * r.number_of_edges(), seed=s)
     cl_r.append(nx.average_clustering(r))
     q_r.append(modularity(r, louvain_communities(r, seed=11)))
+# the rewired networks carry no edge weights, so the observed network is scored the same way: partition and modularity without weights
+q_unw = modularity(gc, louvain_communities(gc, weight=None, seed=11), weight=None)
 say(f'against 100 degree-preserving rewirings: clustering coefficient {cl_obs:.3f} vs {np.mean(cl_r):.3f} +/- {np.std(cl_r):.3f} (z = {(cl_obs - np.mean(cl_r)) / np.std(cl_r):.1f}); '
-    f'modularity {modularity(gc, louvain_communities(gc, seed=11)):.3f} (unweighted) vs {np.mean(q_r):.3f} +/- {np.std(q_r):.3f} (z = {(modularity(gc, louvain_communities(gc, seed=11)) - np.mean(q_r)) / np.std(q_r):.1f})')
+    f'modularity {q_unw:.3f} (unweighted) vs {np.mean(q_r):.3f} +/- {np.std(q_r):.3f} (z = {(q_unw - np.mean(q_r)) / np.std(q_r):.1f})')
 
 # ------------------------------------------------------------------ GO helper
 

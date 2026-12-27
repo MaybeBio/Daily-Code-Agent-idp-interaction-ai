@@ -22,7 +22,7 @@ t = pd.read_csv(RES / 'S1_protein_table.tsv', sep='\t', low_memory=False)
 v = t[(t.Disorder_Classification == 'Highly Disordered') & t.pLLPS.notna()]
 rho, p = stats.spearmanr(v.Length, v.pLLPS); r, pr = stats.pearsonr(v.Length, v.pLLPS)
 print(f'n = {len(v)}; Spearman rho = {rho:.3f}, p = {p:.2e}; Pearson r = {r:.3f}, p = {pr:.2e}')
-assert len(v) == 253 and round(rho, 2) == 0.63 and round(r, 2) == 0.28
+assert len(v) == 258 and round(rho, 2) == 0.64 and round(r, 2) == 0.29
 
 fig, ax = plt.subplots(figsize=(7, 5))
 ax.scatter(v.Length, v.pLLPS, c=C_PARTIAL, s=20, alpha=0.6, edgecolors='none', rasterized=True)

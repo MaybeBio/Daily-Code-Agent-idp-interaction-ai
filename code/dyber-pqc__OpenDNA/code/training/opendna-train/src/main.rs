@@ -95,6 +95,11 @@ struct Cli {
     /// so a card cannot pick up a figure measured on a different one.
     #[arg(long, default_value = "benchmarks", global = true)]
     benchmarks: PathBuf,
+    /// Where the committed dataset cards live. A card reads each dataset's
+    /// manifest from here for its split sizes, so the counts it publishes are
+    /// the build's own rather than figures restated in prose.
+    #[arg(long, default_value = "../datasets/cards", global = true)]
+    dataset_cards: PathBuf,
     #[command(subcommand)]
     command: Command,
 }
@@ -295,7 +300,7 @@ fn main() -> Result<()> {
                 Task::Burial => train::burial(&cli.datasets, &cli.cache, &out, model, &config),
             }
             .with_context(|| format!("training the {} head", task.name()))?;
-            card::write(task, &report, &out, &cli.benchmarks)?;
+            card::write(task, &report, &out, &cli.benchmarks, &cli.dataset_cards)?;
             println!("\n{}", serde_json::to_string_pretty(&report)?);
         }
         Command::Card { task, out } => {
@@ -304,7 +309,7 @@ fn main() -> Result<()> {
                 .with_context(|| format!("reading {}; train the head first", path.display()))?;
             let report: train::Report =
                 serde_json::from_str(&text).with_context(|| format!("parsing {}", path.display()))?;
-            card::write(task, &report, &out, &cli.benchmarks)?;
+            card::write(task, &report, &out, &cli.benchmarks, &cli.dataset_cards)?;
         }
         Command::Stamp { task, out } => {
             let path = out.join(format!("{}.metrics.json", task.name()));

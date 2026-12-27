@@ -4,11 +4,14 @@ import io
 import json
 import os
 import pathlib
+import ssl
 import subprocess
 import sys
 import tempfile
 import unittest
 import urllib.error
+import urllib.request
+import urllib.response
 from unittest import mock
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -65,6 +68,7 @@ class TestFetchStructure(unittest.TestCase):
         class _FakeResp:
             def __init__(self, payload):
                 self._payload = payload
+                self._buf = None if isinstance(payload, Exception) else io.BytesIO(payload)
 
             def __enter__(self):
                 return self
@@ -72,17 +76,17 @@ class TestFetchStructure(unittest.TestCase):
             def __exit__(self, *args):
                 return False
 
-            def read(self):
+            def read(self, size=-1):
                 if isinstance(self._payload, Exception):
                     raise self._payload
-                return self._payload
+                return self._buf.read(size)
 
         responses = [
             _FakeResp(TimeoutError("read timed out")),
             _FakeResp(http.client.IncompleteRead(b"part")),
             _FakeResp(b'[{"entryId":"AF-P00520-F1"}]'),
         ]
-        with mock.patch("urllib.request.urlopen", side_effect=responses) as mocked_open, \
+        with mock.patch.object(urllib.request.OpenerDirector, "open", side_effect=responses) as mocked_open, \
              mock.patch("time.sleep") as mocked_sleep:
             data = make_request("https://alphafold.ebi.ac.uk/api/prediction/P00520", timeout=5, max_retries=3)
             self.assertEqual(data, b'[{"entryId":"AF-P00520-F1"}]')
@@ -101,16 +105,19 @@ class TestFetchStructure(unittest.TestCase):
         )
 
         class _OkResp:
+            def __init__(self):
+                self._buf = io.BytesIO(b"ok")
+
             def __enter__(self):
                 return self
 
             def __exit__(self, *args):
                 return False
 
-            def read(self):
-                return b"ok"
+            def read(self, size=-1):
+                return self._buf.read(size)
 
-        with mock.patch("urllib.request.urlopen", side_effect=[err_429, _OkResp()]), \
+        with mock.patch.object(urllib.request.OpenerDirector, "open", side_effect=[err_429, _OkResp()]), \
              mock.patch("time.sleep") as mocked_sleep:
             data = make_request("https://alphafold.ebi.ac.uk/api/prediction/P00520", max_retries=2)
             self.assertEqual(data, b"ok")
@@ -211,7 +218,7 @@ class TestFetchStructure(unittest.TestCase):
 
         class _GzResp:
             def __init__(self, payload):
-                self._payload = payload
+                self._buf = io.BytesIO(payload)
                 self.headers = gz_headers
 
             def __enter__(self):
@@ -220,14 +227,232 @@ class TestFetchStructure(unittest.TestCase):
             def __exit__(self, *args):
                 return False
 
-            def read(self):
-                return self._payload
+            def read(self, size=-1):
+                return self._buf.read(size)
 
-        with mock.patch("urllib.request.urlopen", side_effect=[_GzResp(truncated_gz), _GzResp(valid_gz)]), \
+        with mock.patch.object(urllib.request.OpenerDirector, "open", side_effect=[_GzResp(truncated_gz), _GzResp(valid_gz)]), \
              mock.patch("time.sleep") as mocked_sleep:
             data = make_request("https://alphafold.ebi.ac.uk/api/prediction/P00520", max_retries=2)
             self.assertEqual(data, b"ok-gzip")
             mocked_sleep.assert_called_once()
+
+    def test_make_request_and_fetch_reject_ssrf_hosts_userinfo_ports_and_control_chars(self):
+        bad_urls = (
+            "https://evil.example/files/model.cif",
+            "https://127.0.0.1/latest/meta-data/",
+            "https://169.254.169.254/latest/meta-data/",
+            "https://alphafold.ebi.ac.uk@evil.example/model.cif",
+            "https://user:pass@alphafold.ebi.ac.uk/model.cif",
+            "https://@alphafold.ebi.ac.uk/model.cif",
+            "https://alphafold.ebi.ac.uk:8443/files/model.cif",
+            "https://alphafold.ebi.ac.uk:badport/files/model.cif",
+            "https://alphafold.ebi.ac.uk/files/model.cif\r\nX-Injected: 1",
+        )
+        for bad_url in bad_urls:
+            with self.subTest(bad_url=bad_url):
+                with self.assertRaises(ValueError):
+                    make_request(bad_url)
+
+        tampered_meta = [{
+            "entryId": "AF-SSRF01-F1",
+            "uniprotAccession": "SSRF01",
+            "gene": "SSRFG",
+            "cifUrl": "https://evil.example/files/evil.cif",
+            "pdbUrl": None,
+            "paeDocUrl": None,
+        }]
+        with mock.patch.object(fetch_structure, "_fetch_metadata_list", return_value=(tampered_meta, {})), \
+             mock.patch.object(fetch_structure, "make_request", side_effect=AssertionError("Must fail before network!")):
+            with self.assertRaises(ValueError):
+                fetch_alphafold_data("SSRF01", output_dir=self.output_dir, file_format="cif", mock=False)
+            self.assertEqual(list(self.output_dir.iterdir()), [])
+
+    def test_redirect_handler_blocks_downgrade_and_off_origin_but_allows_same_host_https(self):
+        def _make_redirect(location: str, orig_url: str = "https://alphafold.ebi.ac.uk/api/prediction/P00520"):
+            headers = http.client.HTTPMessage()
+            headers["Location"] = location
+            resp = urllib.response.addinfourl(io.BytesIO(b""), headers, orig_url, code=302)
+            resp.msg = "Found"
+            return resp
+
+        blocked_locations = (
+            "http://alphafold.ebi.ac.uk/api/prediction/P00520",
+            "ftp://alphafold.ebi.ac.uk/files/model.cif",
+            "https://evil.example/steal",
+            "//evil.example/steal",
+            "https://alphafold.ebi.ac.uk:8443/files/model.cif",
+            "https://alphafold.ebi.ac.uk@evil.example/files/model.cif",
+        )
+        for loc in blocked_locations:
+            with self.subTest(location=loc):
+                with mock.patch.object(urllib.request.HTTPSHandler, "https_open", return_value=_make_redirect(loc)):
+                    with self.assertRaises(ValueError):
+                        make_request("https://alphafold.ebi.ac.uk/api/prediction/P00520", max_retries=2)
+
+        with mock.patch.object(
+            urllib.request.HTTPSHandler,
+            "https_open",
+            return_value=_make_redirect("file:///etc/passwd"),
+        ):
+            with self.assertRaises(RuntimeError):
+                make_request("https://alphafold.ebi.ac.uk/api/prediction/P00520", max_retries=2)
+
+        ok_headers = http.client.HTTPMessage()
+        ok_resp = urllib.response.addinfourl(
+            io.BytesIO(b"redirected-ok"),
+            ok_headers,
+            "https://alphafold.ebi.ac.uk/files/v4/model.cif",
+            code=200,
+        )
+        ok_resp.msg = "OK"
+
+        class _NoReadStream:
+            def __init__(self):
+                self.closed = False
+
+            def read(self, *args, **kwargs):
+                raise AssertionError("Redirect response body must not be read!")
+
+            def close(self):
+                self.closed = True
+
+        no_read_body = _NoReadStream()
+        redir_headers = http.client.HTTPMessage()
+        redir_headers["Location"] = "/files/v4/model.cif"
+        redir_resp = urllib.response.addinfourl(
+            no_read_body,
+            redir_headers,
+            "https://alphafold.ebi.ac.uk/api/prediction/P00520",
+            code=302,
+        )
+        redir_resp.msg = "Found"
+
+        with mock.patch.object(
+            urllib.request.HTTPSHandler,
+            "https_open",
+            side_effect=[redir_resp, ok_resp],
+        ) as mocked_https:
+            data = make_request("https://alphafold.ebi.ac.uk/api/prediction/P00520", max_retries=1)
+            self.assertEqual(data, b"redirected-ok")
+            self.assertTrue(no_read_body.closed)
+            self.assertEqual(mocked_https.call_count, 2)
+
+        # Redirect loop detection must abort instead of looping indefinitely
+        with mock.patch.object(
+            urllib.request.HTTPSHandler,
+            "https_open",
+            side_effect=lambda req: _make_redirect("/api/prediction/P00520"),
+        ):
+            with self.assertRaises(RuntimeError):
+                make_request("https://alphafold.ebi.ac.uk/api/prediction/P00520", max_retries=1)
+
+    def test_build_afdb_opener_enforces_hardened_tls_context_and_https_only_handlers(self):
+        opener = fetch_structure._build_afdb_opener()
+        https_handlers = [h for h in opener.handlers if isinstance(h, urllib.request.HTTPSHandler)]
+        self.assertEqual(len(https_handlers), 1)
+        ctx = https_handlers[0]._context
+        self.assertIsInstance(ctx, ssl.SSLContext)
+        self.assertGreaterEqual(ctx.minimum_version, ssl.TLSVersion.TLSv1_2)
+        self.assertEqual(ctx.verify_mode, ssl.CERT_REQUIRED)
+        self.assertTrue(ctx.check_hostname)
+        for forbidden_cls in (
+            urllib.request.HTTPHandler,
+            urllib.request.FTPHandler,
+            urllib.request.FileHandler,
+            urllib.request.DataHandler,
+        ):
+            self.assertFalse(any(isinstance(h, forbidden_cls) for h in opener.handlers))
+
+    def test_make_request_enforces_response_size_cap_and_blocks_gzip_bomb(self):
+        class _StreamResp:
+            def __init__(self, payload: bytes, content_encoding: str = "", max_chunk_size=None):
+                self._buf = io.BytesIO(payload)
+                self._max_chunk_size = max_chunk_size
+                self.headers = http.client.HTTPMessage()
+                if content_encoding:
+                    self.headers["Content-Encoding"] = content_encoding
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self, size=-1):
+                if self._max_chunk_size is not None and (size < 0 or size > self._max_chunk_size):
+                    size = self._max_chunk_size
+                return self._buf.read(size)
+
+        # Invalid max_bytes rejected immediately
+        for bad_cap in (0, -10, True):
+            with self.assertRaises(ValueError):
+                make_request("https://alphafold.ebi.ac.uk/api/prediction/P00520", max_bytes=bad_cap)
+
+        # Uncompressed response: exact limit allowed, +1 byte rejected without retries
+        with mock.patch.object(urllib.request.OpenerDirector, "open", return_value=_StreamResp(b"x" * 128)):
+            self.assertEqual(
+                make_request("https://alphafold.ebi.ac.uk/api/prediction/P00520", max_bytes=128),
+                b"x" * 128,
+            )
+        with mock.patch.object(urllib.request.OpenerDirector, "open", return_value=_StreamResp(b"x" * 129)) as mocked_open:
+            with self.assertRaises(ValueError):
+                make_request("https://alphafold.ebi.ac.uk/api/prediction/P00520", max_retries=3, max_bytes=128)
+            self.assertEqual(mocked_open.call_count, 1)
+
+        # Raw compressed payload exceeding max_bytes is rejected without retries
+        oversized_raw_gz = gzip.compress(os.urandom(256))
+        with mock.patch.object(
+            urllib.request.OpenerDirector,
+            "open",
+            return_value=_StreamResp(oversized_raw_gz, "gzip"),
+        ) as mocked_open:
+            with self.assertRaises(ValueError):
+                make_request("https://alphafold.ebi.ac.uk/api/prediction/P00520", max_retries=3, max_bytes=128)
+            self.assertEqual(mocked_open.call_count, 1)
+
+        # Gzip bomb: small compressed payload (< max_bytes) expanding far past max_bytes is aborted
+        bomb = gzip.compress(b"\x00" * (2 * 1024 * 1024))
+        self.assertLess(len(bomb), 16_384)
+        with mock.patch.object(urllib.request.OpenerDirector, "open", return_value=_StreamResp(bomb, "gzip")) as mocked_open:
+            with self.assertRaises(ValueError):
+                make_request("https://alphafold.ebi.ac.uk/api/prediction/P00520", max_retries=3, max_bytes=16_384)
+            self.assertEqual(mocked_open.call_count, 1)
+
+        # Exact gzip boundary succeeds
+        exact_gz = gzip.compress(b"A" * 1024)
+        with mock.patch.object(urllib.request.OpenerDirector, "open", return_value=_StreamResp(exact_gz, "gzip")):
+            self.assertEqual(
+                make_request("https://alphafold.ebi.ac.uk/api/prediction/P00520", max_bytes=1024),
+                b"A" * 1024,
+            )
+
+        # Concatenated multi-member gzip succeeds within max_bytes (both single read and across chunk boundaries)
+        multi_gz = gzip.compress(b"part1-") + gzip.compress(b"part2")
+        for chunk_sz in (None, 7):
+            with self.subTest(multi_member_chunk_sz=chunk_sz):
+                with mock.patch.object(
+                    urllib.request.OpenerDirector,
+                    "open",
+                    return_value=_StreamResp(multi_gz, "gzip", max_chunk_size=chunk_sz),
+                ):
+                    self.assertEqual(
+                        make_request("https://alphafold.ebi.ac.uk/api/prediction/P00520", max_bytes=256),
+                        b"part1-part2",
+                    )
+
+        # Concatenated multi-member gzip fails closed without retrying when a later member exceeds max_bytes
+        multi_over_gz = gzip.compress(b"A" * 512) + gzip.compress(b"B" * 513)
+        self.assertLess(len(multi_over_gz), 1024)
+        for chunk_sz in (None, 11):
+            with self.subTest(multi_over_chunk_sz=chunk_sz):
+                with mock.patch.object(
+                    urllib.request.OpenerDirector,
+                    "open",
+                    return_value=_StreamResp(multi_over_gz, "gzip", max_chunk_size=chunk_sz),
+                ) as mocked_open:
+                    with self.assertRaises(ValueError):
+                        make_request("https://alphafold.ebi.ac.uk/api/prediction/P00520", max_retries=3, max_bytes=1024)
+                    self.assertEqual(mocked_open.call_count, 1)
 
     def test_parallel_live_download_leaves_no_partial_model_files_on_failure(self):
         live_meta = [{
@@ -248,9 +473,10 @@ class TestFetchStructure(unittest.TestCase):
              mock.patch.object(fetch_structure, "make_request", side_effect=fake_request):
             with self.assertRaises(RuntimeError):
                 fetch_alphafold_data("LIVE01", output_dir=self.output_dir, file_format="both", mock=False)
+            self.assertFalse((self.output_dir / "AF-LIVE01-F1-metadata.json").exists())
             self.assertFalse((self.output_dir / "AF-LIVE01-F1-model.cif").exists())
             self.assertFalse((self.output_dir / "AF-LIVE01-F1-model.pdb").exists())
-            self.assertEqual(list(self.output_dir.glob("*.tmp")), [])
+            self.assertEqual(list(self.output_dir.iterdir()), [])
 
 
 if __name__ == "__main__":

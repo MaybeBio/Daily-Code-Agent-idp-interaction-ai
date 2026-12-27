@@ -12,47 +12,36 @@ import argparse
 import itertools
 import json
 import math
-import os
 import pathlib
 import re
 import statistics
 import sys
-import tempfile
 from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
+
+if __package__:
+    from ._common import atomic_write_text, configure_stdio, is_finite_number, non_empty_path
+else:
+    _script_dir = str(pathlib.Path(__file__).resolve().parent)
+    if _script_dir not in sys.path:
+        sys.path.insert(0, _script_dir)
+    from _common import atomic_write_text, configure_stdio, is_finite_number, non_empty_path
 
 _CIF_TOKEN_RE = re.compile(r"""(?<!\S)(?:'([^']*)'|"([^"]*)"|(\S+))""")
 _MODEL_VERSION_RE = re.compile(r"-model_v(\d+)\.(?:pdb|cif)$", re.IGNORECASE)
+_CIF_BLOCK_DIRECTIVES = ("data_", "save_", "stop_", "global_")
 
 CLASSIFICATION_DISORDERED = "Highly Intrinsically Disordered"
 CLASSIFICATION_WELL_FOLDED = "Well-Folded / Highly Structured"
 CLASSIFICATION_MIXED = "Mixed Architecture (Structured Domains with Flexible/Disordered Linkers)"
 
 
-def _configure_stdio() -> None:
-    """Avoid UnicodeEncodeError on ASCII or legacy Windows console encodings."""
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
-            try:
-                stream.reconfigure(errors="replace")
-            except Exception:
-                pass
-
-
-def _atomic_write_text(dest: pathlib.Path, text: str) -> None:
-    """Write UTF-8 text atomically via temp file + os.replace (safe on POSIX and Windows)."""
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(prefix=f".{dest.name}.", suffix=".tmp", dir=str(dest.parent))
-    tmp_path = pathlib.Path(tmp_name)
-    try:
-        with os.fdopen(fd, "wb") as f:
-            f.write(text.encode("utf-8"))
-        os.replace(str(tmp_path), str(dest))
-    except BaseException:
-        try:
-            tmp_path.unlink(missing_ok=True)
-        except OSError:
-            pass
-        raise
+def _is_cif_delimiter(stripped: str, *, include_tag: bool = False) -> bool:
+    return (
+        not stripped
+        or stripped.startswith("#")
+        or (include_tag and stripped.startswith("_"))
+        or stripped.startswith(_CIF_BLOCK_DIRECTIVES)
+    )
 
 
 def _tokenize_cif_row(line: str) -> List[str]:
@@ -65,7 +54,7 @@ def iter_cif_loop_rows(
     lines: Iterable[str],
     category_prefix: str,
 ) -> Iterator[Tuple[Dict[str, int], List[str]]]:
-    """Yield (col_index_map, tokens) for mmCIF loop tables or single-row key-value blocks matching category_prefix."""
+    """Yield (col_index_map, tokens) for the first mmCIF loop table or single-row key-value block matching category_prefix."""
     in_loop = False
     in_category = False
     seen_data_row = False
@@ -78,7 +67,8 @@ def iter_cif_loop_rows(
         stripped = line.strip()
         if stripped == "loop_" or stripped.startswith(("loop_ ", "loop_\t")):
             if kv_headers:
-                yield {h: idx for idx, h in enumerate(kv_headers)}, kv_values
+                break
+            if seen_data_row:
                 return
             in_loop = True
             in_category = False
@@ -97,22 +87,12 @@ def iter_cif_loop_rows(
                 kv_values.append(parts[1])
                 continue
         if kv_headers:
-            yield {h: idx for idx, h in enumerate(kv_headers)}, kv_values
-            return
+            break
         if not in_category:
-            if (
-                not stripped
-                or stripped.startswith("#")
-                or stripped.startswith(("data_", "save_", "stop_", "global_"))
-            ):
+            if _is_cif_delimiter(stripped):
                 in_loop = False
             continue
-        if (
-            not stripped
-            or stripped.startswith("#")
-            or stripped.startswith("_")
-            or stripped.startswith(("data_", "save_", "stop_", "global_"))
-        ):
+        if _is_cif_delimiter(stripped, include_tag=True):
             if seen_data_row:
                 return
             in_loop = False
@@ -175,27 +155,24 @@ def parse_plddt_from_cif(cif_path: pathlib.Path) -> List[Tuple[int, str, float]]
     """Extract per-residue (residue_index, residue_name, plddt) from mmCIF atom_site loop."""
     residues: List[Tuple[int, str, float]] = []
     seen_res = set()
-    cached_cols: Optional[Dict[str, int]] = None
-    group_idx: Optional[int] = None
-    alt_idx: Optional[int] = None
-    atom_idx: Optional[int] = None
-    seq_idx: Optional[int] = None
-    comp_idx: Optional[int] = None
-    b_idx: Optional[int] = None
 
     with cif_path.open("r", encoding="utf-8-sig", errors="ignore") as f:
-        for col_indices, parts in iter_cif_loop_rows(f, "_atom_site."):
-            if col_indices is not cached_cols:
-                cached_cols = col_indices
-                group_idx = col_indices.get("_atom_site.group_PDB")
-                alt_idx = col_indices.get("_atom_site.label_alt_id")
-                atom_idx = col_indices.get("_atom_site.label_atom_id", col_indices.get("_atom_site.auth_atom_id"))
-                seq_idx = col_indices.get("_atom_site.label_seq_id", col_indices.get("_atom_site.auth_seq_id"))
-                comp_idx = col_indices.get("_atom_site.label_comp_id", col_indices.get("_atom_site.auth_comp_id"))
-                b_idx = col_indices.get("_atom_site.B_iso_or_equiv")
+        rows = iter_cif_loop_rows(f, "_atom_site.")
+        first = next(rows, None)
+        if first is None:
+            return residues
 
-            if atom_idx is None or seq_idx is None or b_idx is None:
-                continue
+        col_indices = first[0]
+        group_idx = col_indices.get("_atom_site.group_PDB")
+        alt_idx = col_indices.get("_atom_site.label_alt_id")
+        atom_idx = col_indices.get("_atom_site.label_atom_id", col_indices.get("_atom_site.auth_atom_id"))
+        seq_idx = col_indices.get("_atom_site.label_seq_id", col_indices.get("_atom_site.auth_seq_id"))
+        comp_idx = col_indices.get("_atom_site.label_comp_id", col_indices.get("_atom_site.auth_comp_id"))
+        b_idx = col_indices.get("_atom_site.B_iso_or_equiv")
+        if atom_idx is None or seq_idx is None or b_idx is None:
+            return residues
+
+        for _, parts in itertools.chain((first,), rows):
             if group_idx is not None and parts[group_idx] != "ATOM":
                 continue
             if alt_idx is not None and parts[alt_idx] not in (".", "?", "A"):
@@ -265,7 +242,7 @@ def _extract_plddt_from_json(input_path: pathlib.Path) -> Tuple[List[float], Dic
     if isinstance(raw_scores, list) and raw_scores:
         parsed_scores: List[float] = []
         for x in raw_scores:
-            if isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x):
+            if not is_finite_number(x):
                 raise ValueError(f"Invalid pLDDT score in {input_path}: {x!r}")
             parsed_scores.append(float(x))
         return parsed_scores, metadata
@@ -377,7 +354,7 @@ def analyze_plddt_scores(scores: List[float], metadata: Optional[Dict[str, Any]]
     n_vlow = 0
 
     for x in scores:
-        if isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x):
+        if not is_finite_number(x):
             raise ValueError(f"Invalid non-finite pLDDT score: {x!r}")
         val = float(x)
         validated.append(val)
@@ -398,8 +375,7 @@ def analyze_plddt_scores(scores: List[float], metadata: Optional[Dict[str, Any]]
 
     mean_plddt = score_sum / total_res
     median_plddt = statistics.median(scores)
-    variance = sum((x - mean_plddt) ** 2 for x in scores) / total_res
-    std_plddt = math.sqrt(variance)
+    std_plddt = statistics.pstdev(scores, mu=mean_plddt)
 
     pct_vhigh = (n_vhigh / total_res) * 100.0
     pct_conf = (n_conf / total_res) * 100.0
@@ -487,26 +463,22 @@ def _print_plddt_report(analysis: Dict[str, Any]) -> None:
 
 
 def main():
-    _configure_stdio()
+    configure_stdio()
     parser = argparse.ArgumentParser(
         description="Analyze AlphaFold pLDDT structural confidence and disorder heuristics."
     )
-    parser.add_argument("input_file", type=str, help="Path to AFDB metadata JSON, PDB, or mmCIF structure file")
-    parser.add_argument("--json-out", type=str, default=None, help="Optional path to save analysis results JSON")
+    parser.add_argument("input_file", type=non_empty_path, help="Path to AFDB metadata JSON, PDB, or mmCIF structure file")
+    parser.add_argument("--json-out", type=non_empty_path, default=None, help="Optional path to save analysis results JSON")
 
     args = parser.parse_args()
-    if not args.input_file.strip():
-        parser.error("input_file must be a non-empty file path.")
-    if args.json_out is not None and not args.json_out.strip():
-        parser.error("--json-out must be a non-empty file path when specified.")
 
     try:
-        scores, meta = extract_plddt(pathlib.Path(args.input_file))
+        scores, meta = extract_plddt(args.input_file)
         analysis = analyze_plddt_scores(scores, meta)
         _print_plddt_report(analysis)
 
         if args.json_out is not None:
-            _atomic_write_text(pathlib.Path(args.json_out), json.dumps(analysis, indent=2, allow_nan=False))
+            atomic_write_text(args.json_out, json.dumps(analysis, indent=2, allow_nan=False))
 
     except Exception as err:
         print(f"Error: {err}", file=sys.stderr)

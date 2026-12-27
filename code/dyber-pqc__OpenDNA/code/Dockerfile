@@ -18,6 +18,11 @@
 # Built and smoke-tested by the `container` job in CI on every commit, because
 # it could not be built on the machine it was written on: Docker is installed
 # there but the daemon is not running. The CI job is the verification.
+#
+# This is not the CAID submission image. That one is `caid/Dockerfile`: a
+# fixed two-argument interface, the embedding model mounted rather than baked
+# in, and no certificate roots at all. Use this one for a pipeline and that
+# one for a submission.
 
 FROM rust:1.97-slim-bookworm AS builder
 

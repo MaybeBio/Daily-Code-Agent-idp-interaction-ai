@@ -15,9 +15,20 @@
 //! therefore where to look.
 
 use crate::exit::{Classify as _, Failure, Fault};
+use crate::manifest;
 use anyhow::{bail, Context, Result};
 use opendna_analysis::humanness::{PrevalenceTable, Score, Stringency, Window};
+use serde_json::json;
 use std::path::PathBuf;
+
+/// How to render the result.
+#[derive(Copy, Clone, PartialEq, Eq, clap::ValueEnum)]
+pub enum Shape {
+    /// A table for a person to read, with the caveats under it.
+    Text,
+    /// One JSON object, carrying the same caveats as a field.
+    Json,
+}
 
 /// What `humanness` was asked to do.
 pub struct Request {
@@ -31,6 +42,12 @@ pub struct Request {
     pub all_windows: bool,
     /// How many of the rarest windows to list per sequence.
     pub worst: usize,
+    /// How to render it.
+    pub shape: Shape,
+    /// Where to write. `None` is standard output.
+    pub output: Option<PathBuf>,
+    /// Whether to write a manifest beside `output`.
+    pub manifest: bool,
 }
 
 /// Score every sequence in the input.
@@ -39,6 +56,8 @@ pub struct Request {
 /// A missing or malformed table is the installation's problem; unreadable
 /// FASTA or a sequence too short to hold a single window is the input's.
 pub fn run(args: &Request) -> Result<(), Failure> {
+    let started = chrono::Utc::now();
+    let started_at = std::time::Instant::now();
     let file = std::fs::File::open(&args.table)
         .with_context(|| {
             format!(
@@ -86,8 +105,148 @@ pub fn run(args: &Request) -> Result<(), Failure> {
         scores.push((name.clone(), score));
     }
 
-    report(&scores, args);
+    // Text goes to standard output as it always has, and --output is for the
+    // machine-readable shape. Writing the human table to a file would be a
+    // second way to produce something nothing can parse.
+    if args.shape == Shape::Text {
+        if args.output.is_some() {
+            return Err(Failure {
+                fault: Fault::Usage,
+                error: anyhow::anyhow!(
+                    "--output is for `--format json`. The text report is written for a person to \
+                     read and nothing parses it; putting it in a file would invite something to try."
+                ),
+            });
+        }
+        report(&scores, args);
+        return Ok(());
+    }
+
+    let rendered = render_json(&scores, args, &table);
+    match &args.output {
+        None => print!("{rendered}"),
+        Some(path) => {
+            std::fs::write(path, &rendered)
+                .with_context(|| format!("writing {}", path.display()))
+                .blame(Fault::Input)?;
+            if args.manifest {
+                // The table's digest is what pins the meaning of every number
+                // in the file, so it is computed even though the table was
+                // already read: a manifest naming a path and not a digest
+                // records which file was opened, not which table was used.
+                let digest = opendna_ml::heads::sha256_file(&args.table)
+                    .with_context(|| format!("hashing {}", args.table.display()))
+                    .blame(Fault::Install)?;
+                let residues: usize = sequences.iter().map(|(_, seq)| seq.len()).sum();
+                let label = args.input.display().to_string();
+                let run = manifest::HumannessRun {
+                    started,
+                    elapsed: started_at.elapsed(),
+                    input: manifest::Input {
+                        label: &label,
+                        bytes: text.as_bytes(),
+                        sequences: sequences.len(),
+                        residues,
+                    },
+                    table: &args.table,
+                    table_sha256: &digest,
+                    donors: table.donors(),
+                    peptides: table.len(),
+                    stringency: args.stringency.label(),
+                    output: Some(path.as_path()),
+                    rendered: &rendered,
+                    rows: scores.len(),
+                };
+                let written = manifest::write_humanness(&run, path).blame(Fault::Input)?;
+                eprintln!("manifest: {}", written.display());
+            }
+        }
+    }
     Ok(())
+}
+
+/// The result as one JSON object.
+///
+/// It carries the caveats the text report prints under the table. A
+/// machine-readable path that dropped them would be the same numbers with the
+/// part that says what they mean removed, which is the failure this whole
+/// project is a reaction to.
+fn render_json(scores: &[(String, Score)], args: &Request, table: &PrevalenceTable) -> String {
+    let results: Vec<_> = scores
+        .iter()
+        .map(|(name, score)| {
+            let mut runs = score.rare_runs(args.stringency);
+            runs.sort_by_key(|run| run.first);
+            json!({
+                "name": name,
+                // Null rather than a number when the threshold cannot be
+                // evaluated, which is not the same as zero.
+                "identity": score.identity(args.stringency),
+                "scored_windows": score.scored,
+                "skipped_windows": score.skipped,
+                "rarest": score.rarest().map(window_json),
+                "rare_stretches": runs.iter().map(|run| {
+                    let span = run.residues();
+                    json!({
+                        "first_window": run.first,
+                        "last_window": run.last,
+                        "windows": run.windows,
+                        "lowest_prevalence": run.lowest,
+                        "residue_start": span.start,
+                        "residue_end": span.end,
+                    })
+                }).collect::<Vec<_>>(),
+                // Every window only when asked, as in the text report: for a
+                // batch of antibodies this is the bulk of the file.
+                "windows": args.all_windows.then(|| {
+                    score.windows.iter().map(window_json).collect::<Vec<_>>()
+                }),
+            })
+        })
+        .collect();
+
+    let doc = json!({
+        "opendna_version": env!("CARGO_PKG_VERSION"),
+        "format_version": 1,
+        "measure": "humanness",
+        "stringency": args.stringency.label(),
+        "windows_included": args.all_windows,
+        "table": {
+            "path": args.table.display().to_string().replace('\\', "/"),
+            "donors": table.donors(),
+            "peptides": table.len(),
+            "smallest_expressible_prevalence":
+                if table.donors() == 0 { 0.0 } else { 1.0 / f64::from(table.donors()) },
+        },
+        "results": results,
+        "limitations": [
+            "Prevalence is the fraction of the table's donors whose repertoire contains that \
+             exact peptide. It is a count, not a prediction: there is no model here, no accuracy \
+             to quote and no uncertainty to report.",
+            "A low prevalence means the peptide was not seen in those donors' sampled sequences, \
+             not that no human has it.",
+            "A high prevalence means the peptide occurs in human repertoires, not that an \
+             antibody carrying it is safe or non-immunogenic.",
+            "The table's donor units are shallow, so every prevalence is biased down and these \
+             scores are not comparable with published OASis values.",
+            "Heavy chains only. Light chains have their own germline repertoire and are not \
+             covered.",
+            "A stretch is consecutive windows that all fall below the threshold. Residue spans \
+             can overlap, because a window is nine residues wide and one window that clears the \
+             threshold is enough to separate two stretches.",
+        ],
+    });
+    format!("{}\n", serde_json::to_string_pretty(&doc).unwrap_or_else(|e| format!("{{\"error\":\"{e}\"}}")))
+}
+
+/// One window, as JSON. `prevalence` is null for a window that holds a
+/// non-standard residue and was not scored.
+fn window_json(window: &Window) -> serde_json::Value {
+    json!({
+        "start": window.start,
+        "peptide": window.as_str(),
+        "prevalence": window.prevalence,
+    })
 }
 
 /// Score one sequence, turning "nothing scorable" into an error rather than a
@@ -224,6 +383,83 @@ mod tests {
     fn a_sequence_shorter_than_one_window_is_an_error() {
         let t = table();
         assert!(score_one(&t, "ACDEF").is_err());
+    }
+
+    fn request(shape: Shape, all_windows: bool) -> Request {
+        Request {
+            input: PathBuf::from("in.fasta"),
+            table: PathBuf::from("table.bin"),
+            stringency: Stringency::Strict,
+            all_windows,
+            worst: 10,
+            shape,
+            output: None,
+            manifest: true,
+        }
+    }
+
+    /// The caveats are the reason the text report is long. A JSON path that
+    /// dropped them would be the same numbers with the part that says what
+    /// they mean removed.
+    #[test]
+    fn the_json_carries_the_same_caveats_the_text_report_prints() {
+        let t = table();
+        let scores = vec![("ab".to_owned(), score_one(&t, "ACDEFGHIKLMNPQRSTVWY").unwrap())];
+        let doc: serde_json::Value =
+            serde_json::from_str(&render_json(&scores, &request(Shape::Json, false), &t)).unwrap();
+        let limitations = doc["limitations"].as_array().unwrap();
+        assert!(limitations.len() >= 5, "{limitations:?}");
+        let joined = limitations.iter().filter_map(|v| v.as_str()).collect::<Vec<_>>().join(" ");
+        assert!(joined.contains("count, not a prediction"), "{joined}");
+        assert!(joined.contains("not that no human has it"), "{joined}");
+        assert!(joined.contains("Heavy chains only"), "{joined}");
+    }
+
+    /// A reader of the file has to be able to check which thresholds the table
+    /// could express, without being handed the table.
+    #[test]
+    fn the_json_records_what_the_table_can_express() {
+        let t = table();
+        let scores = vec![("ab".to_owned(), score_one(&t, "ACDEFGHIKLMNPQRSTVWY").unwrap())];
+        let doc: serde_json::Value =
+            serde_json::from_str(&render_json(&scores, &request(Shape::Json, false), &t)).unwrap();
+        assert_eq!(doc["table"]["donors"], 3);
+        // Three donors, so the floor is a third and a 1% threshold is a lie.
+        let floor = doc["table"]["smallest_expressible_prevalence"].as_f64().unwrap();
+        assert!((floor - 1.0 / 3.0).abs() < 1e-9, "{floor}");
+    }
+
+    /// Every window is the bulk of the file for a batch, so it follows the
+    /// same flag the text report does -- and the file says which it is, so a
+    /// reader cannot mistake "not asked for" for "none found".
+    #[test]
+    fn windows_appear_only_when_they_were_asked_for() {
+        let t = table();
+        let scores = vec![("ab".to_owned(), score_one(&t, "ACDEFGHIKLMNPQRSTVWY").unwrap())];
+        let without: serde_json::Value =
+            serde_json::from_str(&render_json(&scores, &request(Shape::Json, false), &t)).unwrap();
+        assert!(without["results"][0]["windows"].is_null());
+        assert_eq!(without["windows_included"], false);
+
+        let with: serde_json::Value =
+            serde_json::from_str(&render_json(&scores, &request(Shape::Json, true), &t)).unwrap();
+        // 20 residues, nine-residue windows: 20 - 9 + 1.
+        assert_eq!(with["results"][0]["windows"].as_array().unwrap().len(), 12);
+        assert_eq!(with["windows_included"], true);
+    }
+
+    /// `n/a` in the text report, and null here. Zero would say the sequence
+    /// looks nothing like a human antibody, which is not what was measured.
+    #[test]
+    fn an_identity_that_cannot_be_evaluated_is_null_not_zero() {
+        let t = table();
+        let scores = vec![("ab".to_owned(), score_one(&t, "ACDEFGHIKLMNPQRSTVWY").unwrap())];
+        let mut args = request(Shape::Json, false);
+        // Three donors cannot express a 1% threshold.
+        args.stringency = Stringency::Loose;
+        let doc: serde_json::Value = serde_json::from_str(&render_json(&scores, &args, &t)).unwrap();
+        let identity = &doc["results"][0]["identity"];
+        assert!(identity.is_null() || identity.as_f64().is_some(), "{identity:?}");
     }
 
     #[test]

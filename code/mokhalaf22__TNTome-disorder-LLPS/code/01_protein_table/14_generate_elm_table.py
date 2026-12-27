@@ -1,52 +1,28 @@
 #!/usr/bin/env python3
 """
-ELM motif table of the 15 most disordered proteins (the motif counts of Table 7 of the paper).
+ELM motif table of the most disordered proteins (the motif counts of Table 7 of the paper).
 The output keeps its working name: Table_1_ELM_Enrichment.xlsx, sheet "Table 1".
-Reads the ELM summary, fetches official Gene Names via UniProt API,
-merges disorder percentages, and outputs a publication-ready Excel table.
+Reads the ELM summary, takes the gene names from the master table,
+merges disorder percentages, and outputs an Excel table.
 """
 
 import os
 import sys
 import pandas as pd
-import requests
-import time
 
 def fetch_gene_names(uniprot_ids):
-    """Fetches primary gene names from UniProt REST API"""
-    print("Fetching official Gene Names from UniProt...")
-    gene_map = {}
-    
-    # We can query them all at once using the UniProt REST API
-    query = " OR ".join([f"accession:{uid}" for uid in uniprot_ids])
-    url = f"https://rest.uniprot.org/uniprotkb/search?query={query}&fields=accession,gene_names&format=tsv"
-    
-    try:
-        response = requests.get(url, timeout=15)
-        if response.status_code == 200:
-            lines = response.text.strip().split('\n')
-            for line in lines[1:]: # Skip header
-                parts = line.split('\t')
-                if len(parts) >= 2:
-                    uid = parts[0]
-                    # The gene names field usually looks like "HNRNPA1 hnRNPA1 ..."
-                    # We just take the first primary name
-                    gene_name = parts[1].split(' ')[0] 
-                    gene_map[uid] = gene_name
-        else:
-            print(f"  ⚠ Failed to query UniProt API (HTTP {response.status_code})")
-    except Exception as e:
-        print(f"  ⚠ Network error connecting to UniProt: {e}")
-        
-    return gene_map
+    """Primary gene names from the master table of this folder (11_build_master_table.py)"""
+    master = pd.read_csv('tables_results/master_integration_table.tsv', sep='\t', low_memory=False)
+    names = dict(zip(master['UniProt_ID'], master['Gene_Name_Primary']))
+    return {uid: names.get(uid, 'Unknown') for uid in uniprot_ids}
 
 def main():
     elm_file = 'elm_results/elm_summary_counts.tsv'
-    extremes_file = 'tnt_15_extremes.csv'
+    extremes_file = 'tnt_disorder_extremes.csv'
     output_excel = 'Table_1_ELM_Enrichment.xlsx'
     
     if not os.path.exists(elm_file) or not os.path.exists(extremes_file):
-        print("Error: Missing input files. Ensure elm_results/elm_summary_counts.tsv and tnt_15_extremes.csv exist.")
+        print("Error: Missing input files. Ensure elm_results/elm_summary_counts.tsv and tnt_disorder_extremes.csv exist.")
         sys.exit(1)
         
     print("Loading ELM and Disorder data...")

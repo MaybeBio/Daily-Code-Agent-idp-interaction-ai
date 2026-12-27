@@ -1,0 +1,3875 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "push",
+    "stars": 258033,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-24T17:40:07Z",
+    "score": null,
+    "one_liner": "Linux kernel source tree"
+  },
+  {
+    "full_name": "google-deepmind/mujoco",
+    "who": [
+      "adeyholar"
+    ],
+    "event": "fork",
+    "stars": 19302,
+    "language": "C++",
+    "description": "Multi-Joint dynamics with Contact. A general purpose physics simulator.",
+    "url": "https://github.com/google-deepmind/mujoco",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-23T21:22:57Z",
+    "score": null,
+    "one_liner": "Multi-Joint dynamics with Contact. A general purpose physics simulator."
+  },
+  {
+    "full_name": "thu-ml/tianshou",
+    "who": [
+      "Trinkle23897"
+    ],
+    "event": "other",
+    "stars": 11098,
+    "language": "Python",
+    "description": "An elegant PyTorch deep reinforcement learning library.",
+    "url": "https://github.com/thu-ml/tianshou",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-23T17:21:23Z",
+    "score": null,
+    "one_liner": "An elegant PyTorch deep reinforcement learning library."
+  },
+  {
+    "full_name": "hadley/r4ds",
+    "who": [
+      "hadley"
+    ],
+    "event": "mixed",
+    "stars": 5224,
+    "language": "R",
+    "description": "R for data science: a book",
+    "url": "https://github.com/hadley/r4ds",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-23T23:06:37Z",
+    "score": null,
+    "one_liner": "R for data science: a book"
+  },
+  {
+    "full_name": "nibzard/awesome-agentic-patterns",
+    "url": "https://github.com/nibzard/awesome-agentic-patterns",
+    "language": "HTML",
+    "stars": 5147,
+    "description": "A curated catalogue of awesome agentic AI patterns",
+    "pushed_at": "2026-12-20T21:57:16Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是AI代理模式（agentic AI patterns）的精选目录，与IDP/IDR分子互作、AI/物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "google-deepmind/mujoco_menagerie",
+    "who": [
+      "adeyholar"
+    ],
+    "event": "fork",
+    "stars": 4706,
+    "language": "Python",
+    "description": "A collection of high-quality models for the MuJoCo physics engine, curated by Google DeepMind.",
+    "url": "https://github.com/google-deepmind/mujoco_menagerie",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-22T23:01:09Z",
+    "score": null,
+    "one_liner": "A collection of high-quality models for the MuJoCo physics engine, curated by Google DeepMind."
+  },
+  {
+    "full_name": "google-deepmind/science-skills",
+    "who": [
+      "ResearchChemicals5-HT2a"
+    ],
+    "event": "star",
+    "stars": 3901,
+    "language": "Python",
+    "description": "GDM Science Skills to speed up agentic scientific workflows with better grounding and higher token efficiency. Integrate insights from AlphaGenome, AFDB, UniProt and 30+ other databases and tools.",
+    "url": "https://github.com/google-deepmind/science-skills",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-11-10T18:46:47Z",
+    "score": null,
+    "one_liner": "GDM Science Skills to speed up agentic scientific workflows with better grounding and higher token efficiency. Integrate insights from AlphaGenome, AFDB, UniProt and 30+ other databases and tools."
+  },
+  {
+    "full_name": "google-deepmind/mujoco_playground",
+    "who": [
+      "Jutt6444"
+    ],
+    "event": "star",
+    "stars": 2439,
+    "language": "Python",
+    "description": "An open-source library for sim and real robot demos curated by the MuJoCo team.",
+    "url": "https://github.com/google-deepmind/mujoco_playground",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-23T23:12:13Z",
+    "score": null,
+    "one_liner": "An open-source library for sim and real robot demos curated by the MuJoCo team."
+  },
+  {
+    "full_name": "google-deepmind/optax",
+    "who": [
+      "hparik11"
+    ],
+    "event": "mixed",
+    "stars": 2392,
+    "language": "Python",
+    "description": "Optax is a gradient processing and optimization library for JAX.",
+    "url": "https://github.com/google-deepmind/optax",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-23T02:48:50Z",
+    "score": null,
+    "one_liner": "Optax is a gradient processing and optimization library for JAX."
+  },
+  {
+    "full_name": "ai4s-research/awesome-ai-for-science",
+    "url": "https://github.com/ai4s-research/awesome-ai-for-science",
+    "language": "",
+    "stars": 2168,
+    "description": "A curated list of awesome AI tools, libraries, papers, datasets, and frameworks that accelerate scientific discovery — from physics and chemistry to biology, materials, and beyond.",
+    "pushed_at": "2026-12-26T08:37:12Z",
+    "source": [
+      "search"
+    ],
+    "score": 1,
+    "one_liner": "这是一个泛AI4Science资源汇总仓库，不涉及IDP/IDR分子互作或相关建模方法，与课题方向基本无关。"
+  },
+  {
+    "full_name": "obsidianmd/obsidian-help",
+    "who": [
+      "kepano"
+    ],
+    "event": "pr",
+    "stars": 2140,
+    "language": "JavaScript",
+    "description": "Help documentation for Obsidian.",
+    "url": "https://github.com/obsidianmd/obsidian-help",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-26T21:43:39Z",
+    "score": null,
+    "one_liner": "Help documentation for Obsidian."
+  },
+  {
+    "full_name": "google-deepmind/concordia",
+    "who": [
+      "hmshuv"
+    ],
+    "event": "issue",
+    "stars": 2024,
+    "language": "Python",
+    "description": "A library for generative social simulation",
+    "url": "https://github.com/google-deepmind/concordia",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-22T22:21:47Z",
+    "score": null,
+    "one_liner": "A library for generative social simulation"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers",
+    "who": [
+      "gevermann",
+      "qinz1yang",
+      "the-partha"
+    ],
+    "event": "mixed",
+    "stars": 1713,
+    "language": "Lean",
+    "description": "Open collection of machine-checked mathematical and computer science formalizations in Lean 4",
+    "url": "https://github.com/google-deepmind/formal-papers",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-25T19:11:34Z",
+    "score": null,
+    "one_liner": "Open collection of machine-checked mathematical and computer science formalizations in Lean 4"
+  },
+  {
+    "full_name": "google-deepmind/formal-conjectures",
+    "who": [
+      "AlexeyMilovanov",
+      "GurdjieffTrader",
+      "TWildberger",
+      "github-actions",
+      "henrykmichalewski",
+      "ymontenegro"
+    ],
+    "event": "mixed",
+    "stars": 1579,
+    "language": "Lean",
+    "description": "A collection of formalized statements of conjectures in Lean.",
+    "url": "https://github.com/google-deepmind/formal-conjectures",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-26T15:14:45Z",
+    "score": null,
+    "one_liner": "A collection of formalized statements of conjectures in Lean."
+  },
+  {
+    "full_name": "sail-sg/envpool",
+    "who": [
+      "Trinkle23897"
+    ],
+    "event": "push",
+    "stars": 1558,
+    "language": "C++",
+    "description": "C++-based high-performance parallel environment execution engine (vectorized env) for general RL environments.",
+    "url": "https://github.com/sail-sg/envpool",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-26T18:43:22Z",
+    "score": null,
+    "one_liner": "C++-based high-performance parallel environment execution engine (vectorized env) for general RL environments."
+  },
+  {
+    "full_name": "Vincentqyw/cv-arxiv-daily",
+    "url": "https://github.com/Vincentqyw/cv-arxiv-daily",
+    "language": "Python",
+    "stars": 1526,
+    "description": "🎓Automatically Update CV Papers Daily using Github Actions",
+    "pushed_at": "2026-12-26T04:17:24Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是SLAM、三维视觉等计算机视觉领域的论文列表汇总，与IDP/IDR分子互作及AI/物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "r-lib/usethis",
+    "who": [
+      "hadley"
+    ],
+    "event": "issue",
+    "stars": 927,
+    "language": "R",
+    "description": "Set up commonly used 📦 components",
+    "url": "https://github.com/r-lib/usethis",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-10-30T20:43:25Z",
+    "score": null,
+    "one_liner": "Set up commonly used 📦 components"
+  },
+  {
+    "full_name": "google-deepmind/meltingpot",
+    "who": [
+      "jzleibo"
+    ],
+    "event": "other",
+    "stars": 917,
+    "language": "Python",
+    "description": "A suite of test scenarios for multi-agent reinforcement learning.",
+    "url": "https://github.com/google-deepmind/meltingpot",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-10-13T14:53:50Z",
+    "score": null,
+    "one_liner": "A suite of test scenarios for multi-agent reinforcement learning."
+  },
+  {
+    "full_name": "mdozmorov/HiC_tools",
+    "url": "https://github.com/mdozmorov/HiC_tools",
+    "language": "Python",
+    "stars": 656,
+    "description": "A collection of tools for Hi-C data analysis",
+    "pushed_at": "2026-12-25T00:48:45Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是Hi-C数据分析工具和论文的汇总列表，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "google-deepmind/robotics-antigravity-plugin",
+    "who": [
+      "shenhao776"
+    ],
+    "event": "star",
+    "stars": 637,
+    "language": "Python",
+    "description": "GDM Robotics Skills for agentic robotics workflows across simulation and real robots.",
+    "url": "https://github.com/google-deepmind/robotics-antigravity-plugin",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-18T18:52:13Z",
+    "score": null,
+    "one_liner": "GDM Robotics Skills for agentic robotics workflows across simulation and real robots."
+  },
+  {
+    "full_name": "google-deepmind/treescope",
+    "who": [
+      "shengwei-peng"
+    ],
+    "event": "mixed",
+    "stars": 488,
+    "language": "Python",
+    "description": "An interactive HTML pretty-printer for machine learning research in IPython notebooks.",
+    "url": "https://github.com/google-deepmind/treescope",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-23T19:13:53Z",
+    "score": null,
+    "one_liner": "An interactive HTML pretty-printer for machine learning research in IPython notebooks."
+  },
+  {
+    "full_name": "tidyverse/haven",
+    "who": [
+      "hadley"
+    ],
+    "event": "issue",
+    "stars": 462,
+    "language": "C",
+    "description": "Read SPSS, Stata and SAS files from R",
+    "url": "https://github.com/tidyverse/haven",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-18T17:51:32Z",
+    "score": null,
+    "one_liner": "Read SPSS, Stata and SAS files from R"
+  },
+  {
+    "full_name": "Beliavsky/Fortran-code-on-GitHub",
+    "url": "https://github.com/Beliavsky/Fortran-code-on-GitHub",
+    "language": "Python",
+    "stars": 392,
+    "description": "Directory of Fortran codes on GitHub, arranged by topic. A few codes from GitLab are also listed.",
+    "pushed_at": "2026-12-26T12:27:17Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是Fortran语言代码的广泛索引列表，涵盖天文、音乐等多个领域，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "google-deepmind/gbench",
+    "who": [
+      "Bortlesboat",
+      "caiosalgado",
+      "jeffrey-flo",
+      "lucianommartins"
+    ],
+    "event": "mixed",
+    "stars": 360,
+    "language": "Python",
+    "description": "Evaluation, serving performance, and release-readiness benchmark harness for Gemma and open-weights LLMs.",
+    "url": "https://github.com/google-deepmind/gbench",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-26T22:36:40Z",
+    "score": null,
+    "one_liner": "Evaluation, serving performance, and release-readiness benchmark harness for Gemma and open-weights LLMs."
+  },
+  {
+    "full_name": "AspirinCode/awesome-AI4MolConformation-MD",
+    "url": "https://github.com/AspirinCode/awesome-AI4MolConformation-MD",
+    "language": "",
+    "stars": 314,
+    "description": "List of molecules (small molecules, RNA, peptide, protein, enzymes, antibody,  and PPIs)  conformations and molecular dynamics (force fields) using generative artificial intelligence and deep learning",
+    "pushed_at": "2026-12-23T14:57:20Z",
+    "source": [
+      "search"
+    ],
+    "score": 6,
+    "one_liner": "这是一个AI4分子构象与分子动力学方法的论文资源列表，涵盖IDP构象采样与互作模拟，但仅为综述汇总，无实质代码或工具实现。"
+  },
+  {
+    "full_name": "PDB-REDO/dssp",
+    "who": [
+      "xlinkerk"
+    ],
+    "event": "fork",
+    "stars": 280,
+    "language": "C++",
+    "description": "Application to assign secondary structure to proteins",
+    "url": "https://github.com/PDB-REDO/dssp",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-23T12:48:35Z",
+    "score": null,
+    "one_liner": "Application to assign secondary structure to proteins"
+  },
+  {
+    "full_name": "ai4protein/VenusFactory2",
+    "who": [
+      "tyang816"
+    ],
+    "event": "mixed",
+    "stars": 257,
+    "language": "Python",
+    "description": "🏭 AI agent platform with skills for protein engineering, the noob-friendly AI tutorial tool for life science professionals. (ACL Demo2025, arXiv 2026)",
+    "url": "https://github.com/ai4protein/VenusFactory2",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-27T03:03:49Z",
+    "score": null,
+    "one_liner": "🏭 AI agent platform with skills for protein engineering, the noob-friendly AI tutorial tool for life science professionals. (ACL Demo2025, arXiv 2026)"
+  },
+  {
+    "full_name": "mdozmorov/HiC_data",
+    "url": "https://github.com/mdozmorov/HiC_data",
+    "language": "",
+    "stars": 210,
+    "description": "A (continuously updated) collection of references to Hi-C data. Predominantly human/mouse Hi-C data, with replicates.",
+    "pushed_at": "2026-12-25T00:57:30Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是Hi-C染色质构象数据与论文的资源合集，与IDP/IDR分子互作及AI/物理模拟建模无关。"
+  },
+  {
+    "full_name": "AI-in-Transportation-Lab/awesome-mechanistic-interpretability",
+    "url": "https://github.com/AI-in-Transportation-Lab/awesome-mechanistic-interpretability",
+    "language": "JavaScript",
+    "stars": 188,
+    "description": "A carefully curated collection of high-quality libraries, projects, tutorials, research papers, and other essential resources focused on Mechanistic Interpretability, a growing subfield in machine learning interpretability research that aims to reverse-engineer neural networks into understandable computational components.",
+    "pushed_at": "2026-12-26T04:15:06Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是机械可解释性（神经网络内部机制）的资源列表，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "moritztng/tt-bio",
+    "url": "https://github.com/moritztng/tt-bio",
+    "language": "Python",
+    "stars": 147,
+    "description": "Protein structure prediction, binding affinity, protein design, protein language models, and virtual-cell perturbation (CellGemma) on Tenstorrent Blackhole and Wormhole hardware, from one card to a Galaxy server.",
+    "pushed_at": "2026-12-25T22:10:58Z",
+    "source": [
+      "search"
+    ],
+    "score": 3,
+    "one_liner": "该仓库是 Tenstorrent 硬件上运行生物分子结构预测与设计模型的工具，虽涉及复合物折叠与结合亲和力，但核心是硬件加速而非 IDP/IDR 互作机制建模，与课题方向关联较弱。"
+  },
+  {
+    "full_name": "google-deepmind/alphaevolve",
+    "who": [
+      "siposboting-dev"
+    ],
+    "event": "mixed",
+    "stars": 144,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/google-deepmind/alphaevolve",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-11-11T12:20:16Z",
+    "score": null,
+    "one_liner": ""
+  },
+  {
+    "full_name": "r-lib/evaluate",
+    "who": [
+      "hadley"
+    ],
+    "event": "mixed",
+    "stars": 139,
+    "language": "R",
+    "description": "A version of eval for R that returns more information about what happened",
+    "url": "https://github.com/r-lib/evaluate",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-23T14:48:24Z",
+    "score": null,
+    "one_liner": "A version of eval for R that returns more information about what happened"
+  },
+  {
+    "full_name": "edubruell/tidyllm",
+    "who": [
+      "hadley"
+    ],
+    "event": "pr",
+    "stars": 87,
+    "language": "R",
+    "description": "An tidy interface to large language model APIs for R",
+    "url": "https://github.com/edubruell/tidyllm",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-23T14:24:21Z",
+    "score": null,
+    "one_liner": "An tidy interface to large language model APIs for R"
+  },
+  {
+    "full_name": "OTeam-AI4S/OFold",
+    "who": [
+      "Immortals-33"
+    ],
+    "event": "star",
+    "stars": 71,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/OTeam-AI4S/OFold",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-25T20:17:09Z",
+    "score": null,
+    "one_liner": ""
+  },
+  {
+    "full_name": "Junjie-Zhu/IDPFold2",
+    "who": [
+      "starpacker",
+      "wanyang19880625"
+    ],
+    "event": "star",
+    "stars": 70,
+    "language": "Python",
+    "description": "Code for generating ensembles with IDPFold2",
+    "url": "https://github.com/Junjie-Zhu/IDPFold2",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-18T07:46:33Z",
+    "score": null,
+    "one_liner": "Code for generating ensembles with IDPFold2"
+  },
+  {
+    "full_name": "roboclockai/roboclock",
+    "url": "https://github.com/roboclockai/roboclock",
+    "language": "Python",
+    "stars": 44,
+    "description": "RoboClock: A unified benchmark for time-aware robotic intelligence.",
+    "pushed_at": "2026-12-22T00:34:10Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "RoboClock 是面向机器人时间敏感操作任务的基准测试，与 IDP/IDR 分子互作建模完全无关。"
+  },
+  {
+    "full_name": "DivergenceLabs/promera2",
+    "who": [
+      "Immortals-33"
+    ],
+    "event": "star",
+    "stars": 34,
+    "language": "Python",
+    "description": "Promera-2 biomolecular structure prediction and nanobody design",
+    "url": "https://github.com/DivergenceLabs/promera2",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-23T06:47:32Z",
+    "score": null,
+    "one_liner": "Promera-2 biomolecular structure prediction and nanobody design"
+  },
+  {
+    "full_name": "YuzeHao2023/daily-arxiv-ai4chem",
+    "url": "https://github.com/YuzeHao2023/daily-arxiv-ai4chem",
+    "language": "Python",
+    "stars": 32,
+    "description": "🎓Automatically Update AI4Chem Papers Daily using Github Actions",
+    "pushed_at": "2026-12-21T17:36:55Z",
+    "source": [
+      "search"
+    ],
+    "score": 1,
+    "one_liner": "这是一个泛化的分子表示与图神经网络论文列表，不涉及IDP/IDR或分子互作机制建模，与课题方向无关。"
+  },
+  {
+    "full_name": "joshuaswarren/omarchy-cluster",
+    "url": "https://github.com/joshuaswarren/omarchy-cluster",
+    "language": "Python",
+    "stars": 31,
+    "description": "Run one local MLX model across Apple Silicon Macs on macOS and on Omarchy Linux, served as one OpenAI-compatible endpoint",
+    "pushed_at": "2026-12-26T22:15:26Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是Apple Silicon上分布式大模型推理集群工具，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "sokrypton/colabfold-jax",
+    "url": "https://github.com/sokrypton/colabfold-jax",
+    "language": "Python",
+    "stars": 30,
+    "description": "ColabFold-JAX: AlphaFold 3, AlphaFold 2, OpenFold3, Boltz-2, Protenix, Chai-1, RoseTTAFold3, IntelliFold-2, OpenDDE, ESMFold2, BioEmu2 and more from one JAX codebase and one input format",
+    "pushed_at": "2026-12-24T14:21:41Z",
+    "source": [
+      "search"
+    ],
+    "score": 7,
+    "one_liner": "ColabFold-JAX 是一个统一运行 AlphaFold 3、AlphaFold 2 及多种结构预测模型的 JAX 代码库，虽非专门针对 IDP/IDR，但其对无序区域预测的改进（如 ESMFold2.1 的 pLDDT 修正）及对分子互作复合物建模的广泛支持，为无序蛋白互作机制建模提供了可迁移的 AI 工具。"
+  },
+  {
+    "full_name": "Pappulab/localCIDER",
+    "who": [
+      "lxm1117"
+    ],
+    "event": "star",
+    "stars": 28,
+    "language": "Python",
+    "description": "localCIDER - sequence analysis tool for disordered protein sequences",
+    "url": "https://github.com/Pappulab/localCIDER",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2023-05-15T14:06:59Z",
+    "score": null,
+    "one_liner": "localCIDER - sequence analysis tool for disordered protein sequences"
+  },
+  {
+    "full_name": "tfatykhov/awesome-agent-memory",
+    "url": "https://github.com/tfatykhov/awesome-agent-memory",
+    "language": "",
+    "stars": 27,
+    "description": "Agent memory research with the claims checked: papers and code for LLM agent memory, with venues verified, self-reported numbers flagged and papers mapped to code.",
+    "pushed_at": "2026-12-26T16:34:38Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是LLM智能体记忆的论文与代码清单，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "bindresearch/pkasso",
+    "who": [
+      "sobuelow"
+    ],
+    "event": "push",
+    "stars": 24,
+    "language": "Python",
+    "description": "pKasso",
+    "url": "https://github.com/bindresearch/pkasso",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-21T16:49:00Z",
+    "score": null,
+    "one_liner": "pKasso"
+  },
+  {
+    "full_name": "YuzeHao2023/daily-arxiv-ai4bio",
+    "url": "https://github.com/YuzeHao2023/daily-arxiv-ai4bio",
+    "language": "Python",
+    "stars": 21,
+    "description": "🎓Automatically Update AI4Bio Papers Daily using Github Actions",
+    "pushed_at": "2026-12-21T17:42:04Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "这是一个泛化的生物信息学论文列表仓库，涵盖蛋白质结构、抗体、基因组学等多个领域，未聚焦IDP/IDR分子互作，也无实质算法或模拟代码，与课题相关性极低。"
+  },
+  {
+    "full_name": "zeleny-ondrej/STNN-Weekly-Arxiv",
+    "url": "https://github.com/zeleny-ondrej/STNN-Weekly-Arxiv",
+    "language": "Python",
+    "stars": 20,
+    "description": "Scraping repository of the most relevant topics with regards to Spatio-Temporal Neural Networks available in the arXiv archive. The repository and workflow is based on https://github.com/SpikingChen/SNN-Daily-Arxiv.",
+    "pushed_at": "2026-12-22T02:57:19Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是一个泛化的时空神经网络论文列表，内容涵盖头发模拟、ECG分类、图像生成等，与IDP/IDR分子互作完全无关。"
+  },
+  {
+    "full_name": "OTeam-AI4S/OFoldX",
+    "who": [
+      "luuhai"
+    ],
+    "event": "star",
+    "stars": 16,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/OTeam-AI4S/OFoldX",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-27T02:58:26Z",
+    "score": null,
+    "one_liner": ""
+  },
+  {
+    "full_name": "StevenBlack/vocab",
+    "url": "https://github.com/StevenBlack/vocab",
+    "language": "Rust",
+    "stars": 16,
+    "description": "📖 My personal list of cool words and their definitions, transformed and served in various ways.",
+    "pushed_at": "2026-12-23T21:31:28Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是一个英语词汇/词典列表，与IDP/IDR分子互作、AI或物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "YuzeHao2023/daily-arxiv-ai4physics",
+    "url": "https://github.com/YuzeHao2023/daily-arxiv-ai4physics",
+    "language": "Python",
+    "stars": 16,
+    "description": "🎓Automatically Update AI4Physics Papers Daily using Github Actions",
+    "pushed_at": "2026-12-21T17:19:35Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是科学机器学习与PDE/物理系统的论文列表，与IDP/IDR分子互作完全无关。"
+  },
+  {
+    "full_name": "YuzeHao2023/daily-arxiv-ai4math",
+    "url": "https://github.com/YuzeHao2023/daily-arxiv-ai4math",
+    "language": "Python",
+    "stars": 15,
+    "description": "🎓Automatically Update AI4math Papers Daily using Github Actions",
+    "pushed_at": "2026-12-21T17:30:48Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是形式化方法与自动推理方向的论文列表，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "holehouse-lab/supportingdata",
+    "who": [
+      "idpemery"
+    ],
+    "event": "mixed",
+    "stars": 14,
+    "language": "Jupyter Notebook",
+    "description": "A general repository for additional supporting data for manuscripts published from the Holehouse lab",
+    "url": "https://github.com/holehouse-lab/supportingdata",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-18T19:27:30Z",
+    "score": null,
+    "one_liner": "A general repository for additional supporting data for manuscripts published from the Holehouse lab"
+  },
+  {
+    "full_name": "hadley/houston-pollen",
+    "who": [
+      "hadley"
+    ],
+    "event": "mixed",
+    "stars": 14,
+    "language": "HTML",
+    "description": "Scrape Houston pollen data",
+    "url": "https://github.com/hadley/houston-pollen",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-24T21:24:23Z",
+    "score": null,
+    "one_liner": "Scrape Houston pollen data"
+  },
+  {
+    "full_name": "Team-Ada-83-TLALOC/Ada-83-TLALOC-compiler",
+    "url": "https://github.com/Team-Ada-83-TLALOC/Ada-83-TLALOC-compiler",
+    "language": "Ada",
+    "stars": 14,
+    "description": "The TLALOC pure Ada 83 compiler written in Ada 83 auto hosted backend independent",
+    "pushed_at": "2026-12-26T12:49:13Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是Ada 83编译器项目，与无序蛋白、分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "YuzeHao2023/daily-arxiv-ai4cheme",
+    "url": "https://github.com/YuzeHao2023/daily-arxiv-ai4cheme",
+    "language": "Python",
+    "stars": 14,
+    "description": "🎓Automatically Update AI4Chemical-Engineering Papers Daily using Github Actions",
+    "pushed_at": "2026-12-21T17:43:56Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是化学工程领域arXiv论文汇总，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "holehouse-lab/soursop",
+    "url": "https://github.com/holehouse-lab/soursop",
+    "language": "Jupyter Notebook",
+    "stars": 13,
+    "description": "SOURSOP is an analysis suite for molecular simulations of intrinsically disordered proteins",
+    "pushed_at": "2026-12-26T15:39:59Z",
+    "source": [
+      "search"
+    ],
+    "score": 7,
+    "one_liner": "SOURSOP 是面向 IDP/IDR 模拟轨迹的构象分析工具，聚焦单链构象而非分子互作机制，但方法可迁移至无序蛋白互作场景。"
+  },
+  {
+    "full_name": "LBM-EPFL/PeSTo-Carbs",
+    "who": [
+      "Immortals-33"
+    ],
+    "event": "star",
+    "stars": 12,
+    "language": "Jupyter Notebook",
+    "description": "Geometric Deep Learning for Prediction of Protein-Carbohydrate Binding Interfaces",
+    "url": "https://github.com/LBM-EPFL/PeSTo-Carbs",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2024-04-15T11:15:32Z",
+    "score": null,
+    "one_liner": "Geometric Deep Learning for Prediction of Protein-Carbohydrate Binding Interfaces"
+  },
+  {
+    "full_name": "t-j-fryer/iProteinStudio",
+    "who": [
+      "Immortals-33"
+    ],
+    "event": "star",
+    "stars": 11,
+    "language": "Python",
+    "description": "Bringing protein design to the laptop. A native macOS application combining state-of-the-art models with efficient search, intuitive graphical workflows and AI-assisted protein design.",
+    "url": "https://github.com/t-j-fryer/iProteinStudio",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-06T22:18:52Z",
+    "score": null,
+    "one_liner": "Bringing protein design to the laptop. A native macOS application combining state-of-the-art models with efficient search, intuitive graphical workflows and AI-assisted protein design."
+  },
+  {
+    "full_name": "AMIRMOHAMMAD-OSS/Phaseek",
+    "url": "https://github.com/AMIRMOHAMMAD-OSS/Phaseek",
+    "language": "Jupyter Notebook",
+    "stars": 11,
+    "description": "",
+    "pushed_at": "2026-12-26T09:01:27Z",
+    "source": [
+      "search"
+    ],
+    "score": 6,
+    "one_liner": "Phaseek 是一个基于序列的 LLPS 预测与相分离肽段生成工具，面向无序蛋白相关相分离场景，但未直接聚焦分子互作机制建模，方法上结合 Transformer 与梯度优化，可迁移至 IDP 互作预测。"
+  },
+  {
+    "full_name": "idptools/dodo",
+    "who": [
+      "ryanemenecker"
+    ],
+    "event": "push",
+    "stars": 9,
+    "language": "Python",
+    "description": "DODO is a Python package for taking an AF2 structure and redesigning the IDRs to look more 'IDR like'.",
+    "url": "https://github.com/idptools/dodo",
+    "source": [
+      "watchlist",
+      "search"
+    ],
+    "pushed_at": "2026-12-23T17:56:55Z",
+    "score": 7,
+    "one_liner": "DODO 是一个从 AlphaFold 等预测结构中识别并重建无序区域（IDR）主链的计算工具，利用 ALBATROSS 预测端到端距离生成构象，虽非模拟但直接面向 IDP/IDR 结构建模，与分子互作机制关联较弱。"
+  },
+  {
+    "full_name": "chenchenhuang/DeepONet_physics_inferring",
+    "url": "https://github.com/chenchenhuang/DeepONet_physics_inferring",
+    "language": "Python",
+    "stars": 8,
+    "description": "",
+    "pushed_at": "2026-12-20T15:49:30Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库用DeepONet推断Allen-Cahn方程未知参数，属于物理信息神经网络在偏微分方程反问题上的应用，与IDP/IDR分子互作完全无关。"
+  },
+  {
+    "full_name": "polyidoit/Arxiv-TQFT",
+    "url": "https://github.com/polyidoit/Arxiv-TQFT",
+    "language": "Python",
+    "stars": 6,
+    "description": "Arxiv prepring on TQFT, topological order and generalized symmetry. [The original version is modified from the source code by Vincentqyw]",
+    "pushed_at": "2026-12-26T03:58:30Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是数学物理/量子场论方向的arXiv论文列表，与IDP/IDR分子互作及AI/物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "sukritimanna/AutoMOOSE",
+    "url": "https://github.com/sukritimanna/AutoMOOSE",
+    "language": "SWIG",
+    "stars": 6,
+    "description": "",
+    "pushed_at": "2026-12-24T15:19:03Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "AutoMOOSE 是面向 MOOSE 相场模拟的 LLM 智能体框架，与 IDP/IDR 分子互作、无序蛋白或相关 AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "zot/mini-spec",
+    "url": "https://github.com/zot/mini-spec",
+    "language": "Go",
+    "stars": 6,
+    "description": "A Claude skill that implements 3-level spec-driven CRC-based design",
+    "pushed_at": "2026-12-21T01:50:03Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个用于AI辅助软件设计的规范管理工具，与无序蛋白分子互作建模完全无关。"
+  },
+  {
+    "full_name": "google-deepmind/tsuite",
+    "who": [
+      "dependabot"
+    ],
+    "event": "pr",
+    "stars": 5,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/google-deepmind/tsuite",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-22T02:21:14Z",
+    "score": null,
+    "one_liner": ""
+  },
+  {
+    "full_name": "kt-korbeld/Limitations-refolding-pipeline-data",
+    "who": [
+      "Immortals-33"
+    ],
+    "event": "star",
+    "stars": 5,
+    "language": "Jupyter Notebook",
+    "description": "Data and source code for the paper \"Limitations of the refolding pipeline for de novo protein design\"",
+    "url": "https://github.com/kt-korbeld/Limitations-refolding-pipeline-data",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-08-18T14:11:15Z",
+    "score": null,
+    "one_liner": "Data and source code for the paper \"Limitations of the refolding pipeline for de novo protein design\""
+  },
+  {
+    "full_name": "tiwarylab/IDPAnneal",
+    "url": "https://github.com/tiwarylab/IDPAnneal",
+    "language": "Python",
+    "stars": 5,
+    "description": "End-to-end framework for predicting temperature-dependent conformational ensembles of intrinsically disordered proteins (IDPs).",
+    "pushed_at": "2026-12-22T02:21:36Z",
+    "source": [
+      "search"
+    ],
+    "score": 9,
+    "one_liner": "IDPAnneal 是一个端到端框架，结合物理模拟与AI生成模型预测无序蛋白的温度依赖系综，核心面向IDP构象与热力学机制建模，与课题高度匹配。"
+  },
+  {
+    "full_name": "YuzeHao2023/daily-arxiv-ai4polymer",
+    "url": "https://github.com/YuzeHao2023/daily-arxiv-ai4polymer",
+    "language": "Python",
+    "stars": 5,
+    "description": "🎓Automatically Update AI4Polymer Papers Daily using Github Actions",
+    "pushed_at": "2026-12-21T17:39:19Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是泛AI/自监督学习领域的arXiv论文汇总，不涉及IDP/IDR、分子互作或相关建模方法。"
+  },
+  {
+    "full_name": "google-deepmind/polaris-bench",
+    "who": [
+      "google-cla",
+      "starryzac"
+    ],
+    "event": "mixed",
+    "stars": 4,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/google-deepmind/polaris-bench",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-09-29T19:19:24Z",
+    "score": null,
+    "one_liner": ""
+  },
+  {
+    "full_name": "exopoiesis/arxiv-radar-chemistry",
+    "url": "https://github.com/exopoiesis/arxiv-radar-chemistry",
+    "language": "Python",
+    "stars": 4,
+    "description": "Daily-curated chemistry-relevant papers from arXiv with abstracts, canonical tags, and generated Pages views.",
+    "pushed_at": "2026-12-26T05:00:13Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "这是一个泛化学/材料领域的 arXiv 论文汇总仓库，涵盖分子表示、生成设计、量子化学等，与 IDP/IDR 分子互作机制建模无直接关联，仅个别蛋白相关条目可能提供可迁移的 AI 方法。"
+  },
+  {
+    "full_name": "grisuno/strass_strassen",
+    "url": "https://github.com/grisuno/strass_strassen",
+    "language": "HTML",
+    "stars": 4,
+    "description": "Engineering Algorithmic Structure in Neural Networks: From a Materials Science Perspective to Algorithmic Thermodynamics of Deep Learning",
+    "pushed_at": "2026-12-20T21:39:18Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库研究神经网络中的算法结构涌现与统计热力学，与无序蛋白分子互作建模完全无关。"
+  },
+  {
+    "full_name": "tyang816/tyang816",
+    "who": [
+      "tyang816"
+    ],
+    "event": "push",
+    "stars": 3,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/tyang816/tyang816",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-18T17:47:07Z",
+    "score": null,
+    "one_liner": ""
+  },
+  {
+    "full_name": "hrlblab/Img2ST-Net",
+    "who": [
+      "Junchao-Zhu"
+    ],
+    "event": "issue",
+    "stars": 3,
+    "language": "Python",
+    "description": "Img2ST-Net: Efficient High-Resolution Spatial Transcriptomics Prediction from Histology via a Fully Convolutional Image-to-Image Approach",
+    "url": "https://github.com/hrlblab/Img2ST-Net",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2025-12-19T23:19:03Z",
+    "score": null,
+    "one_liner": "Img2ST-Net: Efficient High-Resolution Spatial Transcriptomics Prediction from Histology via a Fully Convolutional Image-to-Image Approach"
+  },
+  {
+    "full_name": "tyang816/tyang816.github.io",
+    "who": [
+      "tyang816"
+    ],
+    "event": "push",
+    "stars": 3,
+    "language": "HTML",
+    "description": "Homepage",
+    "url": "https://github.com/tyang816/tyang816.github.io",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-26T18:42:57Z",
+    "score": null,
+    "one_liner": "Homepage"
+  },
+  {
+    "full_name": "jonatas/pg_bio",
+    "url": "https://github.com/jonatas/pg_bio",
+    "language": "Rust",
+    "stars": 3,
+    "description": "pg_bio: The PostgreSQL Bioinformatics OS",
+    "pushed_at": "2026-12-25T01:06:26Z",
+    "source": [
+      "search"
+    ],
+    "score": 1,
+    "one_liner": "这是一个将多组学数据计算集成到PostgreSQL数据库的扩展，主要面向基因组、蛋白质组和转录组的数据存储与索引优化，不涉及IDP/IDR分子互作机制建模或相关AI/物理模拟方法。"
+  },
+  {
+    "full_name": "mfacik/MVaPRed",
+    "url": "https://github.com/mfacik/MVaPRed",
+    "language": "Python",
+    "stars": 3,
+    "description": "An integrative missense variant pathogenicity prediction framework combining protein sequence, evolutionary conservation, structural stability and genomic features",
+    "pushed_at": "2026-12-22T03:17:36Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "该仓库是错义突变致病性预测工具，虽涉及蛋白稳定性与区域注释，但核心是变异致病性分类，不面向IDP/IDR分子互作机制建模，方法为回归集成而非AI/物理模拟互作预测。"
+  },
+  {
+    "full_name": "genmnz/cadette-mcp",
+    "url": "https://github.com/genmnz/cadette-mcp",
+    "language": "Python",
+    "stars": 3,
+    "description": "Cadette MCP: a free research and discovery engine for the life sciences*, as a remote MCP server and Claude plugin. 450+ tools that compute, test and proofread: cloning, primers, CRISPR, qPCR, genomics, proteomics, chemistry and more.",
+    "pushed_at": "2026-12-26T13:15:29Z",
+    "source": [
+      "search"
+    ],
+    "score": 1,
+    "one_liner": "这是一个面向生命科学通用研究的MCP工具聚合平台，不涉及IDP/IDR、分子互作机制建模或相关AI/模拟方法，与课题方向无关。"
+  },
+  {
+    "full_name": "hyperpolymath/boinc-boinc",
+    "url": "https://github.com/hyperpolymath/boinc-boinc",
+    "language": "Rust",
+    "stars": 3,
+    "description": "Oblibeny BOINC Platform for distributed computing projects",
+    "pushed_at": "2026-12-25T12:34:53Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是一个名为Oblibeny的编程语言项目，利用BOINC进行分布式形式化验证，与IDP/IDR分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "KULL-Centre/_2026_xia_pepDockQ",
+    "who": [
+      "Immortals-33"
+    ],
+    "event": "star",
+    "stars": 2,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/KULL-Centre/_2026_xia_pepDockQ",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-10-26T15:17:51Z",
+    "score": null,
+    "one_liner": ""
+  },
+  {
+    "full_name": "marcsingleton/IDR_evolution2023",
+    "url": "https://github.com/marcsingleton/IDR_evolution2023",
+    "language": "Python",
+    "stars": 2,
+    "description": "Evolutionary analyses of protein sequences in Drosophila genomes",
+    "pushed_at": "2026-12-21T19:18:38Z",
+    "source": [
+      "search"
+    ],
+    "score": 3,
+    "one_liner": "该仓库研究果蝇IDR的进化保守性，不涉及分子互作建模或AI/物理模拟方法，与课题方向关联较弱。"
+  },
+  {
+    "full_name": "jialiangsun873-pixel/EnvtolDB-public",
+    "url": "https://github.com/jialiangsun873-pixel/EnvtolDB-public",
+    "language": "HTML",
+    "stars": 2,
+    "description": "EnvtolDB | Public database website and downloads",
+    "pushed_at": "2026-12-21T04:58:02Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "该仓库是环境耐受生物蛋白质组数据库，虽含MobiDB-lite无序区域注释，但核心是稳定性/酶学数据整合，不面向IDP/IDR分子互作机制建模，也无AI/模拟方法实现。"
+  },
+  {
+    "full_name": "guozhihuan01-hash/embodied-nav-papers",
+    "url": "https://github.com/guozhihuan01-hash/embodied-nav-papers",
+    "language": "Python",
+    "stars": 2,
+    "description": "Auto-updated list of embodied navigation papers from arXiv (2024–Now)",
+    "pushed_at": "2026-12-26T10:51:03Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是具身导航（Vision-Language Navigation）论文列表，与无序蛋白分子互作课题完全无关。"
+  },
+  {
+    "full_name": "sunyrain/Forward-Dissipation",
+    "url": "https://github.com/sunyrain/Forward-Dissipation",
+    "language": "TeX",
+    "stars": 2,
+    "description": "When do forward cycle times determine entropy production? Markov rings with hidden states, reproducible Python examples and selected proofs in Lean 4.",
+    "pushed_at": "2026-12-25T12:26:35Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库研究马尔可夫环上正向循环时间分布与熵产生的关系，属于非平衡热力学理论，与无序蛋白分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "neoromantic/evals",
+    "url": "https://github.com/neoromantic/evals",
+    "language": "TypeScript",
+    "stars": 2,
+    "description": "Pragmatic eval framework for LLM features. Runs eval files as Bun tests with scorers, baselines, and reporting.",
+    "pushed_at": "2026-12-25T11:56:31Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个用于LLM功能评估的框架，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "OnixResearch/inference-lab",
+    "url": "https://github.com/OnixResearch/inference-lab",
+    "language": "Rust",
+    "stars": 2,
+    "description": "Reproducible experiments for model inference contracts, backend qualification, numerical parity, observability correlation, and power/tokenizer conformance.",
+    "pushed_at": "2026-12-25T05:19:59Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是模型推理合约、后端资格和数值一致性测试的Rust实验框架，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "smart-data-models/dataModel.ERA",
+    "url": "https://github.com/smart-data-models/dataModel.ERA",
+    "language": "Python",
+    "stars": 2,
+    "description": "Data models mapped from the ERA ontology https://data-interop.era.europa.eu/era-vocabulary/",
+    "pushed_at": "2026-12-24T17:10:00Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是欧洲铁路基础设施数据模型（ERA本体）的NGSI映射，与IDP/IDR分子互作、AI或物理模拟完全无关。"
+  },
+  {
+    "full_name": "hhchoi1022/7DT_calculator",
+    "url": "https://github.com/hhchoi1022/7DT_calculator",
+    "language": "Python",
+    "stars": 2,
+    "description": "7DT observation calculator: visibility, exposure time / SNR, overhead, 7DS tile matcher and observation-mode builder (Streamlit)",
+    "pushed_at": "2026-12-21T15:53:50Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是7维望远镜观测计算与调度工具，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "zidan0x266/JuhePoly",
+    "url": "https://github.com/zidan0x266/JuhePoly",
+    "language": "C++",
+    "stars": 2,
+    "description": "A simulation toolkit for polymerization, from kinetic and lattice Monte Carlo to reactive coarse-grained molecular dynamics.",
+    "pushed_at": "2026-12-20T09:03:40Z",
+    "source": [
+      "search"
+    ],
+    "score": 1,
+    "one_liner": "JuhePoly 是面向聚合物聚合反应的模拟工具包，与 IDP/IDR 分子互作及相分离等课题方向无关。"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-2007",
+    "who": [
+      "gevermann"
+    ],
+    "event": "issue",
+    "stars": 1,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from 2007, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-2007",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-11T16:30:37Z",
+    "score": null,
+    "one_liner": "Standalone Lean 4 formalizations of mathematical and computer science works from 2007, built on PaperLib"
+  },
+  {
+    "full_name": "BioComputingUP/BioComp_resource_monitor",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 1,
+    "language": "Python",
+    "description": "Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions",
+    "url": "https://github.com/BioComputingUP/BioComp_resource_monitor",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-27T02:55:29Z",
+    "score": null,
+    "one_liner": "Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-2014",
+    "who": [
+      "kim-em"
+    ],
+    "event": "mixed",
+    "stars": 1,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from 2014, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-2014",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-11T16:06:06Z",
+    "score": null,
+    "one_liner": "Standalone Lean 4 formalizations of mathematical and computer science works from 2014, built on PaperLib"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-2017",
+    "who": [
+      "kim-em"
+    ],
+    "event": "mixed",
+    "stars": 1,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from 2017, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-2017",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-23T17:18:59Z",
+    "score": null,
+    "one_liner": "Standalone Lean 4 formalizations of mathematical and computer science works from 2017, built on PaperLib"
+  },
+  {
+    "full_name": "hadley/limeaid",
+    "who": [
+      "hadley"
+    ],
+    "event": "push",
+    "stars": 1,
+    "language": "JavaScript",
+    "description": "",
+    "url": "https://github.com/hadley/limeaid",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-22T18:42:17Z",
+    "score": null,
+    "one_liner": ""
+  },
+  {
+    "full_name": "CultureBotAI/proteintraitsmech",
+    "url": "https://github.com/CultureBotAI/proteintraitsmech",
+    "language": "Python",
+    "stars": 1,
+    "description": "ProteinTraits",
+    "pushed_at": "2026-12-26T21:02:04Z",
+    "source": [
+      "search"
+    ],
+    "score": 3,
+    "one_liner": "这是一个蛋白质序列/结构性状的知识库与本体模式仓库，虽提及无序区域和结合位点，但核心是性状分类与证据图谱，不面向IDP/IDR分子互作的机制建模或预测工具。"
+  },
+  {
+    "full_name": "chunqing403/protein-design-radar",
+    "url": "https://github.com/chunqing403/protein-design-radar",
+    "language": "HTML",
+    "stars": 1,
+    "description": "",
+    "pushed_at": "2026-12-26T06:12:03Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "这是一个深度学习蛋白质设计论文的每日雷达汇总仓库，仅提供文献列表，不涉及IDP/IDR分子互作机制建模或可用的算法/模拟代码。"
+  },
+  {
+    "full_name": "longevity-genie/materialized-enhancements",
+    "url": "https://github.com/longevity-genie/materialized-enhancements",
+    "language": "Python",
+    "stars": 1,
+    "description": "A project for 『 The New Human 』ART+TECH Festival [2026] ",
+    "pushed_at": "2026-12-26T04:24:02Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个基于真实基因的科幻角色扮演游戏，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "41ison/proteOmni",
+    "url": "https://github.com/41ison/proteOmni",
+    "language": "R",
+    "stars": 1,
+    "description": "proteOmni is an extensible modular shiny-based dashboard for DDA, DIA and de novo visual QC, diagnostics and statistics of proteomics results",
+    "pushed_at": "2026-12-22T20:48:27Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "proteOmni 是一个蛋白质组学质控与差异丰度分析的 Shiny 仪表盘，不涉及 IDP/IDR 分子互作或相关 AI/模拟方法，与课题无关。"
+  },
+  {
+    "full_name": "fran9300/bioinformatics-e1a-analysis",
+    "url": "https://github.com/fran9300/bioinformatics-e1a-analysis",
+    "language": "Jupyter Notebook",
+    "stars": 1,
+    "description": "Bioinformatics analysis of adenovirus E1A proteins using Python, Biopython, LocalCIDER and AIUPred.",
+    "pushed_at": "2026-12-20T00:25:38Z",
+    "source": [
+      "search"
+    ],
+    "score": 5,
+    "one_liner": "该仓库是E1A蛋白序列分析项目，使用AIUPred预测无序区域并计算理化性质，但未聚焦分子互作机制建模，仅部分匹配IDP分析方向。"
+  },
+  {
+    "full_name": "lauricella/openmm-lbm",
+    "url": "https://github.com/lauricella/openmm-lbm",
+    "language": "C++",
+    "stars": 1,
+    "description": "OpenMM plugin coupling molecular dynamics to a thread-safe lattice Boltzmann fluid (D3Q19, regularized collision, Guo forcing) for coarse-grained simulations with hydrodynamics. Particles exchange friction and thermal noise with the fluid. Native OpenMM plugin with Reference, CUDA, OpenCL and HIP platforms.",
+    "pushed_at": "2026-12-22T09:49:26Z",
+    "source": [
+      "search"
+    ],
+    "score": 3,
+    "one_liner": "该仓库是OpenMM的格子玻尔兹曼流体耦合插件，用于粗粒化模拟中的流体动力学，虽可支持含无序区域的蛋白粗粒化模型，但核心不面向IDP/IDR分子互作机制建模，方法上无AI或互作预测功能。"
+  },
+  {
+    "full_name": "DSIMB/ICARUS2",
+    "url": "https://github.com/DSIMB/ICARUS2",
+    "language": "Rust",
+    "stars": 1,
+    "description": "Universal proteome-scale protein structure alignment with ICARUS2",
+    "pushed_at": "2026-12-22T20:25:19Z",
+    "source": [
+      "search"
+    ],
+    "score": 3,
+    "one_liner": "ICARUS2 是蛋白质结构比对工具，支持柔性比对和结构域重排，但主要面向折叠蛋白结构，不涉及 IDP/IDR 或无序分子互作机制建模。"
+  },
+  {
+    "full_name": "bondlab/breseqy",
+    "url": "https://github.com/bondlab/breseqy",
+    "language": "Python",
+    "stars": 1,
+    "description": "Front and back end handholding for breseq. Less typey typey, more pointy clicky. With bonus pictures, domain analysis, and queue. ",
+    "pushed_at": "2026-12-22T03:10:32Z",
+    "source": [
+      "search"
+    ],
+    "score": 1,
+    "one_liner": "这是一个为细菌突变检测工具 breseq 提供图形界面的 Mac 应用，与 IDP/IDR 分子互作建模完全无关。"
+  },
+  {
+    "full_name": "26kyo/sky-citation",
+    "url": "https://github.com/26kyo/sky-citation",
+    "language": "Python",
+    "stars": 1,
+    "description": "让某些老师挑不出毛病。",
+    "pushed_at": "2026-12-20T03:03:33Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是面向AI编程Agent的文献引用核验与格式审计工具，与无序蛋白分子互作建模完全无关。"
+  },
+  {
+    "full_name": "alinselicean/AstroLogbook",
+    "url": "https://github.com/alinselicean/AstroLogbook",
+    "language": "HTML",
+    "stars": 1,
+    "description": "Astro Logbook, Gear Manager and Astro Session Planner",
+    "pushed_at": "2026-12-26T20:51:32Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个天文摄影日志与多设备规划桌面应用，与无序蛋白分子互作建模完全无关。"
+  },
+  {
+    "full_name": "SihoonSung/Daily-Paper-Summary",
+    "url": "https://github.com/SihoonSung/Daily-Paper-Summary",
+    "language": "Python",
+    "stars": 1,
+    "description": "Daily AI & Computer Science Paper Summaries by Friday Assistant",
+    "pushed_at": "2026-12-26T16:02:28Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个跨领域的每日论文摘要归档仓库，内容涵盖航天、机器人、材料、芯片等，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "PAIR-code/canon-clerk",
+    "url": "https://github.com/PAIR-code/canon-clerk",
+    "language": "Rust",
+    "stars": 1,
+    "description": "Semantic linter, standard rulepack catalog, and open specification for project canons.",
+    "pushed_at": "2026-12-26T11:52:52Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是一个软件架构语义检查工具，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "david44hello/paper_strong-exchange-phase-separation-t-j-model",
+    "url": "https://github.com/david44hello/paper_strong-exchange-phase-separation-t-j-model",
+    "language": "Lean",
+    "stars": 1,
+    "description": "Strong Exchange Separates Electrons and Holes in the t-J Model into Two Phases at Every Density",
+    "pushed_at": "2026-12-26T03:55:41Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是凝聚态物理中t-J模型的数学证明与Lean 4形式化验证，与IDP/IDR分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "Masa202611/hodge_conjecture_lean",
+    "url": "https://github.com/Masa202611/hodge_conjecture_lean",
+    "language": "Lean",
+    "stars": 1,
+    "description": "Formalizing Hodge Theory, Structural Reductions, Obstruction Witnesses, and Mathlib4 PR Bridges in Lean 4",
+    "pushed_at": "2026-12-26T00:41:22Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是 Lean 4 形式化霍奇猜想的数学证明项目，与 IDP/IDR 分子互作、AI/物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "Abhishek1033ubuntu/passive-governor-two-phase-loop-poc",
+    "url": "https://github.com/Abhishek1033ubuntu/passive-governor-two-phase-loop-poc",
+    "language": "Python",
+    "stars": 1,
+    "description": "Proof-of-concept simulation of two-phase flow maldistribution & Ledinegg instability mitigation in parallel evaporator/condenser loops using a passive pressure-balanced spool governor and F-DLC anti-fouling coating.",
+    "pushed_at": "2026-12-25T17:52:37Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是两相流热工水力与被动调节阀的仿真验证项目，与IDP/IDR分子互作及AI/物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "RizzWan-Codes/FuelGuard",
+    "url": "https://github.com/RizzWan-Codes/FuelGuard",
+    "language": "JavaScript",
+    "stars": 1,
+    "description": "FuelGuard is a non-destructive fuel-quality monitoring system designed to identify potential ethanol–water phase separation in petrol using electrical and optical sensing. Built with ESP8266 and IoT technology, it aims to make fuel-quality monitoring more accessible to everyday vehicle owners.",
+    "pushed_at": "2026-12-25T10:52:55Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是ESP8266流体电导率监测与继电器控制的物联网原型项目，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "yoonalimsuwan/REAL-FOLD-ONE",
+    "url": "https://github.com/yoonalimsuwan/REAL-FOLD-ONE",
+    "language": "Python",
+    "stars": 1,
+    "description": "SUPPORT FOR PROTEIN (Multimer) , DNA , DNA Origami , RNA  , LIGANDS AND HTS (and their complexes) / All Elements (Inorganic materials) , (Alloys) , (Crystals) / Full-atom With Langevin MD , CH 3D With ThinFilm 3D , PFC 3D  : 6th-Order & Higher Operators / to EDA , QEDA Application Together STANDARD ONE for Qubit Architectures",
+    "pushed_at": "2026-12-25T09:36:45Z",
+    "source": [
+      "search"
+    ],
+    "score": 3,
+    "one_liner": "该仓库是一个通用的蛋白质/DNA/RNA结构精修与突变扫描工具，基于OpenMM物理模拟，但未涉及IDP/IDR或无序介导的分子互作机制建模，仅部分方法可迁移。"
+  },
+  {
+    "full_name": "rafiajan1018/PINN_Codebase",
+    "url": "https://github.com/rafiajan1018/PINN_Codebase",
+    "language": "Python",
+    "stars": 1,
+    "description": "",
+    "pushed_at": "2026-12-25T08:51:19Z",
+    "source": [
+      "search"
+    ],
+    "score": 1,
+    "one_liner": "该仓库实现哈密顿动力系统的PINN求解器，面向经典力学链模型，与IDP/IDR分子互作及无序蛋白机制建模完全无关。"
+  },
+  {
+    "full_name": "ibrahimaCS/the-great-escape",
+    "url": "https://github.com/ibrahimaCS/the-great-escape",
+    "language": "C",
+    "stars": 1,
+    "description": "",
+    "pushed_at": "2026-12-24T15:53:04Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是Linux系统编程与进程间通信的演示项目，与IDP/IDR分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "rcalfredson/fly-connectome",
+    "url": "https://github.com/rcalfredson/fly-connectome",
+    "language": "Python",
+    "stars": 1,
+    "description": "Tools for exploring the Drosophila connectome and modeling neural circuits involved in spatial navigation and learning.",
+    "pushed_at": "2026-12-23T16:56:53Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库分析果蝇连接组中PFNd与hDeltaB神经元的解剖连接，与IDP/IDR分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "sukhanovaxenia/amyloscope",
+    "url": "https://github.com/sukhanovaxenia/amyloscope",
+    "language": "Python",
+    "stars": 1,
+    "description": "",
+    "pushed_at": "2026-12-23T13:57:12Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "该仓库是淀粉样蛋白聚集预测的共识后处理与可视化工具，不涉及IDP/IDR分子互作机制建模，与课题方向无关。"
+  },
+  {
+    "full_name": "NanxiiChen/nonlocal-pino",
+    "url": "https://github.com/NanxiiChen/nonlocal-pino",
+    "language": "Python",
+    "stars": 1,
+    "description": "Nonlocal operators and physics-informed neural networks for melting, corrosion and elasticity",
+    "pushed_at": "2026-12-22T08:26:29Z",
+    "source": [
+      "search"
+    ],
+    "score": 1,
+    "one_liner": "该仓库是面向相场动力学（如Allen-Cahn、Cahn-Hilliard）的物理信息神经算子与PINN实现，与IDP/IDR分子互作及无序蛋白机制建模完全无关。"
+  },
+  {
+    "full_name": "chuanfeng-he/ttftstat",
+    "url": "https://github.com/chuanfeng-he/ttftstat",
+    "language": "Python",
+    "stars": 1,
+    "description": "httpstat meets hyperfine for LLM & SSE streaming APIs — zero-dependency TTFT, reasoning-phase timing, p50/p95/p99 inter-token latency, and jitter waterfall profiler.",
+    "pushed_at": "2026-12-21T04:16:45Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个用于LLM和SSE流式API的延迟基准测试工具，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "FormalConjectures/ErdosProblems",
+    "who": [
+      "TWildberger"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": "",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "",
+    "score": null,
+    "one_liner": ""
+  },
+  {
+    "full_name": "BioComputingUP/dome-tracking",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and code-activity tracking for the DOME ecosystem: DOME Registry, DOME-ML, DOME Copilot, OSAI, DOME Observatory",
+    "url": "https://github.com/BioComputingUP/dome-tracking",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-27T00:35:16Z",
+    "score": null,
+    "one_liner": "Uptime and code-activity tracking for the DOME ecosystem: DOME Registry, DOME-ML, DOME Copilot, OSAI, DOME Observatory"
+  },
+  {
+    "full_name": "jtlandis/OOP-WG",
+    "who": [
+      "hadley"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "R",
+    "description": "Collaboration space for the Object-oriented Programming Working Group",
+    "url": "https://github.com/jtlandis/OOP-WG",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-21T14:21:58Z",
+    "score": null,
+    "one_liner": "Collaboration space for the Object-oriented Programming Working Group"
+  },
+  {
+    "full_name": "Boulea7/tianshou",
+    "who": [
+      "Trinkle23897"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "",
+    "description": "An elegant PyTorch deep reinforcement learning library.",
+    "url": "https://github.com/Boulea7/tianshou",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-22T18:12:12Z",
+    "score": null,
+    "one_liner": "An elegant PyTorch deep reinforcement learning library."
+  },
+  {
+    "full_name": "nightcityblade/r4ds",
+    "who": [
+      "hadley"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "",
+    "description": "R for data science: a book",
+    "url": "https://github.com/nightcityblade/r4ds",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-22T18:42:13Z",
+    "score": null,
+    "one_liner": "R for data science: a book"
+  },
+  {
+    "full_name": "link/exercise",
+    "who": [
+      "hadley"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": "",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "",
+    "score": null,
+    "one_liner": ""
+  },
+  {
+    "full_name": "BioComputingUP/contribution-event-tracker",
+    "who": [
+      "dependabot"
+    ],
+    "event": "branch",
+    "stars": 0,
+    "language": "TypeScript",
+    "description": "A contributions tracker for GH activities that exposes standarised events to an external publisher ",
+    "url": "https://github.com/BioComputingUP/contribution-event-tracker",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "2026-12-24T06:46:31Z",
+    "score": null,
+    "one_liner": "A contributions tracker for GH activities that exposes standarised events to an external publisher"
+  },
+  {
+    "full_name": "OpenQuantumProblems/34",
+    "who": [
+      "Kuprel"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": "",
+    "source": [
+      "watchlist"
+    ],
+    "pushed_at": "",
+    "score": null,
+    "one_liner": ""
+  },
+  {
+    "full_name": "victorvinsmoke/bioAI-interpretability",
+    "url": "https://github.com/victorvinsmoke/bioAI-interpretability",
+    "language": "HTML",
+    "stars": 0,
+    "description": "CPU-first, protocol-governed framework for mechanistic interpretability of biological AI models",
+    "pushed_at": "2026-12-26T23:48:59Z",
+    "source": [
+      "search"
+    ],
+    "score": 4,
+    "one_liner": "该仓库是生物AI模型可解释性研究框架，包含一个针对IDR的案例研究，但核心是模型可解释性而非IDP/IDR分子互作机制建模，方法上以相关性分析为主，缺乏互作预测或模拟工具。"
+  },
+  {
+    "full_name": "azizsimx/azizsimx",
+    "url": "https://github.com/azizsimx/azizsimx",
+    "language": "",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-26T22:14:11Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "这是一个个人学术主页，介绍研究者用MD研究淀粉样聚集与抑制，虽涉及分子模拟但非IDP/IDR互作工具或代码仓库，与课题方向关联微弱。"
+  },
+  {
+    "full_name": "aliquome/aliquome.github.io",
+    "url": "https://github.com/aliquome/aliquome.github.io",
+    "language": "JavaScript",
+    "stars": 0,
+    "description": "Every release of 83 bioinformatics databases with direct download links and code, 519 AI-ready biology datasets, benchmark leaderboards and new papers. Rebuilt every two days.",
+    "pushed_at": "2026-12-26T10:26:19Z",
+    "source": [
+      "search"
+    ],
+    "score": 1,
+    "one_liner": "这是一个生物信息学数据库/数据集/基准的通用目录聚合站，与IDP/IDR分子互作机制建模无直接关系，仅可能间接提供相关数据入口。"
+  },
+  {
+    "full_name": "MrOnie/pLM-ClinVarProbe",
+    "url": "https://github.com/MrOnie/pLM-ClinVarProbe",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-26T04:10:41Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "该仓库是面向临床错义变异致病性分类的蛋白语言模型基准测试框架，不涉及IDP/IDR或无序分子互作机制建模，仅在与AlphaMissense对比时提及无序区域作为性能子集，与课题核心方向无关。"
+  },
+  {
+    "full_name": "azamat-rizuan/azamat-rizuan",
+    "url": "https://github.com/azamat-rizuan/azamat-rizuan",
+    "language": "",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-26T01:13:16Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个个人简介页面，仅介绍研究者身份，无任何工具、代码或方法内容，与课题无关。"
+  },
+  {
+    "full_name": "spacenship/newDailyArxiv",
+    "url": "https://github.com/spacenship/newDailyArxiv",
+    "language": "Python",
+    "stars": 0,
+    "description": "daily paper from Arxiv",
+    "pushed_at": "2026-12-25T21:28:41Z",
+    "source": [
+      "search"
+    ],
+    "score": 1,
+    "one_liner": "这是一个自动抓取arXiv论文的每日论文列表仓库，内容为药物研发相关论文，与IDP/IDR分子互作建模无关。"
+  },
+  {
+    "full_name": "xiaohuang-6/pc-789-idp-calvados2-ensembles",
+    "url": "https://github.com/xiaohuang-6/pc-789-idp-calvados2-ensembles",
+    "language": "Python",
+    "stars": 0,
+    "description": "PC-789 partial result: CALVADOS2 IDP ensemble audit, 3 bug fixes, 16-task rerun, and stdlib verifier",
+    "pushed_at": "2026-12-25T16:55:43Z",
+    "source": [
+      "search"
+    ],
+    "score": 8,
+    "one_liner": "该仓库对CALVADOS2无序蛋白构象系综模拟代码进行审计、修复与复现，核心面向IDP序列-构象预测，虽未直接建模分子互作，但物理模拟方法可迁移至IDP互作机制研究。"
+  },
+  {
+    "full_name": "hera-tries-stuff/idp-project",
+    "url": "https://github.com/hera-tries-stuff/idp-project",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "Contains files for my intrinsically disordered proteins analysis project",
+    "pushed_at": "2026-12-25T14:40:48Z",
+    "source": [
+      "search"
+    ],
+    "score": 4,
+    "one_liner": "该仓库是面向IDP/IDR序列组成与突变分析的课程项目，虽涉及无序蛋白但缺乏分子互作机制建模和AI/物理模拟方法，仅部分相关。"
+  },
+  {
+    "full_name": "Avi-199LH/omics-structure-platform",
+    "url": "https://github.com/Avi-199LH/omics-structure-platform",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-25T08:03:18Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "这是一个面向基因通路富集、蛋白结构展示和小分子配体分析的生物信息学教学项目，不涉及IDP/IDR分子互作建模，仅偶然提及p53无序区域，与课题核心方向无关。"
+  },
+  {
+    "full_name": "dyber-pqc/OpenDNA",
+    "url": "https://github.com/dyber-pqc/OpenDNA",
+    "language": "Rust",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-25T03:59:21Z",
+    "source": [
+      "search"
+    ],
+    "score": 6,
+    "one_liner": "OpenDNA 是一个本地运行的蛋白属性预测工具，包含无序预测头（CAID3 水平），但主要面向单蛋白属性而非 IDP/IDR 参与的分子互作机制建模，互作能力仅通过外部工具间接支持。"
+  },
+  {
+    "full_name": "WangLabTHU/PhaseSep",
+    "url": "https://github.com/WangLabTHU/PhaseSep",
+    "language": "Python",
+    "stars": 0,
+    "description": "Coordinated Cis–Trans Engineering Enables Tight Control of Tetracycline-Inducible Gene Expression",
+    "pushed_at": "2026-12-25T03:27:04Z",
+    "source": [
+      "search"
+    ],
+    "score": 3,
+    "one_liner": "该仓库是四环素诱导基因表达系统的设计与优化代码，虽涉及FUS无序区域融合和深度学习模型，但核心是基因表达调控而非无序蛋白介导的分子互作机制建模。"
+  },
+  {
+    "full_name": "Delta-Research-Team/colab_BindCORE",
+    "url": "https://github.com/Delta-Research-Team/colab_BindCORE",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "Run BindCORE in Google Colab: generates a conformational ensemble from sequence, computes its biophysical properties, and predicts per-residue LIP and MoRF binding sites in intrinsically disordered regions.",
+    "pushed_at": "2026-12-24T14:17:28Z",
+    "source": [
+      "search"
+    ],
+    "score": 8,
+    "one_liner": "该仓库提供BindCORE的Colab实现，从序列生成构象系综并预测IDR中的LIP和MoRF结合位点，直接面向无序蛋白互作机制建模。"
+  },
+  {
+    "full_name": "aslansd/fark",
+    "url": "https://github.com/aslansd/fark",
+    "language": "Python",
+    "stars": 0,
+    "description": "On-device isoform-aware AlphaFold DB v6 structural variant & AlphaMissense pathogenicity microscope with pLDDT IDR gating, Kabsch isoform diffing, 3D spatial hotspot clustering, SIFTS literature annotations, and nishan/shebeke bridging.",
+    "pushed_at": "2026-12-24T13:53:01Z",
+    "source": [
+      "search"
+    ],
+    "score": 4,
+    "one_liner": "该仓库是面向错义变异解读的本地工具，虽涉及IDR结构过度自信的规避，但核心是变异致病性评估而非无序蛋白分子互作机制建模，方法上无AI或物理模拟实现。"
+  },
+  {
+    "full_name": "Kostalab/X-EISDv2.2",
+    "url": "https://github.com/Kostalab/X-EISDv2.2",
+    "language": "Python",
+    "stars": 0,
+    "description": "Improvements to the X-EISDv2 engine, offered by THGLab - including; SAXS refinement parameters, automatic q-grid interpolation, and the ability to select between native CRYSOL or newly integrated PEPSI-SAXS. X-EISD = eXtended-Experimental Inferential Structure Determination ",
+    "pushed_at": "2026-12-24T13:28:17Z",
+    "source": [
+      "search"
+    ],
+    "score": 8,
+    "one_liner": "X-EISDv2.2 是一个面向无序蛋白/无序区域构象系综的评分工具，通过实验数据（SAXS、化学位移等）筛选构象子集，直接服务于 IDP/IDR 的构象系综建模与实验验证，虽非直接预测分子互作，但为无序蛋白参与互作的构象基础提供了关键机制建模工具。"
+  },
+  {
+    "full_name": "shiningleeeee/AbAgScreen",
+    "url": "https://github.com/shiningleeeee/AbAgScreen",
+    "language": "Python",
+    "stars": 0,
+    "description": "Two-stage antibody-antigen screening and epitope mapping pipeline combining sequence models (IgBert, ESM-2) with 3D co-folding (Boltz-2, Chai-1).",
+    "pushed_at": "2026-12-24T12:36:46Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "该仓库是抗体-抗原筛选与表位定位流程，面向折叠蛋白互作，不涉及IDP/IDR或无序分子互作机制建模。"
+  },
+  {
+    "full_name": "liamkwak/liamkwak",
+    "url": "https://github.com/liamkwak/liamkwak",
+    "language": "",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-24T09:41:34Z",
+    "source": [
+      "search"
+    ],
+    "score": 8,
+    "one_liner": "该仓库是计算生物物理学家Liam Kwak的个人主页，核心研究聚焦于用MD和增强采样模拟IDP构象系综及小分子结合机制，并提供了DisoLig等面向IDP配体参数化的工具，与课题高度相关。"
+  },
+  {
+    "full_name": "liamkwak/DisoLig",
+    "url": "https://github.com/liamkwak/DisoLig",
+    "language": "Python",
+    "stars": 0,
+    "description": "QM-guided ligand parameterization for molecular dynamics simulations of small molecule binding to intrinsically disordered proteins.",
+    "pushed_at": "2026-12-24T01:04:58Z",
+    "source": [
+      "search"
+    ],
+    "score": 8,
+    "one_liner": "DisoLig 是一个面向无序蛋白配体结合的 QM 引导小分子力场参数化工具，直接支持 IDP 结合模拟的体系准备，但聚焦配体参数化而非互作机制建模本身。"
+  },
+  {
+    "full_name": "diegozea/Iduna.jl",
+    "url": "https://github.com/diegozea/Iduna.jl",
+    "language": "Julia",
+    "stars": 0,
+    "description": "Intrinsically Disordered Unit Aligner",
+    "pushed_at": "2026-12-24T18:24:29Z",
+    "source": [
+      "search"
+    ],
+    "score": 3,
+    "one_liner": "Iduna 是一个为无序蛋白构建多序列比对（MSA）的 Julia 工具，虽面向 IDP 但仅做序列比对，不涉及分子互作建模或 AI/物理模拟方法，与课题核心关联较弱。"
+  },
+  {
+    "full_name": "vdas-upatras/p64_idr",
+    "url": "https://github.com/vdas-upatras/p64_idr",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "IDR dynamics by Mpipi-recharged potential",
+    "pushed_at": "2026-12-23T22:46:02Z",
+    "source": [
+      "search"
+    ],
+    "score": 8,
+    "one_liner": "该仓库提供基于Mpipi-recharged粗粒化分子动力学模拟IDR动力学及机器学习分析代码，面向IDR参与相分离凝聚体的互作机制建模，方法可迁移至无序分子互作预测。"
+  },
+  {
+    "full_name": "devprakash-d/VarStruct-Pipe",
+    "url": "https://github.com/devprakash-d/VarStruct-Pipe",
+    "language": "HTML",
+    "stars": 0,
+    "description": "Automated GRCh38 VCF-to-3D Clinical Variant Prioritization & QA Pipeline (Nextflow DSL2, Ensembl VEP, RCSB PDB, PyMOL, SQLite)",
+    "pushed_at": "2026-12-23T19:17:23Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "这是一个临床基因组变异注释与3D结构优先排序的Nextflow流水线，虽提及无序区域但仅作为未解析标记，不涉及IDP/IDR分子互作建模或AI/物理模拟方法，与课题方向基本无关。"
+  },
+  {
+    "full_name": "Enso-bio/proteome-residue-order",
+    "url": "https://github.com/Enso-bio/proteome-residue-order",
+    "language": "Python",
+    "stars": 0,
+    "description": "Code and derived data for \"Intrinsic disorder accounts for most of the difference in residue order between eukaryotic and bacterial proteins\"",
+    "pushed_at": "2026-12-23T18:24:22Z",
+    "source": [
+      "search"
+    ],
+    "score": 3,
+    "one_liner": "该仓库是研究原核与真核蛋白残基有序性差异的统计分析代码，虽涉及无序区域注释，但核心是序列组成与进化比较，不面向分子互作机制建模，也无AI或物理模拟方法。"
+  },
+  {
+    "full_name": "BCFeather/vibe-coding-assignment",
+    "url": "https://github.com/BCFeather/vibe-coding-assignment",
+    "language": "HTML",
+    "stars": 0,
+    "description": "My web vibe coding project.",
+    "pushed_at": "2026-12-23T18:23:26Z",
+    "source": [
+      "search"
+    ],
+    "score": 3,
+    "one_liner": "GapMap 是一个蛋白质结构覆盖度检查工具，虽涉及无序区域识别，但核心是结构覆盖度统计而非无序蛋白分子互作建模，与课题方向关联较弱。"
+  },
+  {
+    "full_name": "matthiasblum/interproscan-lite",
+    "url": "https://github.com/matthiasblum/interproscan-lite",
+    "language": "Python",
+    "stars": 0,
+    "description": "Lightweight protein annotation or your money back",
+    "pushed_at": "2026-12-23T16:30:40Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "这是一个轻量级蛋白注释工具，虽包含IDRPred无序区域预测，但核心是通用域/家族注释，不聚焦IDP/IDR分子互作机制建模，也无AI/物理模拟方法。"
+  },
+  {
+    "full_name": "Nani1998-sys/Alpha",
+    "url": "https://github.com/Nani1998-sys/Alpha",
+    "language": "HTML",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-23T10:27:32Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "该仓库是面向小分子药物的PK/PD模拟与分子对接平台，不涉及IDP/IDR或无序蛋白参与的分子互作机制建模，仅对接思路可部分迁移但对象与课题核心无关。"
+  },
+  {
+    "full_name": "abanerje3/sp1-idr-phylo",
+    "url": "https://github.com/abanerje3/sp1-idr-phylo",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-23T07:50:26Z",
+    "source": [
+      "search"
+    ],
+    "score": 4,
+    "one_liner": "该仓库是Sp1转录因子无序区域进化的系统发育分析流程，虽聚焦IDR但主要研究进化保守性而非分子互作机制建模，且方法为系统发育而非AI/物理模拟。"
+  },
+  {
+    "full_name": "terravic/alphafold-database-visualize-skill",
+    "url": "https://github.com/terravic/alphafold-database-visualize-skill",
+    "language": "HTML",
+    "stars": 0,
+    "description": "Agent skill and pipeline to retrieve, analyze, and visualize AlphaFold predicted structures with interactive 3D WebGL, pLDDT metrics, and PAE domain heatmaps in Canvas.",
+    "pushed_at": "2026-12-22T18:53:53Z",
+    "source": [
+      "search"
+    ],
+    "score": 5,
+    "one_liner": "该仓库是AlphaFold结构检索与可视化工具，能检测IDR和域间柔性，但仅做结构分析，不涉及IDP/IDR参与的分子互作机制建模或AI/物理模拟方法。"
+  },
+  {
+    "full_name": "KarelBerka/protein-pair-compare",
+    "url": "https://github.com/KarelBerka/protein-pair-compare",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-22T12:18:04Z",
+    "source": [
+      "search"
+    ],
+    "score": 3,
+    "one_liner": "该仓库是成对蛋白质序列/结构/语言模型比较工具，面向折叠蛋白同源性与交叉反应性分析，不涉及IDP/IDR或无序分子互作机制建模。"
+  },
+  {
+    "full_name": "SunHuaiYangCCZU/DeepDPM",
+    "url": "https://github.com/SunHuaiYangCCZU/DeepDPM",
+    "language": "Python",
+    "stars": 0,
+    "description": "DeepDPM: A Deep Learning Method for MoRFs Prediction Based on Dual-Branch Architecture Integrating Wavelet Transform and Dynamic Convolutional Attention Mechanism",
+    "pushed_at": "2026-12-22T01:19:48Z",
+    "source": [
+      "search"
+    ],
+    "score": 8,
+    "one_liner": "DeepDPM 是一个基于深度学习的 MoRF 预测工具，直接面向 IDR 内分子识别特征（无序蛋白互作关键区域）的序列-结构建模，方法为 AI 模型，与课题高度相关。"
+  },
+  {
+    "full_name": "aidenhurst/Intrinsically-Disordered-Protein-Visualizer",
+    "url": "https://github.com/aidenhurst/Intrinsically-Disordered-Protein-Visualizer",
+    "language": "HTML",
+    "stars": 0,
+    "description": "Mass database and statistical visualizer of human intrinsically disordered proteins and their protein- and lipid-interactome networks.",
+    "pushed_at": "2026-12-21T22:53:22Z",
+    "source": [
+      "search"
+    ],
+    "score": 5,
+    "one_liner": "该仓库提供人类无序蛋白及其蛋白/脂质互作网络的数据库与统计可视化，面向IDP互作但缺乏AI或物理模拟方法，属于数据资源型工具。"
+  },
+  {
+    "full_name": "mokhalaf22/TNTome-disorder-LLPS",
+    "url": "https://github.com/mokhalaf22/TNTome-disorder-LLPS",
+    "language": "Python",
+    "stars": 0,
+    "description": "Code and data for: Connecting the Drops - intrinsic disorder and phase-separation propensity in the U2OS tunneling nanotube proteome",
+    "pushed_at": "2026-12-21T19:53:32Z",
+    "source": [
+      "search"
+    ],
+    "score": 6,
+    "one_liner": "该仓库是U2OS隧道纳米管蛋白质组的无序性和相分离倾向计算分析流程，虽聚焦IDP/IDR和LLPS预测，但主要面向组学统计而非分子互作机制建模，方法以预测工具调用为主，缺乏AI/物理模拟的互作建模实现。"
+  },
+  {
+    "full_name": "Juanmacdonagh17/Mac_Donagh_TE_2026",
+    "url": "https://github.com/Juanmacdonagh17/Mac_Donagh_TE_2026",
+    "language": "",
+    "stars": 0,
+    "description": "Repo for the Mac Donagh et al 2026 paper",
+    "pushed_at": "2026-12-21T12:41:20Z",
+    "source": [
+      "search"
+    ],
+    "score": 4,
+    "one_liner": "该仓库研究转座子插入与人类蛋白质无序区域进化的关联，提供统计分析和数据表，但未涉及无序蛋白分子互作的建模或预测方法。"
+  },
+  {
+    "full_name": "CiboFeng/ConformationalFluctuation",
+    "url": "https://github.com/CiboFeng/ConformationalFluctuation",
+    "language": "Python",
+    "stars": 0,
+    "description": "Code of molecular dynamics simulation and analysis on conformational fluctuation",
+    "pushed_at": "2026-12-21T07:28:26Z",
+    "source": [
+      "search"
+    ],
+    "score": 8,
+    "one_liner": "该仓库提供IDP单链构象波动调控相分离的模拟代码与脚本，涵盖全原子、粗粒化及多链凝聚体分析，直接面向无序蛋白互作与相分离机制建模。"
+  },
+  {
+    "full_name": "reisfitz94/reisfitz94",
+    "url": "https://github.com/reisfitz94/reisfitz94",
+    "language": "",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-21T06:36:48Z",
+    "source": [
+      "search"
+    ],
+    "score": 1,
+    "one_liner": "这是一个个人简历仓库，仅提及发表过关于血红蛋白亚基内在无序的研究，但无任何工具、代码或数据，与课题方向无关。"
+  },
+  {
+    "full_name": "gunawardhanadeneth2006-commits/alphafold-structural-analyzer-",
+    "url": "https://github.com/gunawardhanadeneth2006-commits/alphafold-structural-analyzer-",
+    "language": "HTML",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-20T21:55:41Z",
+    "source": [
+      "search"
+    ],
+    "score": 3,
+    "one_liner": "这是一个基于AlphaFold数据库的蛋白质结构可视化与癌症突变分析工具，虽涉及无序区域但仅作置信度展示，不面向IDP/IDR分子互作机制建模，也无AI/模拟方法实现。"
+  },
+  {
+    "full_name": "AnkurBishayee/Genetic-Analysis-Protein-Intrinsic-Disorder-Proj",
+    "url": "https://github.com/AnkurBishayee/Genetic-Analysis-Protein-Intrinsic-Disorder-Proj",
+    "language": "",
+    "stars": 0,
+    "description": "genetic analysis of intrinsically disordered proteins of [xyz] proteome",
+    "pushed_at": "2026-12-20T07:40:35Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "该仓库仅提及对某蛋白质组的固有无序蛋白进行遗传分析，缺乏分子互作、AI或物理模拟方法的具体内容，与课题核心方向关联微弱。"
+  },
+  {
+    "full_name": "Mkhurana3/Mkhurana3",
+    "url": "https://github.com/Mkhurana3/Mkhurana3",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-26T06:35:39Z",
+    "source": [
+      "search"
+    ],
+    "score": 1,
+    "one_liner": "这是一个个人 GitHub 主页 README，仅提及一个与折叠/无序蛋白区域相关的早期 AlphaFold 后续项目，但无实质 IDP/IDR 分子互作建模工具或方法。"
+  },
+  {
+    "full_name": "hyperorganism/viability",
+    "url": "https://github.com/hyperorganism/viability",
+    "language": "",
+    "stars": 0,
+    "description": "Viability: Hyperorganism research collection",
+    "pushed_at": "2026-12-25T22:26:58Z",
+    "source": [
+      "search"
+    ],
+    "score": 1,
+    "one_liner": "该仓库是生命维持、休眠、衰老等生物学主题的文献综述，不涉及IDP/IDR分子互作建模或相关AI/模拟方法。"
+  },
+  {
+    "full_name": "riyathakuria20-neuro/niemann-pick-microglia-biomarkers",
+    "url": "https://github.com/riyathakuria20-neuro/niemann-pick-microglia-biomarkers",
+    "language": "Python",
+    "stars": 0,
+    "description": "Human microglia-centred lysosomal systems biology framework for biomarker prioritization in Niemann–Pick disease.",
+    "pushed_at": "2026-12-23T04:53:12Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是Niemann-Pick病溶酶体生物标志物优先排序的系统生物学分析脚本，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "vmangesh-ctrl/AffinityLab",
+    "url": "https://github.com/vmangesh-ctrl/AffinityLab",
+    "language": "Python",
+    "stars": 0,
+    "description": "Local computational drug discovery research prototype: molecular docking, virtual screening, 3D molecular visualization, and protein–ligand affinity modeling.",
+    "pushed_at": "2026-12-20T07:57:28Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "该仓库是面向折叠蛋白（如ABL激酶）与小分子的分子对接和虚拟筛选工具，不涉及IDP/IDR或无序介导的分子互作，互作建模思路对无序体系可迁移性弱。"
+  },
+  {
+    "full_name": "LeTanPhuc-01/LeTanPhuc-01",
+    "url": "https://github.com/LeTanPhuc-01/LeTanPhuc-01",
+    "language": "",
+    "stars": 0,
+    "description": "Config files for my GitHub profile.",
+    "pushed_at": "2026-12-20T03:19:54Z",
+    "source": [
+      "search"
+    ],
+    "score": 1,
+    "one_liner": "个人GitHub主页，仅提及一个半无序蛋白预测项目，但无分子互作机制建模或相关工具实现，与课题方向基本无关。"
+  },
+  {
+    "full_name": "yspennstate/brownian-polymer-poisson-half-moments",
+    "url": "https://github.com/yspennstate/brownian-polymer-poisson-half-moments",
+    "language": "TeX",
+    "stars": 0,
+    "description": "Directional half moments for the Brownian polymer in a Poisson environment",
+    "pushed_at": "2026-12-26T14:53:53Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是关于布朗聚合物在泊松环境中的数学论文，与IDP/IDR分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "santhoshsathish94/alphafill-qc",
+    "url": "https://github.com/santhoshsathish94/alphafill-qc",
+    "language": "Python",
+    "stars": 0,
+    "description": "Deterministic zero-LLM QC checker and 280-protein audit dataset for AlphaFill mmCIF models",
+    "pushed_at": "2026-12-23T09:38:22Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "这是一个AlphaFill配体移植模型的QC工具，专注于配体-蛋白结构质量检查，与IDP/IDR分子互作机制建模无关。"
+  },
+  {
+    "full_name": "Nehorai-Sabagi/phlux",
+    "url": "https://github.com/Nehorai-Sabagi/phlux",
+    "language": "Python",
+    "stars": 0,
+    "description": "A vectorized biophysical engine for profiling pH-dependent electrostatic shock and salt bridge stability across cellular compartments.",
+    "pushed_at": "2026-12-26T17:58:05Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "pHLUX 是一个面向蛋白质静电稳定性和胶体可开发性分析的高通量物理引擎，聚焦 pH 转运场景，与 IDP/IDR 分子互作机制建模无关。"
+  },
+  {
+    "full_name": "DaniG2k/laminar-sort",
+    "url": "https://github.com/DaniG2k/laminar-sort",
+    "language": "C++",
+    "stars": 0,
+    "description": "Laminar Sort — reference implementations (Ruby & Go), mathematical proofs, formal sorting-network verifiers, and benchmarks",
+    "pushed_at": "2026-12-26T14:15:23Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个排序算法仓库，与无序蛋白分子互作建模完全无关，无可迁移的互作建模思路。"
+  },
+  {
+    "full_name": "mlpapers/scientific-machine-learning",
+    "url": "https://github.com/mlpapers/scientific-machine-learning",
+    "language": "",
+    "stars": 0,
+    "description": "Scientific Machine Learning: papers and methods",
+    "pushed_at": "2026-12-25T22:48:58Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是科学机器学习（PDE求解、算子学习等）的论文综述，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "michaelsedbon/protein-fold-music",
+    "url": "https://github.com/michaelsedbon/protein-fold-music",
+    "language": "HTML",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-24T21:32:30Z",
+    "source": [
+      "search"
+    ],
+    "score": 1,
+    "one_liner": "这是一个将AlphaFold蛋白质结构转化为音乐的可视化工具，与IDP/IDR分子互作建模无关，仅涉及结构展示和音频映射。"
+  },
+  {
+    "full_name": "anuexplores/ai-enzyme-dynamics-review",
+    "url": "https://github.com/anuexplores/ai-enzyme-dynamics-review",
+    "language": "",
+    "stars": 0,
+    "description": "Companion atlas to a review of AI and machine-learning tools for investigating enzyme dynamics: 60 learned methods and 70 simulation packages, as a searchable page plus reusable JSON/CSV.",
+    "pushed_at": "2026-12-24T10:23:19Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "该仓库是酶动力学AI/模拟工具的资源清单，虽涉及分子互作和模拟方法，但核心面向折叠酶而非IDP/IDR，且无实质代码实现。"
+  },
+  {
+    "full_name": "KevinJames30/LRP8_VH_VL_STRUCTURAL-ANALYSIS",
+    "url": "https://github.com/KevinJames30/LRP8_VH_VL_STRUCTURAL-ANALYSIS",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-23T15:22:22Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "该仓库是面向LRP8受体scFv抗体的结构分析流程，涉及PTM建模和SASA分析，但对象为折叠抗体片段，不涉及IDP/IDR分子互作机制建模，方法上仅用结构比对和表面分析，无AI或互作预测功能。"
+  },
+  {
+    "full_name": "KevinJames30/DART_CHAIN_1_CHAIN_2_Fc_structural_analysis",
+    "url": "https://github.com/KevinJames30/DART_CHAIN_1_CHAIN_2_Fc_structural_analysis",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-23T15:21:24Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "该仓库是面向DART抗体的结构分析流水线，聚焦折叠蛋白结构比对、PTM建模和表面可及性分析，不涉及IDP/IDR分子互作机制建模，仅部分结构比对思路可迁移。"
+  },
+  {
+    "full_name": "theprathameshh/ExonView3D",
+    "url": "https://github.com/theprathameshh/ExonView3D",
+    "language": "Python",
+    "stars": 0,
+    "description": "ExonView3D is a exon-centric structural visualization tool to analyse isoform-driven changes in protein tertiary structure",
+    "pushed_at": "2026-12-23T05:19:58Z",
+    "source": [
+      "search"
+    ],
+    "score": 1,
+    "one_liner": "ExonView3D 是一个将基因外显子映射到蛋白结构并可视化的工具，不涉及 IDP/IDR 分子互作或相关建模方法，与课题方向基本无关。"
+  },
+  {
+    "full_name": "KelyNorel/tp53-captum-esm2",
+    "url": "https://github.com/KelyNorel/tp53-captum-esm2",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-22T16:50:19Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "该仓库用ESM2嵌入和Captum归因分析TP53错义突变致病性，虽涉及DNA结合域但非IDP/IDR互作机制建模，与课题方向关联微弱。"
+  },
+  {
+    "full_name": "Corollary-Labs-bio/awesome-ai-for-science",
+    "url": "https://github.com/Corollary-Labs-bio/awesome-ai-for-science",
+    "language": "Python",
+    "stars": 0,
+    "description": "Open AI models for biology, chemistry and the physical sciences: what each does, what its licence allows, and where it runs online. Rebuilt weekly from Corollary's catalogue.",
+    "pushed_at": "2026-12-21T12:56:58Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "这是一个AI科学模型目录清单，涵盖蛋白质结构预测、设计、语言模型等，但未聚焦IDP/IDR分子互作，且无实质算法实现，仅作资源列表。"
+  },
+  {
+    "full_name": "shruthisridhar0708/dhi-p",
+    "url": "https://github.com/shruthisridhar0708/dhi-p",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-21T06:12:33Z",
+    "source": [
+      "search"
+    ],
+    "score": 4,
+    "one_liner": "DHI-P 是一个基于物理引导的深度学习模型，从单个预测结构生成蛋白质全原子构象系综，但主要面向折叠蛋白，未涉及 IDP/IDR 或分子互作机制建模。"
+  },
+  {
+    "full_name": "exopoiesis/arxiv-radar-electrochemistry",
+    "url": "https://github.com/exopoiesis/arxiv-radar-electrochemistry",
+    "language": "Python",
+    "stars": 0,
+    "description": "Daily-curated electrochemistry-relevant papers from arXiv with abstracts, canonical tags, and generated Pages views. ",
+    "pushed_at": "2026-12-26T07:02:55Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是电化学、CO2还原、矿物表面等领域的论文列表，与IDP/IDR分子互作完全无关。"
+  },
+  {
+    "full_name": "exopoiesis/arxiv-radar-polymer",
+    "url": "https://github.com/exopoiesis/arxiv-radar-polymer",
+    "language": "Python",
+    "stars": 0,
+    "description": "Daily-curated polymer-relevant papers from arXiv with abstracts, canonical tags, and generated Pages views.",
+    "pushed_at": "2026-12-26T03:59:47Z",
+    "source": [
+      "search"
+    ],
+    "score": 1,
+    "one_liner": "这是一个聚合物材料领域的论文列表仓库，与IDP/IDR分子互作建模无关。"
+  },
+  {
+    "full_name": "hocky-research-group/pySNAP-paper",
+    "url": "https://github.com/hocky-research-group/pySNAP-paper",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "Input files, analysis scripts, processed data, and figure notebook for the examples of the pySNAP / DyBond-v2 paper",
+    "pushed_at": "2026-12-25T21:25:25Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "该仓库是动态键软材料粗粒化模拟的论文示例，涉及动态键合网络组装，但与IDP/IDR分子互作无直接关联，方法可迁移性有限。"
+  },
+  {
+    "full_name": "Shi30/shi30.github.io",
+    "url": "https://github.com/Shi30/shi30.github.io",
+    "language": "Python",
+    "stars": 0,
+    "description": "Shivam Pandit’s academic website · Biomolecular condensates, molecular simulations, and small-angle scattering at UT Knoxville and ORNL.",
+    "pushed_at": "2026-12-24T19:40:30Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个个人学术网站仓库，仅用于展示研究者的主页和出版物，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "dbolser/dcGO-2.0",
+    "url": "https://github.com/dbolser/dcGO-2.0",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-23T17:33:46Z",
+    "source": [
+      "search"
+    ],
+    "score": 1,
+    "one_liner": "该仓库实现dcGO统计方法，将蛋白结构域与基因本体功能关联，不涉及IDP/IDR、分子互作机制或AI/物理模拟方法，与课题方向无关。"
+  },
+  {
+    "full_name": "zxcipo753/rough-euclidean-weyl-boundary-term",
+    "url": "https://github.com/zxcipo753/rough-euclidean-weyl-boundary-term",
+    "language": "TeX",
+    "stars": 0,
+    "description": "The boundary term in the sharp Weyl count on rough Euclidean domains",
+    "pushed_at": "2026-12-26T22:57:45Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是关于粗糙欧几里得域上拉普拉斯算子Weyl计数边界项的数学分析论文，与IDP/IDR分子互作、AI或物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "gil336699/color-studio",
+    "url": "https://github.com/gil336699/color-studio",
+    "language": "TypeScript",
+    "stars": 0,
+    "description": "Palettes that explain themselves: generate, explore in 3D, check with colour science, export anywhere.",
+    "pushed_at": "2026-12-26T22:53:09Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个浏览器配色工具，专注于颜色生成与视觉设计，与无序蛋白分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "Sm-bello/PHI-LUNA",
+    "url": "https://github.com/Sm-bello/PHI-LUNA",
+    "language": "Python",
+    "stars": 0,
+    "description": "Physics-based multiphysics simulation & digital twin for lunar regolith thermite (aluminothermic/magnesiothermic SHS) processing, alloy extraction, and thermal energy generation in lunar ISRU",
+    "pushed_at": "2026-12-26T22:44:32Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是月球风化层热化学处理与资源利用的物理数字孪生项目，与无序蛋白分子互作及AI/物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "eli3360593302-hue/published-preprints",
+    "url": "https://github.com/eli3360593302-hue/published-preprints",
+    "language": "Python",
+    "stars": 0,
+    "description": "Published Zenodo preprints by Zixuan He, with version DOI links.",
+    "pushed_at": "2026-12-26T22:40:50Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是个人数学预印本合集，涉及组合学、量子物理等，与IDP/IDR分子互作及AI/模拟方法完全无关。"
+  },
+  {
+    "full_name": "asrvsn/ovpsolver",
+    "url": "https://github.com/asrvsn/ovpsolver",
+    "language": "Python",
+    "stars": 0,
+    "description": "A discontinuous Galerkin finite-element solver for phase-field systems governed by an Onsager variational principle",
+    "pushed_at": "2026-12-26T22:24:27Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "这是一个基于Onsager变分原理的相场有限元求解器，用于相分离和凝胶化模拟，与IDP/IDR分子互作建模无直接关联。"
+  },
+  {
+    "full_name": "muuvinsoftware/TRACK-IDJ",
+    "url": "https://github.com/muuvinsoftware/TRACK-IDJ",
+    "language": "C++",
+    "stars": 0,
+    "description": "TRACK IDJ — professional DJ software for Windows by MUUVIN SOFTWARE. A derivative of Mixxx (GPL-2.0-or-later). macOS and Linux versions coming.",
+    "pushed_at": "2026-12-26T20:14:29Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个DJ混音软件仓库，与IDP/IDR分子互作、AI或物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "xiaohuang-6/pc-544-hofmeister-llps-audit",
+    "url": "https://github.com/xiaohuang-6/pc-544-hofmeister-llps-audit",
+    "language": "Python",
+    "stars": 0,
+    "description": "PC-000544 (Hofmeister effects in aqueous protein solutions): forensic archive audit, portable ISO C++17 solver, exact Theorems 1-4, 130-dps Arb certificates, and primary-source equation audit (partial result)",
+    "pushed_at": "2026-12-26T20:01:22Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是对Hofmeister效应预测问题的数学审计与修复，不涉及IDP/IDR、分子互作机制建模或相关AI/模拟方法，与课题完全无关。"
+  },
+  {
+    "full_name": "CHB-Bohrer/chromatin-studio",
+    "url": "https://github.com/CHB-Bohrer/chromatin-studio",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-26T19:08:42Z",
+    "source": [
+      "search"
+    ],
+    "score": 6,
+    "one_liner": "该仓库是一个染色质与蛋白质多价组装的可视化模拟器，虽涉及IDR链表示和分子互作，但核心面向染色质结构而非IDP/IDR介导互作的机制建模，方法上以粗粒化模拟为主，可迁移性中等。"
+  },
+  {
+    "full_name": "11michi11/GraveKeeper",
+    "url": "https://github.com/11michi11/GraveKeeper",
+    "language": "TypeScript",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-26T18:47:11Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个基于Phaser的哥特风双摇杆射击游戏仓库，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "nicholasbulka/gemGas",
+    "url": "https://github.com/nicholasbulka/gemGas",
+    "language": "Lean",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-26T18:01:08Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是Lean 4形式化数学项目，聚焦绝对Shtuka、CM椭圆曲线与Borger F1理论，与IDP/IDR分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "LeonardoArzeno/goldbach-two-arm-turan-kubilius-hecke",
+    "url": "https://github.com/LeonardoArzeno/goldbach-two-arm-turan-kubilius-hecke",
+    "language": "TeX",
+    "stars": 0,
+    "description": "Two-arm Goldbach Turán–Kubilius spectrum for n(N-n): exact R_N-involution block diagonalization, 2x Frobenius and precision-trace doubling, destruction of the antithetic well, operator convergence to theta < 17/33 for ALL even N, and Hecke-separated mixing to theta < 377/704 for P^+(N) = N^{1-o(1)}. (Zenodo 10.5281/zenodo.25663572)",
+    "pushed_at": "2026-12-26T17:33:29Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是关于哥德巴赫猜想与图兰-库比利乌斯谱理论的数论研究，与无序蛋白分子互作完全无关。"
+  },
+  {
+    "full_name": "LeonardoArzeno/two-arm-turan-kubilius-164-303-and-4-7",
+    "url": "https://github.com/LeonardoArzeno/two-arm-turan-kubilius-164-303-and-4-7",
+    "language": "Python",
+    "stars": 0,
+    "description": "Three-tier unconditional hierarchy for the two-arm Turán–Kubilius matrix of n(n+h): Mellin phase separation to theta < 164/303 (207/389 via Pascadi), Frobenius/F1 up to theta < 4/7, commutative 4-cycles, and fourth-moment reduction to theta <= 2/3. (Zenodo 10.5281/zenodo.25663505)",
+    "pushed_at": "2026-12-26T17:25:53Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是数论中Turán–Kubilius矩阵的数学论文与验证脚本，与IDP/IDR分子互作、AI或物理模拟完全无关。"
+  },
+  {
+    "full_name": "Seduce0068/policy-guard",
+    "url": "https://github.com/Seduce0068/policy-guard",
+    "language": "Rust",
+    "stars": 0,
+    "description": "Lean 4 + Rust policy guardrails for AI coding agents",
+    "pushed_at": "2026-12-26T17:25:34Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是Lean 4形式化验证的代码策略守卫工具，与无序蛋白分子互作建模完全无关。"
+  },
+  {
+    "full_name": "unpatentable/innovation-tandem-tin-doped-sol-gel-glass-filter-that-glows-at-its-edge-before-far-uvc-lamp",
+    "url": "https://github.com/unpatentable/innovation-tandem-tin-doped-sol-gel-glass-filter-that-glows-at-its-edge-before-far-uvc-lamp",
+    "language": "",
+    "stars": 0,
+    "description": "Tandem Tin-Doped Sol-Gel Glass Filter That Glows at Its Edge Before Far-UVC Lamps Turn Unsafe — a defensive publication hosted by Unpatentable.org.",
+    "pushed_at": "2026-12-26T17:21:52Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库介绍一种用于远UVC灯安全过滤的锡掺杂溶胶-凝胶玻璃滤光片，属于光学材料领域，与IDP/IDR分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "david44hello/paper_ferromagnetism-scale-of-holes-hubbard-model",
+    "url": "https://github.com/david44hello/paper_ferromagnetism-scale-of-holes-hubbard-model",
+    "language": "Lean",
+    "stars": 0,
+    "description": "Light Doping Makes the Strongly Repulsive Hubbard Model Ferromagnetic on the Scale of the Holes",
+    "pushed_at": "2026-12-26T17:08:51Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是关于Hubbard模型铁磁性的数学物理论文及Lean 4形式化证明，与IDP/IDR分子互作完全无关。"
+  },
+  {
+    "full_name": "AdaLEX-dev/Chemo",
+    "url": "https://github.com/AdaLEX-dev/Chemo",
+    "language": "Rust",
+    "stars": 0,
+    "description": "A chemistry testing bench!",
+    "pushed_at": "2026-12-26T16:45:08Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个基于规则的化学分子构建与模拟游戏，不涉及IDP/IDR、分子互作机制建模或AI/物理模拟方法，与课题完全无关。"
+  },
+  {
+    "full_name": "MetopRBr/metop-constellation",
+    "url": "https://github.com/MetopRBr/metop-constellation",
+    "language": "HTML",
+    "stars": 0,
+    "description": "Update Metop phases from EUMETSAT TLEs",
+    "pushed_at": "2026-12-26T16:02:23Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是气象卫星星座图自动更新工具，与IDP/IDR分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "david44hello/paper_falicov-kimball-model-segregation-at-low-positive-temperature",
+    "url": "https://github.com/david44hello/paper_falicov-kimball-model-segregation-at-low-positive-temperature",
+    "language": "Lean",
+    "stars": 0,
+    "description": "Strong Repulsion Separates Heavy and Light Particles in the Falicov–Kimball Model at Low Positive Temperature",
+    "pushed_at": "2026-12-26T14:08:37Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是关于Falicov-Kimball模型中重轻粒子相分离的数学物理证明及Lean 4形式化验证，与IDP/IDR分子互作、AI或物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "sknepneklab/WebSAMoS",
+    "url": "https://github.com/sknepneklab/WebSAMoS",
+    "language": "C++",
+    "stars": 0,
+    "description": "Web version of SAMoS",
+    "pushed_at": "2026-12-26T13:44:26Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "这是一个浏览器端活性物质粒子模拟工具，面向软物质与活性物质，不涉及IDP/IDR或无序蛋白分子互作，仅物理模拟方法可部分迁移。"
+  },
+  {
+    "full_name": "mergekhanconcentrate/tvltjx",
+    "url": "https://github.com/mergekhanconcentrate/tvltjx",
+    "language": "TypeScript",
+    "stars": 0,
+    "description": "3D Quantum Computer Explorer & Dilution Refrigerator Digital Twin is an interactive 3D educational platform designed to visualize and explore the architecture and operation of a superconducting quantu · 📡 https://194-242-56-10.sslip.io/m/gh",
+    "pushed_at": "2026-12-26T12:54:03Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是超导量子计算机与稀释制冷机的3D交互模拟器，与无序蛋白分子互作及AI/物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "0thernes/erdos142-m03-m04-explicit-upper-bounds",
+    "url": "https://github.com/0thernes/erdos142-m03-m04-explicit-upper-bounds",
+    "language": "Lean",
+    "stars": 0,
+    "description": "Explicit upper bounds for progression-free subsets of intervals at lengths 4 and higher. Lean 4 proofs of the general inequalities and branch-and-bound certificates for selected finite values.",
+    "pushed_at": "2026-12-26T11:55:32Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是数论中算术级数上界的Lean形式化证明项目，与IDP/IDR分子互作完全无关。"
+  },
+  {
+    "full_name": "CAPHTECH/boundary-driven-dev",
+    "url": "https://github.com/CAPHTECH/boundary-driven-dev",
+    "language": "HTML",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-26T11:38:20Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是关于AI代理开发中边界驱动开发（BoDD）的工程方法论，与无序蛋白分子互作建模完全无关。"
+  },
+  {
+    "full_name": "cuiyist/nanoxtalsyn-site",
+    "url": "https://github.com/cuiyist/nanoxtalsyn-site",
+    "language": "HTML",
+    "stars": 0,
+    "description": "NanoXtalSyn source-linked nanocrystal synthesis atlas — public website",
+    "pushed_at": "2026-12-26T08:45:51Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是纳米晶体合成数据库网站，与无序蛋白分子互作课题完全无关。"
+  },
+  {
+    "full_name": "brocode02/benzene-toluene-flash",
+    "url": "https://github.com/brocode02/benzene-toluene-flash",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-26T06:26:33Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库实现苯-甲苯二元混合物的闪蒸计算，属于化工热力学相平衡模拟，与无序蛋白分子互作及AI/物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "Ethan-prog-netizen/erdos-404-progress",
+    "url": "https://github.com/Ethan-prog-netizen/erdos-404-progress",
+    "language": "Lean",
+    "stars": 0,
+    "description": "Lean 4 formalization of Erdős Problem #404 (Parts I–III): unconditional zero measure μ(K_2)=0 and density-1 finiteness at p=2, nowhere-denseness of K_p, universal multi-row lifting, and odd-prime Q3 reductions",
+    "pushed_at": "2026-12-26T00:47:46Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是Erdős数论问题#404的Lean 4形式化证明项目，与IDP/IDR分子互作、AI或物理模拟完全无关。"
+  },
+  {
+    "full_name": "arhancanli/physics-papers",
+    "url": "https://github.com/arhancanli/physics-papers",
+    "language": "TeX",
+    "stars": 0,
+    "description": "Proofs about quantum many-body systems, with checking programs",
+    "pushed_at": "2026-12-25T23:46:26Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是量子多体物理与数学证明的论文及代码合集，与无序蛋白分子互作课题完全无关。"
+  },
+  {
+    "full_name": "xiaohuang-6/pc-553-microswimmer-confinement-hi",
+    "url": "https://github.com/xiaohuang-6/pc-553-microswimmer-confinement-hi",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-25T23:28:18Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是流体力学中微游泳体相分离的数值审计与Ewald求解器，与IDP/IDR分子互作完全无关。"
+  },
+  {
+    "full_name": "hyperorganism/active-matter",
+    "url": "https://github.com/hyperorganism/active-matter",
+    "language": "",
+    "stars": 0,
+    "description": "Active Matter: Hyperorganism research collection",
+    "pushed_at": "2026-12-25T22:25:58Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是活性物质物理学的文献综述，聚焦集体运动与相分离，不涉及IDP/IDR分子互作或相关AI/模拟工具。"
+  },
+  {
+    "full_name": "minagayid/robotic-surgery",
+    "url": "https://github.com/minagayid/robotic-surgery",
+    "language": "Python",
+    "stars": 0,
+    "description": "Offline-first multimodal robotics OS architecture and implementation roadmap.",
+    "pushed_at": "2026-12-25T21:36:12Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是手术机器人模拟与安全验证代码库，与IDP/IDR分子互作及AI/物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "CollinPadd/sensai",
+    "url": "https://github.com/CollinPadd/sensai",
+    "language": "Python",
+    "stars": 0,
+    "description": "An agent that perceives its own substrate. Interoception, homeostasis, and the molecular processes visible only in the derivative.",
+    "pushed_at": "2026-12-25T21:35:28Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是关于AI代理感知硬件运行状态的项目，与IDP/IDR分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "PalomarArchive/david44hello--paper_strong-exchange-phase-separation-t-j-model--46d0de8cb1c8",
+    "url": "https://github.com/PalomarArchive/david44hello--paper_strong-exchange-phase-separation-t-j-model--46d0de8cb1c8",
+    "language": "Lean",
+    "stars": 0,
+    "description": "Palomar archive copy of david44hello/paper_strong-exchange-phase-separation-t-j-model (preserved commits only)",
+    "pushed_at": "2026-12-25T19:58:48Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是 t-J 模型数学定理的 Lean 4 形式化证明，与 IDP/IDR 分子互作及 AI/物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "parthi525855-oss/CodeTutor-AI",
+    "url": "https://github.com/parthi525855-oss/CodeTutor-AI",
+    "language": "Python",
+    "stars": 0,
+    "description": "Teaching and Learning Programs with AI",
+    "pushed_at": "2026-12-25T16:33:11Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个AI编程教学工具，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "yuzhou1008/PhaseAtlas",
+    "url": "https://github.com/yuzhou1008/PhaseAtlas",
+    "language": "HTML",
+    "stars": 0,
+    "description": "PhaseAtlas | Protein Phase Separation and Disease Association Database",
+    "pushed_at": "2026-12-25T15:22:42Z",
+    "source": [
+      "search"
+    ],
+    "score": 3,
+    "one_liner": "PhaseAtlas 是一个蛋白质相分离与疾病关联的数据库，虽涉及无序蛋白相关相分离，但缺乏分子互作机制建模或AI/模拟方法，与课题核心方向关联较弱。"
+  },
+  {
+    "full_name": "YOUTH368/steinerberger-61-sine-sums",
+    "url": "https://github.com/YOUTH368/steinerberger-61-sine-sums",
+    "language": "Lean",
+    "stars": 0,
+    "description": "Lean proofs of cusp profiles, global limits, rational atoms and quantitative bounds for harmonic sine sums.",
+    "pushed_at": "2026-12-25T13:01:23Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是Lean形式化证明谐波正弦和数学定理的项目，与IDP/IDR分子互作、AI或物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "nakanoibuki/polymer-physics-and-simulation",
+    "url": "https://github.com/nakanoibuki/polymer-physics-and-simulation",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-25T12:20:01Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "该仓库是高分子物理理论与模拟的教程笔记本合集，聚焦通用高分子链的标度律与相分离等，不涉及IDP/IDR分子互作或AI/物理模拟的互作建模，与课题方向基本无关。"
+  },
+  {
+    "full_name": "Haloarene22/RIS-Major-Project",
+    "url": "https://github.com/Haloarene22/RIS-Major-Project",
+    "language": "MATLAB",
+    "stars": 0,
+    "description": "Design and Performance Analysis of a 5.8 GHz 1-bit Reconfigurable Intelligent Surface for Indoor Wireless Communication using HFSS and MATLAB.",
+    "pushed_at": "2026-12-25T10:36:00Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是无线通信中可重构智能表面的电磁仿真项目，与无序蛋白分子互作及AI/物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "zxcipo753/strict-banaszczyk-transference-and-smoothing",
+    "url": "https://github.com/zxcipo753/strict-banaszczyk-transference-and-smoothing",
+    "language": "TeX",
+    "stars": 0,
+    "description": "Transference and Gaussian Smoothing Strictly Below 1/π² and 1/π (exact rational + 80-digit verification)",
+    "pushed_at": "2026-12-25T08:49:41Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是关于高维格点转置和高斯平滑的数学论文，与无序蛋白分子互作完全无关。"
+  },
+  {
+    "full_name": "HermeticOrmus/riper-workflow-skills",
+    "url": "https://github.com/HermeticOrmus/riper-workflow-skills",
+    "language": "",
+    "stars": 0,
+    "description": "A CLAUDE.md for the RIPER methodology — Research, Innovate, Plan, Execute, Review. Five-phase systematic development workflow for complex multi-step work with separation of concerns and persistent task knowledge.",
+    "pushed_at": "2026-12-25T08:42:42Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是面向Claude Code的RIPER软件开发方法论工作流技能包，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "bioplusAI/PSR-Pred",
+    "url": "https://github.com/bioplusAI/PSR-Pred",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-25T08:33:27Z",
+    "source": [
+      "search"
+    ],
+    "score": 3,
+    "one_liner": "PSR-Pred 是预测RNA相分离相关性的工具，面向RNA而非IDP/IDR，且聚焦LLPS而非无序蛋白互作机制建模，与课题方向关联较弱。"
+  },
+  {
+    "full_name": "ZUooyy/wdro-robust-overfitting",
+    "url": "https://github.com/ZUooyy/wdro-robust-overfitting",
+    "language": "TeX",
+    "stars": 0,
+    "description": "Quantifying and Bounding Robust Overfitting in Data-Driven Wasserstein DRO: Theory, Online Metrics (ROM-ES / ROM-Reg), and Benchmarks",
+    "pushed_at": "2026-12-25T04:56:54Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是关于Wasserstein分布鲁棒优化的理论分析与算法实现，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "david44hello/paper_hubbard-model-infinite-repulsion-phase-separation-on-heating",
+    "url": "https://github.com/david44hello/paper_hubbard-model-infinite-repulsion-phase-separation-on-heating",
+    "language": "TeX",
+    "stars": 0,
+    "description": "Heating First Separates the Lightly Doped Hubbard Model at Infinite Repulsion into Two Phases, Then Dissolves the Hole-Rich One",
+    "pushed_at": "2026-12-24T20:31:23Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是凝聚态物理中Hubbard/t-J模型相分离的数学物理论文，与IDP/IDR分子互作及AI/模拟方法完全无关。"
+  },
+  {
+    "full_name": "takkyu2/cubic-bose-hubbard-mott-lean",
+    "url": "https://github.com/takkyu2/cubic-bose-hubbard-mott-lean",
+    "language": "Lean",
+    "stars": 0,
+    "description": "Lean 4 formalization of the proof of the superfluid-to-Mott transition in the three-dimensional soft-core Bose-Hubbard model",
+    "pushed_at": "2026-12-24T19:52:24Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是 Bose-Hubbard 模型超流-Mott 相变的数学形式化证明，与 IDP/IDR 分子互作完全无关。"
+  },
+  {
+    "full_name": "david44hello/paper_hubbard-model-phase-separation-low-temperature-infinite-repulsion",
+    "url": "https://github.com/david44hello/paper_hubbard-model-phase-separation-low-temperature-infinite-repulsion",
+    "language": "TeX",
+    "stars": 0,
+    "description": "Near Half Filling, the Motion of the Holes Separates the Strongly Repulsive Hubbard Model into Two Phases at Low Positive Temperature, Even at Infinite Repulsion",
+    "pushed_at": "2026-12-24T19:46:33Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是凝聚态物理中Hubbard模型相分离的数学证明论文，与IDP/IDR分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "david44hello/paper_hubbard-model-coulomb-patterns-at-small-positive-temperature",
+    "url": "https://github.com/david44hello/paper_hubbard-model-coulomb-patterns-at-small-positive-temperature",
+    "language": "TeX",
+    "stars": 0,
+    "description": "Weak Coulomb Repulsion Turns the Phase Separation of the Strongly Repulsive Hubbard Model into Patterns That Survive at Small Positive Temperature",
+    "pushed_at": "2026-12-24T19:46:31Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是凝聚态物理中Hubbard模型相分离的数学论文，与IDP/IDR分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "david44hello/paper_hubbard-model-phase-separation-at-small-positive-temperature",
+    "url": "https://github.com/david44hello/paper_hubbard-model-phase-separation-at-small-positive-temperature",
+    "language": "TeX",
+    "stars": 0,
+    "description": "Light Doping Splits the Hubbard Model into Two Phases at Small Positive Temperature at Every Fixed Strong Repulsion U",
+    "pushed_at": "2026-12-24T19:46:11Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是凝聚态物理中Hubbard模型相变的理论数学论文，与IDP/IDR分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "david44hello/paper_hubbard-model-coulomb-patterns",
+    "url": "https://github.com/david44hello/paper_hubbard-model-coulomb-patterns",
+    "language": "TeX",
+    "stars": 0,
+    "description": "Weak Coulomb Repulsion Turns the Phase Separation of the Strongly Repulsive Hubbard Model into Intermediate-Scale Patterns at Every Density Between the Two Phases",
+    "pushed_at": "2026-12-24T19:46:09Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是凝聚态物理中Hubbard模型相分离的理论论文，与IDP/IDR分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "AbbinavSK/classifying-market-states-in-phase-space",
+    "url": "https://github.com/AbbinavSK/classifying-market-states-in-phase-space",
+    "language": "Python",
+    "stars": 0,
+    "description": "Collective dynamics of market states in the eigen-entropy phase space: analysis code, derived data and results",
+    "pushed_at": "2026-12-24T17:56:59Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是金融时间序列相关矩阵特征熵相空间分析项目，与IDP/IDR分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "mikerimo1987-wq/lithium-phase-field-modeling",
+    "url": "https://github.com/mikerimo1987-wq/lithium-phase-field-modeling",
+    "language": "HTML",
+    "stars": 0,
+    "description": "Computational materials science investigation of lithium phase separation in battery electrodes using Cahn–Hilliard phase-field modeling, anisotropic diffusion, spectral numerical methods and statistical uncertainty quantification in Python.",
+    "pushed_at": "2026-12-24T15:55:01Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库研究锂电极材料中相分离条纹取向的相场模拟，与无序蛋白分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "david44hello/paper_hubbard-model-phase-separation-from-zero-doping",
+    "url": "https://github.com/david44hello/paper_hubbard-model-phase-separation-from-zero-doping",
+    "language": "TeX",
+    "stars": 0,
+    "description": "Light Doping Splits the Hubbard Model into an Undoped Phase and a Hole-Rich Phase at Every Fixed Strong Repulsion U",
+    "pushed_at": "2026-12-24T14:21:48Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是凝聚态物理中Hubbard模型的理论数学证明论文，与IDP/IDR分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "david44hello/paper_hubbard-model-exact-phase-separation",
+    "url": "https://github.com/david44hello/paper_hubbard-model-exact-phase-separation",
+    "language": "TeX",
+    "stars": 0,
+    "description": "Light Doping Splits the Hubbard Model into Hole-Poor and Hole-Rich Phases at Every Fixed Strong Repulsion U",
+    "pushed_at": "2026-12-24T13:36:35Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是凝聚态物理中Hubbard模型相分离的数学证明论文，与IDP/IDR分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "david44hello/paper_strong-repulsion-phase-separation-hubbard-model",
+    "url": "https://github.com/david44hello/paper_strong-repulsion-phase-separation-hubbard-model",
+    "language": "TeX",
+    "stars": 0,
+    "description": "Light Doping Splits the Hubbard Model at Every Fixed Strong Repulsion U into Two Phases, up to Energies Smaller than Every Power of 1/U",
+    "pushed_at": "2026-12-24T13:36:33Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是凝聚态物理中Hubbard模型相分离的数学证明论文，与IDP/IDR分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "25a31a4353/Akashvani",
+    "url": "https://github.com/25a31a4353/Akashvani",
+    "language": "TypeScript",
+    "stars": 0,
+    "description": "Akashvani is an AI-powered disaster intelligence platform for identifying hazard-prone areas, assessing population vulnerability and carrying capacity, prioritizing relocation needs, and visualizing real-time geospatial, weather, environmental, and historical disaster data through an interactive map.",
+    "pushed_at": "2026-12-24T13:11:45Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是印度灾害风险区划与疏散决策的GIS平台，与IDP/IDR分子互作及AI/物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "xiaohuang-6/pc-1349-hpc-audit",
+    "url": "https://github.com/xiaohuang-6/pc-1349-hpc-audit",
+    "language": "Python",
+    "stars": 0,
+    "description": "Machine-verified partial computational audit for PC-1349: Can particle elongation restore phase separation in hydrodynamic suspensions?",
+    "pushed_at": "2026-12-24T13:06:47Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是物理问题PC-1349的计算审计存档，与IDP/IDR分子互作及AI/模拟方法完全无关。"
+  },
+  {
+    "full_name": "xiaohuang-6/pc-1350-hpc-audit",
+    "url": "https://github.com/xiaohuang-6/pc-1350-hpc-audit",
+    "language": "Python",
+    "stars": 0,
+    "description": "Machine-verified partial computational audit for PC-1350: Particle packing and flow dimensionality in squirmer phase separation",
+    "pushed_at": "2026-12-24T13:06:36Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是物理问题PC-1350的计算审计存档，与IDP/IDR分子互作及AI/模拟方法完全无关。"
+  },
+  {
+    "full_name": "scientifica007/Independent-Riemann-Hypothesis-Research",
+    "url": "https://github.com/scientifica007/Independent-Riemann-Hypothesis-Research",
+    "language": "Lean",
+    "stars": 0,
+    "description": "Independent Riemann Hypothesis Research",
+    "pushed_at": "2026-12-24T12:39:10Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是黎曼猜想的独立形式化证明研究项目，与无序蛋白分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "david44hello/paper_weak-exchange-phase-separation-t-j-model-square-lattice",
+    "url": "https://github.com/david44hello/paper_weak-exchange-phase-separation-t-j-model-square-lattice",
+    "language": "TeX",
+    "stars": 0,
+    "description": "Light Doping Splits the Square-Lattice t-J Model into Hole-Free and Hole-Rich Phases at Every Fixed Weak Exchange",
+    "pushed_at": "2026-12-24T11:18:29Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是凝聚态物理中t-J模型的理论数学证明论文，与IDP/IDR分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "david44hello/paper_weak-exchange-phase-separation-t-j-model",
+    "url": "https://github.com/david44hello/paper_weak-exchange-phase-separation-t-j-model",
+    "language": "TeX",
+    "stars": 0,
+    "description": "Light Doping Splits the 3D t-J Model into Hole-Free and Hole-Rich Phases at Every Fixed Weak Exchange",
+    "pushed_at": "2026-12-24T11:18:27Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是凝聚态物理中t-J模型相分离的数学证明论文，与IDP/IDR分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "mystique/skills",
+    "url": "https://github.com/mystique/skills",
+    "language": "",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-24T08:59:26Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是面向Git工作流、代码重构、UI设计等软件工程技能的Agent技能集合，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "arfazeli/phasefield-dg",
+    "url": "https://github.com/arfazeli/phasefield-dg",
+    "language": "Python",
+    "stars": 0,
+    "description": "Discontinuous Galerkin solvers for the Cahn–Hilliard and Cahn–Hilliard–Navier–Stokes equations, supporting matched and variable-density two-phase flows using NGSolve.",
+    "pushed_at": "2026-12-26T23:20:18Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "该仓库是相分离和两相流的间断伽辽金数值求解器，面向流体力学而非无序蛋白分子互作，与课题方向无关。"
+  },
+  {
+    "full_name": "qgolabs/dmi-architecture-report",
+    "url": "https://github.com/qgolabs/dmi-architecture-report",
+    "language": "",
+    "stars": 0,
+    "description": "DMI Architecture: Native 1.58-Bit Reasoning Core (W1.58A8-FP8), Three-Stage Predictor Loop, and Persistent Pre-RoPE NVMe KV Cache — Technical Report (22 Languages) & Open Benchmarks",
+    "pushed_at": "2026-12-23T20:02:50Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是QGO Labs的DMI大模型推理架构技术报告，涉及1.58-bit量化、KV缓存和预测器设计，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "Centris993/dotfiles",
+    "url": "https://github.com/Centris993/dotfiles",
+    "language": "Shell",
+    "stars": 0,
+    "description": "My own dotfiles for making sure my hyprland configs are saved",
+    "pushed_at": "2026-12-23T19:31:09Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是个人 dotfiles 配置管理仓库，与 IDP/IDR 分子互作及 AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "sqrew/carp-pde",
+    "url": "https://github.com/sqrew/carp-pde",
+    "language": "C",
+    "stars": 0,
+    "description": "Declarative compile-time 3D sparse cut-cell continuum PDE compiler (defpde -> -O3 C99 + WebGPU WGSL) for Carp",
+    "pushed_at": "2026-12-23T18:52:43Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是一个面向Carp语言的连续介质PDE编译器，专注于流体/固体力学数值模拟，与IDP/IDR分子互作及AI/物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "MuneebZ/physics-lab",
+    "url": "https://github.com/MuneebZ/physics-lab",
+    "language": "JavaScript",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-23T17:32:27Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个物理教学实验集合，涵盖时间反演、量子蒙特卡洛等基础物理模型，与IDP/IDR分子互作及AI/模拟方法完全无关。"
+  },
+  {
+    "full_name": "JD-AI-Research-Labs/physics-commons-pc90682",
+    "url": "https://github.com/JD-AI-Research-Labs/physics-commons-pc90682",
+    "language": "Python",
+    "stars": 0,
+    "description": "Complete phase separation for the square-lattice t-J model at J/t ≥ 4000/627 with exponential perimeter tails above threshold",
+    "pushed_at": "2026-12-23T17:16:05Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是关于t-J模型相分离的数学物理证明，与IDP/IDR分子互作及AI/模拟方法完全无关。"
+  },
+  {
+    "full_name": "elcoosp/sourcier",
+    "url": "https://github.com/elcoosp/sourcier",
+    "language": "MDX",
+    "stars": 0,
+    "description": "A memory-efficient source file mapping and position tracking library for Rust. Build faster LSPs, linters, and compilers with compact file IDs and zero-bloat span tracking. 🗺️⚡",
+    "pushed_at": "2026-12-24T17:49:02Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个用Rust编写的源代码文件映射和位置跟踪库，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "DwwLSM/php-flow-studio",
+    "url": "https://github.com/DwwLSM/php-flow-studio",
+    "language": "TypeScript",
+    "stars": 0,
+    "description": "PHP Flow Studio — interactive code-to-animation PHP & MySQLi visual sandbox (C++20 to Wasm trace engine)",
+    "pushed_at": "2026-12-23T13:09:30Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是一个PHP+MySQLi教学平台，与IDP/IDR分子互作及AI/物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "ghanextech/json-doctor",
+    "url": "https://github.com/ghanextech/json-doctor",
+    "language": "TypeScript",
+    "stars": 0,
+    "description": "A fast local JSON formatter and validator that explains syntax errors with line and column locations.",
+    "pushed_at": "2026-12-26T04:55:06Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个JSON格式化与校验工具，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "jkzero87/jira-rag",
+    "url": "https://github.com/jkzero87/jira-rag",
+    "language": "Python",
+    "stars": 0,
+    "description": "On-prem RAG over 61,909 Apache Spark JIRA issues: Postgres + pgvector, LLM query parser, bge-reranker, local generation with verified citations on one 16 GB GPU. recall@10 0.54 → 0.77, 0 invented citations.",
+    "pushed_at": "2026-12-23T03:19:27Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个基于Apache Spark JIRA数据的检索增强生成（RAG）系统，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "kaze-project/kaze-edge",
+    "url": "https://github.com/kaze-project/kaze-edge",
+    "language": "Rust",
+    "stars": 0,
+    "description": "Pure-Rust, model-agnostic vertical inference runtime across VRAM ⇄ DRAM ⇄ NVMe",
+    "pushed_at": "2026-12-23T01:20:22Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个纯Rust的模型推理运行时，专注于GPU/内存/NVMe分层推理，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "brapt2005/2dsim",
+    "url": "https://github.com/brapt2005/2dsim",
+    "language": "JavaScript",
+    "stars": 0,
+    "description": "An interactive 2D molecular dynamics simulator built with vanilla HTML5 Canvas, CSS, and JavaScript. Designed for physics, chemistry, and materials science instruction, it lets students explore melting, nucleation, polycrystalline grain growth, grain boundaries, impurity doping, phase separation, ordered alloys, and amorphous glass formation.",
+    "pushed_at": "2026-12-22T23:18:27Z",
+    "source": [
+      "search"
+    ],
+    "score": 1,
+    "one_liner": "这是一个面向教学演示的二维结晶/相分离玩具模拟器，与IDP/IDR分子互作建模无关，无可迁移的互作机制建模思路。"
+  },
+  {
+    "full_name": "gmausa/SCI-PHI-LLPS_GraphNeuralNetwork",
+    "url": "https://github.com/gmausa/SCI-PHI-LLPS_GraphNeuralNetwork",
+    "language": "Python",
+    "stars": 0,
+    "description": "Classification of LLPS peptides using graph convolutional network",
+    "pushed_at": "2026-12-22T21:07:27Z",
+    "source": [
+      "search"
+    ],
+    "score": 7,
+    "one_liner": "该仓库提供LLPS肽段分类的机器学习与图神经网络模型及评估代码，聚焦相分离相关无序肽段预测，但未深入分子互作机制建模。"
+  },
+  {
+    "full_name": "0thernes/erdos-142-battlespace-campaign-v63",
+    "url": "https://github.com/0thernes/erdos-142-battlespace-campaign-v63",
+    "language": "Lean",
+    "stars": 0,
+    "description": "[ARCHIVED -> 0thernes/erdos142-battlespace-dashboard] Erdos Problem #142 Campaign v63: Sharp k=8 Curvature Lift (+75 OOM over Lewis, +11 OOM over v60), Pure-Kernel 22,528-Case Stage-2 k=26..31 World Records, Exact Non-Abelian r_3(G), and Zero-Mathlib Lean 4.36.0 Foundations",
+    "pushed_at": "2026-12-22T20:04:50Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是Erdős问题#142的Lean形式化证明项目，涉及加性组合学与数论，与无序蛋白分子互作完全无关。"
+  },
+  {
+    "full_name": "nathanconnell/GPTeamup",
+    "url": "https://github.com/nathanconnell/GPTeamup",
+    "language": "HTML",
+    "stars": 0,
+    "description": "A shared repository for my projects with ChatGPT.",
+    "pushed_at": "2026-12-22T19:42:45Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是个人实验项目合集，涉及轨道可视化、拼写工具和微加工教程，与无序蛋白分子互作及AI/模拟方法完全无关。"
+  },
+  {
+    "full_name": "sameer14u/Phase-Distance-Correlation",
+    "url": "https://github.com/sameer14u/Phase-Distance-Correlation",
+    "language": "Python",
+    "stars": 0,
+    "description": "Phase Distance Correlation Analysis of Super-Kamiokande Solar Neutrino Data: Robust Periodicity Search in the 0.5–10 Year Range",
+    "pushed_at": "2026-12-22T18:09:51Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是太阳中微子时间序列周期搜索工具，与无序蛋白分子互作完全无关。"
+  },
+  {
+    "full_name": "xiaohuang-6/pc-469-wigner-microemulsion-bounds",
+    "url": "https://github.com/xiaohuang-6/pc-469-wigner-microemulsion-bounds",
+    "language": "Python",
+    "stars": 0,
+    "description": "Certified audit and exact variational theory of gate-screened liquid-solid microemulsions for PC-000469 (partial result)",
+    "pushed_at": "2026-12-22T17:35:42Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库研究门控屏蔽二维电子气的液固条纹微乳液变分理论，与无序蛋白分子互作完全无关。"
+  },
+  {
+    "full_name": "xiaohuang-6/pc-3583-fflo-thouless-gl-bounds",
+    "url": "https://github.com/xiaohuang-6/pc-3583-fflo-thouless-gl-bounds",
+    "language": "Python",
+    "stars": 0,
+    "description": "Certified partial result for Physics Commons PC-003583 (3D T=0 FFLO Thouless, mean-field crossing, quartic GL crystallography, Chevy polaron bounds, audited 6-shard dataset)",
+    "pushed_at": "2026-12-22T17:32:13Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是关于超冷原子FFLO超流体基态晶体结构的严格数值证明，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "TsepoG/ai-sdlc-platform",
+    "url": "https://github.com/TsepoG/ai-sdlc-platform",
+    "language": "JavaScript",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-22T16:43:01Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是一个AI辅助的软件开发生命周期管理平台，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "benbullmandroid/Exploring-phase-separation-via-simulation-using-the-Allen-cahn-equation",
+    "url": "https://github.com/benbullmandroid/Exploring-phase-separation-via-simulation-using-the-Allen-cahn-equation",
+    "language": "",
+    "stars": 0,
+    "description": "This will mainly be the code for the numerical and plotting methods used in both my report and video.",
+    "pushed_at": "2026-12-22T13:08:45Z",
+    "source": [
+      "search"
+    ],
+    "score": 2,
+    "one_liner": "该仓库是使用Allen-Cahn方程模拟相分离的数值与绘图代码，与IDP/IDR分子互作机制建模无关，且无AI或分子模拟方法。"
+  },
+  {
+    "full_name": "kirchherr/TUC",
+    "url": "https://github.com/kirchherr/TUC",
+    "language": "Python",
+    "stars": 0,
+    "description": "TUC is The Universal Compute: an early-stage open-source prototype exploring whether compute intent can be represented through a hardware-independent interface.",
+    "pushed_at": "2026-12-22T12:18:40Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是硬件无关计算意图与后端能力规划的编译器原型，与无序蛋白分子互作建模完全无关。"
+  },
+  {
+    "full_name": "PPY2204/naro-data-analysis-research",
+    "url": "https://github.com/PPY2204/naro-data-analysis-research",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-22T09:05:26Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是用于牛群GNSS野外数据检查、回放和统计运动/交互分析的应用，与IDP/IDR分子互作及AI/物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "ourdao/ourdao-frontend",
+    "url": "https://github.com/ourdao/ourdao-frontend",
+    "language": "TypeScript",
+    "stars": 0,
+    "description": "OurDAO frontend — Next.js web app for the OurDAO lending DAO on Stellar Soroban.",
+    "pushed_at": "2026-12-22T08:34:52Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个基于Stellar区块链的DAO借贷前端项目，与IDP/IDR分子互作、AI或物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "vijindal/expMCS",
+    "url": "https://github.com/vijindal/expMCS",
+    "language": "Java",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-22T11:21:01Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是合金热力学与化学短程序的格子蒙特卡洛模拟框架，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "chengtaili/md-multiscale-blade-coating",
+    "url": "https://github.com/chengtaili/md-multiscale-blade-coating",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-22T05:20:04Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库专注于溶液剪切单晶薄膜的原子到连续介质多尺度模拟，完全不涉及IDP/IDR或无序蛋白分子互作，与课题方向无关。"
+  },
+  {
+    "full_name": "Pranav-Naikk/PGC-L2",
+    "url": "https://github.com/Pranav-Naikk/PGC-L2",
+    "language": "",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-22T03:45:26Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是C语言多线程编程（Pthreads/OpenMP）教学实验，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "0xPsylocybe/vibecoding-kit",
+    "url": "https://github.com/0xPsylocybe/vibecoding-kit",
+    "language": "JavaScript",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-22T00:55:20Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个面向AI编程代理的软件开发流程工具包，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "wasif23ahad/CiteOps",
+    "url": "https://github.com/wasif23ahad/CiteOps",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-21T20:13:31Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是面向企业RAG支持与合规知识引擎的工程系统，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "2411415626/cv-arxiv-daily",
+    "url": "https://github.com/2411415626/cv-arxiv-daily",
+    "language": "Python",
+    "stars": 0,
+    "description": "CV Papers Daily & most popular ai",
+    "pushed_at": "2026-12-21T17:19:31Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是音频/视频/图像压缩与编解码领域的论文列表，与IDP/IDR分子互作及AI/物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "MichaelWernerPhysics/PHASE",
+    "url": "https://github.com/MichaelWernerPhysics/PHASE",
+    "language": "Python",
+    "stars": 0,
+    "description": "PHASE Repository",
+    "pushed_at": "2026-12-21T17:18:55Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是计算原子干涉仪相移的物理模拟工具，与无序蛋白分子互作及AI/物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "chechoutanh/Skycore",
+    "url": "https://github.com/chechoutanh/Skycore",
+    "language": "Python",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-21T15:38:41Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是天文观测窗口规划工具，与IDP/IDR分子互作及AI/物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "BioMathLab-TMU/simulationsv-synapsin-concentration-polydispersity",
+    "url": "https://github.com/BioMathLab-TMU/simulationsv-synapsin-concentration-polydispersity",
+    "language": "C++",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-21T12:38:37Z",
+    "source": [
+      "search"
+    ],
+    "score": 4,
+    "one_liner": "该仓库是突触蛋白synapsin浓度与囊泡尺寸的粗粒化模拟数据与复现代码，涉及无序蛋白相关凝聚体形成，但非面向IDP/IDR分子互作机制建模，方法可迁移性有限。"
+  },
+  {
+    "full_name": "conequity/opie-crux",
+    "url": "https://github.com/conequity/opie-crux",
+    "language": "Python",
+    "stars": 0,
+    "description": "Isolated bwrap reliability & counterfactual evaluation lab for AI agents (Harbor-compatible)",
+    "pushed_at": "2026-12-21T07:37:26Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是AI代理可靠性评估实验平台，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "stjordanis/dwt-net",
+    "url": "https://github.com/stjordanis/dwt-net",
+    "language": "Python",
+    "stars": 0,
+    "description": "Why 2D Discrete Wavelet Transforms Fail for LLM Weight Compression: Rate-Distortion Theory, Multi-Scale Empirical Audit, and FPGA/SIMD Hardware Evaluation",
+    "pushed_at": "2026-12-20T20:55:59Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库研究二维离散小波变换用于大语言模型权重压缩，与无序蛋白分子互作建模完全无关。"
+  },
+  {
+    "full_name": "Liamir/autodiff-control",
+    "url": "https://github.com/Liamir/autodiff-control",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-20T15:30:53Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是面向动力系统控制的学习稀疏多项式控制器框架，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "Numeric3/Vesper2D",
+    "url": "https://github.com/Numeric3/Vesper2D",
+    "language": "AutoIt",
+    "stars": 0,
+    "description": "Vesper2D - a data-oriented 2D game engine for AutoIt: flat component pools, fixed timestep, spatial-hash collisions, GDI renderer, headless test suite",
+    "pushed_at": "2026-12-20T09:18:16Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个AutoIt语言的2D游戏引擎，与IDP/IDR分子互作、AI或物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "RealSteve-afk/biomedical-evidence-policies",
+    "url": "https://github.com/RealSteve-afk/biomedical-evidence-policies",
+    "language": "Python",
+    "stars": 0,
+    "description": "Executable Lean 4.36.0 biomedical evidence policies, cross-disciplinary audit summaries, and reproducible figures accompanying the preprint",
+    "pushed_at": "2026-12-20T06:12:16Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是关于生物医学AI推理中隐性规则验证的Lean 4形式化证据政策仓库，与IDP/IDR分子互作建模完全无关。"
+  },
+  {
+    "full_name": "alicechen1400/asyn_peg",
+    "url": "https://github.com/alicechen1400/asyn_peg",
+    "language": "Jupyter Notebook",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-20T05:02:01Z",
+    "source": [
+      "search"
+    ],
+    "score": 7,
+    "one_liner": "该仓库提供粗粒化模拟流程，研究PEG对α-Synuclein相分离的影响，虽聚焦LLPS且对象为IDP，但未直接建模无序蛋白介导的分子互作机制，方法可迁移。"
+  },
+  {
+    "full_name": "junhyunglee73/TRACE_Model",
+    "url": "https://github.com/junhyunglee73/TRACE_Model",
+    "language": "Python",
+    "stars": 0,
+    "description": "Numerical implementation of TRACE (Temporal Recording through Arrested Coupled Evolution) for simulating hierarchical patterns via history-dependent front propagation and arrest",
+    "pushed_at": "2026-12-20T04:59:51Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是固体材料图案形成的数值模拟框架，与IDP/IDR分子互作及AI/物理模拟建模完全无关。"
+  },
+  {
+    "full_name": "KhasziaAja/SMI-Framework",
+    "url": "https://github.com/KhasziaAja/SMI-Framework",
+    "language": "Python",
+    "stars": 0,
+    "description": "Open-source thermodynamic demographic protocol & State OS baseline specification.",
+    "pushed_at": "2026-12-20T02:09:03Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是面向社会人口学与宏观经济学的SMI框架，与IDP/IDR分子互作、AI或物理模拟方法完全无关。"
+  },
+  {
+    "full_name": "KhasziaAja/KhasziaAja",
+    "url": "https://github.com/KhasziaAja/KhasziaAja",
+    "language": "",
+    "stars": 0,
+    "description": "",
+    "pushed_at": "2026-12-20T02:08:49Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "该仓库是个人关于社会系统架构、热力学成本与加密溯源的设计蓝图，完全不涉及IDP/IDR、分子互作或相关AI/模拟方法，与课题无关。"
+  },
+  {
+    "full_name": "PalomarArchive/CoolRmal--falconer-theta-gauge--be7ec6402313",
+    "url": "https://github.com/PalomarArchive/CoolRmal--falconer-theta-gauge--be7ec6402313",
+    "language": "Lean",
+    "stars": 0,
+    "description": "Palomar archive copy of CoolRmal/falconer-theta-gauge (preserved commits only)",
+    "pushed_at": "2026-12-20T00:54:15Z",
+    "source": [
+      "search"
+    ],
+    "score": 0,
+    "one_liner": "这是一个用 Lean 4 形式化证明 Falconer 距离问题中关于对数规范函数的数学定理的项目，与无序蛋白分子互作及 AI/物理模拟方法完全无关。"
+  }
+]

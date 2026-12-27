@@ -20,7 +20,7 @@ def check_server(headers):
 
 
 def main():
-    input_csv = 'tnt_15_extremes.csv'
+    input_csv = 'tnt_disorder_extremes.csv'
     output_dir = 'elm_results'
     
     if not os.path.exists(input_csv):
@@ -31,9 +31,9 @@ def main():
     df = pd.read_csv(input_csv)
     
     if 'Category' in df.columns:
-        disordered_df = df[df['Category'] == 'Top_15_Disordered']
+        disordered_df = df[df['Category'] == 'Most_Disordered']
     else:
-        disordered_df = df.sort_values(by='Percent_Disordered', ascending=False).head(15)
+        sys.exit('tnt_disorder_extremes.csv has no Category column; run 05_extract_extremes.py again')
 
     id_col = 'Protein_ID' if 'Protein_ID' in disordered_df.columns else 'UniProt_ID'
     target_ids = disordered_df[id_col].tolist()

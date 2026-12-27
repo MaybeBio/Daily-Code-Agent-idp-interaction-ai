@@ -73,9 +73,10 @@ opendna --models /mnt/shared/opendna --offline predict --task disorder \
     -i candidates.fasta -o disorder.csv
 ```
 
-Staging is not only for air-gapped machines: two runs cannot read the Hugging
-Face cache at the same time, so anything running parts in parallel needs a
-bundle.
+Staging is not only for air-gapped machines: it keeps one copy of the 568 MB
+embedding model on shared storage instead of one per node, and records its
+digest in every manifest. Parallel runs through the Hugging Face cache used to
+need a bundle and no longer do.
 
 Without a head installed, OpenDNA reports the prediction as unavailable. It
 does not estimate the value some other way.

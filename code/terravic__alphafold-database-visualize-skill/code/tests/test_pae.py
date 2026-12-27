@@ -10,8 +10,16 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = REPO_ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
 from analyze_pae import (
+    FLEXIBILITY_HIGHLY_FLEXIBLE,
+    FLEXIBILITY_MODERATELY_FLEXIBLE,
+    FLEXIBILITY_RIGID,
+    MAX_PAE_DIMENSION,
+    _build_pae_matrix_from_triplets,
+    _parse_pae_object,
+    _validate_pae_matrix,
     analyze_pae_matrix,
     detect_domain_boundaries,
+    has_flexible_linkers,
     parse_flattened_pae_dict,
     parse_flattened_pae_list,
     parse_pae_file,
@@ -142,6 +150,59 @@ class TestAnalyzePae(unittest.TestCase):
                 pae_path.write_text(json.dumps(payload), encoding="utf-8")
                 with self.assertRaises(ValueError):
                     parse_pae_file(pae_path)
+
+    def test_rejects_oversized_sparse_and_empty_flattened_pae_triplets(self):
+        # Exceeding hard MAX_PAE_DIMENSION ceiling
+        with self.assertRaises(ValueError):
+            parse_flattened_pae_list([{"residue1": MAX_PAE_DIMENSION + 1, "residue2": 1, "distance": 1.0}])
+        with self.assertRaises(ValueError):
+            parse_flattened_pae_dict({"residue1": [100_000], "residue2": [100_000], "distance": [1.0]})
+
+        # Sparse amplification within MAX_PAE_DIMENSION (200x200 = 40,000 cells from 1 triplet)
+        with self.assertRaises(ValueError):
+            parse_flattened_pae_list([{"residue1": 200, "residue2": 200, "distance": 1.0}])
+        with self.assertRaises(ValueError):
+            parse_flattened_pae_dict({"residue1": [200], "residue2": [200], "distance": [1.0]})
+
+        # Empty triplet sequence must fail closed
+        with self.assertRaises(ValueError):
+            _build_pae_matrix_from_triplets(lambda: iter(()))
+
+        # 2D predicted_aligned_error matrix exceeding MAX_PAE_DIMENSION must fail closed
+        oversized_2d = [[]] * (MAX_PAE_DIMENSION + 1)
+        with self.assertRaises(ValueError):
+            _validate_pae_matrix(oversized_2d, "oversized")
+        with self.assertRaises(ValueError):
+            _parse_pae_object({"predicted_aligned_error": oversized_2d}, pathlib.Path("oversized.json"))
+
+    def test_has_flexible_linkers_inter_domain_and_fallback_paths(self):
+        self.assertTrue(has_flexible_linkers({
+            "inter_domain_flexibility": [{"flexibility_status": FLEXIBILITY_HIGHLY_FLEXIBLE}],
+            "overall_pae_status": "Rigid Multi-Domain Assembly (2 Domains)",
+        }))
+        self.assertTrue(has_flexible_linkers({
+            "inter_domain_flexibility": [
+                {"flexibility_status": FLEXIBILITY_RIGID},
+                {"flexibility_status": FLEXIBILITY_MODERATELY_FLEXIBLE},
+            ],
+        }))
+        self.assertFalse(has_flexible_linkers({
+            "inter_domain_flexibility": [{"flexibility_status": FLEXIBILITY_RIGID}],
+            "overall_pae_status": "Multi-Domain Architecture (2 Domains) with Flexible Inter-Domain Linkers",
+        }))
+        # Fallback to overall_pae_status when inter_domain_flexibility is empty or omitted
+        self.assertTrue(has_flexible_linkers({
+            "inter_domain_flexibility": [],
+            "overall_pae_status": "Multi-Domain Architecture (2 Domains) with Flexible Inter-Domain Linkers",
+        }))
+        self.assertTrue(has_flexible_linkers({
+            "overall_pae_status": "Multi-Domain Architecture (3 Domains) with Flexible Inter-Domain Linkers",
+        }))
+        self.assertFalse(has_flexible_linkers({
+            "inter_domain_flexibility": [],
+            "overall_pae_status": "Rigid Multi-Domain Assembly (2 Domains)",
+        }))
+        self.assertFalse(has_flexible_linkers({}))
 
 
 if __name__ == "__main__":

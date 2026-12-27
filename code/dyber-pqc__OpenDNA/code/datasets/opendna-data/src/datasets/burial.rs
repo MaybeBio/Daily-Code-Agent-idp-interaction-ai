@@ -53,10 +53,31 @@ pub const NAME: &str = "burial";
 pub const SOURCES: &[sources::Source] =
     &[sources::CATH_DOMAIN_LIST, sources::CATH_DOMAIN_SEQS, sources::PDB_ENTRIES_IDX];
 
-/// Domains sampled per split. Chosen so the whole build is a few thousand
-/// coordinate files: at a median domain length of 131 that is a few hundred
-/// thousand labelled residues.
-const SAMPLE: [(Split, usize); 3] = [(Split::Train, 1200), (Split::Validation, 150), (Split::Test, 150)];
+/// Domains sampled per split.
+///
+/// Raised tenfold from 1200/150/150 after the head was benchmarked against
+/// CB513, TS115 and CASP12 and kept under half of its held-out rank
+/// correlation, to test whether training breadth was the cause. The old figure
+/// kept 751 training domains out of the 85,325 the `structures` split offers;
+/// this one keeps 7,363.
+///
+/// **Count the independent groups, not the domains.** `structures` splits on
+/// connected components over CATH topology and 30% identity clusters, and its
+/// train split holds 1,006 of them. These 7,363 domains fall into 4,118
+/// sequence clusters but cover only **547 of those 1,006 components**, against
+/// **181** for the old 751-domain sample. So raising the sample 9.8x raised
+/// independent fold coverage 3.0x: the rest is residues per fold. Only 1.84x
+/// more components remain in the pool, which bounds what further sampling
+/// could ever test.
+///
+/// The manifest reports those components as its group count, so the figure
+/// there is the independent-group count and can be read as one. It was a
+/// domain count until the retrain, because this dataset passed `domain_id` to
+/// [`SplitSummary::from_rows`]; the split guarantee is still inherited from
+/// `structures` rather than re-derived here, but the breadth of what was
+/// sampled within it is now counted honestly.
+const SAMPLE: [(Split, usize); 3] =
+    [(Split::Train, 12_000), (Split::Validation, 1_500), (Split::Test, 1_500)];
 
 /// Relative accessibility at or below which a residue counts as buried.
 ///
@@ -73,6 +94,15 @@ struct Indexed {
     chain_id: String,
     segments: String,
     sequence: String,
+    /// The `structures` split unit: the connected component of CATH
+    /// topologies and 30% identity clusters this domain belongs to.
+    ///
+    /// Carried through so the manifest can report how many *independent*
+    /// groups the sample covers. Counting domains instead, as this dataset
+    /// did until the head was retrained, reports one group per row by
+    /// construction and makes a sample of 7,363 domains look like 7,363
+    /// independent observations when it covers 547 components.
+    split_group: String,
 }
 
 /// Why a domain was not usable: a short category for the statistics table,
@@ -125,12 +155,13 @@ fn read_indexed(dir: &Path, split: Split) -> Result<Vec<Indexed>> {
                 .ok_or_else(|| anyhow::anyhow!("{name} is not a string column"))?
                 .clone())
         };
-        let (ids, pdbs, chains, segs, seqs) = (
+        let (ids, pdbs, chains, segs, seqs, groups) = (
             column("domain_id")?,
             column("pdb_id")?,
             column("chain_id")?,
             column("segments")?,
             column("sequence")?,
+            column("split_group")?,
         );
         for i in 0..batch.num_rows() {
             out.push(Indexed {
@@ -139,6 +170,7 @@ fn read_indexed(dir: &Path, split: Split) -> Result<Vec<Indexed>> {
                 chain_id: chains.value(i).to_owned(),
                 segments: segs.value(i).to_owned(),
                 sequence: seqs.value(i).to_owned(),
+                split_group: groups.value(i).to_owned(),
             });
         }
     }
@@ -403,9 +435,14 @@ pub fn build(ctx: &mut BuildContext) -> Result<()> {
             (*s, to_table(&rows))
         })
         .collect();
+    // Rows are domains; groups are the `structures` split components the
+    // domains fall into. Passing `domain_id` here, as this did until the
+    // retrain, made every row its own group and published a manifest whose
+    // group count was a domain count -- the exact thing the card's
+    // "the row count is not the sample size" note warns against.
     let summary = SplitSummary::from_rows(
-        annotated.iter().map(|(_, a)| a.index.domain_id.as_str()),
-        &annotated.iter().map(|(s, a)| (a.index.domain_id.clone(), *s)).collect::<BTreeMap<_, _>>(),
+        annotated.iter().map(|(_, a)| a.index.split_group.as_str()),
+        &annotated.iter().map(|(s, a)| (a.index.split_group.clone(), *s)).collect::<BTreeMap<_, _>>(),
     );
 
     let mut statistics: Vec<(String, String)> =
@@ -574,6 +611,9 @@ mod tests {
                     chain_id: "A".into(),
                     segments: "1-10".into(),
                     sequence: "ACDEFGHIKL".into(),
+                    // Each test domain its own component: this test is about
+                    // the shuffle, and sharing a group would not change it.
+                    split_group: format!("{i:04}A00"),
                 })
                 .collect::<Vec<_>>()
         };
@@ -602,6 +642,7 @@ mod tests {
                 chain_id: "A".into(),
                 segments: "1-2".into(),
                 sequence: "AC".into(),
+                split_group: format!("{i}"),
             })
             .collect();
         assert_eq!(sample(domains, 99, 1).len(), 3);

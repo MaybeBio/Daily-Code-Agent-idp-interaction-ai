@@ -48,5 +48,5 @@ sha256 = "e4bd795f6189b4816b64defe36cfe708603ef2c5a4f571baa56b515b8bbf5f99"
 [sources.wwpdb-entries-idx]
 url = "https://files.wwpdb.org/pub/pdb/derived_data/index/entries.idx"
 file = "entries.idx"
-bytes = 58079500
-sha256 = "b9d6b90c4b1c4bdfbccb61210276e199aecfdefe73ed754fb6792468e174e55f"
+bytes = 58448845
+sha256 = "8b378201fffaad4b627d80d43677da0af5a627b0a2132f8ec55e234b7b12057d"

@@ -126,6 +126,10 @@ OPENDDE_SETTINGS = (
 # 12 -> 16 heads (dims stay 32); the MSA module's pair-weighted averaging stays 8 heads, the template stack 2. The
 # constraint embedder (one more tensor) adds nothing to a fold without distance constraints.
 OPENDDE_V2_SETTINGS = (
+    # At 1927 residues the unsharded confidence transition needs a single
+    # 56.66 GiB FP32 intermediate (N x N x 4096), before structural expansion.
+    ('global_config.pair_transition_shard_spec', ((1024, None), (None, 128))),
+    ('global_config.pair_attention_chunk_size', ((1536, 128), (2048, 32), (None, 8))),
     ('evoformer.pair_channel', 512),
     ('evoformer.seq_channel', 512),
     ('evoformer.msa_channel', 128),
@@ -455,7 +459,7 @@ def _widen_rosettafold3(cfg):
 TEMPLATE_POLICIES = {
     # boltz: gemmi keeps the first altloc; a modified residue is atomised (its N stands for it); the YAML takes a whole
     # chain and boltz aligns the query to it
-    'boltz2': dict(altloc='first', modified='unk_n', realign='whole_chain'),
+    'boltz2': dict(altloc='first', modified='unk_n', realign='boltz_offset'),
     # protenix's template featuriser (OpenDDE copies it): prefilter, kalign to the whole SEQRES, a modified residue UNK
     **{m: dict(modified='unk_n', realign='whole_chain', prefilter=True, hit_letter='X')
        for m in ('protenix1', 'protenix2', 'mol1', 'opendde')},
@@ -512,19 +516,13 @@ _SAMPLER_CONSTANTS = {
     # rf3.yaml), and its schedule is linspace(0, 1, num_timesteps) -- 50 POINTS,
     # 49 steps, ending at sigma_min. AF3's grid at steps=49 is exactly that.
     'rosettafold3': dict(steps=49),
-    # ESMFold2's checkpoints set 14 schedule points (esm `inference_num_steps`),
-    # built boltz's way (14 points then a 0 appended) and then CLIPPED at sigma
-    # 256 with 256 prepended -- 10 steps. The EDM schedule opens at sigma_data
-    # * smax = 2560, so AF3's constants would start the trajectory with ten
-    # times the noise the model was trained to undo. Every ESMFold2 variant BUT
-    # ONE samples the same way.
-    **{m: dict(steps=14, max_sigma=256.0, schedule_tail='append')
-       for m in model_config.ESMFOLD2_FAMILY},
-    # ...and ESMFold2.1 raised its checkpoints' `inference_num_steps` from 14 to
-    # 68: the same construction, 68 points, of which the levels above sigma 256
-    # are clipped (46 steps).
-    **{m: dict(steps=68, max_sigma=256.0, schedule_tail='append')
-       for m in ('esmfold2_1', 'esmfold2_1_fast')},
+    # Biohub's ESMFold2Processor.fold() samples num_sampling_steps=200 on every
+    # released ESMFold2/ESMFold2.1 checkpoint (built boltz's way: 200 points
+    # then a 0 appended, clipped at max_sigma=256 with 256 prepended -> 134
+    # denoiser steps), overriding the checkpoint config's model.forward()
+    # fallback (`inference_num_steps`, 14 on 2.0 and 68 on 2.1).
+    **{m: dict(steps=200, max_sigma=256.0, schedule_tail='append')
+       for m in ('esmfold2', 'esmfold2_fast', 'esmfold2_1', 'esmfold2_1_fast')},
     # The 600M tier does not: its config carries a different EDM schedule
     # entirely -- and it is Boltz-1's, constant for constant (gamma_0 0.605,
     # gamma_min 1.107, noise_scale 0.901, step_scale 1.638, rho 8). Found by
@@ -657,10 +655,19 @@ _WIDENERS = {
 # Featurisation knobs each family REQUIRES: conventions its weights were trained
 # under that the input pipeline has to reproduce. Not preferences -- getting one
 # wrong is silent, and shows up as a fold that is merely mediocre.
+# The A/B arm AF3_NO_PX_DEDUPE_MSA switched off a protenix self-MSA dedupe that no longer exists (stock Protenix
+# v2.0.0 gives the query twice, as AF3 does): refused rather than silently doing nothing.
+if os.environ.get('AF3_NO_PX_DEDUPE_MSA'):
+  raise RuntimeError('AF3_NO_PX_DEDUPE_MSA is retired: the protenix family no longer deduplicates its self MSA '
+                     '(stock Protenix v2.0.0 featurises a chain with no alignment as the query twice), so there is '
+                     'nothing for it to switch off. Unset it.')
 _FEATURISE = {
     # BioEmu2 reads its own feature dict (pipeline/bioemu2_features.py), built
     # from the fold input; the AF3 batch only carries it and the output layout.
-    'bioemu2': dict(bioemu2_features=True),
+    # Keep ligand leaving atoms in the AF3 output layout so non-donor glycan
+    # monomers (e.g. a reducing-end O1) match bioemu2_features' atom keys;
+    # _bioemu2 masks out every AF3 atom not emitted by bioemu2_features.
+    'bioemu2': dict(bioemu2_features=True, keep_ligand_leaving_atoms=True),
     # ESMFold2 attends +/-64 atoms by rank, which needs 32 + 2*64 = 160 keys of
     # context around a query block; AF3's default 128 is too narrow, so widen the
     # key subset and let the exact window ride in as a mask.
@@ -684,7 +691,11 @@ _FEATURISE = {
     # unpaired); native emits depth 1. See model_features._dedupe_self_msa for
     # the measurement -- it moves the trunk's MSA injection by 4.3%.
     # AF3_NO_ESM_DEDUPE_MSA=1 keeps AF3's two rows, for the A/B.
-    **{m: dict(atom_keys_subset_size=192, lm_pair=True,
+    # pair_homomer_msa: esm keys MSA rows across EVERY protein chain (paired_msa.construct_paired_msa), so copies of
+    # one sequence pair too: a homodimer with 10 paired + 11 unpaired hits is msa (22, L) stock, (12, L) unpaired
+    # atomize_mse: esm's tokeniser knows the 20 standard residues only, so a selenomethionine is atomised like any
+    # modified residue (MKT..., MSE at 1 and 20: 47 tokens stock, 33 with MSE on one token as AF3)
+    **{m: dict(atom_keys_subset_size=192, lm_pair=True, pair_homomer_msa=True, atomize_mse=True,
                # SMILES atoms named as esm's tokenize_ligand_smiles names them --
                # AddHs, CanonicalRankAtoms, SYMBOL + (rank + 1): boltz's rule
                # exactly (stock-ESMFold2 ligand_smiles: s_inputs corr 0.989)
@@ -710,10 +721,12 @@ _FEATURISE = {
                atomized_backbone_bonds=not os.environ.get('AF3_NO_ESM_BACKBONE_BONDS') and 'esm',
                # ...and adds every declared bond, two polymer residues' too (disulfides, head-to-tail): esm 3.4.3
                # prepare_input.py compute_token_bonds, input.covalent_bonds
-               declared_polymer_bonds=True,
+               declared_polymer_bonds='esm',
                # esm prepare_input atomises a modified residue or nucleotide from its CCD minus the CCD leaving atoms
                # unless it ends the chain (FGA: OE2 off, OXT kept), and drops nothing from an unbonded glycan (O1 kept)
-               ccd_leaving_atoms=not os.environ.get('AF3_NO_ESM_LEAVING'),
+               # and a CCD ligand chain named in any declared bond loses every CCD leaving atom ('all_bonded'):
+               # CAC bonded at AS keeps AS C1 C2, as tokenize_ligand_ccd(has_covalent_bond=True)
+               ccd_leaving_atoms=not os.environ.get('AF3_NO_ESM_LEAVING') and 'all_bonded',
                drop_inner_terminal_atoms=not os.environ.get('AF3_NO_ESM_LEAVING') and 'leaving',
                # DIAGNOSTIC: AF3_ESM_PTM_ONE_TOKEN=1 keeps a modified residue
                # as ONE token holding all its atoms (boltz2's convention)
@@ -844,20 +857,19 @@ _FEATURISE = {
     # embedder divides by the padded slot count -- so the term is live with no
     # template at all. See model_features._empty_template_gap and
     # model_config.TEMPLATE_MEAN_OVER_ALL_SLOTS.
-    # dedupe_self_msa: protenix's own featuriser emits a DEPTH-1 self MSA (its
-    # dump carries msa at (1, 76)); AF3 concatenates a paired and an unpaired
-    # MSA and so hands a chain with no alignments the query TWICE. The outer
-    # product mean over duplicates is unchanged, but the pair-weighted averaging
-    # and the row transition are depth-sensitive -- see
-    # model_features._dedupe_self_msa, which esmfold2 needed first.
-    # Both are env-overridable for A/B on a target, the way the esmfold2 dedupe
+    # dedupe_self_msa: OFF. Protenix v2.0.0's featuriser hands a chain with no
+    # alignment the query TWICE, as AF3 does -- msa (2, 76) for a monomer, (2, 77)
+    # with a free GLU, under the protenix-v2 AND the v1.0.0 checkpoint, and Mol-1
+    # (bfc01fa) the same. The depth-1 self MSA this used to remove was an older
+    # protenix's (its dump carried (1, 76)). The depth matters: the pair-weighted
+    # averaging and the row transition are depth-sensitive (_dedupe_self_msa).
+    # The template gap is env-overridable for A/B on a target, the way the esmfold2 dedupe
     # already is -- a convention that changes a fold by 9 A deserves a switch
     # that can be flipped without an edit.
     # native_nonprotein_msa: the same msa_featurizer as opendde's -- ligands UNK, nucleic all-gap rows filled with the query
     **{m: dict(padded_keys=True,
                empty_template_gap=not os.environ.get('AF3_NO_PX_TEMPLATE_GAP'),
                templates=TEMPLATE_POLICIES[m],
-               dedupe_self_msa=not os.environ.get('AF3_NO_PX_DEDUPE_MSA'),
                native_nonprotein_msa=not os.environ.get('AF3_NO_PX_NONPROTEIN_MSA'),
                dedupe_unpaired_msa=not os.environ.get('AF3_NO_DEDUPE_UNPAIRED_MSA'),
                # protenix configs_inference msa_pair_as_unpair True; its MSA query row is the sequence as typed
@@ -887,7 +899,8 @@ _FEATURISE = {
     # ligands -- dropped only at output); clamps its atom key window and masks the
     # out-of-range keys (diffusion.py AttentionIndex, as protenix); and pads its
     # four template slots with empty GAP-typed ones its template embedder reads.
-    'helixfold3': dict(padded_keys=True, ccd_leaving_atoms=True,
+    'helixfold3': dict(padded_keys=True,
+                       helixfold3_conformers=True,
                        drop_inner_terminal_atoms='keep_all',
                        keep_ligand_leaving_atoms=True,
                        empty_template_gap='no_msa', empty_template_gap_slots='atoms',
@@ -934,6 +947,9 @@ _FEATURISE = {
                          # (model_features._boltz_msa variant 'intellifold2'; stock-IntelliFold paired_msa:
                          # target_feat corr 0.9957 without it)
                          boltz_msa=('intellifold2' if not os.environ.get('AF3_NO_IF2_BOLTZ_MSA') else False),
+                         # its tokeniser (tokenize/boltz.py, struct.connections) makes every declared bond a token
+                         # bond, polymer-polymer included, as boltz2's: a head-to-tail A1 N - A8 C is token bond (0, 7)
+                         declared_polymer_bonds=True,
                          # 'query', as boltz2: the featuriser IntelliFold forks
                          # keeps the a3m as given, query once, WITH alignments
                          # too -- a 4-row a3m is 4 rows where AF3 builds 5
@@ -978,6 +994,11 @@ _FEATURISE = {
                          # atomworks keeps OXT/OP3 of an atomised residue only at the chain end
                          drop_inner_terminal_atoms=True,
                          restype_alignment=True,
+                         # atomworks types every token by its residue name (encoding.py: restype = encode(res_name)),
+                         # so a free GLU, TRP, A or DA ligand reads its own residue type, not UNK
+                         ligand_residue_restype=True,
+                         # and bonds its atoms from the CCD, as any ligand's (model_features._free_standard_residue_bonds)
+                         free_residue_bonds=True,
                          # rf3_msa: rows, caps and dense stacking as atomworks builds them (model_features._rf3_msa)
                          rf3_msa=not os.environ.get('AF3_NO_RF3_MSA'),
                          # native gives a modified nucleotide's atomised tokens the protein UNK too (5CM: 20)
@@ -985,9 +1006,11 @@ _FEATURISE = {
                          atomized_backbone_bonds=True,
                          # atomworks keeps a modified (atomised) residue's bond to a ligand, drops polymer-polymer ones
                          declared_polymer_bonds=not os.environ.get('AF3_NO_DECLARED_BONDS') and 'ligand',
-                         # atomworks atomises a residue covalently bound to a ligand (covalent_modifications.py)
+                         # atomworks atomises a residue covalently bound to a ligand (covalent_modifications.py); its
+                         # pn_unit ids, entities and copies follow atomworks too (model_features._ligand_bonded_units)
                          atomize_ligand_bonded=not os.environ.get('AF3_NO_RF3_ATOMIZE_BONDED'),
-                         # atomworks recharges a declared bond's atoms from their bond degree (Asn ND2 +1)
+                         # atomworks' link chemistry sets the charges at a declared bond (model_features
+                         # _declared_bond_charge, rf3_link_chemistry.py)
                          declared_bond_charge=not os.environ.get('AF3_NO_RF3_BOND_CHARGE'),
                          # atomworks atomises an unknown amino acid (X -> UNK) like any non-standard residue
                          atomize_unknown=not os.environ.get('AF3_NO_RF3_ATOMIZE_UNK'),
@@ -1059,9 +1082,24 @@ for _m in ('boltz2', 'intellifold2', 'rosettafold3', 'chai1'):
 for _m in ('boltz2', 'intellifold2'):
   _FEATURISE.setdefault(_m, {})['entity_key'] = 'kind'
 # the protenix family's parser gives a free standard amino acid or nucleotide its polymer type and one token
-# (model_features._free_residues_as_polymers)
-for _m in ('protenix2', 'mol1', 'opendde', 'opendde_v2'):
+# (model_features._free_residues_as_polymers); protenix1 is the same v2.0.0 parser on the v1.0.0 checkpoint;
+# helixfold3 also keeps any STANDARD_LIST ligand on one token (pipeline_aa_utils.make_sequence_features, with
+# is_ligand=1 restored in _free_residue_msa)
+for _m in ('protenix1', 'protenix2', 'mol1', 'opendde', 'opendde_v2', 'helixfold3'):
   _FEATURISE.setdefault(_m, {})['free_residue_one_token'] = True
+# SELENOMETHIONINE, each family as its own featuriser reads it (MSE at 6 of a 17-mer, stock featurisers 2026-12-22):
+#   mse_to_met  - one MET token, SD a sulphur (model_features._mse_to_met): boltz2 (schema.py MSE -> MET), intellifold2
+#                 (its fork), protenix1/2, mol1, opendde v1/v2 (json_to_feature MSE -> MET) - 17 tokens, [.. CG SD CE]
+#   atomize_mse - one token an atom, its tokeniser knowing the 20 standard residues only: rosettafold3 (atomworks 2.2.1),
+#                 chai1, esmfold2 (above), helixfold3 (above) - 24 tokens; openfold3/openbind0 by its
+#                 tokenize_atom_array (a non-canonical residue is atomised; the query path never calls
+#                 convert_MSE_to_MET, a training-data cleanup)
+#   neither     - AlphaFold 3 and the rest: one MSE token, SE kept. (bioemu2 atomises too - 24 tokens stock - and its
+#                 own graph, bioemu2_features, already does: res_type and elements equal to stock with AF3's one token)
+for _m in ('boltz2', 'intellifold2', 'protenix1', 'protenix2', 'mol1', 'opendde', 'opendde_v2'):
+  _FEATURISE.setdefault(_m, {})['mse_to_met'] = True
+for _m in ('rosettafold3', 'chai1', 'openfold3', 'openbind0'):
+  _FEATURISE.setdefault(_m, {})['atomize_mse'] = True
 
 
 # TERMINAL ATOMS. of3 removes them explicitly and says why:
@@ -1196,12 +1234,12 @@ _TRUNK_PASSES = {
     'opendde': 10,       # config/model_base.py N_cycle 10
     'rosettafold3': 10,  # inference_engine/rf3.yaml n_recycles 10; range(n_recycles)
     'chai1': 3,          # chai1.py num_trunk_recycles 3; range(num_trunk_recycles)
-    'esmfold2': 20,      # esmfold2/processor.py num_loops 20
-    'esmfold2_fast': 20,
-    'esmfold2_1': 20,
-    'esmfold2_1_fast': 20,
-    'esmfold2_lm600m': 20,
-    'esmfold2_lm300m': 20,
+    'esmfold2': 21,      # esmfold2/processor.py num_loops 20; total_steps = max(1, n_loops + 1)
+    'esmfold2_fast': 21,
+    'esmfold2_1': 21,
+    'esmfold2_1_fast': 21,
+    'esmfold2_lm600m': 4,  # Synthyra/ESMFold2-600 config.json & FastPLMs fold() num_loops 3 (num_loops + 1 passes)
+    'esmfold2_lm300m': 4,  # Synthyra/ESMFold2-300 config.json & FastPLMs fold() num_loops 3 (num_loops + 1 passes)
     'bioemu2': 4,        # load_model num_steps_recycle=3; range(num_steps_recycle + 1)
     'helixfold3': 10,    # config.py num_recycle 9; range(1 + num_recycle)
 }
@@ -1219,6 +1257,42 @@ class ModelSpec:
   # name against a tuple -- a name test is the thing that silently admits a new
   # model to the wrong graph.
   engine = 'af3'
+  molecule_types = ('protein', 'rna', 'dna', 'ligand')
+  supports_modified_residues = True
+
+  @property
+  def atomize_nonbackbone_bonds(self):
+    return self.family in ('openfold3', 'openbind0')
+
+  @property
+  def bond_policy(self):
+    """Inter-residue bonds accepted by the annotated-CIF input path."""
+    return 'single' if self.name in ESMFOLD2_VARIANTS else 'explicit'
+
+  @property
+  def supports_templates(self):
+    """Whether supplied structural templates reach this model's graph."""
+    return self.name not in ESMFOLD2_VARIANTS and self.family != 'bioemu2'
+
+  @property
+  def msa_chain_types(self):
+    """Molecule types whose supplied alignments this model consumes."""
+    if self.name in ESMFOLD2_VARIANTS:
+      return () if self.featurise.get('zero_profile') else ('protein',)
+    protein_only = any(self.featurise.get(knob) for knob in (
+        'bioemu2_features', 'chai_msa', 'boltz_msa'))
+    return ('protein',) if protein_only else ('protein', 'rna')
+
+  @property
+  def language_model(self):
+    """Required language tower, or None for models without one."""
+    if self.family == 'chai1':
+      return 'esm2'
+    return ESMFOLD2_VARIANTS.get(self.name, {}).get('esmc')
+
+  @property
+  def has_confidence(self):
+    return self.family != 'bioemu2' and self.name not in model_config.NO_CONFIDENCE_HEAD
 
   def __init__(self, name, full_fat=False, trained_fourier=None,
                weights_repo=_WEIGHTS_REPO, weights_file=None,
@@ -1391,6 +1465,14 @@ class AF2Spec:
   __slots__ = ('name', 'model_type', 'weights_licence', 'weights_source')
 
   engine = 'af2'
+  molecule_types = ('protein',)
+  supports_modified_residues = False
+  bond_policy = 'implicit_peptide'
+  supports_templates = True
+  msa_chain_types = ('protein',)
+  language_model = None
+  has_confidence = True
+  atomize_nonbackbone_bonds = False
 
   # AF2 declares no featurisation conventions: it reads the batch the AF3
   # featuriser produces (alphafold3.af2.features.from_af3_batch) rather than
@@ -1563,7 +1645,11 @@ def featurise_kwargs(spec):
       # leaving atoms).
       ccd_leaving_atoms=knobs.get('ccd_leaving_atoms', False) or False,
       keep_modified_nucleotide_op3=bool(
-          knobs.get('keep_modified_nucleotide_op3', False)))
+          knobs.get('keep_modified_nucleotide_op3', False)),
+      # ESMFold2 passes raw unaugmented conformers (no random rotation / N(0,1)
+      # translation), including for ions, ligands, and PTMs.
+      augment_ref_pos=not knobs.get('esmfold2_ref_pos', False),
+      pair_homomer_msa=bool(knobs.get('pair_homomer_msa', False)))
 
 
 def get(name):

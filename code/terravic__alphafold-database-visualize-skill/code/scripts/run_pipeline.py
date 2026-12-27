@@ -9,13 +9,19 @@ analysis, and interactive Canvas UI dashboard generation in a single command.
 
 import argparse
 import json
-import math
 import pathlib
 import sys
 from typing import Any, Dict
 
 if __package__:
-    from .fetch_structure import VALID_FORMATS, _atomic_write_text, fetch_alphafold_data
+    from ._common import (
+        atomic_write_text,
+        configure_stdio,
+        non_empty_path,
+        positive_int,
+        validate_fetch_options,
+    )
+    from .fetch_structure import fetch_alphafold_data
     from .analyze_plddt import extract_plddt, analyze_plddt_scores
     from .analyze_pae import analyze_pae_matrix, make_unavailable_pae_result
     from .generate_dashboard import build_downstream_recommendation, generate_dashboard
@@ -23,20 +29,17 @@ else:
     script_dir = str(pathlib.Path(__file__).resolve().parent)
     if script_dir not in sys.path:
         sys.path.insert(0, script_dir)
-    from fetch_structure import VALID_FORMATS, _atomic_write_text, fetch_alphafold_data
+    from _common import (
+        atomic_write_text,
+        configure_stdio,
+        non_empty_path,
+        positive_int,
+        validate_fetch_options,
+    )
+    from fetch_structure import fetch_alphafold_data
     from analyze_plddt import extract_plddt, analyze_plddt_scores
     from analyze_pae import analyze_pae_matrix, make_unavailable_pae_result
     from generate_dashboard import build_downstream_recommendation, generate_dashboard
-
-
-def _configure_stdio() -> None:
-    """Avoid UnicodeEncodeError on ASCII or legacy Windows console encodings."""
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
-            try:
-                stream.reconfigure(errors="replace")
-            except Exception:
-                pass
 
 
 def run_full_pipeline(
@@ -44,17 +47,10 @@ def run_full_pipeline(
     output_dir: pathlib.Path,
     file_format: str = "both",
     mock: bool = False,
-    timeout: int = 30
+    timeout: float = 30
 ) -> Dict[str, Any]:
     """Execute full end-to-end AlphaFold database retrieval, analysis, and visualization."""
-    if not str(output_dir).strip():
-        raise ValueError("output_dir must be a non-empty directory path.")
-    if file_format not in VALID_FORMATS:
-        raise ValueError(f"Unsupported file_format {file_format!r}. Expected one of: {', '.join(sorted(VALID_FORMATS))}.")
-    if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not math.isfinite(timeout) or timeout <= 0:
-        raise ValueError(f"timeout must be a finite positive number, got {timeout!r}")
-
-    output_dir = pathlib.Path(output_dir)
+    output_dir, timeout = validate_fetch_options(output_dir, file_format, timeout)
 
     fetch_summary = fetch_alphafold_data(
         uniprot_id=uniprot_id,
@@ -205,30 +201,23 @@ def print_formatted_report(report: Dict[str, Any]):
 
 
 def main():
-    _configure_stdio()
+    configure_stdio()
     parser = argparse.ArgumentParser(
         description="Run end-to-end AlphaFold database retrieval, analysis, and Canvas dashboard generation."
     )
     parser.add_argument("uniprot_id", type=str, help="UniProt Accession ID (e.g. P00520, P04637, SYNTH01)")
-    parser.add_argument("-o", "--output-dir", type=str, required=True, help="Directory to store outputs and dashboard")
+    parser.add_argument("-o", "--output-dir", type=non_empty_path, required=True, help="Directory to store outputs and dashboard")
     parser.add_argument("--format", choices=["cif", "pdb", "both"], default="both", help="Structure format to download")
     parser.add_argument("--mock", action="store_true", help="Use local synthetic fixture data")
-    parser.add_argument("--timeout", type=int, default=30, help="Download timeout in seconds")
-    parser.add_argument("--json-out", type=str, default=None, help="Optional path to write full execution report JSON")
+    parser.add_argument("--timeout", type=positive_int, default=30, help="Download timeout in seconds")
+    parser.add_argument("--json-out", type=non_empty_path, default=None, help="Optional path to write full execution report JSON")
 
     args = parser.parse_args()
-
-    if not args.output_dir.strip():
-        parser.error("--output-dir must be a non-empty directory path.")
-    if args.timeout <= 0:
-        parser.error("--timeout must be a positive integer.")
-    if args.json_out is not None and not args.json_out.strip():
-        parser.error("--json-out must be a non-empty file path when specified.")
 
     try:
         report = run_full_pipeline(
             uniprot_id=args.uniprot_id,
-            output_dir=pathlib.Path(args.output_dir),
+            output_dir=args.output_dir,
             file_format=args.format,
             mock=args.mock,
             timeout=args.timeout
@@ -237,7 +226,7 @@ def main():
         print_formatted_report(report)
 
         if args.json_out is not None:
-            _atomic_write_text(pathlib.Path(args.json_out), json.dumps(report, indent=2, allow_nan=False))
+            atomic_write_text(args.json_out, json.dumps(report, indent=2, allow_nan=False))
 
     except Exception as err:
         print(f"Error in pipeline: {err}", file=sys.stderr)

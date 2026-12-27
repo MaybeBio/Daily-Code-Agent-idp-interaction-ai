@@ -47,7 +47,8 @@ class STRINGAnalyzer:
         self.species = species  # 9606 = Homo sapiens
         self.score_threshold = score_threshold  # 0-1000, 400 = medium confidence
         
-        self.api_url = "https://string-db.org/api"
+        # fixed address of STRING version 12.0, the version of the paper (the live address serves later versions)
+        self.api_url = "https://version-12-0.string-db.org/api"
         self.version = "12.0"
         
         print(f"STRING Analysis Configuration:")

@@ -225,6 +225,46 @@ class ModifiedResidueTest(absltest.TestCase):
     np.testing.assert_array_equal(out['is_modified'], [0, 1])
 
 
+  def test_intellifold_modified_letters_use_the_authored_ccd(self):
+    for code in ('SEP', 'RFDCUSTOM'):
+      for letter, restype in ((None, 15 if code == 'SEP' else 20),
+                             ('A', 0), ('c', 4), ('?', 20), ('.', 20),
+                             ('X', 20), ('AR', 20), ("''", 20)):
+        with self.subTest(code=code, letter=letter):
+          fold = _FoldInput([_Chain('A', [(code, 2)]), _Chain('B')])
+          fold.user_ccd = (f'data_{code}\n_chem_comp.one_letter_code {letter}\n'
+                           if letter is not None else None)
+          batch = _token_batch([1, 1, 1, 2], [1, 2, 2, 1], [5, 6, 6, 8])
+          model_features._modified_restype_protein_letter(batch, fold)
+          expected = np.array([5, restype, restype, 8])
+          np.testing.assert_array_equal(batch['aatype'], expected)
+          np.testing.assert_array_equal(batch['msa'], expected[None])
+          np.testing.assert_array_equal(batch['profile'], np.eye(31)[expected])
+
+  def test_boltz_modified_bonds_use_the_authored_ccd(self):
+    for code in ('SEP', 'RFDCUSTOM'):
+      for order, aromatic, kind in ((None, 'N', 2 if code == 'SEP' else 0),
+                                    ('DOUB', 'N', 3), ('TRIP', 'N', 4),
+                                    ('SING', 'Y', 5)):
+        with self.subTest(code=code, order=order, aromatic=aromatic):
+          fold = _FoldInput([_Chain('A', [(code, 2)]), _Chain('B')])
+          fold.user_ccd = (f'data_{code}\n_chem_comp_bond.atom_id_1 N\n'
+                           f'_chem_comp_bond.atom_id_2 CA\n'
+                           f'_chem_comp_bond.value_order {order}\n'
+                           f'_chem_comp_bond.pdbx_aromatic_flag {aromatic}\n'
+                           if order is not None else None)
+          batch = _token_batch([1, 1, 2], [1, 2, 1])
+          batch['ref_mask'] = np.ones((3, 2), bool)
+          batch['ref_atom_name_chars'] = np.tile(
+              [[ord(c) - 32 for c in name.ljust(4)] for name in ('N', 'CA')],
+              (3, 1, 1))
+          key = 'token_atoms_to_pseudo_beta:gather_idxs'
+          batch[key] = np.array([1, 3, 5])
+          model_features._modified_self_bonds(batch, fold)
+          np.testing.assert_array_equal(batch['self_bond_type'], [0, kind, 0])
+          np.testing.assert_array_equal(batch[key], [1, 2 if kind else 3, 5])
+
+
 class EmptyTemplateGapTest(absltest.TestCase):
 
   def test_protenix_empty_slot_is_per_chain_before_template_padding(self):
@@ -489,6 +529,81 @@ class ContinuousPolymerBondTest(absltest.TestCase):
     np.testing.assert_array_equal(
         batch['tokens_to_ligand_ligand_bonds:gather_mask'], expected)
 
+
+
+class MetalTokenBondTest(absltest.TestCase):
+  """A declared bond to a metal is no token bond in OpenFold3 (openbind0), and is one in AlphaFold 3, Boltz and Protenix.
+
+  OpenFold3 0.5.0 never reads a query's covalent_bonds at inference, and its token bonds join atomised tokens alone
+  (cleanup.py filter_fully_atomized_bonds); a residue bonded to a metal stays one token. Kept, the bond collapsed a
+  calcium-bonded Asp onto itself in the fold (colabfold-cpp e5c5b92).
+  """
+
+  @staticmethod
+  def _token_bonds(model):
+    import json
+    from alphafold3.common import folding_input as fi
+    from alphafold3.constants import decoded_ccd
+    from alphafold3.data import featurisation
+    inp = fi.Input.from_json(json.dumps({
+        'name': 'asp_calcium', 'dialect': 'alphafold3', 'version': 4, 'modelSeeds': [7],
+        'sequences': [{'protein': {'id': 'A', 'sequence': 'GWDTE', 'unpairedMsa': '', 'pairedMsa': '',
+                                   'templates': []}},
+                      {'ligand': {'id': 'B', 'ccdCodes': ['CA']}}],
+        'bondedAtomPairs': [[['A', 3, 'OD1'], ['B', 1, 'CA']]]}))
+    spec = model_registry.get(model)
+    prepared = model_features.prepare_input(inp, spec)
+    ccd = decoded_ccd.get_ccd(user_ccd=prepared.user_ccd)
+    (batch,) = featurisation.featurise_input(prepared, ccd, buckets=None, **model_registry.featurise_kwargs(spec))
+    batch = model_features.apply(batch, spec, fold_input=prepared, has_msa=False, seed=7)
+    bonds = set()
+    for key in ('tokens_to_polymer_ligand_bonds', 'tokens_to_ligand_ligand_bonds'):
+      live = np.asarray(batch[f'{key}:gather_mask']).all(axis=1)
+      bonds |= {tuple(int(t) for t in pair) for pair in np.asarray(batch[f'{key}:gather_idxs'])[live]}
+    return np.asarray(batch['aatype']).shape[0], bonds
+
+  def test_openbind0_carries_no_token_bond_to_a_metal(self):
+    tokens, bonds = self._token_bonds('openbind0')
+    self.assertEqual(tokens, 6)                    # the Asp stays one token
+    self.assertEmpty({b for b in bonds if 5 in b})
+
+  def test_other_families_keep_the_bond(self):
+    for model in ('alphafold3', 'boltz2', 'protenix2'):
+      tokens, bonds = self._token_bonds(model)
+      self.assertEqual(tokens, 6, model)
+      self.assertIn((2, 5), bonds, model)
+
+
+class DnaUnknownRestypeTest(absltest.TestCase):
+
+  def test_ccd_restype_unknown_dna_uses_nucleic_unknown_not_protein_unk(self):
+    # A DNA-linking component with no one-letter code is the nucleic unknown
+    # (30), which hf3_dn_columns then carries as the DNA unknown (DN).
+    from types import SimpleNamespace
+    from alphafold3.constants import residue_names
+
+    user_ccd = (
+        'data_5HC\n'
+        '_chem_comp.id 5HC\n'
+        '_chem_comp.type "DNA LINKING"\n'
+        '_chem_comp.one_letter_code ?\n'
+    )
+    layout = SimpleNamespace(
+        res_name=np.array([['DA'], ['5HC'], ['5HC']], dtype=object),
+    )
+    vocab = list(residue_names.POLYMER_TYPES_WITH_UNKNOWN_AND_GAP)
+    batch = {
+        'token_atoms_layout': layout,
+        'ref_mask': np.array([[True], [True], [True]]),
+        'aatype': np.array([vocab.index('DA'), vocab.index('N'), vocab.index('N')], dtype=np.int32),
+    }
+    fold_input = SimpleNamespace(user_ccd=user_ccd)
+
+    out = model_features._ccd_restype(batch, fold_input, dna_unknown=True)
+    np.testing.assert_array_equal(
+        out['aatype'],
+        [vocab.index('DA'), vocab.index(residue_names.UNK_RNA), vocab.index(residue_names.UNK_RNA)],
+    )
 
 if __name__ == '__main__':
   absltest.main()

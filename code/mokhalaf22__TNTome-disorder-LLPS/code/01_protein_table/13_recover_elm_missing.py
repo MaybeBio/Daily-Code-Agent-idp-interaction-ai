@@ -21,7 +21,7 @@ def check_server(headers):
 
 
 def main():
-    input_csv = 'tnt_15_extremes.csv'
+    input_csv = 'tnt_disorder_extremes.csv'
     output_dir = 'elm_results'
     summary_file = os.path.join(output_dir, 'elm_summary_counts.tsv')
     detailed_file = os.path.join(output_dir, 'elm_detailed_motifs.tsv')
@@ -29,9 +29,9 @@ def main():
     # 1. Load the targets
     df = pd.read_csv(input_csv)
     if 'Category' in df.columns:
-        disordered_df = df[df['Category'] == 'Top_15_Disordered']
+        disordered_df = df[df['Category'] == 'Most_Disordered']
     else:
-        disordered_df = df.sort_values(by='Percent_Disordered', ascending=False).head(15)
+        sys.exit('tnt_disorder_extremes.csv has no Category column; run 05_extract_extremes.py again')
 
     id_col = 'Protein_ID' if 'Protein_ID' in disordered_df.columns else 'UniProt_ID'
     target_ids = set(disordered_df[id_col].tolist())
@@ -46,7 +46,7 @@ def main():
     missing_ids = list(target_ids - completed_ids)
     
     if not missing_ids:
-        print("All 15 proteins are already in your summary file! Nothing to recover.")
+        print(f"All {len(target_ids)} proteins are already in the summary file. Nothing to recover.")
         sys.exit(0)
         
     print(f"Found {len(missing_ids)} missing protein(s): {missing_ids}")

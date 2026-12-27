@@ -7,7 +7,7 @@ tags:
 - solvent-accessibility
 - structure
 size_categories:
-- n<1K
+- 1K<n<10K
 configs:
 - config_name: default
   data_files:
@@ -21,7 +21,7 @@ configs:
 
 # OpenDNA Burial (relative solvent accessibility from CATH domains)
 
-Relative solvent accessibility for every residue of 939 CATH v4.4.0 domains, computed from deposited coordinates by the Shrake-Rupley method over the theoretical maxima of Tien et al. (2013). 139794 labelled residues. Splits are inherited from the OpenDNA Structures dataset, so no CATH topology and no 30% identity cluster spans two splits.
+Relative solvent accessibility for every residue of 9242 CATH v4.4.0 domains, computed from deposited coordinates by the Shrake-Rupley method over the theoretical maxima of Tien et al. (2013). 1385452 labelled residues. Splits are inherited from the OpenDNA Structures dataset, so no CATH topology and no 30% identity cluster spans two splits.
 
 ## Sources and licenses
 
@@ -29,14 +29,14 @@ Relative solvent accessibility for every residue of 939 CATH v4.4.0 domains, com
 |---|---|---|---|
 | CATH v4.4.0 domain classification, S100 non-redundant representatives | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [cath-domain-list-S100-v4_4_0.txt](https://download.cathdb.info/cath/releases/all-releases/v4_4_0/cath-classification-data/cath-domain-list-S100-v4_4_0.txt) | `9a202046a68c80436f76a3631fe0f84fc4f027a89c53657a5dcd4c97231cf562` |
 | CATH v4.4.0 domain sequences (from ATOM records), S100 representatives | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [cath-domain-seqs-S100-v4_4_0.fa](https://download.cathdb.info/cath/releases/all-releases/v4_4_0/sequence-data/cath-domain-seqs-S100-v4_4_0.fa) | `d7d1efdf9a169456ad762faca0dc80b64f734ddeaf31481c69eb68ce5a77cd83` |
-| wwPDB entries index: deposition date, title, resolution and experimental method per entry | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [entries.idx](https://files.wwpdb.org/pub/pdb/derived_data/index/entries.idx) | `b9d6b90c4b1c4bdfbccb61210276e199aecfdefe73ed754fb6792468e174e55f` |
+| wwPDB entries index: deposition date, title, resolution and experimental method per entry | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [entries.idx](https://files.wwpdb.org/pub/pdb/derived_data/index/entries.idx) | `8b378201fffaad4b627d80d43677da0af5a627b0a2132f8ec55e234b7b12057d` |
 
 CATH is CC BY 4.0 and wwPDB coordinate data is CC0 1.0; the derived dataset is released under CC BY 4.0.
 
 ## Construction
 
 1. Read the OpenDNA Structures dataset, which indexes CATH v4.4.0 S100 domains with their PDB entry, chain and domain boundaries.
-2. Sample 1200 train, 150 validation and 150 test domains, shuffled with seed 20261114 so the sample is not the alphabetically-first and therefore oldest depositions. The sample is drawn within the existing splits, so their no-shared-fold guarantee is inherited.
+2. Sample 12000 train, 1500 validation and 1500 test domains, shuffled with seed 20261114 so the sample is not the alphabetically-first and therefore oldest depositions. The sample is drawn within the existing splits, so their no-shared-fold guarantee is inherited.
 3. Fetch each domain's coordinate file from RCSB.
 4. Compute solvent-accessible area for the domain's whole chain (Shrake-Rupley, 1.4 A probe, 960 points per atom) and divide by the per-residue theoretical maximum.
 5. Walk the domain's segments in author numbering, checking each residue name against the expected letter of the CATH sequence. A disagreement drops the domain rather than labelling it from whatever is at those positions.
@@ -55,24 +55,24 @@ CATH is CC BY 4.0 and wwPDB coordinate data is CC0 1.0; the derived dataset is r
 
 ## Splits
 
-| Split | domains |
-|---|---:|
-| train | 751 |
-| validation | 95 |
-| test | 93 |
-| total | 939 |
-
-Each of these domains is its own split unit, so the no-shared-fold guarantee comes from the grouping described under Construction rather than from grouping rows together here.
+| Split | domains | domains |
+|---|---:|---:|
+| train | 7363 | 547 |
+| validation | 970 | 91 |
+| test | 909 | 126 |
+| total | 9242 | |
 
 ### Cleaning statistics
 
 | Step | Count |
 |---|---:|
-| dropped: domain sequence is not contiguous in the chain | 561 |
-| domains annotated | 939 |
-| residues labelled | 139794 |
-| residues buried (rsa <= 0.25) | 73742 (52.8%) |
-| coordinate files read | 1480 |
+| dropped: chain absent from the entry | 2 |
+| dropped: coordinate file did not parse | 4 |
+| dropped: domain sequence is not contiguous in the chain | 5752 |
+| domains annotated | 9242 |
+| residues labelled | 1385452 |
+| residues buried (rsa <= 0.25) | 730293 (52.7%) |
+| coordinate files read | 13885 |
 
 ## Known limitations
 

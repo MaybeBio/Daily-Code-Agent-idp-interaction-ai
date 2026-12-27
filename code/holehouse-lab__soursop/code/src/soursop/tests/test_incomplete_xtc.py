@@ -174,3 +174,78 @@ def test_only_an_incomplete_frame_still_raises(tmp_path):
     path.write_bytes(raw[: offsets[1] // 2])
     with pytest.raises(RuntimeError):
         SSTrajectory(str(path), GS6_PDB)
+
+
+# --------------------------------------------------------------------------
+# 2.0.9: trajectories with no periodic box
+# --------------------------------------------------------------------------
+
+
+def _write_without_a_box(source_xtc, source_pdb, path):
+    """Write a copy of a trajectory with its box vectors removed.
+
+    An XTC file has no way to say "no box", so mdtraj writes an all-zero
+    box, and reads one back as no box at all (``unitcell_vectors`` is
+    ``None``). This is what a trajectory from a non-periodic simulation
+    (a droplet boundary, say) looks like.
+    """
+    traj = md.load(source_xtc, top=source_pdb)
+    traj.unitcell_vectors = None
+    traj.save_xtc(str(path))
+
+
+def test_no_box_final_frame_cut_anywhere_is_recovered(tmp_path):
+    # Prior to 2.0.9 a trajectory with no box whose file ended inside the
+    # final frame's header raised "ValueError: zero-dimensional arrays
+    # cannot be concatenated": mdtraj hands back None rather than an array
+    # for the box of such a file, and the boxes of the two reads that case
+    # needs were passed straight to np.concatenate.
+    no_box_xtc = str(tmp_path / "no_box.xtc")
+    _write_without_a_box(GS6_XTC, GS6_PDB, no_box_xtc)
+    assert md.load(no_box_xtc, top=GS6_PDB).unitcell_vectors is None
+
+    final_frame_start = _frame_offsets(no_box_xtc)[-1]
+    _assert_recovers_all_but_final_frame(
+        tmp_path, no_box_xtc, GS6_PDB, final_frame_start
+    )
+
+
+def test_no_box_trajectory_is_recovered_without_a_box(tmp_path):
+    no_box_xtc = str(tmp_path / "no_box.xtc")
+    _write_without_a_box(GS6_XTC, GS6_PDB, no_box_xtc)
+    raw = open(no_box_xtc, "rb").read()
+    path = tmp_path / "header_cut.xtc"
+    # 20 bytes into the final frame: part-way through its header
+    path.write_bytes(raw[: _frame_offsets(no_box_xtc)[-1] + 20])
+    with pytest.warns(SoursopWarning, match="final frame is incomplete"):
+        T = SSTrajectory(str(path), GS6_PDB)
+    assert T.traj.unitcell_vectors is None
+
+
+def test_box_on_only_some_frames_matches_a_single_read(tmp_path):
+    # the frames either side of the join can disagree on whether there is a
+    # box. A complete file like that loads with zeros for the frames
+    # without one, so the recovered frames must look the same
+    traj = md.load(GS6_XTC, top=GS6_PDB)
+    box = np.array(traj.unitcell_vectors)
+    assert np.abs(box).sum(axis=(1, 2)).min() > 0
+    # the last complete frame (the second read of the header-cut case) has
+    # no box; every frame before it keeps its own
+    box[-2] = 0.0
+    traj.unitcell_vectors = box
+    mixed_xtc = str(tmp_path / "mixed_box.xtc")
+    traj.save_xtc(mixed_xtc)
+    expected = md.load(mixed_xtc, top=GS6_PDB)
+
+    raw = open(mixed_xtc, "rb").read()
+    path = tmp_path / "header_cut.xtc"
+    path.write_bytes(raw[: _frame_offsets(mixed_xtc)[-1] + 20])
+    with pytest.warns(SoursopWarning, match="final frame is incomplete"):
+        T = SSTrajectory(str(path), GS6_PDB)
+    assert T.n_frames == expected.n_frames - 1
+    # mdtraj stores a box as lengths and angles, so the all-zero box reads
+    # back with NaNs in it on both sides (assert_allclose treats NaNs as
+    # equal)
+    np.testing.assert_allclose(T.traj.unitcell_vectors, expected.unitcell_vectors[:-1])
+    assert np.all(np.isfinite(T.traj.unitcell_vectors[:-1]))
+    assert not np.all(np.isfinite(T.traj.unitcell_vectors[-1]))

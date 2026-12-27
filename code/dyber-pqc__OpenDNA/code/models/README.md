@@ -26,11 +26,41 @@ model itself is never fine-tuned.
 | `<task>.safetensors` | the weights |
 | `<task>.metadata.json` | which embedding model and width the head expects |
 | `<task>.metrics.json` | validation and test metrics, and the baseline |
-| `<task>.README.md` | the model card, generated from the metrics |
+| `<task>.README.md` | the model card, generated — see below |
 
 The metadata is checked at load time, so a head can never be paired with
 embeddings it was not trained on — the application refuses rather than
 returning numbers computed from the wrong input.
+
+### The cards are generated, not written
+
+`<task>.README.md` is the output of `opendna-train card`, and the generator is
+the source of its prose. **Do not edit a card by hand.** To change what a card
+says, change `training/opendna-train/src/card.rs` and regenerate:
+
+```bash
+cd training
+cargo run --release -p opendna-train -- card --task disorder --out ../models
+```
+
+A test (`the_committed_cards_are_what_this_generator_produces`) asserts that
+every committed card is byte-for-byte what the generator writes, so a hand
+edit fails CI rather than surviving until the next retrain quietly reverts it.
+That is not hypothetical: the cards were edited directly once to carry the
+model licence while the generator still emitted `apache-2.0`, and for one
+commit regenerating any of the three would have relicensed those weights back.
+
+Regenerating needs only the tracked files — `<task>.metrics.json`,
+`<task>.metadata.json` and `training/benchmarks/`. The weights themselves are
+not required, which is why the test can run on a bare checkout. If you
+regenerate without `--benchmarks`, or into a directory with no metadata, the
+card silently loses its external-benchmark and calibration sections; pass both
+and compare before committing.
+
+On Windows, regenerating makes `git status` list every card as modified even
+when nothing changed: the generator writes LF and the checkout holds CRLF.
+`git diff` is the thing to read — with `core.autocrlf` set, git normalises on
+staging and reports no change unless the text really differs.
 
 ## Building them
 
@@ -42,13 +72,22 @@ cargo run --release -p opendna-train -- train --task stability
 
 See [training/README.md](https://github.com/dyber-pqc/OpenDNA/blob/HEAD/training/README.md) for GPU setup and options.
 
-## Published repositories
+## Repositories, once they are published
+
+**None of these is public yet.** The links below are where each will live and
+what `scripts/publish_hf.py` is configured to write to; right now they do not
+answer an anonymous request, so every `hf download` in this file fails. This
+is the first item in [the roadmap](https://github.com/dyber-pqc/OpenDNA/blob/HEAD/docs/ROADMAP.md). The table is kept
+because the names are the contract — the script, the model cards and the
+quickstart all assume them — but do not read it as a list of things you can
+fetch today.
 
 | Task | Model | Dataset |
 |---|---|---|
 | Stability (ΔΔG) | [`dyber-pqc/opendna-stability`](https://huggingface.co/dyber-pqc/opendna-stability) | [`datasets/dyber-pqc/opendna-stability`](https://huggingface.co/datasets/dyber-pqc/opendna-stability) |
 | Solubility | [`dyber-pqc/opendna-solubility`](https://huggingface.co/dyber-pqc/opendna-solubility) | [`datasets/dyber-pqc/opendna-solubility`](https://huggingface.co/datasets/dyber-pqc/opendna-solubility) |
 | Disorder | [`dyber-pqc/opendna-disorder`](https://huggingface.co/dyber-pqc/opendna-disorder) | [`datasets/dyber-pqc/opendna-disorder`](https://huggingface.co/datasets/dyber-pqc/opendna-disorder) |
+| Accessibility (burial) | [`dyber-pqc/opendna-burial`](https://huggingface.co/dyber-pqc/opendna-burial) | [`datasets/dyber-pqc/opendna-burial`](https://huggingface.co/datasets/dyber-pqc/opendna-burial) |
 | — (no head yet) | — | [`datasets/dyber-pqc/opendna-structures`](https://huggingface.co/datasets/dyber-pqc/opendna-structures) |
 
 A model repository holds `<task>.safetensors`, `<task>.metadata.json`,
@@ -64,8 +103,16 @@ Then point the application at it with `OPENDNA_MODELS=models`.
 
 ### Licensing
 
-The heads do not all carry the same licence, because their training data does
-not. Stability and disorder are Apache-2.0: their sources are CC BY, which
+The heads do not all carry the same licence. Disorder, stability and burial
+are under the **[OpenDNA Community Model Licence
+1.0](../LICENSE-MODELS.md)** — research, evaluation and internal use free,
+redistribution in a product or over a network by agreement. Their CC BY and
+CC0 sources placed no condition on that, so it is a commercial choice rather
+than an inheritance, and each card says so where a reader meets the numbers.
+It is also not much of a barrier: those three are under 1 MB and train in
+minutes from public data with the recipe in `training/README.md`.
+
+Solubility is different, and not by choice. Its data is
 asks for attribution and sets no condition on derived work. Solubility is
 CC BY-SA 2.1 JP, following eSOL — whether weights are a derivative work of
 their training data is unsettled, and a share-alike condition is not something

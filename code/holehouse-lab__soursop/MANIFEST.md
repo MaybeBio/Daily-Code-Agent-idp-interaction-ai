@@ -1,8 +1,8 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/holehouse-lab/soursop
-- 快照日期: 2026-12-06
-- 快照 commit: [`ebd473f4b971`](https://github.com/holehouse-lab/soursop/commit/ebd473f4b97167411fa44cfb47a211f61c378a18)
+- 快照日期: 2026-12-27
+- 快照 commit: [`d6521534ce9f`](https://github.com/holehouse-lab/soursop/commit/d6521534ce9f7c6d7449d2ff54c06bc9cd0b6021)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
 ## 保留 (140 个文件, 4.5 MB)
@@ -10,11 +10,11 @@
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
 | 源码 | 102 | 4.2 MB |
-| 文档 | 21 | 294.4 KB |
+| 文档 | 21 | 296.0 KB |
 | README | 8 | 23.5 KB |
 | 构建/配置 | 9 | 9.7 KB |
 
-按后缀: `.ipynb` 20 (2.8 MB)、`.py` 62 (1.4 MB)、`.rst` 16 (194.4 KB)、`.md` 12 (116.3 KB)、`无后缀` 1 (7.2 KB)、`.yml` 3 (4.0 KB)、`pyproject.toml` 1 (3.0 KB)、`.sh` 20 (2.4 KB)、`.ini` 1 (1.4 KB)、`Makefile` 1 (602 B)、`.txt` 2 (513 B)、`setup.cfg` 1 (170 B)
+按后缀: `.ipynb` 20 (2.8 MB)、`.py` 62 (1.4 MB)、`.rst` 16 (194.4 KB)、`.md` 12 (117.9 KB)、`无后缀` 1 (7.2 KB)、`.yml` 3 (4.0 KB)、`pyproject.toml` 1 (3.0 KB)、`.sh` 20 (2.4 KB)、`.ini` 1 (1.4 KB)、`Makefile` 1 (602 B)、`.txt` 2 (513 B)、`setup.cfg` 1 (170 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

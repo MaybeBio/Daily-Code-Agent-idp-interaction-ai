@@ -32,6 +32,8 @@ import numpy as np
 
 def validate_fold_input(fold_input: folding_input.Input):
   """Validates the fold input contains MSA and templates for featurisation."""
+  if fold_input.template_search_chains:
+    raise ValueError('Template search is pending; run the data pipeline before prediction')
   for i, chain in enumerate(fold_input.protein_chains):
     if chain.unpaired_msa is None:
       raise ValueError(f'Protein chain {i + 1} is missing unpaired MSA.')
@@ -56,8 +58,10 @@ def featurise_input(
     drop_ligand_leaving_atoms: bool = True,
     ccd_leaving_atoms: bool = False,
     keep_modified_nucleotide_op3: bool = False,
+    augment_ref_pos: bool = True,
     verbose: bool = False,
     template_padding_restype: int = 0,
+    pair_homomer_msa: bool = False,
 ) -> Sequence[features.BatchDict]:
   """Featurise the folding input.
 
@@ -96,6 +100,9 @@ def featurise_input(
     template_padding_restype: Restype for absent chains, slots and token padding.
       Chai uses GAP (21); AlphaFold 3 keeps its zero padding.
     verbose: Whether to print progress messages.
+    pair_homomer_msa: Pair the MSA whenever there is more than one protein
+      chain, copies of one sequence included (ESMFold2); AlphaFold 3 pairs only
+      when the protein chains are not all one sequence.
 
   Returns:
     A featurised batch for each rng_seed in the input.
@@ -114,7 +121,9 @@ def featurise_input(
           drop_ligand_leaving_atoms=drop_ligand_leaving_atoms,
           ccd_leaving_atoms=ccd_leaving_atoms,
           keep_modified_nucleotide_op3=keep_modified_nucleotide_op3,
+          augment_ref_pos=augment_ref_pos,
           template_padding_restype=template_padding_restype,
+          pair_homomer_msa=pair_homomer_msa,
       ),
   )
 

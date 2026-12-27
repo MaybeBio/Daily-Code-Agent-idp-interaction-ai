@@ -1,0 +1,13 @@
+{
+  "name": "opendna-app-site",
+  "private": true,
+  "description": "The opendna.app static site, deployed to Cloudflare Workers.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "check": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.0"
+  }
+}

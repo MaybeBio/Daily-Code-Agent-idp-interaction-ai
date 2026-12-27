@@ -12,10 +12,11 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.9", "3.10"]
+        python-version: ["3.9", "3.10", "3.12", "3.13"]
     env:
       MPLBACKEND: Agg
     steps:
@@ -27,13 +28,65 @@ jobs:
           cache-dependency-path: |
             requirements.txt
             setup.py
-      - run: python -m pip install . pytest
-      - run: python -m pytest tests
+      - name: Create the tutorial virtual environment
+        run: |
+          python --version
+          c++ --version
+          python -m venv .venv
+          source .venv/bin/activate
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          python -m pip install --upgrade pip
+          python -m pip install "setuptools>=70,<80" wheel "pybind11>=2.13.6,<3"
+          python -m pip install --no-build-isolation .
+          python -m pip check
+          xeisd --version
+      - name: Run the test suite
+        run: |
+          python -m pip install pytest
+          python -m pytest tests
       - name: Run the quick start using the installed CLI
         run: |
           xeisd score -pdbs examples/toy/pool -df examples/toy/data -o "$RUNNER_TEMP/toy_score.json"
           xeisd workflow examples/toy/study.json --output "$RUNNER_TEMP/toy_results"
           test -f "$RUNNER_TEMP/toy_results/COMPLETE"
+          cat "$RUNNER_TEMP/toy_results/joint/ensemble_sizes.csv"
+          cat "$RUNNER_TEMP/toy_results/joint/winning_members.csv"
+      - name: Adapt the tutorial outside the repository
+        run: |
+          cp -R examples/toy "$RUNNER_TEMP/xeisd-practice"
+          cd "$RUNNER_TEMP/xeisd-practice"
+          mkdir data_saxs
+          cp data/*.saxs data_saxs/
+          xeisd workflow study_saxs_only.json
+          test -f saxs_results/COMPLETE
+          cat saxs_results/saxs/ensemble_sizes.csv
+          cat saxs_results/saxs/winning_members.csv
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import pandas as pd
+
+          for branch in (
+              Path(os.environ["RUNNER_TEMP"]) / "toy_results/joint",
+              Path("saxs_results/saxs"),
+          ):
+              scores = pd.read_csv(branch / "ensemble_sizes.csv")
+              assert scores["ensemble_size"].tolist() == [1, 2]
+              assert scores["ensemble_complementarity"].iloc[0] == 0
+              assert scores["ensemble_complementarity"].iloc[1] > 0
+              members = pd.read_csv(branch / "winning_members.csv")
+              pair = members[members["ensemble_size"] == 2]
+              assert set(pair["pdb_name"]) == {"model1.pdb", "model2.pdb"}
+              assert pair["weight"].tolist() == [0.5, 0.5]
+              assert (branch / "total_score_vs_ensemble_size.png").is_file()
+          PY
+      - name: Verify the editable contributor install
+        if: matrix.python-version == '3.10'
+        run: |
+          python -m pip install --no-build-isolation -e .
+          python -m pip check
+          python -c 'from pathlib import Path; import xeisd; assert Path(xeisd.__file__).resolve().is_relative_to(Path.cwd() / "src")'
+          python -m pytest tests
       - name: Build the documentation
         if: matrix.python-version == '3.10'
         run: |

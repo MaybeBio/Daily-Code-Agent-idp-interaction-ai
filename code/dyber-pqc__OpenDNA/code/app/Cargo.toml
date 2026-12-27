@@ -8,7 +8,7 @@ members = ["protocol", "desktop", "ui", "xtask"]
 version = "0.6.0-rc1"
 edition = "2021"
 rust-version = "1.95"
-license = "Apache-2.0"
+license = "AGPL-3.0-only"
 repository = "https://github.com/dyber-pqc/OpenDNA"
 authors = ["OpenDNA contributors"]
 
@@ -41,7 +41,19 @@ unwrap_used = "warn"
 [profile.release]
 lto = "thin"
 codegen-units = 1
-strip = true
+# `debuginfo` and not `true`. `strip = true` means `symbols`, which on the
+# wasm32 target also removes the `target_features` custom section. Without it
+# wasm-opt cannot tell which WebAssembly features the module was built with, so
+# from Rust 1.101 -- which emits `memory.copy` and `i64.trunc_sat_f64_s` here --
+# binaryen 131 validates the module with bulk memory and non-trapping
+# float-to-int switched off and refuses it. The build broke on nothing but a
+# compiler release. This keeps the debug info out, which is the larger share of
+# the size, and keeps the section. The cost in native binary size was not
+# measured; correctness of the build is worth more than the symbols.
+#
+# This profile is shared with the native Tauri binary because Cargo does not
+# allow `strip` in a per-package override.
+strip = "debuginfo"
 
 [profile.release.package.opendna-ui]
 opt-level = "z"

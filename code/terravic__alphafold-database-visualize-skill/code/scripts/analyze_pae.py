@@ -11,15 +11,56 @@ import argparse
 import itertools
 import json
 import math
-import os
 import pathlib
 import sys
-import tempfile
-from typing import Any, Dict, List, Tuple
+from typing import Any, Callable, Dict, Iterator, List, Tuple
+
+if __package__:
+    from ._common import (
+        atomic_write_text,
+        configure_stdio,
+        is_finite_number,
+        is_positive_int,
+        non_empty_path,
+    )
+else:
+    _script_dir = str(pathlib.Path(__file__).resolve().parent)
+    if _script_dir not in sys.path:
+        sys.path.insert(0, _script_dir)
+    from _common import (
+        atomic_write_text,
+        configure_stdio,
+        is_finite_number,
+        is_positive_int,
+        non_empty_path,
+    )
 
 # AlphaFold's standard PAE scale cap in Angstroms when max_predicted_aligned_error is omitted.
 DEFAULT_MAX_PAE = 31.75
+# Hard upper bound on PAE matrix dimension (well above AlphaFold DB's 2,700-residue fragment limit).
+MAX_PAE_DIMENSION = 10_000
+_MAX_SPARSE_PAE_CELLS = 4096
 PAE_UNAVAILABLE_STATUS = "PAE Data Unavailable"
+
+FLEXIBILITY_HIGHLY_FLEXIBLE = "Highly Flexible / Dynamic (Independent Orientation)"
+FLEXIBILITY_RIGID = "Rigidly Packed / Fixed Relative Orientation"
+FLEXIBILITY_MODERATELY_FLEXIBLE = "Moderately Flexible / Intermediate Coupling"
+_FLEXIBLE_INTER_DOMAIN_STATUSES = frozenset({
+    FLEXIBILITY_HIGHLY_FLEXIBLE,
+    FLEXIBILITY_MODERATELY_FLEXIBLE,
+})
+_FLEXIBLE_ARCHITECTURE_SUFFIX = "with Flexible Inter-Domain Linkers"
+
+
+def has_flexible_linkers(pae_res: Dict[str, Any]) -> bool:
+    """Return True when PAE analysis indicates flexible inter-domain linkers."""
+    inter_flex = pae_res.get("inter_domain_flexibility")
+    if inter_flex:
+        return any(
+            pair.get("flexibility_status") in _FLEXIBLE_INTER_DOMAIN_STATUSES
+            for pair in inter_flex
+        )
+    return _FLEXIBLE_ARCHITECTURE_SUFFIX in str(pae_res.get("overall_pae_status") or "")
 
 
 def make_unavailable_pae_result(sequence_length: int) -> Dict[str, Any]:
@@ -37,45 +78,10 @@ def make_unavailable_pae_result(sequence_length: int) -> Dict[str, Any]:
     }
 
 
-def _configure_stdio() -> None:
-    """Avoid UnicodeEncodeError on ASCII or legacy Windows console encodings."""
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
-            try:
-                stream.reconfigure(errors="replace")
-            except Exception:
-                pass
-
-
-def _is_finite_number(val: Any) -> bool:
-    return not isinstance(val, bool) and isinstance(val, (int, float)) and math.isfinite(val)
-
-
-def _is_positive_int(val: Any) -> bool:
-    return not isinstance(val, bool) and isinstance(val, int) and val >= 1
-
-
-def _atomic_write_text(dest: pathlib.Path, text: str) -> None:
-    """Write UTF-8 text atomically via temp file + os.replace (safe on POSIX and Windows)."""
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(prefix=f".{dest.name}.", suffix=".tmp", dir=str(dest.parent))
-    tmp_path = pathlib.Path(tmp_name)
-    try:
-        with os.fdopen(fd, "wb") as f:
-            f.write(text.encode("utf-8"))
-        os.replace(str(tmp_path), str(dest))
-    except BaseException:
-        try:
-            tmp_path.unlink(missing_ok=True)
-        except OSError:
-            pass
-        raise
-
-
 def _parse_max_pae(raw: Any, default: float = DEFAULT_MAX_PAE) -> float:
     if raw is None:
         return default
-    if not _is_finite_number(raw) or float(raw) <= 0.0:
+    if not is_finite_number(raw) or float(raw) <= 0.0:
         raise ValueError(f"Invalid max_predicted_aligned_error value: {raw!r}")
     return float(raw)
 
@@ -84,6 +90,10 @@ def _validate_pae_matrix(matrix: Any, source: Any) -> List[List[float]]:
     if not isinstance(matrix, list) or len(matrix) == 0:
         raise ValueError(f"PAE matrix must be a non-empty 2D list in {source}")
     n = len(matrix)
+    if n > MAX_PAE_DIMENSION:
+        raise ValueError(
+            f"PAE matrix dimension {n} exceeds maximum supported size {MAX_PAE_DIMENSION} in {source}"
+        )
     isfinite = math.isfinite
     for row_idx, row in enumerate(matrix):
         if not isinstance(row, list) or len(row) != n:
@@ -146,6 +156,54 @@ def parse_pae_file(pae_path: pathlib.Path) -> Tuple[List[List[float]], float]:
     raise ValueError(f"Unrecognized PAE JSON schema in {pae_path}")
 
 
+def _build_pae_matrix_from_triplets(
+    iter_triplets: Callable[[], Iterator[Tuple[Any, Any, Any]]],
+) -> Tuple[List[List[float]], float]:
+    """Validate and assemble a square PAE matrix in two streaming passes over (res1, res2, dist)."""
+    max_r = 0
+    triplet_count = 0
+    max_dist = 0.0
+    isfinite = math.isfinite
+    for res1, res2, dist in iter_triplets():
+        triplet_count += 1
+        if not (type(res1) is int and res1 >= 1 and type(res2) is int and res2 >= 1):
+            if not (is_positive_int(res1) and is_positive_int(res2)):
+                raise ValueError(f"PAE residue indices must be integers >= 1, got ({res1!r}, {res2!r}).")
+        if res1 > MAX_PAE_DIMENSION or res2 > MAX_PAE_DIMENSION:
+            raise ValueError(
+                f"PAE residue indices ({res1}, {res2}) exceed maximum supported dimension {MAX_PAE_DIMENSION}."
+            )
+        if type(dist) is float:
+            if not isfinite(dist):
+                raise ValueError(f"PAE distance must be a finite number, got {dist!r}.")
+            dist_val = dist
+        elif type(dist) is int:
+            dist_val = float(dist)
+        elif is_finite_number(dist):
+            dist_val = float(dist)
+        else:
+            raise ValueError(f"PAE distance must be a finite number, got {dist!r}.")
+        if res1 > max_r:
+            max_r = res1
+        if res2 > max_r:
+            max_r = res2
+        if dist_val > max_dist:
+            max_dist = dist_val
+
+    if triplet_count == 0 or max_r == 0:
+        raise ValueError("Empty PAE triplet sequence provided.")
+    if max_r * max_r > max(triplet_count, _MAX_SPARSE_PAE_CELLS):
+        raise ValueError(
+            f"Sparse PAE matrix dimension {max_r}x{max_r} is disproportionate to {triplet_count} input triplets."
+        )
+
+    matrix = [[0.0] * max_r for _ in range(max_r)]
+    for res1, res2, dist in iter_triplets():
+        matrix[res1 - 1][res2 - 1] = dist if type(dist) is float else float(dist)
+
+    return matrix, max_dist if max_dist > 0 else DEFAULT_MAX_PAE
+
+
 def parse_flattened_pae_dict(data: Dict[str, Any]) -> Tuple[List[List[float]], float]:
     """Parse flattened dictionary with parallel arrays residue1, residue2, distance."""
     residue1_list = data.get("residue1")
@@ -156,23 +214,9 @@ def parse_flattened_pae_dict(data: Dict[str, Any]) -> Tuple[List[List[float]], f
     if not residue1_list or len(residue1_list) != len(residue2_list) or len(residue1_list) != len(distances):
         raise ValueError("Flattened PAE arrays 'residue1', 'residue2', and 'distance' must be non-empty and equal length.")
 
-    max_r = 0
-    max_dist = 0.0
-    for res1, res2, dist in zip(residue1_list, residue2_list, distances):
-        if not (_is_positive_int(res1) and _is_positive_int(res2)):
-            raise ValueError(f"PAE residue indices must be integers >= 1, got ({res1!r}, {res2!r}).")
-        if not _is_finite_number(dist):
-            raise ValueError(f"PAE distance must be a finite number, got {dist!r}.")
-        dist_val = float(dist)
-        max_r = max(max_r, res1, res2)
-        if dist_val > max_dist:
-            max_dist = dist_val
-
-    matrix = [[0.0] * max_r for _ in range(max_r)]
-    for res1, res2, dist in zip(residue1_list, residue2_list, distances):
-        matrix[res1 - 1][res2 - 1] = float(dist)
-
-    default_max = max_dist if max_dist > 0 else DEFAULT_MAX_PAE
+    matrix, default_max = _build_pae_matrix_from_triplets(
+        lambda: zip(residue1_list, residue2_list, distances)
+    )
     max_pae = _parse_max_pae(data.get("max_predicted_aligned_error"), default=default_max)
     return matrix, max_pae
 
@@ -181,27 +225,14 @@ def parse_flattened_pae_list(data: List[Dict[str, Any]]) -> Tuple[List[List[floa
     """Parse list of dictionaries with residue1, residue2, distance keys."""
     if not data:
         raise ValueError("Empty PAE triplet list provided.")
-    max_r = 0
-    max_dist = 0.0
-    for item in data:
-        if not isinstance(item, dict):
-            raise ValueError(f"Expected dict entry in PAE triplet list, got {type(item).__name__}")
-        res1 = item.get("residue1")
-        res2 = item.get("residue2")
-        dist = item.get("distance")
-        if not (_is_positive_int(res1) and _is_positive_int(res2)):
-            raise ValueError(f"PAE residue indices must be integers >= 1, got ({res1!r}, {res2!r}).")
-        if not _is_finite_number(dist):
-            raise ValueError(f"PAE distance must be a finite number, got {dist!r}.")
-        dist_val = float(dist)
-        max_r = max(max_r, res1, res2)
-        if dist_val > max_dist:
-            max_dist = dist_val
 
-    matrix = [[0.0] * max_r for _ in range(max_r)]
-    for item in data:
-        matrix[item["residue1"] - 1][item["residue2"] - 1] = float(item["distance"])
-    return matrix, max_dist if max_dist > 0 else DEFAULT_MAX_PAE
+    def _iter_items() -> Iterator[Tuple[Any, Any, Any]]:
+        for item in data:
+            if not isinstance(item, dict):
+                raise ValueError(f"Expected dict entry in PAE triplet list, got {type(item).__name__}")
+            yield item.get("residue1"), item.get("residue2"), item.get("distance")
+
+    return _build_pae_matrix_from_triplets(_iter_items)
 
 
 def _block_sum(matrix: List[List[float]], r_start: int, r_end: int, c_start: int, c_end: int) -> float:
@@ -243,16 +274,16 @@ def _find_boundary_peaks(scores: List[float], window: int, threshold: float = 7.
 def _classify_inter_domain_pae(mean_cross: float, inter_threshold: float) -> Tuple[str, str]:
     if mean_cross >= inter_threshold:
         return (
-            "Highly Flexible / Dynamic (Independent Orientation)",
+            FLEXIBILITY_HIGHLY_FLEXIBLE,
             "Model each domain independently; relative orientation is uncertain.",
         )
     if mean_cross <= 8.0:
         return (
-            "Rigidly Packed / Fixed Relative Orientation",
+            FLEXIBILITY_RIGID,
             "Domains form a rigid quaternary-like interface.",
         )
     return (
-        "Moderately Flexible / Intermediate Coupling",
+        FLEXIBILITY_MODERATELY_FLEXIBLE,
         "Partial interface contact with possible hinge mobility.",
     )
 
@@ -350,9 +381,9 @@ def _summarize_pae_architecture(
             f"with high internal alignment certainty (mean intra-domain PAE: {domain['mean_intra_pae']:.1f} A).",
             [],
         )
-    if any("Flexible" in pair["flexibility_status"] for pair in inter_flex):
+    if any(pair["flexibility_status"] in _FLEXIBLE_INTER_DOMAIN_STATUSES for pair in inter_flex):
         return (
-            f"Multi-Domain Architecture ({len(domains)} Domains) with Flexible Inter-Domain Linkers",
+            f"Multi-Domain Architecture ({len(domains)} Domains) {_FLEXIBLE_ARCHITECTURE_SUFFIX}",
             f"The structure partitions into {len(domains)} distinct rigid domains connected by flexible linkers. "
             f"While individual domains have confident internal geometry, their relative global orientation is variable.",
             [],
@@ -421,27 +452,23 @@ def _print_pae_report(analysis: Dict[str, Any]) -> None:
 
 
 def main():
-    _configure_stdio()
+    configure_stdio()
     parser = argparse.ArgumentParser(
         description="Analyze AlphaFold Predicted Aligned Error (PAE) matrix and domain boundaries."
     )
-    parser.add_argument("pae_file", type=str, help="Path to downloaded PAE JSON file")
-    parser.add_argument("--json-out", type=str, default=None, help="Optional path to write analysis JSON")
+    parser.add_argument("pae_file", type=non_empty_path, help="Path to downloaded PAE JSON file")
+    parser.add_argument("--json-out", type=non_empty_path, default=None, help="Optional path to write analysis JSON")
 
     args = parser.parse_args()
-    if not args.pae_file.strip():
-        parser.error("pae_file must be a non-empty file path.")
-    if args.json_out is not None and not args.json_out.strip():
-        parser.error("--json-out must be a non-empty file path when specified.")
 
     try:
-        analysis = analyze_pae_matrix(pathlib.Path(args.pae_file))
+        analysis = analyze_pae_matrix(args.pae_file)
         _print_pae_report(analysis)
 
         if args.json_out is not None:
             # Exclude full NxN matrix from summary JSON to keep it lightweight
             summary_dict = {k: v for k, v in analysis.items() if k != "matrix"}
-            _atomic_write_text(pathlib.Path(args.json_out), json.dumps(summary_dict, indent=2, allow_nan=False))
+            atomic_write_text(args.json_out, json.dumps(summary_dict, indent=2, allow_nan=False))
 
     except Exception as err:
         print(f"Error: {err}", file=sys.stderr)

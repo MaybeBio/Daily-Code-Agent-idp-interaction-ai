@@ -1,0 +1,48 @@
+# Run with: pre-commit install (once), then automatically on every commit.
+# Or across the whole tree: pre-commit run --all-files
+#
+# Kept deliberately short. A hook set nobody runs is worse than none, because it
+# creates the impression of enforcement without the fact of it.
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-added-large-files
+        # The repository already carries 19 MB of structure fixtures. That was a
+        # deliberate choice for the regression corpus, but new multi-megabyte files
+        # should be a conscious decision rather than an accident.
+        args: [--maxkb=2000]
+        exclude: ^tests/data/structures/
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-toml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: mixed-line-ending
+      - id: debug-statements
+      - id: check-case-conflict
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.4
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.14.0
+    hooks:
+      - id: mypy
+        files: ^src/dodo/
+        # The hook runs in its own environment, which holds mypy and what is listed here and
+        # nothing else, so this list has to be everything the strict run needs that pyproject
+        # does not excuse with ignore_missing_imports:
+        #   numpy       the package's own types; same floor as [project.dependencies]
+        #   types-tqdm  tqdm ships no annotations, and without its stubs strict mode fails on
+        #               `from tqdm.auto import tqdm` in construct/pipeline.py
+        # scipy, numba, sparrow, getSequence and xtclib are excused in pyproject and are not
+        # needed. tests/unit/test_supported_versions.py keeps this list in step with the
+        # stub packages the `test` extra installs for CI's own mypy run.
+        additional_dependencies: ["numpy>=2.0", "types-tqdm"]
+        args: [--config-file=pyproject.toml]

@@ -8,7 +8,7 @@ Four-group thresholds (identical to TNTome): <10 MostlyOrdered, 10-30 Partially,
 30-50 Moderately, >=50 Highly.
 
 Predictors reported: VSL2B (paper's named predictor), MDP (the meta-consensus that
-actually drives the published 443/304/174/255), IUPred-L (extra). No standalone / no API.
+gives the classes of the paper, 358/364/194/260), IUPred-L (extra). No standalone / no API.
 """
 import pandas as pd, numpy as np
 from pathlib import Path
@@ -43,6 +43,8 @@ def parse_ridao_dir(folder):
             continue
         if d.empty: continue
         L = len(d)
+        # consensus = mean of the six predictors, to four decimals (the server's MDP column is not used; see 03_parse_ridao.py)
+        d['mdp'] = np.round(d[['vlxt','vsl2b','vl3','iupred_s','iupred_l','pondrfit']].values.mean(axis=1) + 1e-9, 4)
         rows.append({'acc': mapping.get(fp.stem, fp.stem), 'Length': L,
                      'PPIDR_MDP':   (d['mdp']     >= THRESH).sum()/L*100,
                      'PPIDR_VSL2B': (d['vsl2b']   >= THRESH).sum()/L*100,
@@ -80,11 +82,11 @@ print(f"Membrane FULL N={len(full)} | CLEANED N={len(cleaned)} "
 tnt = pd.read_csv('membrane_control/tntome_ppidr_by_predictor.tsv', sep='\t')
 tnt_dist = {k: dist(tnt[f'Class_{k}']) for k in ['MDP','VSL2B','IUPL']}
 N_tnt = len(tnt)
-assert list(tnt_dist['MDP']) == [443,304,174,255], f"MDP anchor broken: {tnt_dist['MDP']}"
-print(f"\nTNTome baselines (N={N_tnt}) — MDP anchor 443/304/174/255 CONFIRMED")
+assert list(tnt_dist['MDP']) == [358,364,194,260], f"consensus anchor broken: {tnt_dist['MDP']}"
+print(f"\nTNTome baselines (N={N_tnt}) — consensus anchor 358/364/194/260 CONFIRMED")
 
-# whole proteome (Antonietti et al., PONDR VSL2) — reference numbers
-PROT_VSL2 = np.array([5.5,33.7,23.5,37.4]); N_PROT = 20317
+# whole human proteome, PONDR VSL2 (20,317 proteins; Mohammed & Uversky, Biology 2022, 11, 1704) — reference numbers
+PROT_VSL2 = np.array([5.5,33.7,21.0,39.8]); N_PROT = 20317
 
 # =========================================================== distributions
 mem_dist = {'full':{}, 'cleaned':{}}
@@ -145,7 +147,7 @@ comp['Membrane_full_MDP']          = cell(mem_dist['full']['MDP'])
 comp['Membrane_cleaned_MDP']       = cell(mem_dist['cleaned']['MDP'])
 # VSL2 block (three-way control)
 comp['TNTome_VSL2B']               = cell(tnt_dist['VSL2B'])
-comp['WholeProteome_VSL2 (Antonietti)'] = pcell(PROT_VSL2)
+comp['WholeProteome_VSL2 (Mohammed & Uversky 2022)'] = pcell(PROT_VSL2)
 comp['Membrane_full_VSL2B']        = cell(mem_dist['full']['VSL2B'])
 comp['Membrane_cleaned_VSL2B']     = cell(mem_dist['cleaned']['VSL2B'])
 # IUPred-L block (completeness)
@@ -154,7 +156,7 @@ comp['Membrane_full_IUPredL']      = cell(mem_dist['full']['IUPL'])
 comp['Membrane_cleaned_IUPredL']   = cell(mem_dist['cleaned']['IUPL'])
 # N row
 ncounts = {'TNTome_MDP (published)':N_tnt,'Membrane_full_MDP':len(full),'Membrane_cleaned_MDP':len(cleaned),
-           'TNTome_VSL2B':N_tnt,'WholeProteome_VSL2 (Antonietti)':N_PROT,
+           'TNTome_VSL2B':N_tnt,'WholeProteome_VSL2 (Mohammed & Uversky 2022)':N_PROT,
            'Membrane_full_VSL2B':len(full),'Membrane_cleaned_VSL2B':len(cleaned),
            'TNTome_IUPredL':N_tnt,'Membrane_full_IUPredL':len(full),'Membrane_cleaned_IUPredL':len(cleaned)}
 comp = pd.concat([comp, pd.DataFrame([{'Disorder_class':'N', **ncounts}])], ignore_index=True)
@@ -185,7 +187,7 @@ x = np.arange(4)
 # Panel A: VSL2 three-way
 w=0.26
 A=[('TNTome (VSL2)', pct(tnt_dist['VSL2B']), C_TNT),
-   ('Whole proteome (VSL2, Antonietti)', PROT_VSL2, C_PROT),
+   ('Whole proteome (VSL2, Mohammed & Uversky 2022)', PROT_VSL2, C_PROT),
    ('Membrane, cleaned (VSL2)', pct(mem_dist['cleaned']['VSL2B']), C_MEM)]
 for i,(lab,vals,col) in enumerate(A):
     axes[0].bar(x+(i-1)*w, vals, w, label=lab, color=col, edgecolor='white')
@@ -209,7 +211,7 @@ for ax in axes:
 fig.suptitle('Intrinsic-disorder distribution: TNTome vs whole proteome vs membrane-protein control',
              fontsize=13, y=1.02)
 fig.text(0.01,-0.02,'Membrane proteins scored with RIDAO (same pipeline as TNTome). '
-         'Whole-proteome VSL2 = Antonietti et al. (N=20,317). PPIDR>=0.5; four-group thresholds '
+         'Whole-proteome VSL2 = Mohammed & Uversky 2022 (N=20,317). PPIDR>=0.5; four-group thresholds '
          '<10/10-30/30-50/>=50%.', fontsize=7, color='#555')
 plt.tight_layout()
 fig.savefig('figures/membrane_disorder_control.png', dpi=300, bbox_inches='tight')

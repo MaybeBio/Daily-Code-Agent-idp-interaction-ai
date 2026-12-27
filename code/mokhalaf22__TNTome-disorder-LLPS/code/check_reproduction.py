@@ -29,7 +29,7 @@ RAW = 'raw-output archive'            # the second archive of the Zenodo record,
 
 # Raw server outputs: large, read-only inputs. They are linked into the working copy, not copied.
 RAW_DIRS = ['01_protein_table/ridao_manual', '01_protein_table/membrane_control/membrane_control_ridao', '01_protein_table/membrane_control/iupred_cache',
-            '01_protein_table/AFflecto', '02_analyses/RIDAO', '02_analyses/results/iupred_cache_u2os']
+            '01_protein_table/AFflecto', '01_protein_table/AFflecto_HMGB2', '02_analyses/RIDAO', '02_analyses/results/iupred_cache_u2os']
 
 # (folder to run in, command line, kind, inputs that are not in this archive, what the script does)
 # kind: run = runs offline | network = contacts a public server | browser = contacts a public server through a web browser (Google Chrome)
@@ -40,20 +40,21 @@ SCRIPTS = [
     (P1, '03_parse_ridao.py ridao_manual/MDP_MODE ridao_summary.tsv', 'run', ['01_protein_table/ridao_manual/MDP_MODE'],
      'Per-protein disorder summary (PPIDR, class, CH-CDF) from the per-residue RIDAO output'),
     (P1, '04_filter_fasta_by_disorder.py ridao_summary.tsv sequences/tnt_proteins.fasta', 'run', [], 'Sequences of the highly disordered proteins, for FuzDrop'),
-    (P1, '05_extract_extremes.py', 'run', [], 'The 15 most disordered and the 15 most ordered proteins'),
+    (P1, '05_extract_extremes.py', 'run', [], 'The most disordered (PPIDR > 97%) and the most ordered (PPIDR < 0.5%) proteins'),
     (P1, '06_run_d2p2.py top_disordered_ids.txt d2p2_output', 'network', [], 'D2P2 consensus disorder of the highly disordered proteins'),
     (P1, '07_recover_d2p2_missing.py d2p2_output/d2p2_summary.tsv sequences/tnt_proteins.fasta d2p2_recovery', 'network', [],
      'D2P2 query by sequence for the proteins not found by accession'),
     (P1, '08_run_fuzdrop.py top_disordered.fasta', 'browser', [], 'FuzDrop submission through Chrome, one sequence at a time, with no input from a person'),
     (P1, '09_extract_drivers.py', 'run', [], 'Accessions of the predicted LLPS drivers (pLLPS >= 0.60)'),
-    (P1, '10_run_string_analysis.py driver_ids.txt string_results', 'network', [], 'STRING network and enrichment of the drivers (live STRING version)'),
+    (P1, '10_run_string_analysis.py driver_ids.txt string_results', 'network', [], 'STRING network and enrichment of the drivers (fixed version 12.0)'),
     (P1, '11_build_master_table.py', 'run', [], 'Master table: one row per protein with every result of this part'),
-    (P1, '12_run_elm_analysis.py', 'network', [], 'ELM motif search for the 15 most disordered proteins'),
+    (P1, '12_run_elm_analysis.py', 'network', [], 'ELM motif search for the most disordered proteins'),
     (P1, '13_recover_elm_missing.py', 'network', [], 'ELM search repeated for the proteins that failed'),
-    (P1, '14_generate_elm_table.py', 'network', [], 'Table of ELM motif classes with protein names from UniProt (Table 7)'),
+    (P1, '14_generate_elm_table.py', 'run', [], 'Table of ELM motif counts of the most disordered proteins (Table 7)'),
+    (P1, '14b_annotate_extremes.py', 'run', [], 'Annotated list of the most disordered and most ordered proteins (Table 4)'),
     (P1, '15_make_enrichment_table.py', 'run', [], 'Table of the top STRING enrichment terms per category (Table 9)'),
-    (P1, '16_fetch_alphafold.py', 'network', [], 'AlphaFold Database models of the 15 most disordered proteins'),
-    (P1, '17_fetch_alphafold_ordered.py', 'network', [], 'AlphaFold Database models of the 15 most ordered proteins'),
+    (P1, '16_fetch_alphafold.py', 'network', [], 'AlphaFold Database models of the most disordered proteins'),
+    (P1, '17_fetch_alphafold_ordered.py', 'network', [], 'AlphaFold Database models of the most ordered proteins'),
     (P1, '18_analyze_afflecto.py', 'run', ['01_protein_table/AFflecto'], 'Radius of gyration and per-residue flexibility of the AFflecto ensembles (Figure 10)'),
     (P1, '19_generate_figures.py', 'run', [], 'Figures 1, 3-6, 11-14, S1 and S3, drawn from the master table'),
     (P1, 'membrane_control/step1_parse_atlas.py', 'network', [], 'Membrane reference set from the Human Protein Atlas list, mapped to UniProt'),
@@ -63,6 +64,8 @@ SCRIPTS = [
      'IUPred2A scores from the IUPred server, as a cross-check of the RIDAO values'),
     (P1, 'membrane_control/step5_final.py', 'run', ['01_protein_table/membrane_control/membrane_control_ridao/MDP-MODE'],
      'TNTome against the membrane reference set: classes, chi-square tests, figure'),
+    (P1, 'membrane_control/step6_vsl2_paper_scheme.py', 'run', ['01_protein_table/membrane_control/membrane_control_ridao/MDP-MODE'],
+     'TNTome, membrane reference set and whole proteome on the PONDR VSL2 scheme of the whole-proteome study (Figure 2A)'),
     # ---- part 2: controls, statistics, networks, final figures and Supplementary Data 1, in run order
     (P2, 'scripts/01_u2os_control_fetch.py', 'network', ['external_data/beck_2011_u2os_proteome/extracted/msb201182-s2.xls'],
      'U2OS control set (Beck et al. 2011 proteins not in the TNTome) and its sequences from UniProt'),
@@ -91,17 +94,25 @@ SCRIPTS = [
     (P2, 'scripts/20_location_role_table.py', 'run', [], 'Disorder, phase separation and hubs by location and role (Table 6)'),
     (P2, 'scripts/21_fetch_keywords.py', 'network', [], 'UniProt keywords of the TNTome and control proteins'),
     (P2, 'scripts/22_tntome_membership.py', 'run', [], 'Which U2OS proteins are found in the TNTome, at equal abundance'),
-    (P2, 'scripts/23_ordered_ties.py', 'run', [], 'The 26 proteins with no predicted disorder and the 15 analyzed'),
+    (P2, 'scripts/23_extreme_lists.py', 'run', [], 'The two lists of Table 4 and the nearest proteins outside them'),
     (P2, 'scripts/24_render_alphafold_figures.py prepare', 'run', [], 'Orients the AlphaFold models and writes the ChimeraX script'),
     (P2, 'scripts/24_render_alphafold_figures.py compose', 'run', [], 'Assembles Figures 7 and 8 from the rendered panels'),
+    (P2, 'scripts/24b_alphafold_galleries.py', 'run', [], 'Figures S4 and S5: AlphaFold models of all proteins of the two lists of Table 4'),
+    (P2, 'scripts/24c_render_figure_9.py prepare', 'run', ['01_protein_table/AFflecto_HMGB2', '01_protein_table/AFflecto'],
+     'Orients the AFflecto ensembles of HMGB2 and CD81 and writes the VMD script (Figure 9)'),
+    (P2, 'scripts/24c_render_figure_9.py compose', 'run', [], 'Assembles Figure 9 from the two rendered pictures'),
+    (P2, 'scripts/24d_afflecto_cleaved_segments.py fetch', 'network', [], 'UniProt signal peptides, transit peptides and propeptides of the most ordered proteins'),
+    (P2, 'scripts/24d_afflecto_cleaved_segments.py analyse', 'run', ['01_protein_table/AFflecto'],
+     'Flexibility of the AFflecto ensembles without the segments cut off in the mature proteins (Section 3.3)'),
     (P2, 'scripts/25_network_figure.py', 'run', [], 'Figure S6: network of the whole TNTome'),
     (P2, 'scripts/26_compartment_figure.py', 'run', [], 'Figure 15: compartments of the drivers against the other proteins'),
     (P2, 'scripts/27_figure_S2.py', 'run', [], 'Figure S2: pLLPS against sequence length'),
+    (P2, 'scripts/27b_figure_2.py', 'run', [], 'Figure 2: disorder classes of the TNTome, the whole proteome and the membrane reference set'),
     (P2, 'scripts/28_export_figures.py', 'run', [], 'Final figure files under the figure numbers of the paper'),
     (P2, 'scripts/29_build_supplementary_data.py', 'run', [], 'Supplementary Data 1: workbook and tab-separated tables'),
 ]
 # files a script is expected to create that are not stored (they hold paths of the machine they were written on)
-EXPECTED_NEW = {'02_analyses/figures/alphafold_panels/render_panels.py'}
+EXPECTED_NEW = {'02_analyses/figures/alphafold_panels/render_panels.py', '02_analyses/figures/ensemble_panels/render.tcl'}
 NUM = re.compile(r'[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?')
 
 

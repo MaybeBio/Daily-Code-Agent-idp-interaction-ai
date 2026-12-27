@@ -8,8 +8,148 @@
 use crate::train::Report;
 use crate::Task;
 use anyhow::{Context, Result};
+use serde::Deserialize;
+use std::collections::BTreeMap;
 use std::fmt::Write;
 use std::path::Path;
+
+/// As much of a dataset's manifest as a card needs: how large each split is,
+/// in rows and in independent groups.
+///
+/// Read rather than restated. The counts belong to the dataset build, and a
+/// card that quotes them from memory is a card that keeps quoting them after
+/// a rebuild changes them -- which is the whole failure this generator exists
+/// to prevent.
+#[derive(Debug, Clone, Deserialize)]
+pub struct DatasetManifest {
+    splits: BTreeMap<String, ManifestSplit>,
+    /// The build's own statistics, as the name/value pairs it printed.
+    #[serde(default)]
+    statistics: Vec<(String, String)>,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize)]
+struct ManifestSplit {
+    rows: u64,
+    groups: u64,
+}
+
+impl DatasetManifest {
+    /// Read `<dir>/<dataset>/manifest.json`.
+    ///
+    /// # Errors
+    /// If the manifest is missing or does not parse.
+    pub fn read(dir: &Path, dataset: &str) -> Result<Self> {
+        let path = dir.join(dataset).join("manifest.json");
+        let text = std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
+        serde_json::from_str(&text).with_context(|| format!("parsing {}", path.display()))
+    }
+
+    /// One of the build's statistics, parsed as a count.
+    ///
+    /// The statistics are name/value strings because the build prints them,
+    /// and some values are not numbers ("730293 (52.7%)"). This takes the
+    /// leading integer, which is what a count is.
+    fn statistic(&self, name: &str) -> Result<u64> {
+        let raw = self
+            .statistics
+            .iter()
+            .find(|(key, _)| key == name)
+            .map(|(_, value)| value.as_str())
+            .ok_or_else(|| anyhow::anyhow!("the manifest has no {name:?} statistic"))?;
+        raw.split_whitespace()
+            .next()
+            .and_then(|n| n.parse().ok())
+            .ok_or_else(|| anyhow::anyhow!("the {name:?} statistic is not a count: {raw:?}"))
+    }
+
+    fn split(&self, name: &str) -> Result<ManifestSplit> {
+        self.splits.get(name).copied().ok_or_else(|| anyhow::anyhow!("the manifest has no {name} split"))
+    }
+}
+
+/// A count with thousands separators, because a seven-digit residue count read
+/// as a solid block of digits is a figure nobody checks.
+fn thousands(n: u64) -> String {
+    let digits = n.to_string();
+    let mut out = String::with_capacity(digits.len() + digits.len() / 3);
+    for (i, c) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    out
+}
+
+/// A head whose training data placed no condition on derived work, so the
+/// licence of its weights was a choice.
+///
+/// Held as parts rather than as finished prose because the argument for the
+/// choice is the same for all three such heads, and a card is published beside
+/// each one. Written out per head, the three copies drift -- which is how the
+/// cards and this generator came to disagree in the first place.
+struct Chosen {
+    /// How the data is licensed, opening the section. Per head, because the
+    /// sources and their terms differ.
+    data: &'static str,
+    /// The corpus named in "trains in minutes on X", which is the claim that
+    /// the licence protects something reproducible.
+    corpus: &'static str,
+}
+
+/// Why the weights carry the licence they carry.
+///
+/// The two cases are exclusive by construction because the domain is: either
+/// the training data imposed its terms, or it placed no condition and the
+/// project chose. Holding them in one enum means a head cannot accidentally
+/// carry both an inherited note and a chosen one, and `cargo` will not let a
+/// new head be added without saying which it is.
+enum WeightsLicence {
+    /// The data imposed its terms, and this says what they are and why they
+    /// could not be set aside.
+    Inherited(&'static str),
+    /// The data placed no condition, so the licence was a choice.
+    Chosen(Chosen),
+}
+
+impl WeightsLicence {
+    /// The finished section body.
+    fn section(&self) -> String {
+        match self {
+            Self::Inherited(note) => (*note).to_string(),
+            Self::Chosen(chosen) => chosen_licence(chosen),
+        }
+    }
+}
+
+/// The licence section for a head that had a choice.
+///
+/// `data` carries the per-head sentence; everything after it is the same
+/// argument for every head, written once here.
+fn chosen_licence(chosen: &Chosen) -> String {
+    format!(
+        "{data} **So the data did not decide this, and the licence below is a choice rather \
+         than an inheritance.**\n\n\
+         These weights are under the [OpenDNA Community Model Licence \
+         1.0](https://github.com/dyber-pqc/OpenDNA/blob/main/LICENSE-MODELS.md): research, \
+         evaluation and internal use are free and need no permission; shipping them to a third \
+         party in a product, or serving predictions from them over a network to anyone outside \
+         your own organisation, needs a commercial agreement. The earlier releases of this head \
+         were Apache-2.0 and that grant cannot be withdrawn from the files it was given \
+         with.\n\n\
+         Worth knowing what the restriction does not buy. This head is under 1 MB and trains in \
+         minutes on {corpus}, which anybody can download, with the recipe in \
+         [training/README.md](https://github.com/dyber-pqc/OpenDNA/blob/main/training/README.md) \
+         and a fixed seed. Anyone determined to have these numbers can retrain them without this \
+         file. The licence asks the people who would rather not to talk to us first; it is not a \
+         moat, and the dataset work and the measurements beside it are the part that is actually \
+         hard to reproduce.\n\n\
+         Cite the dataset. That is the dataset licence's requirement and is not ours to waive.",
+        data = chosen.data,
+        corpus = chosen.corpus,
+    )
+}
 
 /// Text that cannot be derived from the metrics.
 struct Prose {
@@ -20,13 +160,17 @@ struct Prose {
     /// What the *weights* are released under, as a Hugging Face licence
     /// identifier, with `weights_license_note` explaining the choice.
     ///
-    /// This is not always `apache-2.0`. Whether model weights are a derivative
+    /// This is not `apache-2.0` for the three heads whose data placed no
+    /// condition on it: that made the terms a choice, and the project chose
+    /// its own licence. Whether model weights are a derivative
     /// work of their training data is unsettled, and a head trained on
     /// share-alike data is not something this project can relicense on the
     /// strength of an assumption. Where the upstream licence is share-alike,
     /// the weights carry it forward.
     weights_license: &'static str,
-    weights_license_note: &'static str,
+    /// Whether the data decided the licence or the project did, and the prose
+    /// for whichever it was.
+    weights_licence: WeightsLicence,
     inputs: &'static str,
     outputs: &'static str,
     baseline: &'static str,
@@ -46,10 +190,13 @@ fn prose(task: Task) -> Prose {
             dataset: "dyber-pqc/opendna-stability",
             dataset_url: "https://huggingface.co/datasets/dyber-pqc/opendna-stability",
             license: "CC BY 4.0 (Tsuboyama et al. 2023)",
-            weights_license: "apache-2.0",
-            weights_license_note: "The training data is CC BY 4.0, which asks for attribution \
-                                   and places no condition on the licence of derived work, so \
-                                   the weights are Apache-2.0. Cite the dataset.",
+            weights_license: "other\nlicense_name: opendna-community-1.0\nlicense_link: \
+                              https://github.com/dyber-pqc/OpenDNA/blob/main/LICENSE-MODELS.md",
+            weights_licence: WeightsLicence::Chosen(Chosen {
+                data: "The training data is CC BY 4.0 (Tsuboyama et al. 2023), which asks for \
+                       attribution and places no condition on the licence of derived work.",
+                corpus: "Tsuboyama et al. 2023",
+            }),
             inputs: "The wild-type sequence's ESM-2 embedding at the mutated position, one-hot \
                      encodings of the wild-type and mutant residues, and the masked \
                      log-odds `log P(mutant) - log P(wild type)` at that position.",
@@ -83,12 +230,20 @@ fn prose(task: Task) -> Prose {
                       joined against are CC BY 4.0",
             weights_license: "other\nlicense_name: cc-by-sa-2.1-jp\nlicense_link: \
                               https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en",
-            weights_license_note: "The eSOL measurements are licensed CC BY-SA 2.1 JP, which is \
-                                   share-alike. Whether trained weights are a derivative work of \
-                                   their training data is an open legal question, and this \
-                                   project is not going to answer it in its own favour, so these \
-                                   weights are released under the same share-alike terms rather \
-                                   than the Apache-2.0 used for the other heads.",
+            weights_licence: WeightsLicence::Inherited(
+                "The eSOL measurements are licensed CC BY-SA 2.1 JP, which is share-alike. \
+                 Whether trained weights are a derivative work of their training data is an open \
+                 legal question, and this project is not going to answer it in its own favour, so \
+                 these weights are released under the same share-alike terms.\n\n\
+                 **This is the one head that had no choice, and the one that cannot be licensed \
+                 commercially at any price.** The other three were trained on data that placed no \
+                 condition on derived work, so their terms were a decision; this head's were \
+                 made for it upstream. Share-alike runs the other way as well: anyone may \
+                 redistribute these weights, including in a product, provided they pass on the \
+                 same terms.\n\n\
+                 Cite the dataset. That is the dataset licence's requirement and is not ours to \
+                 waive.",
+            ),
             inputs: "The mean-pooled ESM-2 embedding of the sequence.",
             outputs: "A solubility percentage on the source assay's scale. Values above 100 occur \
                       in the source data and are not clipped.",
@@ -100,6 +255,13 @@ fn prose(task: Task) -> Prose {
                  tags and truncations in the real experiments are not represented.",
                 "A few thousand proteins is a small training set. Treat the output as a ranking \
                  signal for prioritising constructs, not as a predicted assay value.",
+                "**Proteins longer than 1024 residues cannot be scored at all.** This head pools \
+                 over a single embedding pass and has no windowed equivalent, so unlike the \
+                 disorder and burial heads it refuses rather than covering a long sequence in \
+                 overlapping windows. The refusal is deliberate and the exit status says the \
+                 input needs fixing, but it means any set containing long proteins can only be \
+                 scored in part: on the DeepSol independent test set it excluded 19 of 1,999 \
+                 sequences, 1.0%.",
             ],
             citation: "Niwa, T. et al. Bimodal protein solubility distribution revealed by an \
                        aggregation analysis of the entire ensemble of Escherichia coli proteins. \
@@ -111,10 +273,13 @@ fn prose(task: Task) -> Prose {
             dataset_url: "https://huggingface.co/datasets/dyber-pqc/opendna-burial",
             license: "CC BY 4.0 (CATH v4.4.0); the coordinates it is computed from are CC0 1.0 \
                       (wwPDB)",
-            weights_license: "apache-2.0",
-            weights_license_note: "CATH is CC BY 4.0 and wwPDB coordinates are CC0, neither of \
-                                   which places a condition on the licence of derived work, so \
-                                   the weights are Apache-2.0. Cite the dataset.",
+            weights_license: "other\nlicense_name: opendna-community-1.0\nlicense_link: \
+                              https://github.com/dyber-pqc/OpenDNA/blob/main/LICENSE-MODELS.md",
+            weights_licence: WeightsLicence::Chosen(Chosen {
+                data: "CATH is CC BY 4.0 and wwPDB coordinates are CC0, neither of which places \
+                       a condition on the licence of derived work.",
+                corpus: "CATH v4.4.0",
+            }),
             inputs: "Per-residue ESM-2 embeddings. Sequences longer than the embedding model's \
                      limit are covered by overlapping windows.",
             outputs: "Relative solvent accessibility per residue: the residue's accessible area \
@@ -159,10 +324,14 @@ fn prose(task: Task) -> Prose {
             dataset_url: "https://huggingface.co/datasets/dyber-pqc/opendna-disorder",
             license: "CC BY 4.0 (DisProt 2025_12); the CAID3 reference set used only to hold \
                       proteins out is CC BY 3.0",
-            weights_license: "apache-2.0",
-            weights_license_note: "Both sources ask for attribution and place no condition on \
-                                   the licence of derived work, so the weights are Apache-2.0. \
-                                   Cite the dataset.",
+            weights_license: "other\nlicense_name: opendna-community-1.0\nlicense_link: \
+                              https://github.com/dyber-pqc/OpenDNA/blob/main/LICENSE-MODELS.md",
+            weights_licence: WeightsLicence::Chosen(Chosen {
+                data: "DisProt is CC BY 4.0 and the CAID3 reference set, used only to hold \
+                       proteins out, is CC BY 3.0. Both ask for attribution and place no \
+                       condition on the licence of derived work.",
+                corpus: "DisProt 2025_12",
+            }),
             inputs: "Per-residue ESM-2 embeddings. Sequences longer than the embedding model's \
                      limit are covered by overlapping windows.",
             outputs: "One calibrated probability per residue. The threshold for a disorder \
@@ -303,21 +472,87 @@ fn external_section(reports: &[crate::bench::BenchReport]) -> String {
         return out;
     }
     for report in reports {
-        let _ = writeln!(out, "**{}** — {} items scored.\n", report.suite, report.residues_scored);
-        let _ = writeln!(out, "| Metric | Value |\n|---|---:|");
-        for (name, value) in &report.pooled {
-            let _ = writeln!(out, "| {name} | {value:.4} |");
+        if report.body.is_empty() {
+            let _ = writeln!(out, "**{}** — {} items scored.\n", report.suite, report.residues_scored);
+            let _ = writeln!(out, "| Metric | Value |\n|---|---:|");
+            for (name, value) in &report.pooled {
+                let _ = writeln!(out, "| {name} | {value:.4} |");
+            }
+            if let Some(mean) = report.per_protein_auroc {
+                let _ = writeln!(out, "| auroc (mean over proteins) | {mean:.4} |");
+            }
+            out.push('\n');
+        } else {
+            for block in &report.body {
+                out.push_str(&block_markdown(block));
+            }
         }
-        if let Some(mean) = report.per_protein_auroc {
-            let _ = writeln!(out, "| auroc (mean over proteins) | {mean:.4} |");
-        }
-        out.push('\n');
         for caveat in &report.caveats {
             let _ = writeln!(out, "- {caveat}");
         }
-        out.push('\n');
+        if !report.caveats.is_empty() {
+            out.push('\n');
+        }
     }
     out
+}
+
+/// One of a report's own blocks as markdown, ending in a blank line.
+fn block_markdown(block: &crate::bench::Block) -> String {
+    match block {
+        crate::bench::Block::Prose { text } => format!("{text}\n\n"),
+        crate::bench::Block::Table(table) => {
+            // An empty cell is written as a single space, not as the two a
+            // naive join leaves behind. A table whose first column heading is
+            // blank -- the usual way to label rows rather than columns -- is
+            // otherwise off by a character from every hand-written table in
+            // the repository.
+            let row = |cells: &[String]| {
+                let mut line = String::from("|");
+                for cell in cells {
+                    if cell.is_empty() {
+                        line.push(' ');
+                    } else {
+                        let _ = write!(line, " {cell} ");
+                    }
+                    line.push('|');
+                }
+                line
+            };
+            let mut out = String::new();
+            let _ = writeln!(out, "{}", row(&table.headers));
+            // Default to left alignment when the report does not say, which is
+            // what a table of names and sets wants; a table of numbers sets
+            // `---:` per column itself.
+            //
+            // `left`, `center`/`centre` and `right` are accepted as well as the
+            // markdown separators themselves, because a report author writing
+            // `right` is the obvious mistake and the old behaviour published it
+            // verbatim: a separator row reading `|left|right|` is not a
+            // separator at all, so the whole table renders as plain text. That
+            // happened once, in the burial card's fold-overlap table.
+            let align: Vec<&str> = if table.align.is_empty() {
+                vec!["---"; table.headers.len()]
+            } else {
+                table
+                    .align
+                    .iter()
+                    .map(|cell| match cell.as_str() {
+                        "left" => "---",
+                        "center" | "centre" => ":---:",
+                        "right" => "---:",
+                        other => other,
+                    })
+                    .collect()
+            };
+            let _ = writeln!(out, "|{}|", align.join("|"));
+            for cells in &table.rows {
+                let _ = writeln!(out, "{}", row(cells));
+            }
+            out.push('\n');
+            out
+        }
+    }
 }
 
 /// Say outright whether the intervals cover less than they promise.
@@ -357,6 +592,209 @@ fn coverage_direction(intervals: &opendna_ml::heads::Intervals) -> String {
 /// stability's vocabulary on the burial card, which has no wild types and no
 /// substitutions, was how this paragraph read when it was written once for all
 /// three.
+/// How large the splits are in units a reader can reason about, and why that
+/// is not the row count.
+///
+/// Every head on this project reports a row count far larger than the number
+/// of independent things it was trained on, and on three of the four the ratio
+/// is more than ten to one. A card that gives only the row count invites the
+/// reader to treat a per-residue or per-substitution total as a sample size,
+/// which is the single easiest way to over-read everything else on the page.
+///
+/// The counts come from the dataset's own manifest. The sentence around them
+/// is per task because what the unit *is* differs -- chains, proteins, wild
+/// types, fold components -- and so does what the number means for this head.
+fn sample_size_section(
+    task: Task,
+    manifest: &DatasetManifest,
+    structures: Option<&DatasetManifest>,
+) -> Result<String> {
+    let (train, validation, test) =
+        (manifest.split("train")?, manifest.split("validation")?, manifest.split("test")?);
+    let (tr, trg) = (thousands(train.rows), thousands(train.groups));
+    let (vr, vg) = (thousands(validation.rows), thousands(validation.groups));
+    let (ter, teg) = (thousands(test.rows), thousands(test.groups));
+    Ok(match task {
+        Task::Stability => format!(
+            "Train {tr} rows from {trg} proteins; validation {vr} rows from {vg}; test {ter} \
+             rows from {teg}.\n\n\
+             **The row count is not the sample size.** The {ter} test rows are substitutions \
+             drawn from {teg} distinct proteins, and the {tr} training rows from {trg}. For any \
+             statement about a protein the head has not seen, the protein count is what \
+             governs, and it is small. This is the likeliest reason the out-of-domain Spearman \
+             below is a third lower than the held-out figure.\n\n"
+        ),
+        Task::Disorder => format!(
+            "Train {tr} chains from {trg} groups; validation {vr} from {vg}; test {ter} from \
+             {teg}.\n\n\
+             **The row count is not the sample size.** {trg} independent training groups is the \
+             broadest coverage of any head here, and this is the only head whose external score \
+             matches its held-out score rather than falling below it.\n\n"
+        ),
+        Task::Solubility => format!(
+            "Train {tr} proteins from {trg} groups; validation {vr} from {vg}; test {ter} from \
+             {teg}.\n\n\
+             **The row count is not the sample size.** {trg} independent training groups is \
+             reasonable coverage, but this head has no external benchmark at all, so nothing \
+             confirms it.\n\n"
+        ),
+        Task::Burial => {
+            // The pool is `structures`' train split, which is what this
+            // dataset samples from, so the share it covers is a fact about
+            // this build rather than a figure to restate.
+            let pool = structures
+                .ok_or_else(|| anyhow::anyhow!("the burial card needs the structures manifest"))?
+                .split("train")?
+                .groups;
+            format!(
+                "Train {tr} domains over {trg} independent groups; validation {vr} over {vg}; \
+                 test {ter} over {teg}.\n\n\
+                 **The row count is not the sample size, and neither is the domain count.** The \
+                 unit that matters is the connected component over CATH topology and sequence \
+                 cluster that the splits are built on, and these {tr} domains cover **{trg} of \
+                 the {pool}** such components available — 181 before the head was retrained. \
+                 That is thin coverage of fold space, and the external figures above are what \
+                 it costs. Raising the sample tenfold, which tripled component coverage, moved \
+                 those figures by 0.01 to 0.02 Pearson; the working is under \
+                 [Training](#training).\n\n",
+                pool = thousands(pool)
+            )
+        }
+    })
+}
+
+/// The row the training table gets when the dataset's own breadth is worth
+/// stating beside the hyperparameters, and the section explaining what more of
+/// that data bought.
+///
+/// Only burial has one. It is the head whose external figures prompted a
+/// retrain on ten times the data, and the result -- that accuracy improved and
+/// generalisation did not -- is the most useful thing on its card.
+///
+/// # Caution
+///
+/// The comparison table below is a record of one experiment, not a derived
+/// figure. The 751-domain column and the out-of-domain coverage cannot be
+/// recomputed from anything this generator reads, so they are written here.
+/// A later retrain will not update them, and the test that holds the cards to
+/// this generator cannot notice. Rewrite or remove this section when the head
+/// is next retrained rather than letting it describe a run that no longer
+/// exists.
+fn training_breadth(
+    task: Task,
+    report: &Report,
+    manifest: &DatasetManifest,
+    structures: Option<&DatasetManifest>,
+    external: &[crate::bench::BenchReport],
+) -> Result<(String, String)> {
+    if task != Task::Burial {
+        return Ok((String::new(), String::new()));
+    }
+    let train = manifest.split("train")?;
+    let pool = structures
+        .ok_or_else(|| anyhow::anyhow!("the burial card needs the structures manifest"))?
+        .split("train")?
+        .groups;
+    // The training split's residue count is the build's total less the two
+    // splits the training report measured, which is the only place the three
+    // figures are recorded together.
+    let labelled = manifest.statistic("residues labelled")?;
+    let train_residues = labelled
+        .checked_sub(report.validation.n as u64 + report.test.n as u64)
+        .ok_or_else(|| anyhow::anyhow!("the manifest records fewer residues than were scored"))?;
+
+    let row = format!(
+        "| Training set | {} CATH domains over {} independent split components, {} labelled \
+         residues |\n",
+        thousands(train.rows),
+        thousands(train.groups),
+        thousands(train_residues)
+    );
+
+    let external_pearson = |set: &str| -> String {
+        external
+            .iter()
+            .flat_map(|r| r.pooled.iter())
+            .find(|(name, _)| name == &format!("pearson::{set}"))
+            .map_or_else(|| "—".to_owned(), |(_, v)| format!("**{v:.3}**"))
+    };
+    // Held-out metrics are a name/value map so an absent one is absent rather
+    // than zero, which is why this reads them by name and says so when one is
+    // missing instead of printing a figure nobody measured.
+    let held_out =
+        |key: &str| report.test.values.get(key).map_or_else(|| "—".to_owned(), |v| format!("**{v:.3}**"));
+    let remaining = pool as f64 / train.groups as f64;
+    let growth = train.groups as f64 / PREVIOUS_COMPONENTS as f64;
+    let section = format!(
+        "### What a tenfold increase in training data bought\n\n\
+         The head was first trained on {previous} domains. The external figures were poor \
+         enough to raise an obvious question — whether the head was simply starved of data — so \
+         the sample was raised tenfold and the head retrained with every other setting held \
+         fixed: same embedder, same optimiser, learning rate, batch size and seed. The old 939 \
+         domains are a strict subset of the new {annotated}, so this is more of the same \
+         population and not a different one; the buried fraction held at 52.7% against 52.8%.\n\n\
+         Count the breadth properly before reading the result. Domains are not independent \
+         units: the {previous} covered **{previous_components}** independent split components \
+         and the {domains} cover **{components}**, so the domains grew 9.8x while independent \
+         fold coverage grew **{growth:.1}x**. Only {pool} components exist in the pool, so \
+         {remaining:.2}x more is all that remains.\n\n\
+         | | {previous} domains | {domains} domains |\n\
+         |---|---|---|\n\
+         | Labelled residues, training split | ~111,000 | {train_residues} |\n\
+         | Independent split components | {previous_components} | **{components}** |\n\
+         | Held-out Pearson | 0.721 | {pearson} |\n\
+         | Held-out Spearman | 0.737 | {spearman} |\n\
+         | Held-out MAE | 0.115 | {mae} |\n\
+         | CB513 | 0.739 | {cb513} |\n\
+         | TS115 | 0.574 | {ts115} |\n\
+         | CASP12 | 0.416 | {casp12} |\n\
+         | CASP12, 90% interval coverage | 0.654 | 0.644 |\n\
+         | Held-out Pearson retained on CASP12 | 57.8% | 58.2% |\n\n\
+         **The answer is no, and it is worth being precise about why.** Held-out accuracy \
+         improved by 0.034 Pearson. The external sets moved by 0.010, 0.009 and 0.023 — real \
+         improvements, kept because they are improvements, but roughly a fifteenth of the \
+         CASP12 gap in exchange for 9.9x the labelled residues and 3x the independent \
+         components. The fraction of held-out performance that survives the move to CASP12 did \
+         not change at all. Interval coverage out of domain did not improve, and on CASP12 it \
+         fell slightly.\n\n\
+         Two further facts bound what more of the same data could do. The head still peaked at \
+         epoch {best_epoch} and overfitted steadily after, exactly as the {previous}-domain \
+         head peaked at epoch 4: ten times the data did not buy it more epochs before it began \
+         memorising. And the pool is nearly exhausted in the dimension that matters — {pool} \
+         independent components exist in the `structures` train split and {components} are \
+         already covered, so sampling all of CATH would add at most {remaining:.2}x more folds. \
+         Since 3x more folds bought 0.023 on CASP12, {remaining:.2}x is not going to close a \
+         gap of 0.29. The untested part of the data hypothesis is also the unreachable part.\n\n\
+         So this experiment is reported as a negative result with a small positive residue. It \
+         cost a few hours of compute and it closed off the cheapest hypothesis, which is worth \
+         more than leaving it open.\n\n",
+        previous = PREVIOUS_DOMAINS,
+        previous_components = PREVIOUS_COMPONENTS,
+        annotated = thousands(manifest.statistic("domains annotated")?),
+        domains = thousands(train.rows),
+        components = thousands(train.groups),
+        pool = thousands(pool),
+        train_residues = thousands(train_residues),
+        pearson = held_out("pearson"),
+        spearman = held_out("spearman"),
+        mae = held_out("mae"),
+        cb513 = external_pearson("CB513"),
+        ts115 = external_pearson("TS115"),
+        casp12 = external_pearson("CASP12"),
+        best_epoch = report.best_epoch,
+    );
+    Ok((row, section))
+}
+
+/// The 751-domain burial head this one replaced, and the independent split
+/// components it covered.
+///
+/// Measured by rebuilding that sample and counting its components against
+/// `structures`, not estimated. Historical: nothing in the repository
+/// reproduces it, which is why it is written down.
+const PREVIOUS_DOMAINS: u64 = 751;
+const PREVIOUS_COMPONENTS: u64 = 181;
+
 fn independence_note(task: Task) -> String {
     match task {
         Task::Stability => String::from(
@@ -496,13 +934,21 @@ fn usage_section(task: Task) -> String {
          after that `opendna stage` makes a directory that works with no network at all.\n\n\
          `opendna models` checks that the file is the one it claims to be. `opendna selftest` \
          goes further and re-runs the heads over a known sequence to check they reproduce \
-         recorded values — worth doing, and it needs all four heads installed.\n\
+         recorded values — worth doing, and it tests whichever heads are installed, so this \
+         one on its own is enough. It reports the checks it could not make and why.\n\
          {caid}\n"
     )
 }
 
 /// Render a model card.
-pub fn render(task: Task, report: &Report, external: &[crate::bench::BenchReport]) -> String {
+pub fn render(
+    task: Task,
+    report: &Report,
+    external: &[crate::bench::BenchReport],
+    sample_size: &str,
+    training_row: &str,
+    training_breadth: &str,
+) -> String {
     let p = prose(task);
     let mut out = String::new();
     let _ = write!(
@@ -521,6 +967,7 @@ pub fn render(task: Task, report: &Report, external: &[crate::bench::BenchReport
          Validation chose the epoch that was kept (epoch {best_epoch} of {epochs_run} run). The \
          test split was evaluated once, afterwards. Splits come from the dataset builder, which \
          clusters by sequence identity so near-identical proteins cannot appear on both sides.\n\n\
+         {sample_size}\
          {external}\
          ## Training\n\n\
          | | |\n|---|---|\n\
@@ -529,8 +976,10 @@ pub fn render(task: Task, report: &Report, external: &[crate::bench::BenchReport
          | Batch size | {batch} |\n\
          | Seed | {seed}{seed_note} |\n\
          | Dataset | [`{dataset}`]({dataset_url}) |\n\
-         | Data licence | {license} |\n\n\
-         ### Licence of these weights\n\n{weights_license_note}\n\n\
+         | Data licence | {license} |\n\
+         {training_row}\n\
+         {training_breadth}\
+         ### Licence of these weights\n\n{weights_licence}\n\n\
          ### Reproducing this run\n\n\
          Download the dataset from [`{dataset}`]({dataset_url}) into `datasets/out/{task}/`, or \
          rebuild it from its upstream sources with the `datasets/` workspace of the \
@@ -570,8 +1019,11 @@ pub fn render(task: Task, report: &Report, external: &[crate::bench::BenchReport
         dataset_url = p.dataset_url,
         license = p.license,
         weights_license = p.weights_license,
-        weights_license_note = p.weights_license_note,
+        weights_licence = p.weights_licence.section(),
         external = external_section(external),
+        sample_size = sample_size,
+        training_row = training_row,
+        training_breadth = training_breadth,
     );
     for limitation in p.limitations {
         let _ = writeln!(out, "- {limitation}");
@@ -709,7 +1161,11 @@ fn confidence_section(abstention: Option<&opendna_ml::heads::Abstention>) -> Str
 }
 
 /// What the card says about prediction intervals.
-fn interval_section(task: Task, intervals: Option<&opendna_ml::heads::Intervals>) -> String {
+fn interval_section(
+    task: Task,
+    intervals: Option<&opendna_ml::heads::Intervals>,
+    external: &[crate::bench::BenchReport],
+) -> String {
     let Some(i) = intervals else {
         return String::new();
     };
@@ -734,6 +1190,7 @@ fn interval_section(task: Task, intervals: Option<&opendna_ml::heads::Intervals>
     let _ = write!(
         out,
         "\nMean absolute error on the same split is {:.3} {}.\n\n\
+         {out_of_domain}\
          The achieved column is there because it differs from the nominal one, and it can \
          differ either way. A conformal guarantee assumes the calibration and held-out sets are \
          exchangeable, and this project's splits are deliberately not: the dataset builder \
@@ -749,48 +1206,159 @@ fn interval_section(task: Task, intervals: Option<&opendna_ml::heads::Intervals>
         i.held_out_mae,
         i.units,
         direction = coverage_direction(i),
-        independence = independence_note(task)
+        independence = independence_note(task),
+        out_of_domain = out_of_domain_coverage(task, i, external)
     );
     out
 }
 
-pub fn write(task: Task, report: &Report, out_dir: &Path, benchmarks: &Path) -> Result<()> {
-    let path = out_dir.join(format!("{}.README.md", task.name()));
+/// What the intervals cover on data drawn differently from the training pool.
+///
+/// The table above is measured on the held-out split, which shares the
+/// training data's provenance. Somebody running this head on their own protein
+/// is not in that position, and the gap between the two is large enough that
+/// leaving it to a caveat would be misleading: on the hardest external set
+/// this head's 90% band covers nearer two thirds.
+///
+/// Driven by `interval_coverage` in the benchmark report, so the figures come
+/// from `bench_burial.py coverage` rather than from here. The closing
+/// paragraph compares this run with the 751-domain head it replaced and is
+/// written out, for the reason given on [`training_breadth`].
+fn out_of_domain_coverage(
+    task: Task,
+    intervals: &opendna_ml::heads::Intervals,
+    external: &[crate::bench::BenchReport],
+) -> String {
+    let measured: Vec<&crate::bench::IntervalCoverage> =
+        external.iter().flat_map(|r| r.interval_coverage.iter()).collect();
+    if measured.is_empty() {
+        return String::new();
+    }
+    // The nominal level these were measured at, and what the table above
+    // claims for it. Comparing against a different level would be a sleight
+    // of hand, so the claim is looked up rather than assumed.
+    let nominal = measured[0].nominal;
+    let Some(claimed) = intervals.levels.iter().find(|l| (l.nominal - nominal).abs() < 1e-9) else {
+        return String::new();
+    };
+    let worst =
+        measured.iter().min_by(|a, b| a.achieved.total_cmp(&b.achieved)).expect("measured is not empty");
+    let covers = measured
+        .iter()
+        .map(|c| {
+            let value = format!("{:.3}", c.achieved);
+            let value = if std::ptr::eq(*c, *worst) { format!("**{value}**") } else { value };
+            format!("{value} on {}", c.set)
+        })
+        .collect::<Vec<_>>();
+    let listed = match covers.split_last() {
+        Some((last, rest)) if !rest.is_empty() => format!("{} and {last}", rest.join(", ")),
+        _ => covers.join(""),
+    };
+    let inflation = 100.0 * (worst.mae / intervals.held_out_mae - 1.0);
+    let mut out = format!(
+        "**Out of domain these intervals do not hold.** Measured against the three NetSurfP sets, the \
+         {nominal:.0}% band covers {listed}, where this page claims {claimed:.3}. Mean absolute error \
+         goes from {held_out:.4} held out to {worst_mae:.4} on {worst_set}, {inflation:.0}% worse. \
+         Reaching {nominal:.0}% coverage on {worst_set} would need a half-width of **±{needed:.3}** \
+         rather than ±{half:.3} — most of a 0 to 1 scale. Read every number in this section as holding \
+         for proteins resembling the training pool, and as optimistic by roughly a quarter of its nominal \
+         coverage otherwise. `scripts/bench_burial.py coverage` reproduces it.\n\n",
+        nominal = 100.0 * nominal,
+        claimed = claimed.achieved,
+        held_out = intervals.held_out_mae,
+        worst_mae = worst.mae,
+        worst_set = worst.set,
+        needed = worst.needed_half_width,
+        half = claimed.half_width,
+    );
+    if task == Task::Burial {
+        out.push_str(
+            "Training on ten times the data did not improve this, and on the hardest set made it marginally \
+             worse: the 90% band covered 0.654 of CASP12 before and 0.644 after, and the half-width CASP12 \
+             would have needed barely moved, from ±0.4473 to ±0.4466. Because held-out error fell while \
+             out-of-domain error did not, the inflation grew from 72% to 83%. Accuracy and calibration came \
+             apart here, and only one of them improved.\n\n",
+        );
+    }
+    out
+}
+
+/// A rendered card, and how many external benchmark reports went into it.
+pub struct Card {
+    /// The whole file, ready to write.
+    pub text: String,
+    /// Reported to the user by `write`, so a run that silently matched no
+    /// benchmark suite is visible at the point it happens.
+    pub external: usize,
+}
+
+/// Render a card without writing it.
+///
+/// Separated from [`write()`] so a test can hold the committed cards to exactly
+/// what this produces. That guarantee is the point: the cards are published
+/// beside the weights, they had drifted from this generator once already, and
+/// without a test the next retrain rewrites prose nobody reviewed.
+///
+/// # Errors
+/// If the benchmark reports or the dataset manifests cannot be read.
+pub fn build(
+    task: Task,
+    report: &Report,
+    out_dir: &Path,
+    benchmarks: &Path,
+    dataset_cards: &Path,
+) -> Result<Card> {
     // Read from the metadata beside the weights, so the card cannot describe
     // a calibration the head is not carrying.
     let files = opendna_ml::heads::HeadFiles::in_dir(out_dir, task.name());
+    // Parsed once. Each section used to read and parse this file for itself,
+    // which is four chances to disagree about what the head carries.
+    let metadata = std::fs::read_to_string(&files.metadata)
+        .ok()
+        .and_then(|t| serde_json::from_str::<opendna_ml::heads::HeadMetadata>(&t).ok());
     // Benchmark reports are matched on the embedding model and on whether the
     // head takes burial features. Both are needed: the with-burial stability
     // variant scores the same suite on the same embedder, so matching on the
     // embedder alone put a rejected variant's figures on the published head's
     // card, listed first.
-    let with_burial = std::fs::read_to_string(&files.metadata)
-        .ok()
-        .and_then(|t| serde_json::from_str::<opendna_ml::heads::HeadMetadata>(&t).ok())
-        .is_some_and(|m| m.with_burial);
+    let with_burial = metadata.as_ref().is_some_and(|m| m.with_burial);
     let external = crate::bench::load_reports(benchmarks, task.name(), &report.embedding_model, with_burial)?;
-    let calibration = std::fs::read_to_string(&files.metadata)
-        .ok()
-        .and_then(|t| serde_json::from_str::<opendna_ml::heads::HeadMetadata>(&t).ok())
-        .and_then(|m| m.calibration);
-    let abstention = std::fs::read_to_string(&files.metadata)
-        .ok()
-        .and_then(|t| serde_json::from_str::<opendna_ml::heads::HeadMetadata>(&t).ok())
-        .and_then(|m| m.abstention);
-    let intervals = std::fs::read_to_string(&files.metadata)
-        .ok()
-        .and_then(|t| serde_json::from_str::<opendna_ml::heads::HeadMetadata>(&t).ok())
-        .and_then(|m| m.intervals);
-    let body = render(task, report, &external)
-        + &calibration_section(task, calibration.as_ref())
-        + &confidence_section(abstention.as_ref())
-        + &interval_section(task, intervals.as_ref());
-    std::fs::write(&path, body).with_context(|| format!("writing {}", path.display()))?;
+    // Split sizes come from the dataset's committed manifest. Burial also
+    // needs `structures`, because it samples within that dataset's splits and
+    // the share of fold space it covers is only meaningful against the pool.
+    let manifest = DatasetManifest::read(dataset_cards, task.name())?;
+    let structures =
+        if task == Task::Burial { Some(DatasetManifest::read(dataset_cards, "structures")?) } else { None };
+    let sample_size = sample_size_section(task, &manifest, structures.as_ref())?;
+    let (training_row, training_breadth) =
+        training_breadth(task, report, &manifest, structures.as_ref(), &external)?;
+    let text = render(task, report, &external, &sample_size, &training_row, &training_breadth)
+        + &calibration_section(task, metadata.as_ref().and_then(|m| m.calibration.as_ref()))
+        + &confidence_section(metadata.as_ref().and_then(|m| m.abstention.as_ref()))
+        + &interval_section(task, metadata.as_ref().and_then(|m| m.intervals.as_ref()), &external);
+    Ok(Card { text, external: external.len() })
+}
+
+/// Render a card and write it beside the head.
+///
+/// # Errors
+/// If the benchmark reports cannot be read or the card cannot be written.
+pub fn write(
+    task: Task,
+    report: &Report,
+    out_dir: &Path,
+    benchmarks: &Path,
+    dataset_cards: &Path,
+) -> Result<()> {
+    let path = out_dir.join(format!("{}.README.md", task.name()));
+    let card = build(task, report, out_dir, benchmarks, dataset_cards)?;
+    std::fs::write(&path, &card.text).with_context(|| format!("writing {}", path.display()))?;
     println!(
         "Wrote {} ({} external benchmark{})",
         path.display(),
-        external.len(),
-        if external.len() == 1 { "" } else { "s" }
+        card.external,
+        if card.external == 1 { "" } else { "s" }
     );
     Ok(())
 }
@@ -801,6 +1369,96 @@ mod tests {
     use super::*;
     use crate::train::SplitMetrics;
     use std::collections::BTreeMap;
+
+    /// The committed cards must be exactly what this generator produces.
+    ///
+    /// This is the test the repository did not have. The cards are published
+    /// beside the weights and are the public statement of how they are
+    /// licensed; they were hand-edited once and silently disagreed with this
+    /// file for a commit, which meant a retrain would have rewritten prose
+    /// nobody reviewed -- including reverting a licence.
+    ///
+    /// Everything it needs is tracked: `<task>.metrics.json`,
+    /// `<task>.metadata.json` and `training/benchmarks/`. The weights are not,
+    /// and are not needed. So this runs anywhere the repository is checked
+    /// out, CI included.
+    ///
+    /// Line endings are normalised because git may check the cards out with
+    /// CRLF on Windows while the generator writes LF. That is a checkout
+    /// detail and not drift; everything else is compared exactly.
+    #[test]
+    fn the_committed_cards_are_what_this_generator_produces() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let models = root.join("models");
+        let benchmarks = root.join("training/benchmarks");
+        let dataset_cards = root.join("datasets/cards");
+        for task in [Task::Stability, Task::Solubility, Task::Disorder, Task::Burial] {
+            let name = task.name();
+            let metrics = models.join(format!("{name}.metrics.json"));
+            let text = std::fs::read_to_string(&metrics)
+                .unwrap_or_else(|e| panic!("reading {}: {e}", metrics.display()));
+            let report: Report =
+                serde_json::from_str(&text).unwrap_or_else(|e| panic!("parsing {}: {e}", metrics.display()));
+            let built = build(task, &report, &models, &benchmarks, &dataset_cards)
+                .unwrap_or_else(|e| panic!("building the {name} card: {e}"));
+
+            let committed_path = models.join(format!("{name}.README.md"));
+            let committed = std::fs::read_to_string(&committed_path)
+                .unwrap_or_else(|e| panic!("reading {}: {e}", committed_path.display()));
+            let normalise = |t: &str| t.replace("\r\n", "\n");
+            assert_eq!(
+                normalise(&committed),
+                normalise(&built.text),
+                "models/{name}.README.md is not what `opendna-train card --task {name}` writes. \
+                 Regenerate it rather than editing it by hand: the generator is the source."
+            );
+        }
+    }
+
+    /// The cards published beside the weights carry the project's own model
+    /// licence. This generator writes those cards, so if it still said
+    /// `apache-2.0` -- as it did for one commit -- then retraining a head and
+    /// regenerating its card would quietly relicense the weights back, and
+    /// nothing else in the repository would notice.
+    #[test]
+    fn the_three_relicensed_heads_are_not_emitted_as_apache() {
+        for task in [Task::Stability, Task::Disorder, Task::Burial] {
+            let licence = prose(task).weights_license;
+            assert!(
+                licence.contains("opendna-community-1.0"),
+                "{task:?} emits {licence:?}, not the project's model licence"
+            );
+            assert!(!licence.contains("apache"), "{task:?} still emits Apache: {licence:?}");
+        }
+    }
+
+    /// Solubility is the head whose data forbids relicensing, so it must keep
+    /// the share-alike terms it inherited. A sweep that "tidied" the licences
+    /// into one value would be wrong here specifically.
+    #[test]
+    fn solubility_keeps_the_licence_its_data_imposes() {
+        let licence = prose(Task::Solubility).weights_license;
+        assert!(licence.contains("cc-by-sa-2.1-jp"), "{licence:?}");
+        assert!(!licence.contains("opendna-community"), "{licence:?}");
+    }
+
+    /// The licence field is pasted into YAML frontmatter, so a value using the
+    /// multi-line `other` form has to carry its own keys and no stray
+    /// indentation -- a wrapped continuation would produce a card that no
+    /// longer parses as frontmatter on the Hub.
+    #[test]
+    fn a_multi_line_licence_value_is_well_formed_frontmatter() {
+        for task in [Task::Stability, Task::Solubility, Task::Disorder, Task::Burial] {
+            let licence = prose(task).weights_license;
+            for (i, line) in licence.lines().enumerate().skip(1) {
+                assert!(
+                    line.starts_with("license_name:") || line.starts_with("license_link:"),
+                    "{task:?} line {i} is not a frontmatter key: {line:?}"
+                );
+                assert_eq!(line.trim_start(), line, "{task:?} line {i} is indented: {line:?}");
+            }
+        }
+    }
 
     fn report() -> Report {
         let values = |pairs: &[(&str, f64)]| SplitMetrics {
@@ -825,7 +1483,7 @@ mod tests {
 
     #[test]
     fn card_reports_the_measured_numbers_and_the_baseline() {
-        let card = render(Task::Stability, &report(), &[]);
+        let card = render(Task::Stability, &report(), &[], "", "", "");
         assert!(card.contains("| Spearman ρ | 0.610 | 0.600 | 0.280 |"), "{card}");
         assert!(card.contains("epoch 7 of 17"));
         // The run used a non-default batch size once, and the card's command
@@ -834,7 +1492,7 @@ mod tests {
         assert!(card.contains("--batch-size 256"), "{card}");
         assert!(card.contains("--seed 1"), "{card}");
         assert!(card.contains("facebook/esm2_t30_150M_UR50D"));
-        assert!(card.starts_with("---\nlicense: apache-2.0"), "needs YAML front matter");
+        assert!(card.starts_with("---\nlicense: other\n"), "needs YAML front matter");
         assert!(card.contains("## Limitations"));
     }
 
@@ -896,7 +1554,7 @@ mod tests {
     /// CATH domains and wwPDB coordinates.
     #[test]
     fn the_burial_card_credits_the_data_and_not_only_the_normalisation() {
-        let card = render(Task::Burial, &report(), &[]);
+        let card = render(Task::Burial, &report(), &[], "", "", "");
         assert!(card.contains("Sillitoe"), "CATH is the source of the domains:\n{card}");
         assert!(card.contains("normalised by the theoretical maxima"), "{card}");
         assert!(card.contains("Tien"), "Tien still has to be cited, for what it is:\n{card}");
@@ -919,7 +1577,7 @@ mod tests {
             split.values.insert("mae".into(), 0.5);
             split.values.insert("rmse".into(), 0.7);
         }
-        let card = render(Task::Stability, &ranking_baseline, &[]);
+        let card = render(Task::Stability, &ranking_baseline, &[], "", "", "");
         assert!(
             card.contains("a score rather than a prediction in the same units"),
             "a log-odds baseline has no error against the measurements:
@@ -936,7 +1594,7 @@ mod tests {
         let mut constant_baseline = report();
         constant_baseline.baseline.values.remove("spearman");
         constant_baseline.baseline.values.insert("mae".into(), 0.19);
-        let card = render(Task::Burial, &constant_baseline, &[]);
+        let card = render(Task::Burial, &constant_baseline, &[], "", "", "");
         assert!(card.contains("predicts the same value for every input"), "{card}");
         assert!(!card.contains("a score rather than a prediction"), "{card}");
     }
@@ -950,13 +1608,13 @@ mod tests {
     /// would not know which to compare against a published figure.
     #[test]
     fn the_classifier_card_says_which_threshold_its_metrics_used() {
-        let card = render(Task::Disorder, &report(), &[]);
+        let card = render(Task::Disorder, &report(), &[], "", "", "");
         assert!(card.contains("at a probability of 0.5 on the head's raw output"), "{card}");
         assert!(card.contains("rank statistics and do not depend on either threshold"), "{card}");
         // The regressors report MAE, RMSE and correlations, which no threshold
         // enters, so the note would be noise on their cards.
         for task in [Task::Burial, Task::Solubility, Task::Stability] {
-            let card = render(task, &report(), &[]);
+            let card = render(task, &report(), &[], "", "", "");
             assert!(
                 !card.contains("raw output"),
                 "{} has no decision threshold and should carry no note about one",
@@ -975,13 +1633,13 @@ mod tests {
     /// about the output, for a bit of discoverability.
     #[test]
     fn the_pipeline_tag_goes_only_where_it_is_true() {
-        let classifier = render(Task::Disorder, &report(), &[]);
+        let classifier = render(Task::Disorder, &report(), &[], "", "", "");
         assert!(
             classifier.contains("pipeline_tag: token-classification"),
             "the disorder card should claim the pipeline it fits:\n{classifier}"
         );
         for task in [Task::Burial, Task::Solubility, Task::Stability] {
-            let card = render(task, &report(), &[]);
+            let card = render(task, &report(), &[], "", "", "");
             assert!(
                 !card.contains("pipeline_tag:"),
                 "{} is a regressor and should claim no pipeline tag",
@@ -1000,7 +1658,7 @@ mod tests {
     #[test]
     fn the_front_matter_is_one_well_formed_block() {
         for task in [Task::Stability, Task::Solubility, Task::Disorder, Task::Burial] {
-            let card = render(task, &report(), &[]);
+            let card = render(task, &report(), &[], "", "", "");
             let rest = card.strip_prefix("---\n").expect("front matter opens the card");
             let (front, body) = rest.split_once("\n---\n").expect("front matter closes");
             assert!(body.starts_with("\n# OpenDNA"), "{} card: body follows the block", task.name());
@@ -1028,7 +1686,7 @@ mod tests {
     #[test]
     fn every_card_says_how_to_run_the_weights() {
         for task in [Task::Stability, Task::Solubility, Task::Disorder, Task::Burial] {
-            let card = render(task, &report(), &[]);
+            let card = render(task, &report(), &[], "", "", "");
             let name = task.name();
             assert!(card.contains("## Using it"), "{name} card: no usage section");
             assert!(
@@ -1050,7 +1708,7 @@ mod tests {
     /// Stability scores named substitutions, so the bare command exits 2.
     #[test]
     fn the_stability_card_shows_the_mutation_file() {
-        let card = render(Task::Stability, &report(), &[]);
+        let card = render(Task::Stability, &report(), &[], "", "", "");
         assert!(card.contains("--mutations muts.csv"), "{card}");
         assert!(card.contains("`name,mutation`"), "{card}");
     }
@@ -1064,7 +1722,7 @@ mod tests {
     #[test]
     fn the_dataset_link_points_at_a_published_dataset() {
         for task in [Task::Stability, Task::Solubility, Task::Disorder, Task::Burial] {
-            let card = render(task, &report(), &[]);
+            let card = render(task, &report(), &[], "", "", "");
             let expected = format!("https://huggingface.co/datasets/dyber-pqc/opendna-{}", task.name());
             assert!(card.contains(&expected), "{} card: missing {expected}", task.name());
             assert!(
@@ -1080,16 +1738,28 @@ mod tests {
     /// eSOL is CC BY-SA 2.1 JP. Declaring the head Apache-2.0 would assert
     /// that weights are not a derivative work of their training data, which
     /// is an open question and not one to settle in our own favour.
+    ///
+    /// The distinction this test exists for survives the relicensing: the
+    /// other heads' data imposed no condition, so their terms were a choice,
+    /// and solubility's were not. What changed is which licence that choice
+    /// landed on, not that solubility is the one head that had no choice.
     #[test]
-    fn a_head_trained_on_share_alike_data_does_not_claim_apache() {
-        let solubility = render(Task::Solubility, &report(), &[]);
+    fn a_head_trained_on_share_alike_data_carries_its_data_licence_forward() {
+        let solubility = render(Task::Solubility, &report(), &[], "", "", "");
         assert!(solubility.starts_with("---\nlicense: other\n"), "{solubility}");
         assert!(solubility.contains("license_name: cc-by-sa-2.1-jp"), "{solubility}");
         assert!(solubility.contains("### Licence of these weights"), "{solubility}");
-        // The other two are CC BY, which carries no such condition.
+        assert!(!solubility.contains("opendna-community"), "relicensed data it cannot relicense");
+        // The other two are CC BY, which carries no such condition, so they
+        // take the project's own terms rather than their data's.
         for task in [Task::Stability, Task::Disorder] {
-            let card = render(task, &report(), &[]);
-            assert!(card.starts_with("---\nlicense: apache-2.0"), "{} card", task.name());
+            let card = render(task, &report(), &[], "", "", "");
+            assert!(
+                card.contains("license_name: opendna-community-1.0"),
+                "{} card does not carry the project licence",
+                task.name()
+            );
+            assert!(!card.contains("license: apache-2.0"), "{} card still claims Apache", task.name());
         }
     }
 
@@ -1108,6 +1778,8 @@ mod tests {
             per_protein_auroc: Some(0.925_2),
             per_protein_undefined: 86,
             caveats: vec!["Not an official CAID3 result.".into()],
+            body: Vec::new(),
+            interval_coverage: Vec::new(),
         }
     }
 
@@ -1115,7 +1787,7 @@ mod tests {
     /// standing rather than a measurement.
     #[test]
     fn external_benchmarks_appear_on_the_card() {
-        let card = render(Task::Disorder, &report(), &[bench("caid3-disorder-pdb")]);
+        let card = render(Task::Disorder, &report(), &[bench("caid3-disorder-pdb")], "", "", "");
         assert!(card.contains("### Against published benchmarks"), "{card}");
         assert!(card.contains("caid3-disorder-pdb"), "{card}");
         assert!(card.contains("| auroc | 0.9410 |"), "{card}");
@@ -1126,7 +1798,7 @@ mod tests {
     /// pass over in silence: solubility has none, and the card says why.
     #[test]
     fn the_absence_of_an_external_benchmark_is_stated() {
-        let card = render(Task::Solubility, &report(), &[]);
+        let card = render(Task::Solubility, &report(), &[], "", "", "");
         assert!(card.contains("### Against published benchmarks"), "{card}");
         assert!(card.contains("None."), "{card}");
         assert!(card.contains("not evidence of where it stands"), "{card}");
@@ -1199,7 +1871,7 @@ mod tests {
     /// not in the model.
     #[test]
     fn the_stability_card_credits_only_the_source_that_is_in_the_data() {
-        let card = render(Task::Stability, &report(), &[]);
+        let card = render(Task::Stability, &report(), &[], "", "", "");
         assert!(!card.contains("FireProtDB"), "{card}");
         assert!(card.contains("Tsuboyama"), "{card}");
     }
@@ -1211,21 +1883,21 @@ mod tests {
         // The constant baseline has rmse but no spearman.
         r.baseline.values.remove("spearman");
         r.baseline.values.insert("rmse".into(), 32.3);
-        let card = render(Task::Solubility, &r, &[]);
+        let card = render(Task::Solubility, &r, &[], "", "", "");
         assert!(card.contains("| Spearman ρ | 0.610 | 0.600 | — |"), "{card}");
         assert!(card.contains("undefined for that baseline"), "{card}");
     }
 
     #[test]
     fn a_baseline_with_every_metric_gets_no_footnote() {
-        assert!(!render(Task::Stability, &report(), &[]).contains("undefined for that baseline"));
+        assert!(!render(Task::Stability, &report(), &[], "", "", "").contains("undefined for that baseline"));
     }
 
     #[test]
     fn an_unseeded_run_says_so() {
         let mut r = report();
         r.seed_applied = false;
-        assert!(render(Task::Stability, &r, &[]).contains("could not seed"));
+        assert!(render(Task::Stability, &r, &[], "", "", "").contains("could not seed"));
     }
 
     #[test]
@@ -1233,7 +1905,7 @@ mod tests {
         for task in [Task::Stability, Task::Solubility, Task::Disorder] {
             let mut r = report();
             r.task = task.name().to_string();
-            let card = render(task, &r, &[]);
+            let card = render(task, &r, &[], "", "", "");
             assert!(card.contains("## Limitations"), "{} has no limitations", task.name());
             assert!(card.contains("## Citation"));
         }

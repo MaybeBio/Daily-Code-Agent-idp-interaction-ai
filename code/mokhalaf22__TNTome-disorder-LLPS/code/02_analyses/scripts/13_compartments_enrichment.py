@@ -42,9 +42,9 @@ def table(group, rest, label):
 
 
 say('=== Figure 15 contingency tables (2 x 2, Fisher exact, BH-adjusted over six compartments) ===')
-T = pd.concat([table(t[t.DRV], t[~t.DRV], 'Predicted drivers (219) vs all other TNTome proteins (958)'),
-               table(t[t.HD], t[~t.HD], 'Highly disordered (255) vs all other TNTome proteins (922)'),
-               table(t[t.DRV], t[t.HD & ~t.DRV], 'Drivers (219) vs highly disordered non-drivers (36)')])
+T = pd.concat([table(t[t.DRV], t[~t.DRV], f'Predicted drivers ({int(t.DRV.sum())}) vs all other TNTome proteins ({int((~t.DRV).sum())})'),
+               table(t[t.HD], t[~t.HD], f'Highly disordered ({int(t.HD.sum())}) vs all other TNTome proteins ({int((~t.HD).sum())})'),
+               table(t[t.DRV], t[t.HD & ~t.DRV], f'Drivers ({int(t.DRV.sum())}) vs highly disordered non-drivers ({int((t.HD & ~t.DRV).sum())})')])
 T.to_csv(RES / 'compartment_contingency_tables.tsv', sep='\t', index=False)
 pd.set_option('display.width', 250)
 for lab, d in T.groupby('comparison', sort=False):

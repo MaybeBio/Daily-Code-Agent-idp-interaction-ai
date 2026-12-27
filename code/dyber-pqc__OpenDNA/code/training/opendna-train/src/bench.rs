@@ -223,6 +223,80 @@ pub struct BenchReport {
     /// Anything about this run that a reader needs in order to not
     /// over-read it.
     pub caveats: Vec<String>,
+    /// The section this report writes on the card, when the default layout
+    /// cannot say what the run found.
+    ///
+    /// The default is a `| Metric | Value |` table and a list of caveats.
+    /// That reports what the head scored and nothing about whether it is any
+    /// good: where published figures exist for the same sets, they belong in
+    /// the same table, and where a gap widens across sets, that is a
+    /// paragraph rather than a bullet. A report that brings a body owns its
+    /// presentation -- the card renders these blocks in place of the suite
+    /// line and the metric table, which keeps `pooled` as the machine-readable
+    /// record of the same numbers rather than duplicating them in prose only.
+    ///
+    /// Empty for a report that is content with the default, and the four
+    /// written before this field existed all are.
+    #[serde(default)]
+    pub body: Vec<Block>,
+    /// What the head's conformal intervals actually cover on this set.
+    ///
+    /// Held-out coverage is reported beside the intervals themselves. This is
+    /// the same question asked of data drawn differently, and it is the one
+    /// that matters to somebody deciding whether to trust an interval on
+    /// their own protein. Empty where it was not measured.
+    #[serde(default)]
+    pub interval_coverage: Vec<IntervalCoverage>,
+}
+
+/// One piece of a report's own section: a paragraph or a table.
+///
+/// Ordered, because the argument a benchmark section makes is an order --
+/// what was measured, then what it is beside, then what that costs. A set of
+/// named fields would let the card choose the order instead, and the card
+/// does not know the argument.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Block {
+    /// Markdown emitted verbatim, bold leads and all, followed by a blank
+    /// line.
+    Prose { text: String },
+    /// A markdown table.
+    Table(Table),
+}
+
+/// A table a benchmark report carries, rendered as markdown by the card.
+///
+/// Cells are strings rather than numbers because the columns mix measured
+/// values, published values quoted to the precision their source gave, and
+/// "not reported there" -- which is a fact about the literature, not a
+/// missing measurement, and must not be rounded into one.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Table {
+    /// Column headings, left to right.
+    pub headers: Vec<String>,
+    /// Alignment markers for each column, e.g. `---` or `---:`. Empty for the
+    /// default left alignment on every column.
+    #[serde(default)]
+    pub align: Vec<String>,
+    /// Body rows, each the same length as `headers`.
+    pub rows: Vec<Vec<String>>,
+}
+
+/// Interval coverage measured on an external set.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct IntervalCoverage {
+    /// Which set, as the card names it.
+    pub set: String,
+    /// The nominal confidence the interval claims.
+    pub nominal: f64,
+    /// The fraction of this set the interval actually covered.
+    pub achieved: f64,
+    /// The half-width that would have been needed to reach `nominal` here.
+    pub needed_half_width: f64,
+    /// Mean absolute error on this set, for comparison with the held-out
+    /// figure the intervals were fitted against.
+    pub mae: f64,
 }
 
 /// One protein's predictions, reduced to the residues the reference assessed.
@@ -388,6 +462,10 @@ pub fn disorder(
              figure should not be presented as an official CAID3 result."
                 .into(),
         ],
+        // As above: the metric table and these caveats are the whole of what
+        // this run has to say.
+        body: Vec::new(),
+        interval_coverage: Vec::new(),
     })
 }
 
@@ -627,6 +705,10 @@ pub fn stability(assays: &[Assay], models_dir: &Path, embedder: ModelSize) -> Re
         per_protein_auroc: None,
         per_protein_undefined: 0,
         caveats,
+        // The default layout says what this run found. A body is for a
+        // report whose point is a comparison the metric table cannot make.
+        body: Vec::new(),
+        interval_coverage: Vec::new(),
     })
 }
 
@@ -640,6 +722,8 @@ pub fn task_of(suite: &str) -> Option<&'static str> {
     match suite {
         "caid3-disorder-pdb" => Some("disorder"),
         "proteingym-stability-out-of-domain" => Some("stability"),
+        "netsurfp-accessibility" => Some("burial"),
+        "deepsol-independent-test" => Some("solubility"),
         _ => None,
     }
 }

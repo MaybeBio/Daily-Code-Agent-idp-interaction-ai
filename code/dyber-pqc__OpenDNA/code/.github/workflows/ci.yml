@@ -98,6 +98,13 @@ jobs:
       - run: cargo clippy -p opendna-desktop -p opendna-app-protocol -p xtask --all-targets --locked -- -D warnings
       - run: cargo clippy -p opendna-ui --target wasm32-unknown-unknown --all-targets --locked -- -D warnings
       - run: cargo test -p opendna-desktop -p opendna-app-protocol -p opendna-ui --locked
+      # This job built and tested the app from the day it was written and never
+      # documented it, so a rustdoc error here was caught by nothing anywhere:
+      # the other three workspaces run this and app/ did not. One such error
+      # was sitting in opendna-desktop when this step was added.
+      - run: cargo doc --workspace --no-deps --locked
+        env:
+          RUSTDOCFLAGS: -D warnings
 
   # The dataset builder and the training pipeline are separate workspaces, so
   # the root `rust` job does not reach them. Ubuntu only: both pull in heavy
@@ -164,6 +171,63 @@ jobs:
           if [ "$status" -ne 3 ]; then
             echo "expected exit 3 with no heads installed, got $status"
             exit 1
+          fi
+
+  # The CAID submission image. Built with a placeholder for the trained head,
+  # because the weights are published separately and are not in this
+  # repository, so what this job can check is everything except a real
+  # prediction: that the image builds, that the entrypoint is in it and runs,
+  # that it refuses the four ways it can be called wrongly, and that each
+  # refusal uses the exit code this project's contract gives it. A prediction
+  # through the image is checked by hand on a machine holding the weights, and
+  # CAID.md records when that was last done.
+  caid-container:
+    name: CAID container
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build -f caid/Dockerfile --build-arg HEADS=caid/no-heads -t opendna-caid:ci .
+      - name: The interface refuses what it cannot honour
+        run: |
+          set -euo pipefail
+          mkdir -p in out embedder
+          printf '>DP00001\nMQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEG\n' > in/targets.fasta
+
+          expect() {
+            local want=$1; shift
+            local status=0
+            docker run --rm --network none \
+              -v "$PWD/in:/in:ro" -v "$PWD/out:/out" -v "$PWD/embedder:/embedder:ro" \
+              opendna-caid:ci "$@" || status=$?
+            if [ "$status" -ne "$want" ]; then
+              echo "expected exit $want from [$*], got $status"
+              exit 1
+            fi
+          }
+
+          # No arguments, and one argument: a usage error, exit 2.
+          expect 2
+          expect 2 /in/targets.fasta
+
+          # An input that is not there: the data's problem, exit 4.
+          expect 4 /in/absent.fasta /out
+
+          # The embedding model is mounted but empty, which is what a harness
+          # that forgot the mount looks like: the install's problem, exit 3,
+          # and never a download attempt -- the run has no network at all.
+          expect 3 /in/targets.fasta /out
+
+          # With the model present but the weights absent, which is this
+          # image, it must still stop at exit 3 rather than predict.
+          : > embedder/config.json
+          : > embedder/model.safetensors
+          expect 3 /in/targets.fasta /out
+
+          # Nothing may have been written to the output directory by any of
+          # the refusals above.
+          if [ -n "$(ls -A out)" ]; then
+            echo "a refused run left files behind:"; ls -lA out; exit 1
           fi
 
   # The checksum-signing script is the one piece of the signing setup that

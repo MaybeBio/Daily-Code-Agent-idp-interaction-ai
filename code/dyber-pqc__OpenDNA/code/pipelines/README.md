@@ -83,12 +83,19 @@ way.
 Both pipelines take a models directory. Point it at a directory produced by
 `opendna stage`, not at a bare heads directory, and pass `--offline`.
 
-The reason is measured rather than stylistic: a run with no staged bundle
-loads the embedding model through the Hugging Face cache, and two processes
-cannot read that cache at once — on Windows the second is refused the weights
-file and exits 3. A pipeline whose whole purpose is to run parts side by side
-will hit this on the first node that gets two tasks. Three concurrent runs
-against a staged bundle were fine.
+The reason is measured rather than stylistic, though it is no longer that
+parallel tasks break. Concurrent runs through the Hugging Face cache used to
+fail, and for a pipeline whose whole purpose is running parts side by side
+that was fatal on the first node handed two tasks. It is fixed: a cached
+repository is read directly now, and three concurrent runs through the cache
+produce byte-identical output.
+
+What is left is worth a bundle regardless. A cache per node is a copy of 568
+MB per node and a first download on each; a staged bundle is one copy on shared
+storage with its digest recorded in every manifest, and `--offline` means no
+compute node reaches the network at all. The one remaining failure is several
+tasks triggering that first download at once on a machine with nothing cached,
+which staging also removes.
 
 ## Checking it yourself
 

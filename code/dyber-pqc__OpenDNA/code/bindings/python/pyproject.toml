@@ -8,7 +8,7 @@ version = "0.6.0rc1"
 description = "Protein property prediction from Python, driving the OpenDNA command-line tool"
 readme = "README.md"
 requires-python = ">=3.10"
-license = "Apache-2.0"
+license = "AGPL-3.0-only"
 authors = [{ name = "OpenDNA contributors" }]
 keywords = ["protein", "bioinformatics", "disorder", "solubility", "stability"]
 classifiers = [
@@ -32,6 +32,12 @@ Source = "https://github.com/dyber-pqc/OpenDNA/tree/main/bindings/python"
 
 [tool.setuptools.packages.find]
 include = ["opendna*"]
+
+# So that the type hints reach a caller's type checker. Without this marker
+# they are decoration: PEP 561 has a checker ignore an installed package's
+# annotations unless the package says they are meant to be read.
+[tool.setuptools.package-data]
+opendna = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

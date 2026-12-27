@@ -27,11 +27,29 @@ cd desktop && cargo tauri dev
 
 `cargo tauri build` (from `desktop/`) produces platform installers.
 
+`cargo tauri dev` runs `cargo run -p xtask -- dev-ui`, which starts
+`trunk watch` and serves `ui/dist` on port 1420 itself, rather than using
+`trunk serve`. The reason is a slowness nobody has got to the bottom of:
+handing the 12.8 MB development wasm bundle to the webview took tens of
+seconds from `trunk serve` and from the Tauri CLI's own dev server on at
+least one Windows machine, while `python -m http.server` served the same file
+from the same directory in under a fifth of a second. The server in
+`xtask/src/serve.rs` carries the figures. It is an improvement on the median
+and not a cure: if the window is still blank for a while after it opens, the
+bundle is still arriving. A UI change needs the window reloaded by hand,
+since nothing injects an auto-reload script any more.
+
 ## What works
 
 - Import PDB, mmCIF and FASTA files. Each polymer chain becomes one entry in a local SQLite database under the OS app-data directory.
 - Mol* 3D view. Hovering a residue in the sequence ruler highlights it; clicking focuses the camera on it.
 - Sequence properties: ProtParam-compatible values and a Kyte–Doolittle profile.
 - Structure analysis per chain: DSSP, relative solvent accessibility, φ/ψ, radius of gyration, total SASA, disulfide bonds and salt bridges.
+- Predictions, when trained heads are installed: solubility, disorder, solvent
+  accessibility, and a stability scan that scores substitutions at one position.
+  Each head reports the version that produced the number, and the panel carries
+  the same caveats as the model card. With no heads installed the panel says so
+  and offers nothing, rather than estimating.
 
-Prediction and design tools arrive with `opendna-ml` and are not in the UI yet.
+The heads are looked for in the app-data directory, or wherever `OPENDNA_MODELS`
+points. Design tools are not in the UI.

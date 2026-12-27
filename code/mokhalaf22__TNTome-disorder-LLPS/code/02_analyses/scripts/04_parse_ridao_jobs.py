@@ -11,7 +11,7 @@ Outputs: results/u2os_control_ridao.tsv, results/ridao_rerun_tntome.tsv, results
 """
 import os
 import numpy as np, pandas as pd
-from common import PART2, RES, classify, master, need
+from common import PART2, RES, classify, consensus, master, need
 
 need(PART2 / 'RIDAO', 'The two RIDAO jobs of December 2026 (U2OS control and the repeat run of 771 TNTome proteins)')
 
@@ -31,8 +31,8 @@ def quadrant(dcdf, dch):
     if pd.isna(dcdf) or pd.isna(dch):
         return None
     if dcdf < 0:
-        return 'Q1_Disordered' if dch > 0 else 'Q2_Mixed'
-    return 'Q4_Unusual' if dch > 0 else 'Q3_Ordered'
+        return 'Q3_Disordered' if dch > 0 else 'Q2_Mixed'
+    return 'Q4_Unusual' if dch > 0 else 'Q1_Ordered'
 
 
 def parse(folder):
@@ -47,8 +47,11 @@ def parse(folder):
         a = np.loadtxt(folder / f, comments='#', usecols=IDX, ndmin=2)
         if a.size == 0:
             continue
+        server_mdp = a[:, 6].copy()
+        a[:, 6] = consensus(a[:, :6])        # mean of the six predictors; the server's MDP column is not used
         mdp = a[:, 6]
-        r = dict(acc=acc, Length=len(mdp), Mean_Disorder_MDP=mdp.mean())
+        r = dict(acc=acc, Length=len(mdp), Mean_Disorder_MDP=mdp.mean(), PPIDR_server_MDP_column=(server_mdp >= 0.5).mean() * 100,
+                 Server_MDP_is_six_predictor_mean=bool(np.abs(server_mdp - mdp).max() < 6e-4))
         r.update({f'PPIDR_{c}': v for c, v in zip(COLS, (a >= 0.5).mean(axis=0) * 100)})
         runs, n = [], 0
         for v in mdp >= 0.5:

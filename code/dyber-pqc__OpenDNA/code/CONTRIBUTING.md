@@ -34,6 +34,11 @@ There is no server to run and no Python or Node toolchain to install. See
 [DEVELOPMENT.md](https://github.com/dyber-pqc/OpenDNA/blob/HEAD/DEVELOPMENT.md) for the workspace layout, the GPU build, and
 the ground rules a change is held to.
 
+Before opening a pull request, run `./scripts/gate.ps1`, which runs the checks
+CI runs over the Rust workspaces and prints each one's exit code. It does not
+cover the desktop app, the MSRV build, the container or the bindings; those are
+separate CI jobs.
+
 ## Code conventions
 
 - **Rust**: `cargo fmt`; `clippy` at `pedantic` with warnings denied. An
@@ -73,13 +78,23 @@ By participating, you agree to follow our [Code of Conduct](https://github.com/d
 ## Licence
 
 By contributing, you agree to licence your contributions under the same terms
-as the project: **[Apache-2.0](https://github.com/dyber-pqc/OpenDNA/blob/HEAD/LICENSE)**.
+as the project: **[AGPL-3.0-only](https://github.com/dyber-pqc/OpenDNA/blob/HEAD/LICENSE)**.
 
-This previously said "Apache 2.0 + Commons Clause", which is a different and
-more restrictive grant and is not the licence in the `LICENSE` file or in any
-crate's metadata. It mattered more here than in a README: this paragraph is
-what a contributor agrees to, and it was asking them to agree to terms the
-project does not use.
+**You also grant the maintainer the right to license your contribution under
+other terms**, including the commercial licence described in
+[COMMERCIAL.md](https://github.com/dyber-pqc/OpenDNA/blob/HEAD/COMMERCIAL.md). Dual licensing only works if one party can
+relicense the whole tree, and a contribution that cannot be relicensed would
+make that impossible for the file it touches. This is the ordinary arrangement
+for a dual-licensed project, and it is stated here rather than buried in a
+separate agreement so that you can decide before you open a pull request. If
+you are not able to grant it, say so in the pull request and it can be
+discussed — do not agree to something you cannot.
+
+The project was Apache-2.0 up to `v0.6.0-rc1`; [LICENSE-APACHE](https://github.com/dyber-pqc/OpenDNA/blob/HEAD/LICENSE-APACHE)
+keeps that text. An earlier CONTRIBUTING said "Apache 2.0 + Commons Clause",
+which was never the licence in the `LICENSE` file or in any crate's metadata.
+It mattered more here than in a README: this paragraph is what a contributor
+agrees to, and it was asking them to agree to terms the project did not use.
 
 Model weights are a separate question — they carry the licence their training
 data requires, and those differ. See the [licence section of the

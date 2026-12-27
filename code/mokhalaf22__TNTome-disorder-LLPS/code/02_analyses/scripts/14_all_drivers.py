@@ -2,9 +2,9 @@
 """What changes when predicted LLPS drivers are called over the whole TNTome instead of only inside
 the highly disordered class (Sections 3.4 and 3.7 of the paper).
 
-  D219 = drivers inside the highly disordered class (the set of the network analysis, Section 3.7)
+  DHD = drivers inside the highly disordered class (the set of the network analysis, Section 3.7)
   D330 = every TNTome protein with pLLPS >= 0.60
-  D111 = the drivers outside the highly disordered class
+  DOUT = the drivers outside the highly disordered class
 
 Compartments, GO enrichment against the TNTome, localization, role classes and the interaction
 network (STRING v12.0 edges of the full TNTome, written by 11_string_api.py) are repeated for D330.
@@ -22,8 +22,8 @@ t = t.merge(pd.read_csv(RES / 'role_class_per_protein.tsv', sep='\t'), on='UniPr
 t['HD'] = t.Disorder_Classification == 'Highly Disordered'
 t['SC'] = t.pLLPS.notna()
 t['D330'] = t.pLLPS >= 0.6
-t['D219'] = t.HD & t.D330
-t['D111'] = ~t.HD & t.D330
+t['DHD'] = t.HD & t.D330
+t['DOUT'] = ~t.HD & t.D330
 L = []
 
 
@@ -33,7 +33,7 @@ def say(*a):
     L.append(s)
 
 
-say(f'drivers over the whole TNTome: {int(t.D330.sum())} of {int(t.SC.sum())} scored; inside the highly disordered class {int(t.D219.sum())}; outside {int(t.D111.sum())}')
+say(f'drivers over the whole TNTome: {int(t.D330.sum())} of {int(t.SC.sum())} scored; inside the highly disordered class {int(t.DHD.sum())}; outside {int(t.DOUT.sum())}')
 
 # ---------------------------------------------------------------- compartments
 flags = {'Nuclear': 'Is_Nuclear', 'Cytoskeletal': 'Is_Cytoskeletal', 'Membrane': 'Is_Membrane', 'Exosome': 'Is_Exosome', 'Ribosomal': 'Is_Ribosomal', 'Mitochondrial': 'Is_Mitochondrial'}
@@ -52,9 +52,9 @@ def table(g, r, label):
 
 
 s = t[t.SC]
-T = pd.concat([table(s[s.D219], t[~t.D219], f'D219: drivers in the highly disordered class ({int(t.D219.sum())}) vs all other TNTome proteins ({int((~t.D219).sum())})'),
+T = pd.concat([table(s[s.DHD], t[~t.DHD], f'DHD: drivers in the highly disordered class ({int(t.DHD.sum())}) vs all other TNTome proteins ({int((~t.DHD).sum())})'),
                table(s[s.D330], s[~s.D330], f'D330: all drivers ({int(s.D330.sum())}) vs all scored non-drivers ({int((~s.D330).sum())})'),
-               table(s[s.D111], s[~s.HD & ~s.D330], f'D111: drivers outside the highly disordered class ({int(s.D111.sum())}) vs non-drivers outside it ({int((~s.HD & ~s.D330).sum())})')])
+               table(s[s.DOUT], s[~s.HD & ~s.D330], f'DOUT: drivers outside the highly disordered class ({int(s.DOUT.sum())}) vs non-drivers outside it ({int((~s.HD & ~s.D330).sum())})')])
 T.to_csv(RES / 'alldrivers_compartments.tsv', sep='\t', index=False)
 say('\n=== Compartment tables (Fisher exact, BH over six compartments) ===')
 for lab, d in T.groupby('comparison', sort=False):
@@ -67,7 +67,7 @@ rows = []
 for col in ['Localization_primary', 'Role_class']:
     for k, d in s.groupby(col):
         rows.append(dict(grouping=col, group=k, n_scored=len(d), drivers_all=int(d.D330.sum()), pct_drivers_all=d.D330.mean() * 100,
-                         drivers_in_HD_class=int(d.D219.sum()), drivers_outside_HD_class=int(d.D111.sum()), median_pLLPS=d.pLLPS.median(), median_PPIDR=d.PPIDR_MDP.median()))
+                         drivers_in_HD_class=int(d.DHD.sum()), drivers_outside_HD_class=int(d.DOUT.sum()), median_pLLPS=d.pLLPS.median(), median_PPIDR=d.PPIDR_MDP.median()))
 G = pd.DataFrame(rows)
 G.to_csv(RES / 'alldrivers_by_location_and_role.tsv', sep='\t', index=False)
 say(G.round(1).to_string(index=False))
@@ -76,7 +76,7 @@ for col in ['Localization_primary', 'Role_class']:
     say(f'driver share differs by {col}: chi-square p = {chi[1]:.1e}')
 
 # ---------------------------------------------------------------- GO enrichment against the TNTome
-say('\n=== GO enrichment against the TNTome background: D219 versus D330 ===')
+say('\n=== GO enrichment against the TNTome background: DHD versus D330 ===')
 
 
 def go(mask, universe):
@@ -97,22 +97,22 @@ def go(mask, universe):
     return e.sort_values(['p', 'ontology', 'term'])          # ties ordered by name, so the table does not vary between runs
 
 
-E219 = go(t.D219, pd.Series(True, index=t.index))
+EHD = go(t.DHD, pd.Series(True, index=t.index))
 E330 = go(t.D330, t.SC)
-E111 = go(t.D111, t.SC & ~t.HD)
+EOUT = go(t.DOUT, t.SC & ~t.HD)
 E330.to_csv(RES / 'alldrivers_GO_D330_vs_tntome.tsv', sep='\t', index=False)
-E111.to_csv(RES / 'alldrivers_GO_D111_vs_non_HD.tsv', sep='\t', index=False)
-s219, s330 = E219[(E219.fdr < 0.05) & (E219.odds_ratio > 1)], E330[(E330.fdr < 0.05) & (E330.odds_ratio > 1)]
-say(f'enriched terms (FDR < 0.05): D219 {len(s219)}; D330 {len(s330)}; shared {len(set(s219.term) & set(s330.term))}; '
-    f'depleted: D219 {int(((E219.fdr < 0.05) & (E219.odds_ratio < 1)).sum())}; D330 {int(((E330.fdr < 0.05) & (E330.odds_ratio < 1)).sum())}')
+EOUT.to_csv(RES / 'alldrivers_GO_DOUT_vs_non_HD.tsv', sep='\t', index=False)
+sHD, s330 = EHD[(EHD.fdr < 0.05) & (EHD.odds_ratio > 1)], E330[(E330.fdr < 0.05) & (E330.odds_ratio > 1)]
+say(f'enriched terms (FDR < 0.05): DHD {len(sHD)}; D330 {len(s330)}; shared {len(set(sHD.term) & set(s330.term))}; '
+    f'depleted: DHD {int(((EHD.fdr < 0.05) & (EHD.odds_ratio < 1)).sum())}; D330 {int(((E330.fdr < 0.05) & (E330.odds_ratio < 1)).sum())}')
 say('  top enriched for D330:')
 for _, r in s330.head(16).iterrows():
     say(f'     {r.term.split(" [GO")[0][:58]:58s} {r.group_with_term:3d}/{r.group_total} vs {r.others_with_term:3d}/{r.others_total}  OR {r.odds_ratio:5.2f}  FDR {r.fdr:.1e}')
-say('  enriched for D219 but not for D330: ' + ('; '.join(x.split(' [GO')[0] for x in s219[~s219.term.isin(s330.term)].term.head(12)) or 'none'))
-say('  enriched for D330 but not for D219: ' + ('; '.join(x.split(' [GO')[0] for x in s330[~s330.term.isin(s219.term)].term.head(12)) or 'none'))
-s111 = E111[E111.fdr < 0.05]
-say(f'  drivers outside the highly disordered class against the other proteins outside it: {len(s111)} significant terms; '
-    + '; '.join(f'{r.term.split(" [GO")[0]} (OR {r.odds_ratio:.1f}, FDR {r.fdr:.1e})' for _, r in s111.head(10).iterrows()))
+say('  enriched for DHD but not for D330: ' + ('; '.join(x.split(' [GO')[0] for x in sHD[~sHD.term.isin(s330.term)].term.head(12)) or 'none'))
+say('  enriched for D330 but not for DHD: ' + ('; '.join(x.split(' [GO')[0] for x in s330[~s330.term.isin(sHD.term)].term.head(12)) or 'none'))
+sOUT = EOUT[EOUT.fdr < 0.05]
+say(f'  drivers outside the highly disordered class against the other proteins outside it: {len(sOUT)} significant terms; '
+    + '; '.join(f'{r.term.split(" [GO")[0]} (OR {r.odds_ratio:.1f}, FDR {r.fdr:.1e})' for _, r in sOUT.head(10).iterrows()))
 
 # ---------------------------------------------------------------- network
 say(f'\n=== Interaction network of all drivers (STRING {TAG.replace("_", ".")}, combined score >= 0.4) ===')
@@ -144,18 +144,18 @@ def describe(mask, label):
                            largest_component=len(max(nx.connected_components(g), key=len)), clustering=nx.average_clustering(g.subgraph(con.index)), n_hubs=len(h))
 
 
-g219, d219, h219, r219 = describe(x.D219, 'D219')
+gHD, dHD, hHD, rHD = describe(x.DHD, 'DHD')
 g330, d330, h330, r330 = describe(x.D330, 'D330')
-N = pd.DataFrame([r219, r330])
+N = pd.DataFrame([rHD, r330])
 ms_hubs = set(x.index[x.STRING_Is_Hub == True])
-N['manuscript_hubs_among_hubs'] = [len(h219 & ms_hubs), len(h330 & ms_hubs)]
+N['manuscript_hubs_among_hubs'] = [len(hHD & ms_hubs), len(h330 & ms_hubs)]
 N.to_csv(RES / 'alldrivers_network_summary.tsv', sep='\t', index=False)
 say(N.round(3).to_string(index=False))
 say('hubs of the all-driver network (top decile by degree; * = not a hub of the submitted network; + = outside the highly disordered class): '
     + ', '.join(f'{x.Gene[i]}{"" if i in ms_hubs else "*"}{"+" if not x.HD[i] else ""} {int(d330[i])}' for i in sorted(h330, key=lambda i: (-d330[i], x.Gene[i]))))
 say(f'manuscript hubs: {len(ms_hubs)}; still in the top decile of the all-driver network: {len(ms_hubs & h330)}; lost: {", ".join(sorted(x.Gene[i] for i in ms_hubs - h330)) or "none"}')
-common = d219.index.intersection(d330.index)
-say(f'degree of the D219 proteins in the two networks: Spearman rho = {stats.spearmanr(d219[common], d330[common])[0]:.3f}')
+common = dHD.index.intersection(d330.index)
+say(f'degree of the DHD proteins in the two networks: Spearman rho = {stats.spearmanr(dHD[common], d330[common])[0]:.3f}')
 
 # density against chance: same-size and degree-matched random sets from the TNTome
 A = nx.to_scipy_sparse_array(F, nodelist=list(F.nodes()), weight=None, format='csr')
@@ -165,7 +165,7 @@ deg = np.asarray(A.sum(axis=1)).ravel()
 dec = pd.qcut(pd.Series(deg).rank(method='first'), 10, labels=False).values
 rng = np.random.default_rng(7)
 rows = []
-for lab, mask in [('D219', x.D219), ('D330', x.D330), ('D111', x.D111)]:
+for lab, mask in [('DHD', x.DHD), ('D330', x.D330), ('DOUT', x.DOUT)]:
     idx = np.array([pos[i] for i in x.index[mask]])
     obs = int(A[idx][:, idx].sum() / 2)
     r1 = np.array([A[q][:, q].sum() / 2 for q in (rng.choice(len(nodes), len(idx), replace=False) for _ in range(2000))])
@@ -178,13 +178,13 @@ R = pd.DataFrame(rows)
 R.to_csv(RES / 'alldrivers_network_vs_random.tsv', sep='\t', index=False)
 say('\nedges inside each set compared with 2,000 random TNTome sets of the same size (and of the same degree profile):')
 say(R.round(1).to_string(index=False))
-# do the drivers outside the highly disordered class attach to the D219 network?
-i111, i219 = [pos[i] for i in x.index[x.D111]], np.array([pos[i] for i in x.index[x.D219]])
-k = np.asarray(A[i111][:, i219].sum(axis=1)).ravel()
+# do the drivers outside the highly disordered class attach to the DHD network?
+iOUT, iHD = [pos[i] for i in x.index[x.DOUT]], np.array([pos[i] for i in x.index[x.DHD]])
+k = np.asarray(A[iOUT][:, iHD].sum(axis=1)).ravel()
 oth = [pos[i] for i in x.index[~x.D330 & x.SC]]
-k0 = np.asarray(A[oth][:, i219].sum(axis=1)).ravel()
-say(f'edges from each driver outside the highly disordered class to the D219 proteins: median {np.median(k):.0f} (mean {k.mean():.1f}); for non-driver proteins: median {np.median(k0):.0f} (mean {k0.mean():.1f}); '
-    f'Mann-Whitney p = {stats.mannwhitneyu(k, k0).pvalue:.1e}; as a share of own degree: {np.nanmean(k / np.maximum(deg[i111], 1)) * 100:.1f}% vs {np.nanmean(k0 / np.maximum(deg[oth], 1)) * 100:.1f}%')
+k0 = np.asarray(A[oth][:, iHD].sum(axis=1)).ravel()
+say(f'edges from each driver outside the highly disordered class to the DHD proteins: median {np.median(k):.0f} (mean {k.mean():.1f}); for non-driver proteins: median {np.median(k0):.0f} (mean {k0.mean():.1f}); '
+    f'Mann-Whitney p = {stats.mannwhitneyu(k, k0).pvalue:.1e}; as a share of own degree: {np.nanmean(k / np.maximum(deg[iOUT], 1)) * 100:.1f}% vs {np.nanmean(k0 / np.maximum(deg[oth], 1)) * 100:.1f}%')
 
 # communities of the all-driver network
 con = sub(g330, d330.index)
@@ -200,12 +200,12 @@ for n_, c_ in enumerate(sorted(best, key=len, reverse=True), 1):
         continue
     d = x.loc[sorted(c_)]
     top = sorted(c_, key=lambda i: (-d330[i], x.Gene[i]))[:10]
-    rows.append(dict(community=n_, size=len(c_), from_D219=int(d.D219.sum()), from_D111=int(d.D111.sum()), manuscript_hubs=int((d.STRING_Is_Hub == True).sum()),
+    rows.append(dict(community=n_, size=len(c_), from_DHD=int(d.DHD.sum()), from_DOUT=int(d.DOUT.sum()), manuscript_hubs=int((d.STRING_Is_Hub == True).sum()),
                      top_role=d.Role_class.value_counts().index[0], top_location=d.Localization_primary.value_counts().index[0], most_connected=', '.join(x.Gene[i] for i in top)))
 C = pd.DataFrame(rows)
 C.to_csv(RES / 'alldrivers_network_communities.tsv', sep='\t', index=False)
 say(C.to_string(index=False))
-x.assign(community_all_driver_network=x.index.map(member))[x.D330][['UniProt_ID', 'Gene', 'PPIDR_MDP', 'Disorder_Classification', 'pLLPS', 'D219', 'community_all_driver_network']].assign(
+x.assign(community_all_driver_network=x.index.map(member))[x.D330][['UniProt_ID', 'Gene', 'PPIDR_MDP', 'Disorder_Classification', 'pLLPS', 'DHD', 'community_all_driver_network']].assign(
     degree_all_driver_network=lambda v: v.index.map(d330).fillna(0).astype(int)).to_csv(RES / 'alldrivers_network_nodes.tsv', sep='\t', index=False)
 e = fe[fe.stringId_A.isin(set(g330.nodes())) & fe.stringId_B.isin(set(g330.nodes()))].copy()
 e.insert(0, 'Gene_A', e.stringId_A.map(x.Gene)); e.insert(1, 'Gene_B', e.stringId_B.map(x.Gene))

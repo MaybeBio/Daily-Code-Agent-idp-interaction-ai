@@ -102,7 +102,10 @@ impl Mapping {
     /// `None` when the slope is zero, which would be a degenerate fit rather
     /// than an infinite temperature worth printing.
     pub fn temperature(self) -> Option<f64> {
-        (self.slope.abs() > 1e-9).then(|| 1.0 / self.slope)
+        // `then_some` rather than `then`: the reciprocal is evaluated either
+        // way, and on a zero slope it is an infinity this discards. Clippy
+        // 1.101 began rejecting the closure form here.
+        (self.slope.abs() > 1e-9).then_some(1.0 / self.slope)
     }
 
     /// Whether this is the identity, within printing precision.

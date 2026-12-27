@@ -11,8 +11,10 @@ profile with domain and IDR tracks, domain breakdown, and downstream guidance.
 """
 
 import argparse
+import collections
 import configparser
 import html
+import itertools
 import json
 import math
 import os
@@ -25,10 +27,16 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 # Import local analysis helpers
 if __package__:
+    from ._common import (
+        atomic_write_text,
+        configure_stdio,
+        is_finite_number,
+        is_positive_int,
+        non_empty_path,
+    )
     from .analyze_plddt import (
         CLASSIFICATION_DISORDERED,
         CLASSIFICATION_WELL_FOLDED,
-        _atomic_write_text,
         analyze_plddt_scores,
         extract_plddt,
         iter_cif_loop_rows,
@@ -38,16 +46,23 @@ if __package__:
         DEFAULT_MAX_PAE,
         PAE_UNAVAILABLE_STATUS,
         analyze_pae_matrix,
+        has_flexible_linkers,
         make_unavailable_pae_result,
     )
 else:
     script_dir = str(pathlib.Path(__file__).resolve().parent)
     if script_dir not in sys.path:
         sys.path.insert(0, script_dir)
+    from _common import (
+        atomic_write_text,
+        configure_stdio,
+        is_finite_number,
+        is_positive_int,
+        non_empty_path,
+    )
     from analyze_plddt import (
         CLASSIFICATION_DISORDERED,
         CLASSIFICATION_WELL_FOLDED,
-        _atomic_write_text,
         analyze_plddt_scores,
         extract_plddt,
         iter_cif_loop_rows,
@@ -57,6 +72,7 @@ else:
         DEFAULT_MAX_PAE,
         PAE_UNAVAILABLE_STATUS,
         analyze_pae_matrix,
+        has_flexible_linkers,
         make_unavailable_pae_result,
     )
 
@@ -65,38 +81,7 @@ _KABSCH_SANDER_FACTOR = 27.888
 _HBOND_ENERGY_CUTOFF = -0.5
 _CA_DISTANCE_CUTOFF = 9.0
 _CA_DISTANCE_CUTOFF_SQ = _CA_DISTANCE_CUTOFF * _CA_DISTANCE_CUTOFF
-_TEMPLATE_TOKENS = (
-    "__DEFAULT_THEME__",
-    "__PROTEIN_NAME__",
-    "__GENE__",
-    "__ORGANISM__",
-    "__ENTRY_ID__",
-    "__SEQ_LEN__",
-    "__GLOBAL_PLDDT__",
-    "__PLDDT_BADGE_CLASS__",
-    "__ARCHITECTURE_STATUS__",
-    "__PCT_VHIGH__",
-    "__PCT_CONF__",
-    "__PCT_LOW__",
-    "__PCT_VLOW__",
-    "__DOMAIN_COUNT__",
-    "__WARNINGS_HTML__",
-    "__DOWNSTREAM_REC__",
-    "__PROVENANCE_TEXT__",
-    "__PDB_DATA__",
-    "__DATA_JSON__",
-)
-_TEMPLATE_TOKEN_RE = re.compile("|".join(re.escape(k) for k in _TEMPLATE_TOKENS))
-
-
-def _configure_stdio() -> None:
-    """Avoid UnicodeEncodeError on ASCII or legacy Windows console encodings."""
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
-            try:
-                stream.reconfigure(errors="replace")
-            except Exception:
-                pass
+_NEIGHBOR_OFFSETS = tuple(itertools.product((-1, 0, 1), repeat=3))
 
 
 def _detect_macos_theme() -> str:
@@ -196,7 +181,7 @@ def build_downstream_recommendation(plddt_res: Dict[str, Any], pae_res: Dict[str
             "PAE matrix is unavailable; assess domain packing cautiously using per-residue pLDDT "
             "confidence profiles before running whole-protein Foldseek alignment or molecular docking."
         )
-    if pae_res["domain_count"] > 1 and "Flexible" in pae_res["overall_pae_status"]:
+    if pae_res["domain_count"] > 1 and has_flexible_linkers(pae_res):
         return (
             f"Multi-domain structure with {pae_res['domain_count']} rigid domains separated by flexible linkers. "
             "Perform Foldseek searches and binding site docking on individual domains independently, as their "
@@ -236,21 +221,21 @@ def _parse_cif_secondary_structure_lines(
 ) -> Optional[str]:
     if seq_len <= 0:
         return None
+    rows = iter_cif_loop_rows(lines, "_struct_conf.")
+    first = next(rows, None)
+    if first is None:
+        return None
+
+    col_indices = first[0]
+    t_idx = col_indices.get("_struct_conf.conf_type_id")
+    b_idx = col_indices.get("_struct_conf.beg_label_seq_id", col_indices.get("_struct_conf.beg_auth_seq_id"))
+    e_idx = col_indices.get("_struct_conf.end_label_seq_id", col_indices.get("_struct_conf.end_auth_seq_id"))
+    if t_idx is None or b_idx is None or e_idx is None:
+        return None
+
     ss = ["c"] * seq_len
     found_any = False
-    cached_cols: Optional[Dict[str, int]] = None
-    t_idx: Optional[int] = None
-    b_idx: Optional[int] = None
-    e_idx: Optional[int] = None
-
-    for col_indices, parts in iter_cif_loop_rows(lines, "_struct_conf."):
-        if col_indices is not cached_cols:
-            cached_cols = col_indices
-            t_idx = col_indices.get("_struct_conf.conf_type_id")
-            b_idx = col_indices.get("_struct_conf.beg_label_seq_id", col_indices.get("_struct_conf.beg_auth_seq_id"))
-            e_idx = col_indices.get("_struct_conf.end_label_seq_id", col_indices.get("_struct_conf.end_auth_seq_id"))
-        if t_idx is None or b_idx is None or e_idx is None:
-            continue
+    for _, parts in itertools.chain((first,), rows):
         try:
             beg = int(parts[b_idx])
             end = int(parts[e_idx])
@@ -294,88 +279,106 @@ def _parse_pdb_helix_sheet_records(pdb_text: str, seq_len: int, residue_start: i
     return "".join(ss) if has_records else None
 
 
-def _extract_backbone_atoms(
-    pdb_text: str,
-) -> Tuple[
-    List[int],
-    List[str],
-    List[Optional[Tuple[float, float, float]]],
-    List[Optional[Tuple[float, float, float]]],
-    List[Optional[Tuple[float, float, float]]],
-    List[Optional[Tuple[float, float, float]]],
-]:
-    order: List[int] = []
-    resnames: List[str] = []
-    n_coords: List[Optional[Tuple[float, float, float]]] = []
-    ca_coords: List[Optional[Tuple[float, float, float]]] = []
-    c_coords: List[Optional[Tuple[float, float, float]]] = []
-    o_coords: List[Optional[Tuple[float, float, float]]] = []
-    res_to_idx: Dict[int, int] = {}
-    atom_slots = {"N": n_coords, "CA": ca_coords, "C": c_coords, "O": o_coords}
+_Coord3D = Tuple[float, float, float]
+
+
+class _BackboneResidue:
+    __slots__ = ("resi", "resn", "n", "ca", "c", "o")
+
+    def __init__(self, resi: int, resn: str) -> None:
+        self.resi = resi
+        self.resn = resn
+        self.n: Optional[_Coord3D] = None
+        self.ca: Optional[_Coord3D] = None
+        self.c: Optional[_Coord3D] = None
+        self.o: Optional[_Coord3D] = None
+
+
+def _extract_backbone_atoms(pdb_text: str) -> List[_BackboneResidue]:
+    residues: List[_BackboneResidue] = []
+    res_map: Dict[int, _BackboneResidue] = {}
 
     for line in pdb_text.splitlines():
         if not line.startswith("ATOM  ") or len(line) < 54:
             continue
         if line[16] not in (" ", "A"):
             continue
-        target_list = atom_slots.get(line[12:16].strip())
-        if target_list is None:
+        atom_name = line[12:16].strip()
+        if atom_name not in ("N", "CA", "C", "O"):
             continue
         try:
             resi = int(line[22:26])
-            coord = (float(line[30:38]), float(line[38:46]), float(line[46:54]))
+            x = float(line[30:38])
+            y = float(line[38:46])
+            z = float(line[46:54])
         except ValueError:
             continue
-        idx = res_to_idx.get(resi)
-        if idx is None:
-            idx = len(order)
-            res_to_idx[resi] = idx
-            order.append(resi)
-            resnames.append(line[17:20].strip())
-            n_coords.append(None)
-            ca_coords.append(None)
-            c_coords.append(None)
-            o_coords.append(None)
-        target_list[idx] = coord
-    return order, resnames, n_coords, ca_coords, c_coords, o_coords
-
-
-def _detect_backbone_hbonds(
-    resnames: List[str],
-    n_coords: List[Optional[Tuple[float, float, float]]],
-    ca_coords: List[Optional[Tuple[float, float, float]]],
-    c_coords: List[Optional[Tuple[float, float, float]]],
-    o_coords: List[Optional[Tuple[float, float, float]]],
-) -> set:
-    n = len(resnames)
-    amide_h: List[Optional[Tuple[float, float, float]]] = [None] * n
-    for i in range(1, n):
-        c_prev, o_prev, n_cur = c_coords[i - 1], o_coords[i - 1], n_coords[i]
-        if resnames[i] == "PRO" or c_prev is None or o_prev is None or n_cur is None:
+        if not (math.isfinite(x) and math.isfinite(y) and math.isfinite(z)):
             continue
-        vx, vy, vz = c_prev[0] - o_prev[0], c_prev[1] - o_prev[1], c_prev[2] - o_prev[2]
-        vl = math.hypot(vx, vy, vz)
-        if vl > 1e-6:
-            amide_h[i] = (n_cur[0] + vx / vl, n_cur[1] + vy / vl, n_cur[2] + vz / vl)
+        coord = (x, y, z)
+        res = res_map.get(resi)
+        if res is None:
+            res = _BackboneResidue(resi, line[17:20].strip())
+            res_map[resi] = res
+            residues.append(res)
+        if atom_name == "N":
+            res.n = coord
+        elif atom_name == "CA":
+            res.ca = coord
+        elif atom_name == "C":
+            res.c = coord
+        else:
+            res.o = coord
+    return residues
 
+
+def _is_kabsch_sander_hbond(
+    c_i: _Coord3D,
+    o_i: _Coord3D,
+    n_j: _Coord3D,
+    h_j: _Coord3D,
+) -> bool:
+    dist = math.dist
+    r_on = dist(o_i, n_j)
+    r_ch = dist(c_i, h_j)
+    r_oh = dist(o_i, h_j)
+    r_cn = dist(c_i, n_j)
+    if min(r_on, r_ch, r_oh, r_cn) < 0.5:
+        return False
+    return (
+        _KABSCH_SANDER_FACTOR * (1.0 / r_on + 1.0 / r_ch - 1.0 / r_oh - 1.0 / r_cn)
+        < _HBOND_ENERGY_CUTOFF
+    )
+
+
+def _detect_backbone_hbonds(residues: List[_BackboneResidue]) -> set:
+    n = len(residues)
     # Spatial hash grid of acceptor-capable residues with cell width = CA cutoff (9.0 A)
     inv_cell = 1.0 / _CA_DISTANCE_CUTOFF
-    grid: Dict[Tuple[int, int, int], List[int]] = {}
-    for j in range(n):
-        ca_j = ca_coords[j]
-        if amide_h[j] is None or ca_j is None:
+    grid: Dict[Tuple[int, int, int], List[Tuple[int, _Coord3D, _Coord3D, _Coord3D]]] = collections.defaultdict(list)
+    for j in range(1, n):
+        res_j = residues[j]
+        prev = residues[j - 1]
+        if res_j.resn == "PRO" or prev.c is None or prev.o is None or res_j.n is None or res_j.ca is None:
             continue
+        vx = prev.c[0] - prev.o[0]
+        vy = prev.c[1] - prev.o[1]
+        vz = prev.c[2] - prev.o[2]
+        vl = math.hypot(vx, vy, vz)
+        if vl <= 1e-6:
+            continue
+        h_j = (res_j.n[0] + vx / vl, res_j.n[1] + vy / vl, res_j.n[2] + vz / vl)
+        ca_j = res_j.ca
         cell = (
             math.floor(ca_j[0] * inv_cell),
             math.floor(ca_j[1] * inv_cell),
             math.floor(ca_j[2] * inv_cell),
         )
-        grid.setdefault(cell, []).append(j)
+        grid[cell].append((j, ca_j, res_j.n, h_j))
 
     hbonds = set()
-    dist = math.dist
-    for i in range(n):
-        ca_i, c_i, o_i = ca_coords[i], c_coords[i], o_coords[i]
+    for i, res_i in enumerate(residues):
+        ca_i, c_i, o_i = res_i.ca, res_i.c, res_i.o
         if ca_i is None or c_i is None or o_i is None:
             continue
         cx = math.floor(ca_i[0] * inv_cell)
@@ -383,31 +386,20 @@ def _detect_backbone_hbonds(
         cz = math.floor(ca_i[2] * inv_cell)
         ca_ix, ca_iy, ca_iz = ca_i
 
-        for dx in (-1, 0, 1):
-            for dy in (-1, 0, 1):
-                for dz in (-1, 0, 1):
-                    bucket = grid.get((cx + dx, cy + dy, cz + dz))
-                    if not bucket:
-                        continue
-                    for j in bucket:
-                        if abs(i - j) < 3:
-                            continue
-                        ca_j = ca_coords[j]
-                        ddx = ca_ix - ca_j[0]
-                        ddy = ca_iy - ca_j[1]
-                        ddz = ca_iz - ca_j[2]
-                        if ddx * ddx + ddy * ddy + ddz * ddz > _CA_DISTANCE_CUTOFF_SQ:
-                            continue
-                        n_j = n_coords[j]
-                        h_j = amide_h[j]
-                        r_on = dist(o_i, n_j)
-                        r_ch = dist(c_i, h_j)
-                        r_oh = dist(o_i, h_j)
-                        r_cn = dist(c_i, n_j)
-                        if min(r_on, r_ch, r_oh, r_cn) < 0.5:
-                            continue
-                        if _KABSCH_SANDER_FACTOR * (1.0 / r_on + 1.0 / r_ch - 1.0 / r_oh - 1.0 / r_cn) < _HBOND_ENERGY_CUTOFF:
-                            hbonds.add((i, j))
+        for dx, dy, dz in _NEIGHBOR_OFFSETS:
+            bucket = grid.get((cx + dx, cy + dy, cz + dz))
+            if not bucket:
+                continue
+            for j, ca_j, n_j, h_j in bucket:
+                if abs(i - j) < 3:
+                    continue
+                ddx = ca_ix - ca_j[0]
+                ddy = ca_iy - ca_j[1]
+                ddz = ca_iz - ca_j[2]
+                if ddx * ddx + ddy * ddy + ddz * ddz > _CA_DISTANCE_CUTOFF_SQ:
+                    continue
+                if _is_kabsch_sander_hbond(c_i, o_i, n_j, h_j):
+                    hbonds.add((i, j))
     return hbonds
 
 
@@ -459,17 +451,17 @@ def _compute_pdb_secondary_structure(pdb_text: str, seq_len: int, residue_start:
         return record_ss
 
     # Kabsch-Sander backbone H-bond DSSP fallback (AlphaFold PDBs omit HELIX/SHEET)
-    order, resnames, n_coords, ca_coords, c_coords, o_coords = _extract_backbone_atoms(pdb_text)
-    n = len(order)
+    residues = _extract_backbone_atoms(pdb_text)
+    n = len(residues)
     if n < 5:
         return "c" * seq_len
 
-    hbonds = _detect_backbone_hbonds(resnames, n_coords, ca_coords, c_coords, o_coords)
+    hbonds = _detect_backbone_hbonds(residues)
     local_ss = _assign_dssp_secondary_structure(n, hbonds)
 
     ss = ["c"] * seq_len
-    for i, res_no in enumerate(order):
-        idx = res_no - residue_start
+    for i, res in enumerate(residues):
+        idx = res.resi - residue_start
         if 0 <= idx < seq_len:
             ss[idx] = local_ss[i]
     return "".join(ss)
@@ -486,6 +478,254 @@ def extract_secondary_structure(
     if cif_ss is not None:
         return cif_ss
     return _compute_pdb_secondary_structure(pdb_text, seq_len, residue_start)
+
+
+def _plddt_badge_class(global_plddt: float) -> str:
+    if global_plddt >= 90:
+        return "badge-plddt-high"
+    if global_plddt >= 70:
+        return "badge-plddt-conf"
+    if global_plddt >= 50:
+        return "badge-plddt-low"
+    return "badge-plddt-vlow"
+
+
+def _build_domain_summaries(domains: List[Dict[str, Any]], scores: List[float]) -> List[Dict[str, Any]]:
+    summaries: List[Dict[str, Any]] = []
+    for domain in domains:
+        start_res, end_res = domain["start_res"], domain["end_res"]
+        domain_scores = scores[start_res - 1 : end_res]
+        mean_plddt = sum(domain_scores) / len(domain_scores) if domain_scores else 0.0
+        summaries.append({
+            "domain_id": domain["domain_id"],
+            "start_res": start_res,
+            "end_res": end_res,
+            "length": domain["length"],
+            "mean_intra_pae": domain["mean_intra_pae"],
+            "mean_plddt": round(mean_plddt, 1),
+            "status": domain["status"],
+        })
+    return summaries
+
+
+def _render_warnings_html(warnings: List[Any]) -> str:
+    if not warnings:
+        return ""
+    warn_items = "".join(f"<li>{html.escape(str(w), quote=True)}</li>" for w in warnings)
+    return f"<div class='alert-box alert-warning'><strong>Structural Warnings</strong><ul>{warn_items}</ul></div>"
+
+
+def _read_structure_and_ss(
+    pdb_path: Optional[pathlib.Path],
+    cif_path: Optional[pathlib.Path],
+    seq_len: int,
+    residue_start: int,
+) -> Tuple[str, str, str]:
+    """Read 3D coordinates (preferring PDB) and extract secondary structure without unnecessary CIF reads."""
+    pdb_text = ""
+    if pdb_path is not None:
+        pdb_resolved = pathlib.Path(pdb_path)
+        if not pdb_resolved.is_file():
+            raise FileNotFoundError(f"PDB structure file not found: {pdb_resolved}")
+        pdb_text = pdb_resolved.read_text(encoding="utf-8-sig", errors="ignore")
+
+    if pdb_text:
+        cif_ss: Optional[str] = None
+        if cif_path is not None:
+            cif_resolved = pathlib.Path(cif_path)
+            if not cif_resolved.is_file():
+                raise FileNotFoundError(f"mmCIF structure file not found: {cif_resolved}")
+            with cif_resolved.open("r", encoding="utf-8-sig", errors="ignore") as f:
+                cif_ss = _parse_cif_secondary_structure_lines(f, seq_len, residue_start)
+        secondary_structure = cif_ss if cif_ss is not None else _compute_pdb_secondary_structure(
+            pdb_text, seq_len, residue_start
+        )
+        return pdb_text, "pdb", secondary_structure
+
+    cif_text = ""
+    if cif_path is not None:
+        cif_resolved = pathlib.Path(cif_path)
+        if not cif_resolved.is_file():
+            raise FileNotFoundError(f"mmCIF structure file not found: {cif_resolved}")
+        cif_text = cif_resolved.read_text(encoding="utf-8-sig", errors="ignore")
+    if cif_text:
+        return cif_text, "cif", extract_secondary_structure("", cif_text, seq_len, residue_start)
+    return "", "pdb", "c" * max(0, seq_len)
+
+
+def _build_dashboard_payload(
+    entry_meta: Dict[str, Any],
+    metadata_path: pathlib.Path,
+    pdb_path: Optional[pathlib.Path],
+    cif_path: Optional[pathlib.Path],
+    plddt_res: Dict[str, Any],
+    pae_res: Dict[str, Any],
+    system_theme: str,
+) -> Tuple[Dict[str, Any], str, str]:
+    """Normalize metadata, load 3D coordinates, and build the client-side JSON payload."""
+    scores = plddt_res["per_residue_plddt"]
+    protein_name = str(entry_meta.get("uniprotDescription") or "Protein Structure Model")
+    gene = str(entry_meta.get("gene") or "N/A")
+    organism = str(entry_meta.get("organismScientificName") or "Unknown")
+    entry_id = str(entry_meta.get("entryId") or metadata_path.stem.replace("-metadata", ""))
+    uniprot_acc = str(entry_meta.get("uniprotAccession") or "N/A")
+    latest_version = entry_meta.get("latestVersion")
+    created_date = entry_meta.get("modelCreatedDate")
+    uniprot_start = entry_meta.get("uniprotStart")
+    residue_start = uniprot_start if is_positive_int(uniprot_start) else 1
+    seq_len = plddt_res["sequence_length"]
+    global_plddt = plddt_res["mean_plddt"]
+
+    structure_text, structure_format, secondary_structure = _read_structure_and_ss(
+        pdb_path, cif_path, seq_len, residue_start
+    )
+
+    prov_parts = [f"AFDB {entry_id}", f"UniProt {uniprot_acc}"]
+    if latest_version is not None and str(latest_version).strip():
+        prov_parts.append(f"v{latest_version}")
+    if created_date:
+        prov_parts.append(f"Model {created_date}")
+    provenance_text = " | ".join(prov_parts)
+
+    domains_data = _build_domain_summaries(pae_res["detected_domains"], scores)
+    raw_pae_matrix = pae_res.get("matrix") or []
+    display_pae_matrix = _downsample_pae_matrix(raw_pae_matrix, max_dim=MAX_PAE_DISPLAY_DIM)
+    raw_max_pae = pae_res.get("max_pae_scale", DEFAULT_MAX_PAE)
+    max_pae_scale = float(raw_max_pae) if is_finite_number(raw_max_pae) and raw_max_pae > 0 else DEFAULT_MAX_PAE
+
+    data_payload = {
+        "entry_id": entry_id,
+        "uniprot_accession": uniprot_acc,
+        "protein_name": protein_name,
+        "gene": gene,
+        "organism": organism,
+        "sequence_length": seq_len,
+        "residue_start": residue_start,
+        "structure_format": structure_format,
+        "secondary_structure": secondary_structure,
+        "system_theme": system_theme,
+        "global_plddt": global_plddt,
+        "plddt_scores": scores,
+        "plddt_analysis": {
+            "mean": plddt_res["mean_plddt"],
+            "distribution": plddt_res["distribution"],
+            "classification": plddt_res["classification"],
+            "disordered_regions": plddt_res["disordered_regions"]
+        },
+        "pae_matrix": display_pae_matrix,
+        "pae_orig_length": len(raw_pae_matrix) if raw_pae_matrix else seq_len,
+        "max_pae_scale": max_pae_scale,
+        "domains": domains_data,
+        "inter_domain_flexibility": pae_res["inter_domain_flexibility"],
+        "overall_pae_status": pae_res["overall_pae_status"]
+    }
+    return data_payload, structure_text, provenance_text
+
+
+def generate_dashboard(
+    pdb_path: Optional[pathlib.Path],
+    cif_path: Optional[pathlib.Path],
+    metadata_path: pathlib.Path,
+    pae_path: Optional[pathlib.Path],
+    output_html_path: pathlib.Path,
+    plddt_res: Optional[Dict[str, Any]] = None,
+    pae_res: Optional[Dict[str, Any]] = None,
+) -> pathlib.Path:
+    """Synthesizes all structure data, metrics, and matrices into a standalone HTML dashboard."""
+    output_html_path = pathlib.Path(output_html_path).resolve()
+    output_html_path.parent.mkdir(parents=True, exist_ok=True)
+    metadata_path = pathlib.Path(metadata_path)
+
+    if plddt_res is None:
+        plddt_source = pdb_path or cif_path or metadata_path
+        scores, meta = extract_plddt(plddt_source)
+        plddt_res = analyze_plddt_scores(scores, meta)
+    else:
+        scores = plddt_res["per_residue_plddt"]
+
+    if pae_res is None:
+        pae_res = (
+            analyze_pae_matrix(pathlib.Path(pae_path))
+            if pae_path is not None
+            else make_unavailable_pae_result(len(scores))
+        )
+
+    entry_meta = load_metadata_entry(metadata_path)
+    system_theme = detect_system_theme()
+    data_payload, structure_text, provenance_text = _build_dashboard_payload(
+        entry_meta, metadata_path, pdb_path, cif_path, plddt_res, pae_res, system_theme
+    )
+    downstream_rec = build_downstream_recommendation(plddt_res, pae_res)
+    warnings_html = _render_warnings_html(plddt_res["warnings"] + pae_res["warnings"])
+
+    # Single-pass replacement prevents cross-token expansion and XSS injection
+    replacements = {
+        "__DEFAULT_THEME__": system_theme,
+        "__PROTEIN_NAME__": html.escape(data_payload["protein_name"], quote=True),
+        "__GENE__": html.escape(data_payload["gene"], quote=True),
+        "__ORGANISM__": html.escape(data_payload["organism"], quote=True),
+        "__ENTRY_ID__": html.escape(data_payload["entry_id"], quote=True),
+        "__SEQ_LEN__": str(data_payload["sequence_length"]),
+        "__GLOBAL_PLDDT__": f"{data_payload['global_plddt']:.1f}",
+        "__PLDDT_BADGE_CLASS__": _plddt_badge_class(data_payload["global_plddt"]),
+        "__ARCHITECTURE_STATUS__": html.escape(str(pae_res["overall_pae_status"]), quote=True),
+        "__PCT_VHIGH__": f"{plddt_res['distribution']['very_high_gt_90']['percentage']:.1f}",
+        "__PCT_CONF__": f"{plddt_res['distribution']['confident_70_90']['percentage']:.1f}",
+        "__PCT_LOW__": f"{plddt_res['distribution']['low_50_70']['percentage']:.1f}",
+        "__PCT_VLOW__": f"{plddt_res['distribution']['very_low_lt_50']['percentage']:.1f}",
+        "__DOMAIN_COUNT__": str(len(data_payload["domains"])),
+        "__WARNINGS_HTML__": warnings_html,
+        "__DOWNSTREAM_REC__": html.escape(downstream_rec, quote=True),
+        "__PROVENANCE_TEXT__": html.escape(provenance_text, quote=True),
+        "__PDB_DATA__": _escape_json_for_script(structure_text),
+        "__DATA_JSON__": _escape_json_for_script(data_payload),
+    }
+    token_re = re.compile("|".join(re.escape(k) for k in replacements))
+    html_content = token_re.sub(lambda m: replacements[m.group(0)], HTML_TEMPLATE)
+
+    atomic_write_text(output_html_path, html_content)
+    return output_html_path
+
+
+def main():
+    configure_stdio()
+    parser = argparse.ArgumentParser(
+        description="Generate standalone HTML/Canvas visualization dashboard for AlphaFold structure."
+    )
+    parser.add_argument("-m", "--metadata", type=non_empty_path, required=True, help="Path to AFDB metadata JSON")
+    parser.add_argument("-p", "--pae", type=non_empty_path, default=None, help="Optional path to AFDB PAE JSON")
+    parser.add_argument("--pdb", type=non_empty_path, default=None, help="Path to PDB structure file")
+    parser.add_argument("--cif", type=non_empty_path, default=None, help="Path to mmCIF structure file")
+    parser.add_argument("-o", "--output-html", type=non_empty_path, required=True, help="Target output path for dashboard.html")
+
+    args = parser.parse_args()
+
+    try:
+        result_path = generate_dashboard(
+            pdb_path=args.pdb,
+            cif_path=args.cif,
+            metadata_path=args.metadata,
+            pae_path=args.pae,
+            output_html_path=args.output_html
+        )
+
+        print("=" * 72)
+        print("AlphaFold Canvas Dashboard Generated Successfully")
+        print("=" * 72)
+        print(f"Dashboard File:  {result_path}")
+        print(f"File Size:       {result_path.stat().st_size / 1024:.1f} KB")
+        print("-" * 72)
+        print("Features Included in Dashboard:")
+        print("  - Detailed 3Dmol.js WebGL Viewer (Spin, Zoom In/Out, Reset, Focus, Detail Overlays)")
+        print("  - Three-Icon Light / Dark / System Theme Selector with OS tracking")
+        print("  - Quantitative 2D PAE Matrix (Axes, Crosshairs, Domain/Inter-Domain Boxes, Zoom)")
+        print("  - Tier-Colored Per-Residue pLDDT Profile with Domain & IDR Tracks")
+        print("  - Rigid Domain Breakdown Table & Downstream Modeling Guidance")
+        print("=" * 72)
+
+    except Exception as err:
+        print(f"Error generating dashboard: {err}", file=sys.stderr)
+        sys.exit(1)
 
 
 HTML_TEMPLATE = """<!DOCTYPE html>
@@ -1746,6 +1986,39 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const lines = text.split(/\\r?\\n/);
       const isBackbone = { N: 1, CA: 1, C: 1, O: 1, OXT: 1 };
 
+      function recordAtom(resi, resn, atomId, x, y, z, b) {
+        if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z) || Number.isNaN(resi)) return;
+        if (!resMap[resi]) {
+          resMap[resi] = { resi: resi, resn: resn, b: Number.isFinite(b) ? b : 70, ca: null, sc: null, scDist: -1 };
+          order.push(resi);
+        }
+        const rec = resMap[resi];
+        if (atomId === 'CA') {
+          rec.ca = { x: x, y: y, z: z };
+          if (Number.isFinite(b)) rec.b = b;
+          if (rec.sc && rec.scDist < 0) {
+            const dx = rec.sc.x - x, dy = rec.sc.y - y, dz = rec.sc.z - z;
+            rec.scDist = dx * dx + dy * dy + dz * dz;
+          }
+          return;
+        }
+        if (isBackbone[atomId]) return;
+        if (!rec.sc) {
+          rec.sc = { x: x, y: y, z: z };
+          if (rec.ca) {
+            const dx = x - rec.ca.x, dy = y - rec.ca.y, dz = z - rec.ca.z;
+            rec.scDist = dx * dx + dy * dy + dz * dz;
+          }
+        } else if (rec.ca) {
+          const dx = x - rec.ca.x, dy = y - rec.ca.y, dz = z - rec.ca.z;
+          const d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 > rec.scDist) {
+            rec.scDist = d2;
+            rec.sc = { x: x, y: y, z: z };
+          }
+        }
+      }
+
       if (fmt === 'cif') {
         const headers = [];
         let inAtomLoop = false;
@@ -1764,76 +2037,52 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             inAtomLoop = true;
             continue;
           }
-          if (inAtomLoop) {
-            if (
-              !line ||
-              line.startsWith('#') ||
-              line.startsWith('_') ||
-              line.startsWith('data_') ||
-              line.startsWith('save_') ||
-              line.startsWith('stop_') ||
-              line.startsWith('global_')
-            ) {
-              if (seenAtomRow) break;
-              inAtomLoop = false;
-              headers.length = 0;
-              continue;
-            }
-            const parts = line.split(/\\s+/);
-            if (parts.length < headers.length) continue;
-            if (!seenAtomRow) {
-              seenAtomRow = true;
-              iGrp = headers.indexOf('_atom_site.group_PDB');
-              iAlt = headers.indexOf('_atom_site.label_alt_id');
-              iAtom = headers.indexOf('_atom_site.label_atom_id');
-              if (iAtom < 0) iAtom = headers.indexOf('_atom_site.auth_atom_id');
-              iX = headers.indexOf('_atom_site.Cartn_x');
-              iY = headers.indexOf('_atom_site.Cartn_y');
-              iZ = headers.indexOf('_atom_site.Cartn_z');
-              iB = headers.indexOf('_atom_site.B_iso_or_equiv');
-              iSeq = headers.indexOf('_atom_site.label_seq_id');
-              if (iSeq < 0) iSeq = headers.indexOf('_atom_site.auth_seq_id');
-              iComp = headers.indexOf('_atom_site.label_comp_id');
-              if (iComp < 0) iComp = headers.indexOf('_atom_site.auth_comp_id');
-            }
-            if (iAtom < 0 || iX < 0 || iY < 0 || iZ < 0 || iSeq < 0) continue;
-            if (iGrp >= 0 && parts[iGrp] !== 'ATOM') continue;
-            if (iAlt >= 0 && parts[iAlt] !== '.' && parts[iAlt] !== '?' && parts[iAlt] !== 'A') continue;
-            const atomId = parts[iAtom];
-            if (!atomId || atomId.charAt(0) === 'H') continue;
-            const x = parseFloat(parts[iX]);
-            const y = parseFloat(parts[iY]);
-            const z = parseFloat(parts[iZ]);
-            const b = iB >= 0 ? parseFloat(parts[iB]) : 70;
-            const resi = parseInt(parts[iSeq], 10);
-            const resn = (iComp >= 0 && parts[iComp]) ? parts[iComp] : 'ALA';
-            if (Number.isNaN(x) || Number.isNaN(y) || Number.isNaN(z) || Number.isNaN(resi)) continue;
-            if (!resMap[resi]) {
-              resMap[resi] = { resi: resi, resn: resn, b: Number.isNaN(b) ? 70 : b, ca: null, sc: null, scDist: -1 };
-              order.push(resi);
-            }
-            const rec = resMap[resi];
-            if (atomId === 'CA') {
-              rec.ca = { x: x, y: y, z: z };
-              if (!Number.isNaN(b)) rec.b = b;
-              if (rec.sc && rec.scDist < 0) {
-                rec.scDist = (rec.sc.x - x) * (rec.sc.x - x) + (rec.sc.y - y) * (rec.sc.y - y) + (rec.sc.z - z) * (rec.sc.z - z);
-              }
-            } else if (!isBackbone[atomId]) {
-              if (!rec.sc) {
-                rec.sc = { x: x, y: y, z: z };
-                if (rec.ca) {
-                  rec.scDist = (x - rec.ca.x) * (x - rec.ca.x) + (y - rec.ca.y) * (y - rec.ca.y) + (z - rec.ca.z) * (z - rec.ca.z);
-                }
-              } else if (rec.ca) {
-                const d2 = (x - rec.ca.x) * (x - rec.ca.x) + (y - rec.ca.y) * (y - rec.ca.y) + (z - rec.ca.z) * (z - rec.ca.z);
-                if (d2 > rec.scDist) {
-                  rec.scDist = d2;
-                  rec.sc = { x: x, y: y, z: z };
-                }
-              }
-            }
+          if (!inAtomLoop) continue;
+          if (
+            !line ||
+            line.startsWith('#') ||
+            line.startsWith('_') ||
+            line.startsWith('data_') ||
+            line.startsWith('save_') ||
+            line.startsWith('stop_') ||
+            line.startsWith('global_')
+          ) {
+            if (seenAtomRow) break;
+            inAtomLoop = false;
+            headers.length = 0;
+            continue;
           }
+          const parts = line.split(/\\s+/);
+          if (parts.length < headers.length) continue;
+          if (!seenAtomRow) {
+            seenAtomRow = true;
+            iGrp = headers.indexOf('_atom_site.group_PDB');
+            iAlt = headers.indexOf('_atom_site.label_alt_id');
+            iAtom = headers.indexOf('_atom_site.label_atom_id');
+            if (iAtom < 0) iAtom = headers.indexOf('_atom_site.auth_atom_id');
+            iX = headers.indexOf('_atom_site.Cartn_x');
+            iY = headers.indexOf('_atom_site.Cartn_y');
+            iZ = headers.indexOf('_atom_site.Cartn_z');
+            iB = headers.indexOf('_atom_site.B_iso_or_equiv');
+            iSeq = headers.indexOf('_atom_site.label_seq_id');
+            if (iSeq < 0) iSeq = headers.indexOf('_atom_site.auth_seq_id');
+            iComp = headers.indexOf('_atom_site.label_comp_id');
+            if (iComp < 0) iComp = headers.indexOf('_atom_site.auth_comp_id');
+          }
+          if (iAtom < 0 || iX < 0 || iY < 0 || iZ < 0 || iSeq < 0) continue;
+          if (iGrp >= 0 && parts[iGrp] !== 'ATOM') continue;
+          if (iAlt >= 0 && parts[iAlt] !== '.' && parts[iAlt] !== '?' && parts[iAlt] !== 'A') continue;
+          const atomId = parts[iAtom];
+          if (!atomId || atomId.charAt(0) === 'H') continue;
+          recordAtom(
+            parseInt(parts[iSeq], 10),
+            (iComp >= 0 && parts[iComp]) ? parts[iComp] : 'ALA',
+            atomId,
+            parseFloat(parts[iX]),
+            parseFloat(parts[iY]),
+            parseFloat(parts[iZ]),
+            iB >= 0 ? parseFloat(parts[iB]) : 70
+          );
         }
       } else {
         for (let i = 0; i < lines.length; i++) {
@@ -1843,38 +2092,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           if (alt !== ' ' && alt !== 'A') continue;
           const atomId = line.slice(12, 16).trim();
           if (!atomId || atomId.charAt(0) === 'H') continue;
-          const x = parseFloat(line.slice(30, 38));
-          const y = parseFloat(line.slice(38, 46));
-          const z = parseFloat(line.slice(46, 54));
-          const b = parseFloat(line.slice(60, 66));
-          const resi = parseInt(line.slice(22, 26), 10);
-          const resn = line.slice(17, 20).trim() || 'ALA';
-          if (Number.isNaN(x) || Number.isNaN(y) || Number.isNaN(z) || Number.isNaN(resi)) continue;
-          if (!resMap[resi]) {
-            resMap[resi] = { resi: resi, resn: resn, b: Number.isNaN(b) ? 70 : b, ca: null, sc: null, scDist: -1 };
-            order.push(resi);
-          }
-          const rec = resMap[resi];
-          if (atomId === 'CA') {
-            rec.ca = { x: x, y: y, z: z };
-            if (!Number.isNaN(b)) rec.b = b;
-            if (rec.sc && rec.scDist < 0) {
-              rec.scDist = (rec.sc.x - x) * (rec.sc.x - x) + (rec.sc.y - y) * (rec.sc.y - y) + (rec.sc.z - z) * (rec.sc.z - z);
-            }
-          } else if (!isBackbone[atomId]) {
-            if (!rec.sc) {
-              rec.sc = { x: x, y: y, z: z };
-              if (rec.ca) {
-                rec.scDist = (x - rec.ca.x) * (x - rec.ca.x) + (y - rec.ca.y) * (y - rec.ca.y) + (z - rec.ca.z) * (z - rec.ca.z);
-              }
-            } else if (rec.ca) {
-              const d2 = (x - rec.ca.x) * (x - rec.ca.x) + (y - rec.ca.y) * (y - rec.ca.y) + (z - rec.ca.z) * (z - rec.ca.z);
-              if (d2 > rec.scDist) {
-                rec.scDist = d2;
-                rec.sc = { x: x, y: y, z: z };
-              }
-            }
-          }
+          recordAtom(
+            parseInt(line.slice(22, 26), 10),
+            line.slice(17, 20).trim() || 'ALA',
+            atomId,
+            parseFloat(line.slice(30, 38)),
+            parseFloat(line.slice(38, 46)),
+            parseFloat(line.slice(46, 54)),
+            parseFloat(line.slice(60, 66))
+          );
         }
       }
 
@@ -2090,6 +2316,232 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       ctx.restore();
     }
 
+    function drawShadedRibbon(ctx, item, surfaceRgb) {
+      ctx.save();
+      ctx.globalAlpha = item.alpha;
+      ctx.beginPath();
+      ctx.moveTo(item.ax + item.nx * item.w1, item.ay + item.ny * item.w1);
+      ctx.lineTo(item.bx + item.nx * item.w2, item.by + item.ny * item.w2);
+      ctx.lineTo(item.bx - item.nx * item.w2, item.by - item.ny * item.w2);
+      ctx.lineTo(item.ax - item.nx * item.w1, item.ay - item.ny * item.w1);
+      ctx.closePath();
+      ctx.fillStyle = shadeRgb(item.rgb, item.light, item.spec, surfaceRgb, item.fog);
+      ctx.fill();
+      ctx.strokeStyle = shadeRgb(item.rgb, 0.48, 0.0, surfaceRgb, item.fog);
+      ctx.lineWidth = 0.75;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSoftwareSurface(ctx, projected, zoom) {
+      const surfOrder = projected.slice().sort(function(a, b) { return a.z - b.z; });
+      ctx.save();
+      surfOrder.forEach(function(pt) {
+        if (pt.dimmed) return;
+        const sr = Math.max(8, 17 * zoom * pt.persp);
+        const g = ctx.createRadialGradient(pt.sx - sr * 0.25, pt.sy - sr * 0.25, sr * 0.1, pt.sx, pt.sy, sr);
+        g.addColorStop(0, 'rgba(' + pt.rgb[0] + ',' + pt.rgb[1] + ',' + pt.rgb[2] + ',0.22)');
+        g.addColorStop(0.65, 'rgba(' + pt.rgb[0] + ',' + pt.rgb[1] + ',' + pt.rgb[2] + ',0.11)');
+        g.addColorStop(1, 'rgba(' + pt.rgb[0] + ',' + pt.rgb[1] + ',' + pt.rgb[2] + ',0.0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(pt.sx, pt.sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function appendSpherePrimitives(drawList, projected, zoom) {
+      projected.forEach(function(pt) {
+        drawList.push({
+          kind: 'sphere',
+          z: pt.z,
+          x: pt.sx,
+          y: pt.sy,
+          r: Math.max(4.5, (pt.dimmed ? 5.2 : 10.5) * zoom * pt.persp),
+          rgb: pt.rgb,
+          fog: Math.max(0, (1 - pt.zNorm) * 0.22),
+          alpha: pt.dimmed ? 0.22 : 0.96
+        });
+        if (pt.sc && !pt.dimmed) {
+          drawList.push({
+            kind: 'sphere',
+            z: pt.sc.z,
+            x: pt.sc.sx,
+            y: pt.sc.sy,
+            r: Math.max(3.5, 7.2 * zoom * pt.sc.persp),
+            rgb: pt.rgb,
+            fog: Math.max(0, (1 - pt.sc.zNorm) * 0.22),
+            alpha: 0.92
+          });
+        }
+      });
+    }
+
+    function appendStickPrimitives(drawList, projected, styleType, zoom) {
+      const cylW = styleType === 'stick' ? 4.4 : 2.8;
+      for (let i = 1; i < projected.length; i++) {
+        const a = projected[i - 1], b = projected[i];
+        const midZ = (a.z + b.z) * 0.5;
+        const zN = (a.zNorm + b.zNorm) * 0.5;
+        drawList.push({
+          kind: 'cyl',
+          z: midZ,
+          ax: a.sx, ay: a.sy, bx: b.sx, by: b.sy,
+          w: Math.max(1.4, (b.dimmed ? cylW * 0.45 : cylW) * zoom * b.persp),
+          rgb: b.rgb,
+          fog: Math.max(0, (1 - zN) * 0.24),
+          alpha: b.dimmed ? 0.2 : 0.96
+        });
+      }
+      projected.forEach(function(pt) {
+        if (pt.sc && !pt.dimmed) {
+          drawList.push({
+            kind: 'cyl',
+            z: (pt.z + pt.sc.z) * 0.5,
+            ax: pt.sx, ay: pt.sy, bx: pt.sc.sx, by: pt.sc.sy,
+            w: Math.max(1.2, (cylW * 0.72) * zoom * pt.persp),
+            rgb: pt.rgb,
+            fog: Math.max(0, (1 - pt.sc.zNorm) * 0.24),
+            alpha: 0.9
+          });
+        }
+        if (styleType !== 'ball_stick') return;
+        drawList.push({
+          kind: 'sphere',
+          z: pt.z + 0.05,
+          x: pt.sx, y: pt.sy,
+          r: Math.max(2.6, (pt.dimmed ? 2.4 : 4.6) * zoom * pt.persp),
+          rgb: pt.rgb,
+          fog: Math.max(0, (1 - pt.zNorm) * 0.22),
+          alpha: pt.dimmed ? 0.24 : 0.98
+        });
+        if (pt.sc && !pt.dimmed) {
+          drawList.push({
+            kind: 'sphere',
+            z: pt.sc.z + 0.05,
+            x: pt.sc.sx, y: pt.sc.sy,
+            r: Math.max(2.0, 3.4 * zoom * pt.sc.persp),
+            rgb: pt.rgb,
+            fog: Math.max(0, (1 - pt.sc.zNorm) * 0.22),
+            alpha: 0.95
+          });
+        }
+      });
+    }
+
+    function appendCartoonPrimitives(drawList, st, projected, project3D, zoom) {
+      // Project precomputed 3D Catmull-Rom spline knots for sculpted helices, beta-sheet arrows & coils
+      const spline = [];
+      for (let i = 0; i < st.spline3d.length; i++) {
+        const kn = st.spline3d[i];
+        const meta = projected[kn.resIdx];
+        const pr = project3D(kn.x, kn.y, kn.z);
+        spline.push({
+          sx: pr.sx, sy: pr.sy, z: pr.z, zNorm: pr.zNorm, persp: pr.persp,
+          ss: kn.ss, rgb: meta.rgb, dimmed: meta.dimmed,
+          arrowTaper: kn.arrowTaper
+        });
+      }
+      if (projected.length > 0) {
+        const last = projected[projected.length - 1];
+        spline.push({
+          sx: last.sx, sy: last.sy, z: last.z, zNorm: last.zNorm, persp: last.persp,
+          ss: last.ss, rgb: last.rgb, dimmed: last.dimmed, arrowTaper: null
+        });
+      }
+
+      for (let i = 1; i < spline.length; i++) {
+        const a = spline[i - 1], b = spline[i];
+        const midZ = (a.z + b.z) * 0.5;
+        const zN = (a.zNorm + b.zNorm) * 0.5;
+        const fog = Math.max(0, (1 - zN) * 0.25);
+        const alpha = b.dimmed ? 0.22 : 0.98;
+        if (!b.dimmed && (a.ss === 'h' || a.ss === 's')) {
+          const dx = b.sx - a.sx, dy = b.sy - a.sy;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len, ny = dx / len;
+          let halfW = (a.ss === 'h' ? 5.2 : 4.8) * zoom * b.persp;
+          let halfW2 = halfW;
+          if (a.arrowTaper != null) {
+            halfW = 7.4 * zoom * b.persp * Math.max(0.15, a.arrowTaper);
+            halfW2 = 7.4 * zoom * b.persp * Math.max(0.05, a.arrowTaper - 0.33);
+          }
+          // Directional shading from screen-space tangent orientation
+          const lightDot = Math.abs(nx * -0.55 + ny * 0.83);
+          drawList.push({
+            kind: 'ribbon',
+            z: midZ,
+            ax: a.sx, ay: a.sy, bx: b.sx, by: b.sy,
+            nx: nx, ny: ny, w1: halfW, w2: halfW2,
+            light: 0.72 + lightDot * 0.36,
+            spec: lightDot > 0.65 ? 0.22 : 0.04,
+            rgb: a.rgb, fog: fog, alpha: alpha
+          });
+        } else {
+          drawList.push({
+            kind: 'cyl',
+            z: midZ,
+            ax: a.sx, ay: a.sy, bx: b.sx, by: b.sy,
+            w: Math.max(1.4, (b.dimmed ? 1.8 : 3.4) * zoom * b.persp),
+            rgb: a.rgb, fog: fog, alpha: alpha
+          });
+        }
+      }
+    }
+
+    function appendSidechainOverlay(drawList, projected, wantSidechains, zoom) {
+      projected.forEach(function(pt) {
+        if (!pt.sc || pt.dimmed) return;
+        if (!wantSidechains && pt.b < 90) return;
+        drawList.push({
+          kind: 'cyl',
+          z: (pt.z + pt.sc.z) * 0.5,
+          ax: pt.sx, ay: pt.sy, bx: pt.sc.sx, by: pt.sc.sy,
+          w: Math.max(1.2, 2.0 * zoom * pt.persp),
+          rgb: pt.rgb,
+          fog: Math.max(0, (1 - pt.sc.zNorm) * 0.24),
+          alpha: 0.86
+        });
+        drawList.push({
+          kind: 'sphere',
+          z: pt.sc.z + 0.02,
+          x: pt.sc.sx, y: pt.sc.sy,
+          r: Math.max(1.8, 2.6 * zoom * pt.sc.persp),
+          rgb: pt.rgb,
+          fog: Math.max(0, (1 - pt.sc.zNorm) * 0.22),
+          alpha: 0.92
+        });
+      });
+    }
+
+    function drawSoftwareDomainLabels(ctx, projected, tokens) {
+      if (!AF_DATA.domains || AF_DATA.domains.length === 0) return;
+      ctx.font = '600 11px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      AF_DATA.domains.forEach(function(d, idx) {
+        let sx = 0, sy = 0, cnt = 0;
+        const absStart = relIndexToResidue(d.start_res);
+        const absEnd = relIndexToResidue(d.end_res);
+        projected.forEach(function(pt) {
+          if (pt.resi >= absStart && pt.resi <= absEnd) {
+            sx += pt.sx; sy += pt.sy; cnt++;
+          }
+        });
+        if (cnt === 0) return;
+        const lx = sx / cnt, ly = sy / cnt;
+        const txt = d.domain_id + ' (' + d.start_res + '-' + d.end_res + ')';
+        const tw = ctx.measureText(txt).width + 12;
+        ctx.fillStyle = tokens.surface;
+        ctx.strokeStyle = DOMAIN_COLORS[idx % DOMAIN_COLORS.length];
+        ctx.lineWidth = 1.4;
+        ctx.fillRect(lx - tw / 2, ly - 10, tw, 19);
+        ctx.strokeRect(lx - tw / 2, ly - 10, tw, 19);
+        ctx.fillStyle = tokens.textPrimary;
+        ctx.fillText(txt, lx, ly + 3);
+      });
+    }
+
     function renderSoftwareProjection() {
       if (!softwareProjState) return;
       const st = softwareProjState;
@@ -2174,24 +2626,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       });
       st.lastProjected = projected;
 
-      // Optional translucent molecular solvent surface envelope (drawn behind/around geometry)
-      if (showSurface) {
-        const surfOrder = projected.slice().sort(function(a, b) { return a.z - b.z; });
-        ctx.save();
-        surfOrder.forEach(function(pt) {
-          if (pt.dimmed) return;
-          const sr = Math.max(8, 17 * st.zoom * pt.persp);
-          const g = ctx.createRadialGradient(pt.sx - sr * 0.25, pt.sy - sr * 0.25, sr * 0.1, pt.sx, pt.sy, sr);
-          g.addColorStop(0, 'rgba(' + pt.rgb[0] + ',' + pt.rgb[1] + ',' + pt.rgb[2] + ',0.22)');
-          g.addColorStop(0.65, 'rgba(' + pt.rgb[0] + ',' + pt.rgb[1] + ',' + pt.rgb[2] + ',0.11)');
-          g.addColorStop(1, 'rgba(' + pt.rgb[0] + ',' + pt.rgb[1] + ',' + pt.rgb[2] + ',0.0)');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(pt.sx, pt.sy, sr, 0, Math.PI * 2);
-          ctx.fill();
-        });
-        ctx.restore();
-      }
+      if (showSurface) drawSoftwareSurface(ctx, projected, st.zoom);
 
       // Build unified back-to-front draw list of 3D primitives
       const drawList = [];
@@ -2199,168 +2634,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const wantSidechains = styleType === 'cartoon_sidechains';
 
       if (styleType === 'sphere') {
-        projected.forEach(function(pt) {
-          drawList.push({
-            kind: 'sphere',
-            z: pt.z,
-            x: pt.sx,
-            y: pt.sy,
-            r: Math.max(4.5, (pt.dimmed ? 5.2 : 10.5) * st.zoom * pt.persp),
-            rgb: pt.rgb,
-            fog: Math.max(0, (1 - pt.zNorm) * 0.22),
-            alpha: pt.dimmed ? 0.22 : 0.96
-          });
-          if (pt.sc && !pt.dimmed) {
-            drawList.push({
-              kind: 'sphere',
-              z: pt.sc.z,
-              x: pt.sc.sx,
-              y: pt.sc.sy,
-              r: Math.max(3.5, 7.2 * st.zoom * pt.sc.persp),
-              rgb: pt.rgb,
-              fog: Math.max(0, (1 - pt.sc.zNorm) * 0.22),
-              alpha: 0.92
-            });
-          }
-        });
+        appendSpherePrimitives(drawList, projected, st.zoom);
       } else if (styleType === 'ball_stick' || styleType === 'stick') {
-        const cylW = styleType === 'stick' ? 4.4 : 2.8;
-        for (let i = 1; i < n; i++) {
-          const a = projected[i - 1], b = projected[i];
-          const midZ = (a.z + b.z) * 0.5;
-          const zN = (a.zNorm + b.zNorm) * 0.5;
-          drawList.push({
-            kind: 'cyl',
-            z: midZ,
-            ax: a.sx, ay: a.sy, bx: b.sx, by: b.sy,
-            w: Math.max(1.4, (b.dimmed ? cylW * 0.45 : cylW) * st.zoom * b.persp),
-            rgb: b.rgb,
-            fog: Math.max(0, (1 - zN) * 0.24),
-            alpha: b.dimmed ? 0.2 : 0.96
-          });
-        }
-        projected.forEach(function(pt) {
-          if (pt.sc && !pt.dimmed) {
-            drawList.push({
-              kind: 'cyl',
-              z: (pt.z + pt.sc.z) * 0.5,
-              ax: pt.sx, ay: pt.sy, bx: pt.sc.sx, by: pt.sc.sy,
-              w: Math.max(1.2, (cylW * 0.72) * st.zoom * pt.persp),
-              rgb: pt.rgb,
-              fog: Math.max(0, (1 - pt.sc.zNorm) * 0.24),
-              alpha: 0.9
-            });
-          }
-          if (styleType === 'ball_stick') {
-            drawList.push({
-              kind: 'sphere',
-              z: pt.z + 0.05,
-              x: pt.sx, y: pt.sy,
-              r: Math.max(2.6, (pt.dimmed ? 2.4 : 4.6) * st.zoom * pt.persp),
-              rgb: pt.rgb,
-              fog: Math.max(0, (1 - pt.zNorm) * 0.22),
-              alpha: pt.dimmed ? 0.24 : 0.98
-            });
-            if (pt.sc && !pt.dimmed) {
-              drawList.push({
-                kind: 'sphere',
-                z: pt.sc.z + 0.05,
-                x: pt.sc.sx, y: pt.sc.sy,
-                r: Math.max(2.0, 3.4 * st.zoom * pt.sc.persp),
-                rgb: pt.rgb,
-                fog: Math.max(0, (1 - pt.sc.zNorm) * 0.22),
-                alpha: 0.95
-              });
-            }
-          }
-        });
+        appendStickPrimitives(drawList, projected, styleType, st.zoom);
       } else if (isCartoon) {
-        // Project precomputed 3D Catmull-Rom spline knots for sculpted helices, beta-sheet arrows & coils
-        const spline = [];
-        for (let i = 0; i < st.spline3d.length; i++) {
-          const kn = st.spline3d[i];
-          const meta = projected[kn.resIdx];
-          const pr = project3D(kn.x, kn.y, kn.z);
-          spline.push({
-            sx: pr.sx, sy: pr.sy, z: pr.z, zNorm: pr.zNorm, persp: pr.persp,
-            ss: kn.ss, rgb: meta.rgb, dimmed: meta.dimmed,
-            arrowTaper: kn.arrowTaper
-          });
-        }
-        if (n > 0) {
-          const last = projected[n - 1];
-          spline.push({
-            sx: last.sx, sy: last.sy, z: last.z, zNorm: last.zNorm, persp: last.persp,
-            ss: last.ss, rgb: last.rgb, dimmed: last.dimmed, arrowTaper: null
-          });
-        }
-
-        for (let i = 1; i < spline.length; i++) {
-          const a = spline[i - 1], b = spline[i];
-          const midZ = (a.z + b.z) * 0.5;
-          const zN = (a.zNorm + b.zNorm) * 0.5;
-          const fog = Math.max(0, (1 - zN) * 0.25);
-          const alpha = b.dimmed ? 0.22 : 0.98;
-          if (!b.dimmed && (a.ss === 'h' || a.ss === 's')) {
-            const dx = b.sx - a.sx, dy = b.sy - a.sy;
-            const len = Math.hypot(dx, dy) || 1;
-            const nx = -dy / len, ny = dx / len;
-            let halfW = (a.ss === 'h' ? 5.2 : 4.8) * st.zoom * b.persp;
-            let halfW2 = halfW;
-            if (a.arrowTaper != null) {
-              halfW = 7.4 * st.zoom * b.persp * Math.max(0.15, a.arrowTaper);
-              halfW2 = 7.4 * st.zoom * b.persp * Math.max(0.05, a.arrowTaper - 0.33);
-            }
-            // Directional shading from screen-space tangent orientation
-            const lightDot = Math.abs((nx * -0.55 + ny * 0.83));
-            drawList.push({
-              kind: 'ribbon',
-              z: midZ,
-              ax: a.sx, ay: a.sy, bx: b.sx, by: b.sy,
-              nx: nx, ny: ny, w1: halfW, w2: halfW2,
-              light: 0.72 + lightDot * 0.36,
-              spec: lightDot > 0.65 ? 0.22 : 0.04,
-              rgb: a.rgb, fog: fog, alpha: alpha
-            });
-          } else {
-            drawList.push({
-              kind: 'cyl',
-              z: midZ,
-              ax: a.sx, ay: a.sy, bx: b.sx, by: b.sy,
-              w: Math.max(1.4, (b.dimmed ? 1.8 : 3.4) * st.zoom * b.persp),
-              rgb: a.rgb, fog: fog, alpha: alpha
-            });
-          }
-        }
+        appendCartoonPrimitives(drawList, st, projected, project3D, st.zoom);
       }
-
-      // Optional sidechains overlay (for Cartoon+Sidechains or Core Sidechains >= 90 toggle)
       if (isCartoon && (wantSidechains || showCoreSidechains)) {
-        projected.forEach(function(pt) {
-          if (!pt.sc || pt.dimmed) return;
-          if (!wantSidechains && pt.b < 90) return;
-          drawList.push({
-            kind: 'cyl',
-            z: (pt.z + pt.sc.z) * 0.5,
-            ax: pt.sx, ay: pt.sy, bx: pt.sc.sx, by: pt.sc.sy,
-            w: Math.max(1.2, 2.0 * st.zoom * pt.persp),
-            rgb: pt.rgb,
-            fog: Math.max(0, (1 - pt.sc.zNorm) * 0.24),
-            alpha: 0.86
-          });
-          drawList.push({
-            kind: 'sphere',
-            z: pt.sc.z + 0.02,
-            x: pt.sc.sx, y: pt.sc.sy,
-            r: Math.max(1.8, 2.6 * st.zoom * pt.sc.persp),
-            rgb: pt.rgb,
-            fog: Math.max(0, (1 - pt.sc.zNorm) * 0.22),
-            alpha: 0.92
-          });
-        });
+        appendSidechainOverlay(drawList, projected, wantSidechains, st.zoom);
       }
 
-      // Highlighted residue beacon
       if (highlightedResidue != null) {
         const hit = projected.find(function(pt) { return pt.resi === highlightedResidue; });
         if (hit) {
@@ -2377,56 +2660,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       }
 
       drawList.sort(function(u, v) { return u.z - v.z; });
-
       drawList.forEach(function(item) {
         if (item.kind === 'sphere') {
           drawShadedSphere(ctx, item.x, item.y, item.r, item.rgb, tokens.surfaceRgb, item.fog, item.alpha);
         } else if (item.kind === 'cyl') {
           drawShadedCylinder(ctx, item.ax, item.ay, item.bx, item.by, item.w, item.rgb, tokens.surfaceRgb, item.fog, item.alpha);
         } else if (item.kind === 'ribbon') {
-          ctx.save();
-          ctx.globalAlpha = item.alpha;
-          ctx.beginPath();
-          ctx.moveTo(item.ax + item.nx * item.w1, item.ay + item.ny * item.w1);
-          ctx.lineTo(item.bx + item.nx * item.w2, item.by + item.ny * item.w2);
-          ctx.lineTo(item.bx - item.nx * item.w2, item.by - item.ny * item.w2);
-          ctx.lineTo(item.ax - item.nx * item.w1, item.ay - item.ny * item.w1);
-          ctx.closePath();
-          ctx.fillStyle = shadeRgb(item.rgb, item.light, item.spec, tokens.surfaceRgb, item.fog);
-          ctx.fill();
-          ctx.strokeStyle = shadeRgb(item.rgb, 0.48, 0.0, tokens.surfaceRgb, item.fog);
-          ctx.lineWidth = 0.75;
-          ctx.stroke();
-          ctx.restore();
+          drawShadedRibbon(ctx, item, tokens.surfaceRgb);
         }
       });
 
-      if (showLabels && AF_DATA.domains && AF_DATA.domains.length > 0) {
-        ctx.font = '600 11px "IBM Plex Mono", monospace';
-        ctx.textAlign = 'center';
-        AF_DATA.domains.forEach(function(d, idx) {
-          let sx = 0, sy = 0, cnt = 0;
-          const absStart = relIndexToResidue(d.start_res);
-          const absEnd = relIndexToResidue(d.end_res);
-          projected.forEach(function(pt) {
-            if (pt.resi >= absStart && pt.resi <= absEnd) {
-              sx += pt.sx; sy += pt.sy; cnt++;
-            }
-          });
-          if (cnt > 0) {
-            const lx = sx / cnt, ly = sy / cnt;
-            const txt = d.domain_id + ' (' + d.start_res + '-' + d.end_res + ')';
-            const tw = ctx.measureText(txt).width + 12;
-            ctx.fillStyle = tokens.surface;
-            ctx.strokeStyle = DOMAIN_COLORS[idx % DOMAIN_COLORS.length];
-            ctx.lineWidth = 1.4;
-            ctx.fillRect(lx - tw / 2, ly - 10, tw, 19);
-            ctx.strokeRect(lx - tw / 2, ly - 10, tw, 19);
-            ctx.fillStyle = tokens.textPrimary;
-            ctx.fillText(txt, lx, ly + 3);
-          }
-        });
-      }
+      if (showLabels) drawSoftwareDomainLabels(ctx, projected, tokens);
     }
 
     function applySecondaryStructureToModel() {
@@ -2750,6 +2994,165 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       drawHeatmap();
     }
 
+    function renderPaePixelBuffer(matrix, origLen, maxPae, vStart, span, plotPx, surfaceRgb) {
+      const n = matrix.length;
+      const off = document.createElement('canvas');
+      off.width = plotPx;
+      off.height = plotPx;
+      const octx = off.getContext('2d');
+      const imgData = octx.createImageData(plotPx, plotPx);
+      const pixels = imgData.data;
+
+      const mjMap = new Int32Array(plotPx);
+      for (let px = 0; px < plotPx; px++) {
+        const resX = vStart - 1 + (px / plotPx) * span;
+        mjMap[px] = Math.min(n - 1, Math.max(0, Math.floor((resX / origLen) * n)));
+      }
+
+      const c0 = hexToRgbArr(PALETTE.teal);
+      const c1 = hexToRgbArr(PALETTE.indigo);
+      const c2 = hexToRgbArr(PALETTE.rose);
+      const d01r = c1[0] - c0[0], d01g = c1[1] - c0[1], d01b = c1[2] - c0[2];
+      const d12r = c2[0] - c1[0], d12g = c2[1] - c1[1], d12b = c2[2] - c1[2];
+      const d2sr = surfaceRgb[0] - c2[0], d2sg = surfaceRgb[1] - c2[1], d2sb = surfaceRgb[2] - c2[2];
+
+      for (let py = 0; py < plotPx; py++) {
+        const resY = vStart - 1 + (py / plotPx) * span;
+        const mi = Math.min(n - 1, Math.max(0, Math.floor((resY / origLen) * n)));
+        const row = matrix[mi];
+        const rowOffset = py * plotPx * 4;
+        for (let px = 0; px < plotPx; px++) {
+          const val = row[mjMap[px]];
+          const norm = (val < 0 ? 0 : (val > maxPae ? maxPae : val)) / maxPae;
+          let r, g, b;
+          if (norm <= 0.333) {
+            const t = norm / 0.333;
+            r = Math.round(c0[0] + d01r * t);
+            g = Math.round(c0[1] + d01g * t);
+            b = Math.round(c0[2] + d01b * t);
+          } else if (norm <= 0.666) {
+            const t = (norm - 0.333) / 0.333;
+            r = Math.round(c1[0] + d12r * t);
+            g = Math.round(c1[1] + d12g * t);
+            b = Math.round(c1[2] + d12b * t);
+          } else {
+            const t = (norm - 0.666) / 0.334;
+            r = Math.round(c2[0] + d2sr * t);
+            g = Math.round(c2[1] + d2sg * t);
+            b = Math.round(c2[2] + d2sb * t);
+          }
+          const idx = rowOffset + px * 4;
+          pixels[idx] = r;
+          pixels[idx + 1] = g;
+          pixels[idx + 2] = b;
+          pixels[idx + 3] = 255;
+        }
+      }
+      octx.putImageData(imgData, 0, 0);
+      return off;
+    }
+
+    function drawPaeDomainOverlays(ctx, box, span, resToX, resToY, tokens) {
+      if (!AF_DATA.domains || AF_DATA.domains.length === 0) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(box.x, box.y, box.size, box.size);
+      ctx.clip();
+
+      const domainById = Object.create(null);
+      AF_DATA.domains.forEach(function(d) { domainById[d.domain_id] = d; });
+
+      // Off-diagonal inter-domain flexibility boxes (both upper & lower triangles)
+      if (AF_DATA.inter_domain_flexibility) {
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1.25;
+        ctx.strokeStyle = PALETTE.amber;
+        AF_DATA.inter_domain_flexibility.forEach(function(pair) {
+          const parts = String(pair.domain_pair || '').split(' - ');
+          if (parts.length !== 2) return;
+          const d1 = domainById[parts[0].trim()];
+          const d2 = domainById[parts[1].trim()];
+          if (!d1 || !d2) return;
+          const w1 = ((d1.end_res - d1.start_res + 1) / span) * box.size;
+          const w2 = ((d2.end_res - d2.start_res + 1) / span) * box.size;
+          const boxes = [
+            { x: resToX(d2.start_res), y: resToY(d1.start_res), w: w2, h: w1 },
+            { x: resToX(d1.start_res), y: resToY(d2.start_res), w: w1, h: w2 }
+          ];
+          boxes.forEach(function(b) {
+            ctx.strokeRect(b.x, b.y, b.w, b.h);
+            if (b.w <= 46 || b.h <= 18) return;
+            const label = Number(pair.mean_inter_pae).toFixed(1) + ' Å';
+            ctx.fillStyle = tokens.surface;
+            ctx.globalAlpha = 0.88;
+            ctx.fillRect(b.x + 3, b.y + 3, 44, 14);
+            ctx.globalAlpha = 1.0;
+            ctx.fillStyle = PALETTE.amber;
+            ctx.font = '600 9px "IBM Plex Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(label, b.x + 5, b.y + 13);
+          });
+        });
+        ctx.setLineDash([]);
+      }
+
+      // Diagonal rigid domain boxes with badges
+      AF_DATA.domains.forEach(function(d, idx) {
+        const x = resToX(d.start_res);
+        const y = resToY(d.start_res);
+        const bw = ((d.end_res - d.start_res + 1) / span) * box.size;
+        const col = DOMAIN_COLORS[idx % DOMAIN_COLORS.length];
+        ctx.lineWidth = idx === selectedDomainIdx ? 3 : 2;
+        ctx.strokeStyle = col;
+        ctx.strokeRect(x, y, bw, bw);
+        if (bw >= 22) {
+          ctx.fillStyle = col;
+          ctx.fillRect(x, y, 22, 14);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '600 9px "IBM Plex Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(d.domain_id, x + 11, y + 10);
+        }
+      });
+      ctx.restore();
+    }
+
+    function drawPaeAxes(ctx, box, ticks, resToX, resToY, tokens) {
+      ctx.strokeStyle = tokens.border;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(box.x - 0.5, box.y - 0.5, box.size + 1, box.size + 1);
+
+      ctx.fillStyle = tokens.textSecondary;
+      ctx.font = '10px "IBM Plex Mono", monospace';
+      ticks.forEach(function(t) {
+        const tx = resToX(t);
+        const ty = resToY(t);
+        ctx.beginPath();
+        ctx.moveTo(tx, box.y + box.size);
+        ctx.lineTo(tx, box.y + box.size + 4);
+        ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.fillText(String(t), tx, box.y + box.size + 15);
+        ctx.beginPath();
+        ctx.moveTo(box.x - 4, ty);
+        ctx.lineTo(box.x, ty);
+        ctx.stroke();
+        ctx.textAlign = 'right';
+        ctx.fillText(String(t), box.x - 7, ty + 3);
+      });
+
+      ctx.fillStyle = tokens.textSecondary;
+      ctx.font = '500 10px "DM Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Aligned Residue', box.x + box.size / 2, box.y + box.size + 31);
+
+      ctx.save();
+      ctx.translate(12, box.y + box.size / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('Scored Residue', 0, 0);
+      ctx.restore();
+    }
+
     function drawHeatmap() {
       const canvas = document.getElementById('pae-canvas');
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2777,8 +3180,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         return;
       }
 
-      const n = matrix.length;
-      const origLen = AF_DATA.pae_orig_length || n;
+      const origLen = AF_DATA.pae_orig_length || matrix.length;
       const maxPae = (typeof AF_DATA.max_pae_scale === 'number' && AF_DATA.max_pae_scale > 0) ? AF_DATA.max_pae_scale : 31.75;
       const vStart = Math.max(1, Math.min(origLen, paeState.start));
       const vEnd = Math.max(vStart, Math.min(origLen, paeState.end));
@@ -2786,65 +3188,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const plotPx = Math.round(box.size);
 
       // Cache rendered heatmap pixel buffer for fast hover crosshairs
-      const cacheKey = getActiveTheme() + ':' + vStart + ':' + vEnd + ':' + plotPx + ':' + n + ':' + maxPae;
+      const cacheKey = getActiveTheme() + ':' + vStart + ':' + vEnd + ':' + plotPx + ':' + matrix.length + ':' + maxPae;
       if (paeState.cachedKey !== cacheKey || !paeState.cachedImage) {
-        const off = document.createElement('canvas');
-        off.width = plotPx;
-        off.height = plotPx;
-        const octx = off.getContext('2d');
-        const imgData = octx.createImageData(plotPx, plotPx);
-        const pixels = imgData.data;
-
-        const mjMap = new Int32Array(plotPx);
-        for (let px = 0; px < plotPx; px++) {
-          const resX = vStart - 1 + (px / plotPx) * span;
-          mjMap[px] = Math.min(n - 1, Math.max(0, Math.floor((resX / origLen) * n)));
-        }
-        const sR = tokens.surfaceRgb[0], sG = tokens.surfaceRgb[1], sB = tokens.surfaceRgb[2];
-        for (let py = 0; py < plotPx; py++) {
-          const resY = vStart - 1 + (py / plotPx) * span;
-          const mi = Math.min(n - 1, Math.max(0, Math.floor((resY / origLen) * n)));
-          const row = matrix[mi];
-          const rowOffset = py * plotPx * 4;
-          for (let px = 0; px < plotPx; px++) {
-            const val = row[mjMap[px]];
-            const norm = (val < 0 ? 0 : (val > maxPae ? maxPae : val)) / maxPae;
-            let r, g, b;
-            if (norm <= 0.333) {
-              const t = norm / 0.333;
-              r = Math.round(13 + 66 * t);
-              g = Math.round(148 - 78 * t);
-              b = Math.round(136 + 93 * t);
-            } else if (norm <= 0.666) {
-              const t = (norm - 0.333) / 0.333;
-              r = Math.round(79 + 146 * t);
-              g = Math.round(70 - 41 * t);
-              b = Math.round(229 - 157 * t);
-            } else {
-              const t = (norm - 0.666) / 0.334;
-              r = Math.round(225 + (sR - 225) * t);
-              g = Math.round(29 + (sG - 29) * t);
-              b = Math.round(72 + (sB - 72) * t);
-            }
-            const idx = rowOffset + px * 4;
-            pixels[idx] = r;
-            pixels[idx + 1] = g;
-            pixels[idx + 2] = b;
-            pixels[idx + 3] = 255;
-          }
-        }
-        octx.putImageData(imgData, 0, 0);
-        paeState.cachedImage = off;
+        paeState.cachedImage = renderPaePixelBuffer(matrix, origLen, maxPae, vStart, span, plotPx, tokens.surfaceRgb);
         paeState.cachedKey = cacheKey;
       }
-
       ctx.drawImage(paeState.cachedImage, box.x, box.y, box.size, box.size);
 
       const resToX = function(res) { return box.x + ((res - vStart) / span) * box.size; };
       const resToY = function(res) { return box.y + ((res - vStart) / span) * box.size; };
       const ticks = computeNiceTicks(vStart, vEnd, 5);
 
-      // Optional subtle gridlines over matrix
       if (document.getElementById('overlay-pae-grid-chk').checked) {
         ctx.save();
         ctx.beginPath();
@@ -2861,82 +3215,21 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         ctx.restore();
       }
 
-      // Domain boundary boxes & inter-domain coupling boxes
-      if (document.getElementById('overlay-domains-chk').checked && AF_DATA.domains && AF_DATA.domains.length > 0) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(box.x, box.y, box.size, box.size);
-        ctx.clip();
-
-        // Off-diagonal inter-domain flexibility boxes (both upper & lower triangles)
-        if (AF_DATA.inter_domain_flexibility) {
-          ctx.setLineDash([4, 3]);
-          ctx.lineWidth = 1.25;
-          ctx.strokeStyle = PALETTE.amber;
-          AF_DATA.inter_domain_flexibility.forEach(function(pair) {
-            const parts = String(pair.domain_pair || '').split(' - ');
-            if (parts.length !== 2) return;
-            const d1 = AF_DATA.domains.find(function(d) { return d.domain_id === parts[0].trim(); });
-            const d2 = AF_DATA.domains.find(function(d) { return d.domain_id === parts[1].trim(); });
-            if (!d1 || !d2) return;
-            const boxes = [
-              { x: resToX(d2.start_res), y: resToY(d1.start_res), w: ((d2.end_res - d2.start_res + 1) / span) * box.size, h: ((d1.end_res - d1.start_res + 1) / span) * box.size },
-              { x: resToX(d1.start_res), y: resToY(d2.start_res), w: ((d1.end_res - d1.start_res + 1) / span) * box.size, h: ((d2.end_res - d2.start_res + 1) / span) * box.size }
-            ];
-            boxes.forEach(function(b) {
-              ctx.strokeRect(b.x, b.y, b.w, b.h);
-              if (b.w > 46 && b.h > 18) {
-                const label = Number(pair.mean_inter_pae).toFixed(1) + ' Å';
-                ctx.fillStyle = tokens.surface;
-                ctx.globalAlpha = 0.88;
-                ctx.fillRect(b.x + 3, b.y + 3, 44, 14);
-                ctx.globalAlpha = 1.0;
-                ctx.fillStyle = PALETTE.amber;
-                ctx.font = '600 9px "IBM Plex Mono", monospace';
-                ctx.textAlign = 'left';
-                ctx.fillText(label, b.x + 5, b.y + 13);
-              }
-            });
-          });
-          ctx.setLineDash([]);
-        }
-
-        // Diagonal rigid domain boxes with badges
-        AF_DATA.domains.forEach(function(d, idx) {
-          const x = resToX(d.start_res);
-          const y = resToY(d.start_res);
-          const bw = ((d.end_res - d.start_res + 1) / span) * box.size;
-          const col = DOMAIN_COLORS[idx % DOMAIN_COLORS.length];
-          ctx.lineWidth = idx === selectedDomainIdx ? 3 : 2;
-          ctx.strokeStyle = col;
-          ctx.strokeRect(x, y, bw, bw);
-          if (bw >= 22) {
-            ctx.fillStyle = col;
-            ctx.fillRect(x, y, 22, 14);
-            ctx.fillStyle = '#FFFFFF';
-            ctx.font = '600 9px "IBM Plex Mono", monospace';
-            ctx.textAlign = 'center';
-            ctx.fillText(d.domain_id, x + 11, y + 10);
-          }
-        });
-        ctx.restore();
+      if (document.getElementById('overlay-domains-chk').checked) {
+        drawPaeDomainOverlays(ctx, box, span, resToX, resToY, tokens);
       }
 
-      // Highlighted residue marker on diagonal (from pLDDT hover or click)
       const diagRes = highlightedResidue != null
         ? residueToRelIndex(highlightedResidue)
         : (plddtHoverIdx != null ? plddtHoverIdx + 1 : null);
       if (diagRes != null && diagRes >= vStart && diagRes <= vEnd) {
-        const dx = resToX(diagRes + 0.5);
-        const dy = resToY(diagRes + 0.5);
         ctx.strokeStyle = PALETTE.amber;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.arc(dx, dy, 4.5, 0, Math.PI * 2);
+        ctx.arc(resToX(diagRes + 0.5), resToY(diagRes + 0.5), 4.5, 0, Math.PI * 2);
         ctx.stroke();
       }
 
-      // Live hover crosshairs
       if (paeState.hoverX != null && paeState.hoverY != null) {
         ctx.save();
         ctx.beginPath();
@@ -2955,7 +3248,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         ctx.restore();
       }
 
-      // Drag-to-zoom selection rectangle
       if (paeState.dragStart && paeState.dragCurrent) {
         const rx = Math.min(paeState.dragStart.x, paeState.dragCurrent.x);
         const ry = Math.min(paeState.dragStart.y, paeState.dragCurrent.y);
@@ -2968,43 +3260,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         ctx.strokeRect(rx, ry, rw, rh);
       }
 
-      // Plot border & quantitative axes
-      ctx.strokeStyle = tokens.border;
-      ctx.lineWidth = 1;
-      ctx.strokeRect(box.x - 0.5, box.y - 0.5, box.size + 1, box.size + 1);
-
-      ctx.fillStyle = tokens.textSecondary;
-      ctx.font = '10px "IBM Plex Mono", monospace';
-      ticks.forEach(function(t) {
-        const tx = resToX(t);
-        const ty = resToY(t);
-        // X-axis tick & label
-        ctx.beginPath();
-        ctx.moveTo(tx, box.y + box.size);
-        ctx.lineTo(tx, box.y + box.size + 4);
-        ctx.stroke();
-        ctx.textAlign = 'center';
-        ctx.fillText(String(t), tx, box.y + box.size + 15);
-        // Y-axis tick & label
-        ctx.beginPath();
-        ctx.moveTo(box.x - 4, ty);
-        ctx.lineTo(box.x, ty);
-        ctx.stroke();
-        ctx.textAlign = 'right';
-        ctx.fillText(String(t), box.x - 7, ty + 3);
-      });
-
-      // Axis titles
-      ctx.fillStyle = tokens.textSecondary;
-      ctx.font = '500 10px "DM Sans", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('Aligned Residue', box.x + box.size / 2, box.y + box.size + 31);
-
-      ctx.save();
-      ctx.translate(12, box.y + box.size / 2);
-      ctx.rotate(-Math.PI / 2);
-      ctx.fillText('Scored Residue', 0, 0);
-      ctx.restore();
+      drawPaeAxes(ctx, box, ticks, resToX, resToY, tokens);
     }
 
     const paeCanvas = document.getElementById('pae-canvas');
@@ -3511,267 +3767,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 </body>
 </html>
 """
-
-
-def _plddt_badge_class(global_plddt: float) -> str:
-    if global_plddt >= 90:
-        return "badge-plddt-high"
-    if global_plddt >= 70:
-        return "badge-plddt-conf"
-    if global_plddt >= 50:
-        return "badge-plddt-low"
-    return "badge-plddt-vlow"
-
-
-def _build_domain_summaries(domains: List[Dict[str, Any]], scores: List[float]) -> List[Dict[str, Any]]:
-    summaries: List[Dict[str, Any]] = []
-    for domain in domains:
-        start_res, end_res = domain["start_res"], domain["end_res"]
-        domain_scores = scores[start_res - 1 : end_res]
-        mean_plddt = sum(domain_scores) / len(domain_scores) if domain_scores else 0.0
-        summaries.append({
-            "domain_id": domain["domain_id"],
-            "start_res": start_res,
-            "end_res": end_res,
-            "length": domain["length"],
-            "mean_intra_pae": domain["mean_intra_pae"],
-            "mean_plddt": round(mean_plddt, 1),
-            "status": domain["status"],
-        })
-    return summaries
-
-
-def _render_warnings_html(warnings: List[Any]) -> str:
-    if not warnings:
-        return ""
-    warn_items = "".join(f"<li>{html.escape(str(w), quote=True)}</li>" for w in warnings)
-    return f"<div class='alert-box alert-warning'><strong>Structural Warnings</strong><ul>{warn_items}</ul></div>"
-
-
-def _read_structure_and_ss(
-    pdb_path: Optional[pathlib.Path],
-    cif_path: Optional[pathlib.Path],
-    seq_len: int,
-    residue_start: int,
-) -> Tuple[str, str, str]:
-    """Read 3D coordinates (preferring PDB) and extract secondary structure without unnecessary CIF reads."""
-    pdb_text = ""
-    if pdb_path is not None:
-        pdb_resolved = pathlib.Path(pdb_path)
-        if not pdb_resolved.is_file():
-            raise FileNotFoundError(f"PDB structure file not found: {pdb_resolved}")
-        pdb_text = pdb_resolved.read_text(encoding="utf-8-sig", errors="ignore")
-
-    if pdb_text:
-        cif_ss: Optional[str] = None
-        if cif_path is not None:
-            cif_resolved = pathlib.Path(cif_path)
-            if not cif_resolved.is_file():
-                raise FileNotFoundError(f"mmCIF structure file not found: {cif_resolved}")
-            with cif_resolved.open("r", encoding="utf-8-sig", errors="ignore") as f:
-                cif_ss = _parse_cif_secondary_structure_lines(f, seq_len, residue_start)
-        secondary_structure = cif_ss if cif_ss is not None else _compute_pdb_secondary_structure(
-            pdb_text, seq_len, residue_start
-        )
-        return pdb_text, "pdb", secondary_structure
-
-    cif_text = ""
-    if cif_path is not None:
-        cif_resolved = pathlib.Path(cif_path)
-        if not cif_resolved.is_file():
-            raise FileNotFoundError(f"mmCIF structure file not found: {cif_resolved}")
-        cif_text = cif_resolved.read_text(encoding="utf-8-sig", errors="ignore")
-    if cif_text:
-        return cif_text, "cif", extract_secondary_structure("", cif_text, seq_len, residue_start)
-    return "", "pdb", "c" * max(0, seq_len)
-
-
-def generate_dashboard(
-    pdb_path: Optional[pathlib.Path],
-    cif_path: Optional[pathlib.Path],
-    metadata_path: pathlib.Path,
-    pae_path: Optional[pathlib.Path],
-    output_html_path: pathlib.Path,
-    plddt_res: Optional[Dict[str, Any]] = None,
-    pae_res: Optional[Dict[str, Any]] = None,
-) -> pathlib.Path:
-    """Synthesizes all structure data, metrics, and matrices into a standalone HTML dashboard."""
-    output_html_path = pathlib.Path(output_html_path).resolve()
-    output_html_path.parent.mkdir(parents=True, exist_ok=True)
-    metadata_path = pathlib.Path(metadata_path)
-
-    if plddt_res is None:
-        plddt_source = pdb_path or cif_path or metadata_path
-        scores, meta = extract_plddt(plddt_source)
-        plddt_res = analyze_plddt_scores(scores, meta)
-    else:
-        scores = plddt_res["per_residue_plddt"]
-
-    if pae_res is None:
-        pae_res = (
-            analyze_pae_matrix(pathlib.Path(pae_path))
-            if pae_path is not None
-            else make_unavailable_pae_result(len(scores))
-        )
-
-    entry_meta = load_metadata_entry(metadata_path)
-    protein_name = str(entry_meta.get("uniprotDescription") or "Protein Structure Model")
-    gene = str(entry_meta.get("gene") or "N/A")
-    organism = str(entry_meta.get("organismScientificName") or "Unknown")
-    entry_id = str(entry_meta.get("entryId") or metadata_path.stem.replace("-metadata", ""))
-    uniprot_acc = str(entry_meta.get("uniprotAccession") or "N/A")
-    latest_version = entry_meta.get("latestVersion")
-    created_date = entry_meta.get("modelCreatedDate")
-    uniprot_start = entry_meta.get("uniprotStart")
-    residue_start = (
-        uniprot_start
-        if isinstance(uniprot_start, int) and not isinstance(uniprot_start, bool) and uniprot_start >= 1
-        else 1
-    )
-    seq_len = plddt_res["sequence_length"]
-    global_plddt = plddt_res["mean_plddt"]
-
-    structure_text, structure_format, secondary_structure = _read_structure_and_ss(
-        pdb_path, cif_path, seq_len, residue_start
-    )
-
-    downstream_rec = build_downstream_recommendation(plddt_res, pae_res)
-    system_theme = detect_system_theme()
-
-    prov_parts = [f"AFDB {entry_id}", f"UniProt {uniprot_acc}"]
-    if latest_version is not None and str(latest_version).strip():
-        prov_parts.append(f"v{latest_version}")
-    if created_date:
-        prov_parts.append(f"Model {created_date}")
-    provenance_text = " | ".join(prov_parts)
-
-    domains_data = _build_domain_summaries(pae_res["detected_domains"], scores)
-    raw_pae_matrix = pae_res.get("matrix") or []
-    display_pae_matrix = _downsample_pae_matrix(raw_pae_matrix, max_dim=MAX_PAE_DISPLAY_DIM)
-    raw_max_pae = pae_res.get("max_pae_scale", DEFAULT_MAX_PAE)
-    max_pae_scale = (
-        float(raw_max_pae)
-        if isinstance(raw_max_pae, (int, float))
-        and not isinstance(raw_max_pae, bool)
-        and math.isfinite(raw_max_pae)
-        and raw_max_pae > 0
-        else DEFAULT_MAX_PAE
-    )
-
-    data_payload = {
-        "entry_id": entry_id,
-        "uniprot_accession": uniprot_acc,
-        "protein_name": protein_name,
-        "gene": gene,
-        "organism": organism,
-        "sequence_length": seq_len,
-        "residue_start": residue_start,
-        "structure_format": structure_format,
-        "secondary_structure": secondary_structure,
-        "system_theme": system_theme,
-        "global_plddt": global_plddt,
-        "plddt_scores": scores,
-        "plddt_analysis": {
-            "mean": plddt_res["mean_plddt"],
-            "distribution": plddt_res["distribution"],
-            "classification": plddt_res["classification"],
-            "disordered_regions": plddt_res["disordered_regions"]
-        },
-        "pae_matrix": display_pae_matrix,
-        "pae_orig_length": len(raw_pae_matrix) if raw_pae_matrix else seq_len,
-        "max_pae_scale": max_pae_scale,
-        "domains": domains_data,
-        "inter_domain_flexibility": pae_res["inter_domain_flexibility"],
-        "overall_pae_status": pae_res["overall_pae_status"]
-    }
-
-    warnings_html = _render_warnings_html(plddt_res["warnings"] + pae_res["warnings"])
-
-    # Single-pass replacement prevents cross-token expansion and XSS injection
-    replacements = {
-        "__DEFAULT_THEME__": system_theme,
-        "__PROTEIN_NAME__": html.escape(protein_name, quote=True),
-        "__GENE__": html.escape(gene, quote=True),
-        "__ORGANISM__": html.escape(organism, quote=True),
-        "__ENTRY_ID__": html.escape(entry_id, quote=True),
-        "__SEQ_LEN__": str(seq_len),
-        "__GLOBAL_PLDDT__": f"{global_plddt:.1f}",
-        "__PLDDT_BADGE_CLASS__": _plddt_badge_class(global_plddt),
-        "__ARCHITECTURE_STATUS__": html.escape(str(pae_res["overall_pae_status"]), quote=True),
-        "__PCT_VHIGH__": f"{plddt_res['distribution']['very_high_gt_90']['percentage']:.1f}",
-        "__PCT_CONF__": f"{plddt_res['distribution']['confident_70_90']['percentage']:.1f}",
-        "__PCT_LOW__": f"{plddt_res['distribution']['low_50_70']['percentage']:.1f}",
-        "__PCT_VLOW__": f"{plddt_res['distribution']['very_low_lt_50']['percentage']:.1f}",
-        "__DOMAIN_COUNT__": str(len(domains_data)),
-        "__WARNINGS_HTML__": warnings_html,
-        "__DOWNSTREAM_REC__": html.escape(downstream_rec, quote=True),
-        "__PROVENANCE_TEXT__": html.escape(provenance_text, quote=True),
-        "__PDB_DATA__": _escape_json_for_script(structure_text),
-        "__DATA_JSON__": _escape_json_for_script(data_payload),
-    }
-    html_content = _TEMPLATE_TOKEN_RE.sub(lambda m: replacements[m.group(0)], HTML_TEMPLATE)
-
-    _atomic_write_text(output_html_path, html_content)
-    return output_html_path
-
-
-def main():
-    _configure_stdio()
-    parser = argparse.ArgumentParser(
-        description="Generate standalone HTML/Canvas visualization dashboard for AlphaFold structure."
-    )
-    parser.add_argument("-m", "--metadata", type=str, required=True, help="Path to AFDB metadata JSON")
-    parser.add_argument("-p", "--pae", type=str, default=None, help="Optional path to AFDB PAE JSON")
-    parser.add_argument("--pdb", type=str, default=None, help="Path to PDB structure file")
-    parser.add_argument("--cif", type=str, default=None, help="Path to mmCIF structure file")
-    parser.add_argument("-o", "--output-html", type=str, required=True, help="Target output path for dashboard.html")
-
-    args = parser.parse_args()
-
-    for flag, value, required in (
-        ("--metadata", args.metadata, True),
-        ("--output-html", args.output_html, True),
-        ("--pae", args.pae, False),
-        ("--pdb", args.pdb, False),
-        ("--cif", args.cif, False),
-    ):
-        if required and not value.strip():
-            parser.error(f"{flag} must be a non-empty file path.")
-        if not required and value is not None and not value.strip():
-            parser.error(f"{flag} must be a non-empty file path when specified.")
-
-    try:
-        pdb_path = pathlib.Path(args.pdb) if args.pdb is not None else None
-        cif_path = pathlib.Path(args.cif) if args.cif is not None else None
-        metadata_path = pathlib.Path(args.metadata)
-        pae_path = pathlib.Path(args.pae) if args.pae is not None else None
-        output_html_path = pathlib.Path(args.output_html)
-
-        result_path = generate_dashboard(
-            pdb_path=pdb_path,
-            cif_path=cif_path,
-            metadata_path=metadata_path,
-            pae_path=pae_path,
-            output_html_path=output_html_path
-        )
-
-        print("=" * 72)
-        print("AlphaFold Canvas Dashboard Generated Successfully")
-        print("=" * 72)
-        print(f"Dashboard File:  {result_path}")
-        print(f"File Size:       {result_path.stat().st_size / 1024:.1f} KB")
-        print("-" * 72)
-        print("Features Included in Dashboard:")
-        print("  - Detailed 3Dmol.js WebGL Viewer (Spin, Zoom In/Out, Reset, Focus, Detail Overlays)")
-        print("  - Three-Icon Light / Dark / System Theme Selector with OS tracking")
-        print("  - Quantitative 2D PAE Matrix (Axes, Crosshairs, Domain/Inter-Domain Boxes, Zoom)")
-        print("  - Tier-Colored Per-Residue pLDDT Profile with Domain & IDR Tracks")
-        print("  - Rigid Domain Breakdown Table & Downstream Modeling Guidance")
-        print("=" * 72)
-
-    except Exception as err:
-        print(f"Error generating dashboard: {err}", file=sys.stderr)
-        sys.exit(1)
 
 
 if __name__ == "__main__":

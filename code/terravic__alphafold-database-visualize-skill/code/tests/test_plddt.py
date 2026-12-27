@@ -198,6 +198,44 @@ class TestAnalyzePlddt(unittest.TestCase):
         self.assertEqual(parts[cols["_struct_conf.beg_label_seq_id"]], "2")
         self.assertEqual(parts[cols["_struct_conf.end_label_seq_id"]], "5")
 
+    def test_adjacent_loop_directive_stops_before_reordered_second_table(self):
+        # Matching _atom_site. loop terminated directly by loop_ (no '#' or blank line)
+        # followed by a second _atom_site. loop with reordered and fewer columns.
+        cif_text = "\n".join([
+            "data_ADJACENT",
+            "loop_",
+            "_atom_site.group_PDB",
+            "_atom_site.label_atom_id",
+            "_atom_site.label_comp_id",
+            "_atom_site.label_seq_id",
+            "_atom_site.B_iso_or_equiv",
+            "ATOM CA ALA 1 91.5",
+            "ATOM CA GLY 2 88.0",
+            "loop_",
+            "_atom_site.B_iso_or_equiv",
+            "_atom_site.label_seq_id",
+            "_atom_site.label_atom_id",
+            "12.0 3 CA",
+        ]) + "\n"
+        cif_path = self.tmp_dir / "adjacent_loops.cif"
+        cif_path.write_text(cif_text, encoding="utf-8")
+        self.assertEqual(parse_plddt_from_cif(cif_path), [(1, "ALA", 91.5), (2, "GLY", 88.0)])
+
+        struct_lines = [
+            "loop_",
+            "_struct_conf.conf_type_id",
+            "_struct_conf.beg_label_seq_id",
+            "_struct_conf.end_label_seq_id",
+            "HELX_P 2 5",
+            "loop_",
+            "_struct_conf.end_label_seq_id",
+            "_struct_conf.conf_type_id",
+            "9 STRN",
+        ]
+        rows = list(iter_cif_loop_rows(struct_lines, "_struct_conf."))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][1], ["HELX_P", "2", "5"])
+
 
 if __name__ == "__main__":
     unittest.main()

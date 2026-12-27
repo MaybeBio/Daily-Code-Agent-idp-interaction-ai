@@ -1,18 +1,18 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/AspirinCode/awesome-AI4MolConformation-MD
-- 快照日期: 2026-12-20
-- 快照 commit: [`9c94f860877a`](https://github.com/AspirinCode/awesome-AI4MolConformation-MD/commit/9c94f860877a77f9d196dbe5ab07ea7322b0cf04)
+- 快照日期: 2026-12-27
+- 快照 commit: [`c84e6782be51`](https://github.com/AspirinCode/awesome-AI4MolConformation-MD/commit/c84e6782be51287e0d6ce24e9b916bd53f056022)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (3 个文件, 349.2 KB)
+## 保留 (3 个文件, 349.5 KB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| README | 2 | 314.9 KB |
+| README | 2 | 315.2 KB |
 | 文档 | 1 | 34.3 KB |
 
-按后缀: `.md` 1 (314.8 KB)、`无后缀` 2 (34.4 KB)
+按后缀: `.md` 1 (315.1 KB)、`无后缀` 2 (34.4 KB)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 

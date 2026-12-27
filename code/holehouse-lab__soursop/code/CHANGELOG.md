@@ -2,6 +2,16 @@
 
 All notable changes to SOURSOP are documented in this file.
 
+## 2.0.9 (December 2026)
+
+### Bug fixes
+* `SSTrajectory` (incomplete XTC files): a trajectory with no periodic box (a droplet boundary, say) whose file ended inside the *header* of its final frame raised `ValueError: zero-dimensional arrays cannot be concatenated` instead of loading the complete frames. mdtraj hands back `None` rather than an array for the box vectors of such a file, and the header case joins the box vectors from two separate reads. They are now joined the way a single read would have returned them: no box if neither read found one, and zeros for the frames of a read that found none otherwise. Trajectories with a box, and files that ended inside the final frame's coordinates, were not affected.
+* Documentation site: every class, method and function reference on Read the Docs was empty for 2.0.8. `soursop/__init__.py` works its version out with versioningit when it is imported on Read the Docs, and it looked for `pyproject.toml` one directory above the package. That was the repository root until the package moved into `src/`; afterwards it was `src/`, the import failed, and Sphinx's autodoc had nothing to document (the build still reported success, with 112 warnings). The path now points at the repository root. Nothing changes for an installed copy.
+
+### Testing
+* `tests/test_incomplete_xtc.py`: the final frame is cut at every byte for a trajectory with no box, and the header case for a trajectory with a box on only some frames.
+* `tests/test_soursop.py`: the repository root the package computes for itself is the directory that holds `pyproject.toml`.
+
 ## 2.0.8 (November 2026)
 
 ### New features and improvements

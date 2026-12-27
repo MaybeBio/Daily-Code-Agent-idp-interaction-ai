@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenDNA — protein property prediction that stays on your machine</title>
+<meta name="description" content="Four trained models score protein sequences for disorder, solvent accessibility, solubility and mutation stability. No server, no account, no network. Open source, by Dyber.">
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<meta property="og:title" content="OpenDNA, by Dyber">
+<meta property="og:description" content="Protein property prediction that runs on your own machine. No server, no account, no network: sequences stay where you opened them.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://opendna.app/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#faf8f3; --paper-2:#f2eee6; --card:#fffdf9;
+  --ink:#16191d; --muted:#5a6471; --faint:#8b94a0; --rule:#ddd6c9;
+  --accent:#0d6d63; --flag:#8a5a12; --flag-soft:#f8f0dd;
+  --serif:"IBM Plex Serif",Georgia,"Times New Roman",serif;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#101214; --paper-2:#16191c; --card:#1a1e21;
+    --ink:#ecebe7; --muted:#a3aab4; --faint:#737c86; --rule:#2a3034;
+    --accent:#4bbfae; --flag:#d9a441; --flag-soft:#272115;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+  font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:900px;margin:0 auto;padding:0 28px}
+a{color:var(--accent);text-decoration:none;text-underline-offset:3px}
+a:hover{text-decoration:underline}
+h1,h2,h3{font-family:var(--serif);line-height:1.15;margin:0;font-weight:600;letter-spacing:-0.012em}
+code{font-family:var(--mono);font-size:0.88em}
+
+nav{border-bottom:1px solid var(--rule);background:var(--paper)}
+.nav-in{display:flex;align-items:center;gap:12px;height:66px}
+.nav-in img{width:24px;height:24px;flex:none}
+.brand{font-family:var(--serif);font-weight:600;font-size:18px;letter-spacing:-0.01em}
+.brand em{font-style:normal;font-family:var(--mono);font-size:11.5px;font-weight:400;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-left:8px}
+.nav-links{margin-left:auto;display:flex;gap:26px;font-family:var(--mono);font-size:12px;letter-spacing:.07em;text-transform:uppercase}
+.nav-links a{color:var(--muted)}
+.nav-links a:hover{color:var(--ink);text-decoration:none}
+
+header{padding:72px 0 64px;border-bottom:1px solid var(--rule)}
+.hero{display:grid;grid-template-columns:1fr 380px;gap:48px;align-items:center}
+.hero-text{min-width:0}
+
+/* The helix is a control, not an illustration: it gets a focus ring, a
+   legend and a readout line, and it says what it is showing. */
+.helix-fig{margin:0;min-width:0}
+#helix{
+  width:100%;max-width:380px;height:480px;display:block;cursor:grab;
+  touch-action:pan-y;border-radius:3px;outline-offset:3px;
+}
+#helix:focus-visible{outline:2px solid var(--accent)}
+.legend{display:flex;gap:0;margin-top:10px;border:1px solid var(--rule);border-radius:3px;overflow:hidden;max-width:380px}
+.legend button{
+  flex:1;appearance:none;background:transparent;border:0;border-right:1px solid var(--rule);
+  padding:7px 4px;font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--muted);cursor:pointer;transition:background .13s,color .13s;
+}
+.legend button:last-child{border-right:0}
+.legend button:hover{color:var(--ink)}
+.legend button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.readout{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;min-height:22px;
+  font-family:var(--mono);font-size:11.5px;color:var(--muted);max-width:380px;
+}
+.ro-dot{width:9px;height:9px;border-radius:50%;flex:none}
+.ro-pos{color:var(--ink);font-weight:500}
+.ro-aa b{color:var(--accent)}
+.ro-val{color:var(--faint)}
+.ro-hint{color:var(--faint);font-style:normal}
+.helix-fig figcaption{
+  margin-top:14px;font-size:12.5px;line-height:1.55;color:var(--faint);max-width:380px;
+  font-family:var(--sans);
+}
+.helix-fig figcaption strong{color:var(--muted);font-weight:600}
+.shots{display:grid;gap:40px;margin:38px 0 0}
+.shot{margin:0}
+.shot img{
+  display:block;width:100%;height:auto;border-radius:10px;
+  border:1px solid var(--line);background:#0b0d10;
+}
+.shot figcaption{
+  margin-top:12px;font-family:var(--sans);font-size:12.5px;line-height:1.6;
+  color:var(--faint);max-width:68ch;
+}
+.shot figcaption strong{color:var(--muted);font-weight:600}
+h1{font-size:clamp(3rem,9vw,5.2rem);font-weight:500;letter-spacing:-0.035em}
+.byline{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);margin:16px 0 0}
+.lede{font-family:var(--serif);font-size:clamp(1.2rem,2.6vw,1.5rem);line-height:1.45;color:var(--muted);margin:26px 0 0;max-width:31ch}
+.lede strong{color:var(--ink);font-weight:500}
+.flag{
+  display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;padding:4px 11px;
+  border:1px solid var(--rule);border-radius:3px;background:var(--flag-soft);
+  font-family:var(--mono);font-size:11px;color:var(--flag);letter-spacing:.09em;text-transform:uppercase;
+}
+.flag b{width:5px;height:5px;border-radius:50%;background:var(--flag)}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:36px}
+.btn{
+  display:inline-block;padding:10px 20px;border-radius:3px;font-size:13px;font-weight:500;
+  font-family:var(--mono);letter-spacing:.07em;text-transform:uppercase;
+  border:1px solid var(--ink);color:var(--ink);transition:background .14s,color .14s;
+}
+.btn:hover{text-decoration:none;background:var(--ink);color:var(--paper)}
+.btn-primary{background:var(--ink);color:var(--paper)}
+.btn-primary:hover{background:transparent;color:var(--ink)}
+
+section{padding:72px 0;border-bottom:1px solid var(--rule);scroll-margin-top:12px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin-bottom:16px}
+.kicker b{color:var(--accent);font-weight:500;margin-right:10px}
+h2{font-size:clamp(1.8rem,4vw,2.5rem);font-weight:500;margin-bottom:18px;letter-spacing:-0.025em}
+.sub{color:var(--muted);max-width:58ch;margin:0 0 36px}
+
+.thesis{padding:78px 0;border-bottom:1px solid var(--rule);background:var(--paper-2)}
+blockquote{
+  margin:0;font-family:var(--serif);font-size:clamp(1.35rem,3.3vw,1.95rem);line-height:1.38;
+  font-weight:400;font-style:italic;letter-spacing:-0.02em;max-width:27ch;
+}
+blockquote cite{display:block;margin-top:22px;font-size:11px;font-style:normal;color:var(--faint);font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase}
+
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;min-width:640px}
+.tbl th{
+  text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.17em;text-transform:uppercase;
+  color:var(--faint);font-weight:400;padding:0 16px 11px 0;border-bottom:1px solid var(--ink);
+}
+.tbl td{padding:18px 16px 18px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.tbl td:first-child{font-family:var(--serif);font-weight:600;font-size:17px;white-space:nowrap}
+.tbl .num{font-family:var(--mono);font-size:14px;color:var(--accent);white-space:nowrap;font-weight:500}
+.tbl .note{color:var(--muted);font-size:14.5px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.card{background:var(--card);padding:26px}
+.card h3{font-size:1.06rem;font-weight:600;margin-bottom:10px}
+.card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.6}
+
+.refuse{list-style:none;padding:0;margin:0}
+.refuse li{display:grid;grid-template-columns:72px 1fr;gap:20px;padding:17px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.refuse li:last-child{border-bottom:0}
+.refuse .code{font-family:var(--mono);font-size:11.5px;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+.refuse p{margin:0;color:var(--muted);font-size:15px}
+.refuse strong{color:var(--ink);font-weight:600}
+
+.not{margin:0;padding:0;list-style:none;columns:2;column-gap:44px}
+.not li{color:var(--muted);padding:9px 0 9px 22px;position:relative;break-inside:avoid;font-size:15px}
+.not li::before{content:"\00d7";position:absolute;left:0;color:var(--faint);font-family:var(--mono)}
+
+pre{
+  background:var(--card);border:1px solid var(--rule);border-radius:3px;
+  padding:20px 22px;overflow-x:auto;font-family:var(--mono);font-size:13px;
+  line-height:1.7;color:var(--ink);margin:0 0 20px;
+}
+pre .c{color:var(--faint)}
+pre .p{color:var(--accent);font-weight:500}
+
+.notice{border:1px solid var(--rule);border-left:3px solid var(--flag);background:var(--flag-soft);padding:24px 26px;border-radius:3px}
+.notice h3{font-size:1.02rem;color:var(--flag);margin-bottom:9px}
+.notice p{margin:0;color:var(--muted);font-size:15px}
+
+footer{padding:56px 0 72px;color:var(--faint);font-size:14px}
+.foot{display:flex;gap:26px;flex-wrap:wrap;align-items:center;font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase}
+.foot a{color:var(--muted)}
+.foot-note{margin-top:26px;max-width:64ch;line-height:1.65;font-size:14px}
+
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr;gap:34px}
+  #helix{height:380px;max-width:none}
+  .legend,.readout,.helix-fig figcaption{max-width:none}
+  header{padding:52px 0 46px}
+  section,.thesis{padding:52px 0}
+  .not{columns:1}
+  .refuse li{grid-template-columns:1fr;gap:6px}
+}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap nav-in">
+  <img src="/mark.svg" alt="" width="24" height="24">
+  <span class="brand">OpenDNA<em>by Dyber</em></span>
+  <span class="nav-links">
+    <a href="https://github.com/dyber-pqc/OpenDNA">GitHub</a>
+    <a href="https://github.com/dyber-pqc/OpenDNA/blob/main/docs/VALIDATION.md">Validation</a>
+    <a href="#get">Get it</a>
+  </span>
+</div></nav>
+
+<header><div class="wrap hero">
+  <div class="hero-text">
+    <span class="flag"><b></b>v0.6.0-rc1 &middot; release candidate</span>
+    <h1>OpenDNA</h1>
+    <p class="byline">By Dyber</p>
+    <p class="lede">Protein property prediction that runs on your own machine.
+      <strong>No server, no account, no network</strong> &mdash; sequences stay where you opened them.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#get">Get it</a>
+      <a class="btn" href="https://github.com/dyber-pqc/OpenDNA">Source</a>
+    </div>
+  </div>
+
+  <figure class="helix-fig">
+    <canvas id="helix" width="380" height="480" aria-label="Interactive double helix of human ubiquitin. Drag to rotate, arrow keys to step through residues."></canvas>
+    <div class="legend" id="legend" data-mode="hydropathy">
+      <button data-mode="hydropathy" aria-pressed="true">Hydropathy</button>
+      <button data-mode="charge" aria-pressed="false">Charge</button>
+      <button data-mode="class" aria-pressed="false">Class</button>
+    </div>
+    <div class="readout" id="readout"></div>
+    <figcaption>
+      Human ubiquitin, 76 residues &mdash; the sequence <code>opendna selftest</code> runs.
+      Coloured by Kyte&ndash;Doolittle hydropathy, formal charge at pH&nbsp;7, or side-chain
+      class: published per-residue constants, computed in this page from the same table the
+      project uses. <strong>Not a model output.</strong>
+    </figcaption>
+  </figure>
+</div></header>
+
+<div class="thesis"><div class="wrap">
+  <blockquote>
+    The reason to use it is usually not that it predicts better, but that it
+    predicts at all somewhere that sending unpublished sequences to a vendor
+    is not allowed.
+    <cite>docs / index.md</cite>
+  </blockquote>
+</div></div>
+
+<section><div class="wrap">
+  <div class="kicker"><b>01</b>What it predicts</div>
+  <h2>Four heads, and the numbers they actually get</h2>
+  <p class="sub">Each is a small network on top of frozen ESM-2 150M embeddings. The
+    language model is never fine-tuned, so a head is a few hundred kilobytes over a
+    published third-party checkpoint. Every figure below is from the model card it ships with.</p>
+
+  <div class="scroll"><table class="tbl">
+    <thead><tr><th>Head</th><th>Predicts</th><th>Held out</th><th>Read it this way</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Disorder</td>
+        <td class="note">Per-residue intrinsic disorder</td>
+        <td class="num">AUROC 0.941</td>
+        <td class="note">On CAID3 Disorder-PDB. Competitive with the field: published figures are 0.925 for AIUPred v3 and 0.954 for MUSE-IDR. This is the strong one.</td>
+      </tr>
+      <tr>
+        <td>Accessibility</td>
+        <td class="note">Per-residue relative solvent accessibility</td>
+        <td class="num">&rho; 0.737</td>
+        <td class="note">In-domain. Not benchmarked against an external set, so treat it as untested outside its own data.</td>
+      </tr>
+      <tr>
+        <td>Stability</td>
+        <td class="note">&Delta;&Delta;G for a named point substitution</td>
+        <td class="num">&rho; 0.442</td>
+        <td class="note">Over four ProteinGym assays. The in-domain figure is 0.674, so it overstates generalisation by about 0.23. A ranking signal for prioritising constructs — not a measurement of &Delta;&Delta;G.</td>
+      </tr>
+      <tr>
+        <td>Solubility</td>
+        <td class="note">Whole-protein, <em>E. coli</em> cell-free</td>
+        <td class="num">&rho; 0.701</td>
+        <td class="note">In-domain only. No external benchmark exists under terms this project could use, which is itself the caveat.</td>
+      </tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="kicker"><b>02</b>What it looks like</div>
+  <h2>A window that shows its working</h2>
+  <p class="sub">The desktop application with ubiquitin (PDB <code>1UBQ</code>) opened from a
+    local file. Nothing here is a mock-up and nothing left the machine: the structure is read
+    from the file, and every figure beside it is computed on the spot.</p>
+
+  <div class="shots">
+    <figure class="shot">
+      <img src="images/desktop-1ubq-properties.png" width="1938" height="1158" loading="lazy"
+           alt="The OpenDNA desktop application showing the 1UBQ structure in a 3D viewer, with sequence properties, a hydropathy profile and per-chain structure statistics in a side panel.">
+      <figcaption><strong>Structure and sequence properties.</strong> Mass, isoelectric point,
+        hydropathy, secondary-structure content, radius of gyration, solvent-accessible area,
+        salt bridges. Each panel says which convention produced it &mdash; ProtParam, DSSP,
+        Shrake&ndash;Rupley &mdash; because a number without its method is not reproducible.</figcaption>
+    </figure>
+
+    <figure class="shot">
+      <img src="images/desktop-1ubq-disorder.png" width="1938" height="1158" loading="lazy"
+           alt="The predictions panel after running disorder on 1UBQ: zero of 76 residues called disordered, with the decision threshold and the caveats about how the training set was annotated shown underneath.">
+      <figcaption><strong>A prediction, with its limits attached.</strong> Each head reports the
+        version that produced the number. Here disorder calls none of ubiquitin&rsquo;s 76
+        residues disordered, which is what a small compactly folded protein should give &mdash;
+        one agreeable answer is not evidence, and the caveats under it say so in the window,
+        not in a footnote elsewhere.</figcaption>
+    </figure>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="kicker"><b>03</b>The design</div>
+  <h2>It refuses rather than guesses</h2>
+  <p class="sub">A tool that fills gaps with a heuristic and reports it as a prediction is
+    worse than one that stops. Every refusal below is a real exit code with a test behind it.</p>
+  <ul class="refuse">
+    <li><span class="code">exit 3</span><p><strong>A missing head is an error</strong> naming the files it looked for. Nothing falls back to a heuristic.</p></li>
+    <li><span class="code">exit 4</span><p><strong>A sequence too long for a head is refused</strong>, not scored by a different method.</p></li>
+    <li><span class="code">exit 5</span><p><strong>Checks that ran and did not hold.</strong> <code>selftest</code> reproduces 18 recorded values; a folding engine that returns a structure of the wrong sequence is caught by comparing residues, not filenames.</p></li>
+    <li><span class="code">exit 2</span><p><strong>A request that cannot be served</strong> — the same code <code>clap</code> uses, because a mistyped flag and an impossible combination of valid ones want the same response.</p></li>
+  </ul>
+</div></section>
+
+<section><div class="wrap">
+  <div class="kicker"><b>04</b>Why it exists</div>
+  <h2>Built to be defended, not demoed</h2>
+  <div class="grid">
+    <div class="card"><h3>Every number carries its origin</h3>
+      <p>Outputs ship with the model version, the embedding model, the weight digest and the limitations copied from that model's card. A number cannot travel without them.</p></div>
+    <div class="card"><h3>Reproducible by construction</h3>
+      <p>Datasets are pinned by SHA-256, splits are homology-aware and seeded, and rebuilding twice produces byte-identical Parquet. A dependency upgrade cannot quietly move a split.</p></div>
+    <div class="card"><h3>It drives real engines</h3>
+      <p>Structure prediction runs your own ESMFold or ColabFold and records which one, at which version, from which bytes. OpenDNA folds nothing itself and says so.</p></div>
+    <div class="card"><h3>Answers an engineer can act on</h3>
+      <p>Antibody humanness reports every 9-residue window against 141 human donors, so you learn <em>where</em> a sequence is unlike anything human — not just a score.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="kicker"><b>05</b>Honestly</div>
+  <h2>What it does not do</h2>
+  <p class="sub">Listed because a tool that hides its edges wastes your time at the worst
+    moment. The repository keeps the longer version.</p>
+  <ul class="not">
+    <li>Docking, molecular dynamics or free-energy calculation.</li>
+    <li>Sequence or backbone design.</li>
+    <li>Structure prediction of its own — it drives an engine you installed, or refuses.</li>
+    <li>Light-chain or paired-chain antibody scoring.</li>
+    <li>Developability beyond humanness.</li>
+    <li>Any HTTP API or hosted service. That is the point, not an omission.</li>
+  </ul>
+</div></section>
+
+<section id="get"><div class="wrap">
+  <div class="kicker"><b>06</b>Get it</div>
+  <h2>Install</h2>
+  <p class="sub">Binaries for Linux, macOS and Windows, plus desktop installers, are on the
+    releases page. There is no runtime to bring along.</p>
+<pre><span class="c"># score a FASTA file for per-residue disorder</span>
+<span class="p">opendna</span> predict --task disorder --input candidates.fasta --output disorder.csv
+
+<span class="c"># check this machine reproduces the published numbers</span>
+<span class="p">opendna</span> selftest</pre>
+
+  <div class="notice">
+    <h3>Read this before you download</h3>
+    <p>This is a release candidate, and two things are not done. The trained weights are
+      <strong>not published yet</strong>, so the quickstart's <code>hf download</code> does not work and
+      a fresh install predicts nothing until they are up. And the installers are unsigned, so
+      Windows SmartScreen and macOS Gatekeeper will both object. Both are tracked as the first
+      items in <a href="https://github.com/dyber-pqc/OpenDNA/blob/main/docs/ROADMAP.md">the roadmap</a>.
+      Said here rather than left for you to find out.</p>
+  </div>
+
+  <div class="cta">
+    <a class="btn btn-primary" href="https://github.com/dyber-pqc/OpenDNA/releases">Releases</a>
+    <a class="btn" href="https://github.com/dyber-pqc/OpenDNA/blob/main/docs/VALIDATION.md">Validation</a>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="foot">
+    <span>OpenDNA — by <a href="https://dyber.org">Dyber</a></span>
+    <a href="https://github.com/dyber-pqc/OpenDNA">GitHub</a>
+    <a href="https://github.com/dyber-pqc/OpenDNA/blob/main/LICENSE">Apache-2.0</a>
+  </div>
+  <p class="foot-note">The code is Apache-2.0. Model weights are not all under the same licence,
+    because their training data is not: the solubility head follows eSOL under CC BY-SA 2.1 JP.
+    Each model card states its own. If you are embedding this commercially, that is the
+    distinction to take to counsel.</p>
+</div></footer>
+
+<script src="/helix.js" defer></script>
+</body>
+</html>

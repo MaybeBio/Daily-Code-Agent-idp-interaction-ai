@@ -1,7 +1,9 @@
 //! `OpenDNA` desktop backend.
 //!
-//! The UI talks to this process only through the Tauri commands in
-//! [`commands`]; there is no HTTP server and no open port.
+//! The UI talks to this process only through the Tauri commands in the
+//! private `commands` module; there is no HTTP server and no open port. The
+//! module is deliberately not public -- nothing outside this process calls
+//! it -- so this names it rather than linking to it.
 
 #![cfg_attr(test, allow(clippy::unwrap_used))]
 

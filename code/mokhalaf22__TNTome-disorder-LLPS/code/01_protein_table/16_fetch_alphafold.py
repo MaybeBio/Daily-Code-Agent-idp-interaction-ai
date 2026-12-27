@@ -12,7 +12,7 @@ import requests
 import time
 
 def main():
-    input_csv = 'tnt_15_extremes.csv'
+    input_csv = 'tnt_disorder_extremes.csv'
     output_dir = 'alphafold_structures'
     
     if not os.path.exists(input_csv):
@@ -22,11 +22,11 @@ def main():
     os.makedirs(output_dir, exist_ok=True)
     df = pd.read_csv(input_csv)
     
-    # Extract ONLY the Top 15 Disordered proteins
+    # the most disordered proteins (PPIDR > 97%)
     if 'Category' in df.columns:
-        disordered_df = df[df['Category'] == 'Top_15_Disordered']
+        disordered_df = df[df['Category'] == 'Most_Disordered']
     else:
-        disordered_df = df.sort_values(by='Percent_Disordered', ascending=False).head(15)
+        sys.exit('tnt_disorder_extremes.csv has no Category column; run 05_extract_extremes.py again')
 
     id_col = 'Protein_ID' if 'Protein_ID' in disordered_df.columns else 'UniProt_ID'
     target_ids = disordered_df[id_col].tolist()
@@ -38,6 +38,10 @@ def main():
     
     for uid in target_ids:
         output_file = os.path.join(output_dir, f"{uid}_alphafold.pdb")
+        if os.path.exists(output_file) and os.path.getsize(output_file) > 0:
+            print(f"{uid}: model already stored, not downloaded again")
+            success_count += 1
+            continue
         print(f"Fetching {uid}...")
         
         # Step 1: Query the official API to get the correct download link

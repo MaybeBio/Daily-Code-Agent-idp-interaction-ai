@@ -34,7 +34,7 @@
 //! goes to a sidecar file instead, and the reason is written here because the
 //! omission otherwise looks like an oversight.
 
-use anyhow::{bail, Result};
+use anyhow::{bail, Context as _, Result};
 use std::fmt::Write as _;
 
 /// Decimal places used for the score column, matching the published entries
@@ -131,6 +131,159 @@ pub fn accession(header: &str) -> &str {
     header.split_whitespace().next().unwrap_or(header)
 }
 
+/// The directory CAID's harness reads a predictor's output from.
+///
+/// A container may expose more than one "flavour" -- CAID's own example is a
+/// method that predicts both `disorder` and `binding` -- and each flavour's
+/// files go in a directory of that name. This head predicts disorder, so
+/// there is one.
+pub const FLAVOUR: &str = "disorder";
+
+/// The extension on each target's file, as their example shows it.
+pub const EXTENSION: &str = "caid";
+
+/// Refuse a directory holding targets this run will not overwrite.
+///
+/// A submission is the whole directory, not the files one run wrote. Run
+/// against 400 targets and then against 319, and the 81 from the first run
+/// are still there and still get submitted -- scored against a reference that
+/// may no longer contain them, from a model that may no longer be the one
+/// claimed. Overwriting what this run covers is fine and makes a re-run after
+/// a fixed FASTA work as anyone would expect; leaving a target behind from a
+/// different input is not.
+///
+/// # Errors
+/// If the directory cannot be read, or holds `.caid` files for accessions
+/// that are not in `targets`.
+fn stale_targets_are_refused(flavour: &std::path::Path, targets: &[(String, Vec<Residue>)]) -> Result<()> {
+    let wanted: std::collections::HashSet<&str> = targets.iter().map(|(a, _)| a.as_str()).collect();
+    let mut stale: Vec<String> = Vec::new();
+    for entry in
+        std::fs::read_dir(flavour).with_context(|| format!("reading {}", flavour.display()))?.flatten()
+    {
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        if let Some(accession) = name.strip_suffix(&format!(".{EXTENSION}")) {
+            if !wanted.contains(accession) {
+                stale.push(accession.to_string());
+            }
+        }
+    }
+    if stale.is_empty() {
+        return Ok(());
+    }
+    stale.sort();
+    let shown = stale.iter().take(5).cloned().collect::<Vec<_>>().join(", ");
+    let rest = if stale.len() > 5 { format!(" and {} more", stale.len() - 5) } else { String::new() };
+    bail!(
+        "{} already holds {} target file(s) this run does not cover ({shown}{rest}). A submission \
+         is the whole directory, so those would go with it. Remove the directory, or point \
+         --caid-dir somewhere else.",
+        flavour.display(),
+        stale.len()
+    );
+}
+
+/// Whether `accession` can be used as a file name as it stands.
+///
+/// Each target becomes a file named for its accession, and the accession
+/// comes from the input FASTA, which the submitter does not necessarily
+/// write. A header of `>../../etc/passwd` would otherwise place a file
+/// outside the directory that was asked for. Accessions in CAID's own
+/// references are of the form `DP02732` or `P04637`, so the safe set is
+/// deliberately narrow rather than merely traversal-free: letters, digits,
+/// dot, dash and underscore, and not starting with a dot.
+pub fn usable_as_a_file_name(accession: &str) -> bool {
+    !accession.is_empty()
+        && !accession.starts_with('.')
+        && accession.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
+}
+
+/// Write one file per target, in the layout CAID's harness reads.
+///
+/// Returns the directory the files went into, which is `dir/`[`FLAVOUR`].
+///
+/// # Errors
+/// If an accession cannot be a file name, if a target has no residues or
+/// positions that do not run 1..n, or if anything cannot be written.
+pub fn write_targets(
+    dir: &std::path::Path,
+    targets: &[(String, Vec<Residue>)],
+    threshold: f64,
+) -> Result<std::path::PathBuf> {
+    if targets.is_empty() {
+        bail!("no targets to write");
+    }
+    // Checked for every target before anything is written, so a bad header
+    // half way down does not leave a directory of files that is neither the
+    // old state nor a complete submission.
+    for (accession, _) in targets {
+        if !usable_as_a_file_name(accession) {
+            bail!(
+                "{accession:?} cannot be a file name, and each target is written to one. CAID                  accessions look like `DP02732`; fix the FASTA header rather than this check."
+            );
+        }
+    }
+
+    let flavour = dir.join(FLAVOUR);
+    std::fs::create_dir_all(&flavour).with_context(|| format!("creating {}", flavour.display()))?;
+    stale_targets_are_refused(&flavour, targets)?;
+    for target in targets {
+        // One target at a time through the same writer the single-document
+        // form uses, so the two cannot drift apart in format.
+        let body = render(std::slice::from_ref(target), threshold)?;
+        let path = flavour.join(format!("{}.{}", target.0, EXTENSION));
+        std::fs::write(&path, body).with_context(|| format!("writing {}", path.display()))?;
+    }
+    Ok(flavour)
+}
+
+/// The name CAID gives the timing file. It sits at the root of the output
+/// directory, beside the flavour directories rather than inside one.
+pub const TIMINGS: &str = "timings.csv";
+
+/// One target's measured prediction time.
+///
+/// Milliseconds, because that is the unit their example file uses, and a
+/// finer one would claim a precision that timing a whole pipeline does not
+/// have.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Timing {
+    /// The accession, matching the target file's name.
+    pub accession: String,
+    /// Wall-clock milliseconds spent on this target alone.
+    pub milliseconds: u128,
+}
+
+/// Render CAID's `timings.csv`.
+///
+/// The shape is theirs, from the developer guidelines: a `#` line naming what
+/// ran and when, a `sequence,milliseconds` header, then one row per target.
+/// Unlike the prediction files, this one is *allowed* a comment -- it is read
+/// by people and by their own tooling, not by the parser that groups on `>`.
+#[must_use]
+pub fn render_timings(tool: &str, started: &str, rows: &[Timing]) -> String {
+    let mut out = format!("# Running {tool}, started {started}\n");
+    out.push_str("sequence,milliseconds\n");
+    for row in rows {
+        let _ = writeln!(out, "{},{}", row.accession, row.milliseconds);
+    }
+    out
+}
+
+/// Write CAID's `timings.csv`, creating the parent directory if needed.
+///
+/// # Errors
+/// If the directory cannot be created or the file cannot be written.
+pub fn write_timings(path: &std::path::Path, tool: &str, started: &str, rows: &[Timing]) -> Result<()> {
+    if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
+        std::fs::create_dir_all(parent).with_context(|| format!("creating {}", parent.display()))?;
+    }
+    std::fs::write(path, render_timings(tool, started, rows))
+        .with_context(|| format!("writing {}", path.display()))?;
+    Ok(())
+}
+
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod tests {
@@ -147,6 +300,88 @@ mod tests {
                 disordered: *s >= 0.5,
             })
             .collect()
+    }
+
+    fn scratch(tag: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "opendna-caid-{tag}-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn each_target_becomes_one_file_under_the_flavour_directory() {
+        let dir = scratch("layout");
+        let targets = vec![
+            ("DP02732".to_string(), residues(&[0.9, 0.8])),
+            ("P04637".to_string(), residues(&[0.1, 0.2, 0.3])),
+        ];
+        let flavour = write_targets(&dir, &targets, 0.5).unwrap();
+
+        assert_eq!(flavour, dir.join(FLAVOUR), "the files go in the flavour directory");
+        let first = std::fs::read_to_string(flavour.join("DP02732.caid")).unwrap();
+        let second = std::fs::read_to_string(flavour.join("P04637.caid")).unwrap();
+
+        // Each file holds its own target and nothing else: their harness reads
+        // one protein per file, so a second accession in one would be scored
+        // against the wrong reference.
+        assert!(first.starts_with(">DP02732\n"), "{first}");
+        assert_eq!(first.matches('>').count(), 1, "{first}");
+        assert_eq!(first.lines().count(), 3, "one header and two residues:\n{first}");
+        assert!(second.starts_with(">P04637\n"), "{second}");
+        assert_eq!(second.lines().count(), 4, "one header and three residues:\n{second}");
+
+        // Byte-for-byte what the single-document writer produces for that
+        // target, so the two forms cannot disagree about the format.
+        assert_eq!(first, render(&targets[..1], 0.5).unwrap());
+    }
+
+    #[test]
+    fn a_target_left_from_an_earlier_run_is_refused() {
+        let dir = scratch("stale");
+        let first =
+            vec![("DP00001".to_string(), residues(&[0.9])), ("DP00002".to_string(), residues(&[0.9]))];
+        write_targets(&dir, &first, 0.5).unwrap();
+
+        // The same targets again: a re-run overwrites and is allowed, because
+        // refusing it would make fixing a FASTA and running again an error.
+        write_targets(&dir, &first, 0.5).expect("re-running the same targets must be allowed");
+
+        // A smaller set leaves DP00002 behind, and a submission is the whole
+        // directory, so that target would be submitted from the earlier run.
+        let fewer = vec![("DP00001".to_string(), residues(&[0.9]))];
+        let message = write_targets(&dir, &fewer, 0.5).unwrap_err().to_string();
+        assert!(message.contains("DP00002"), "it did not name the stale target:\n{message}");
+        assert!(message.contains("does not cover"), "{message}");
+
+        // A file that is not a target is left alone: it is not ours to judge.
+        std::fs::write(dir.join(FLAVOUR).join("notes.txt"), "ignore me").unwrap();
+        std::fs::remove_file(dir.join(FLAVOUR).join("DP00002.caid")).unwrap();
+        write_targets(&dir, &fewer, 0.5).expect("a non-target file must not block a run");
+    }
+
+    #[test]
+    fn an_accession_that_is_not_a_file_name_is_refused() {
+        for bad in ["../escape", "with/slash", ".hidden", "", "with space", "C:name"] {
+            assert!(!usable_as_a_file_name(bad), "{bad:?} was accepted as a file name");
+        }
+        for good in ["DP02732", "P04637", "sp_P04637-2", "a.b"] {
+            assert!(usable_as_a_file_name(good), "{good:?} was refused");
+        }
+
+        // And the writer refuses before it writes anything, so a bad header
+        // part way down a FASTA cannot leave a half-written submission.
+        let dir = scratch("escape");
+        let targets =
+            vec![("GOOD001".to_string(), residues(&[0.9])), ("../escape".to_string(), residues(&[0.9]))];
+        let message = write_targets(&dir, &targets, 0.5).unwrap_err().to_string();
+        assert!(message.contains("cannot be a file name"), "{message}");
+        assert!(!dir.join(FLAVOUR).join("GOOD001.caid").is_file(), "a file was written anyway");
+        assert!(!dir.parent().unwrap().join("escape.caid").exists(), "a file escaped the directory");
     }
 
     #[test]
@@ -218,6 +453,35 @@ mod tests {
         assert_eq!(accession("DP02732 some description here"), "DP02732");
         assert_eq!(accession("DP02732"), "DP02732");
         assert_eq!(accession("sp|P04637|P53_HUMAN Cellular tumor antigen"), "sp|P04637|P53_HUMAN");
+    }
+
+    /// Their guidelines show a comment, a header and one row per sequence, in
+    /// that order. A reader that splits on the header would see nothing if the
+    /// order moved.
+    #[test]
+    fn timings_follow_their_example() {
+        let rows = vec![
+            Timing { accession: "P04637".to_string(), milliseconds: 1827 },
+            Timing { accession: "DP02732".to_string(), milliseconds: 4 },
+        ];
+        let out = render_timings("OpenDNA 0.6.0 (disorder)", "Mon Dec 22 10:20:57 UTC 2026", &rows);
+        let lines: Vec<&str> = out.lines().collect();
+        assert_eq!(lines[0], "# Running OpenDNA 0.6.0 (disorder), started Mon Dec 22 10:20:57 UTC 2026");
+        assert_eq!(lines[1], "sequence,milliseconds");
+        assert_eq!(lines[2], "P04637,1827");
+        assert_eq!(lines[3], "DP02732,4");
+        assert_eq!(lines.len(), 4, "no blank or trailing rows: {out:?}");
+        assert!(out.ends_with('\n'), "the file must end in a newline");
+    }
+
+    /// Every target that was scored has to appear, including a zero. A
+    /// prediction fast enough to round to 0 ms is still a prediction, and
+    /// dropping the row would make the timing file disagree with the
+    /// directory beside it about which targets ran.
+    #[test]
+    fn a_zero_millisecond_target_still_gets_a_row() {
+        let rows = vec![Timing { accession: "FAST".to_string(), milliseconds: 0 }];
+        assert!(render_timings("t", "now", &rows).ends_with("FAST,0\n"));
     }
 
     /// No line may start with '#': their reader groups on '>' and would read

@@ -9,7 +9,7 @@ Output: results/S1_protein_table.tsv
 """
 import re, glob, os
 import numpy as np, pandas as pd
-from common import PART1, EXTERNAL, RES, classify, master, uniprot_primary, need
+from common import PART1, EXTERNAL, RES, classify, consensus, master, uniprot_primary, need
 
 need(PART1 / 'ridao_manual' / 'MDP_MODE', 'Per-residue RIDAO output of the TNTome')
 
@@ -41,6 +41,8 @@ for f in glob.glob(str(PART1 / 'ridao_manual' / 'MDP_MODE' / '*.dat')):
     if a.size == 0:
         continue
     rows[acc] = dict(zip([f'PPIDR_{c}' for c in cols], (a >= 0.5).mean(axis=0) * 100))
+    rows[acc]['PPIDR_server_MDP_column'] = rows[acc]['PPIDR_MDP']     # the server's own consensus column, for comparison only
+    rows[acc]['Server_MDP_is_six_predictor_mean'] = bool(np.abs(a[:, 6] - consensus(a[:, :6])).max() < 6e-4)
 pp = pd.DataFrame.from_dict(rows, orient='index')
 t = t.merge(pp.drop(columns='PPIDR_MDP'), left_on='UniProt_ID', right_index=True, how='left')
 
@@ -50,7 +52,9 @@ old = old.rename(columns={old.columns[0]: 'UniProt_ID'})
 sc = [c for c in old.columns if 'pllps' in c.lower() or 'score' in c.lower()][0]
 old['p_old'] = pd.to_numeric(old[sc], errors='coerce')
 t = t.merge(old[['UniProt_ID', 'p_old']].drop_duplicates('UniProt_ID'), on='UniProt_ID', how='left')
-t['pLLPS_source'] = np.where(t.pLLPS_Score.notna(), 'final run (highly disordered set)',
+_fin = pd.read_csv(PART1 / 'fuzdrop_drivers.csv')
+_fin = set(_fin[(_fin.Status == 'Success') & _fin.pLLPS_Score.notna()].UniProt_ID)
+t['pLLPS_source'] = np.where(t.UniProt_ID.isin(_fin) & t.pLLPS_Score.notna(), 'final run (highly disordered set)',
                              np.where(t.p_old.notna(), 'January 2026 run', 'not scored'))
 t['pLLPS'] = t.pLLPS_Score.fillna(t.p_old)
 new = RES / 'fuzdrop_remaining.csv'
@@ -58,7 +62,7 @@ if new.exists():
     nw = pd.read_csv(new)
     nw['p_new'] = pd.to_numeric(nw.pLLPS_Score, errors='coerce')
     t = t.merge(nw[['UniProt_ID', 'p_new']].dropna().drop_duplicates('UniProt_ID'), on='UniProt_ID', how='left')
-    t.loc[t.pLLPS.isna() & t.p_new.notna(), 'pLLPS_source'] = 'revision run'
+    t.loc[(t.pLLPS_source == 'not scored') & t.p_new.notna(), 'pLLPS_source'] = 'revision run'
     t['pLLPS'] = t.pLLPS.fillna(t.p_new)
     t = t.drop(columns='p_new')
 t['LLPS_driver'] = np.where(t.pLLPS.isna(), None, t.pLLPS >= 0.60)
@@ -144,8 +148,9 @@ if bk.exists():
                 left_on='UniProt_ID', right_on='acc', how='left').drop(columns='acc')
 u = pd.read_csv(EXTERNAL / 'hpa_cell_line_rna' / 'rna_celline_U2OS_only.tsv', sep='\t')
 t['U2OS_RNA_nTPM_HPA'] = t.Gene.map(dict(zip(u['Gene name'], u['nTPM'])))
+t['Gene'] = t.Gene.str.rstrip(';')   # P69905: the gene field reads 'HBA1;'; the name is cleaned after the RNA lookup, so that no value changes
 
-# ---- ELM (15 proteins) -------------------------------------------------------
+# ---- ELM (the most disordered proteins) -------------------------------------------------------
 e = pd.read_csv(PART1 / 'elm_results' / 'elm_detailed_motifs.tsv', sep='\t')
 t['ELM_motif_matches'] = t.UniProt_ID.map(e.groupby('UniProt_ID').size())
 

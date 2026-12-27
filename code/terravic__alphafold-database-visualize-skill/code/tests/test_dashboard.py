@@ -10,6 +10,11 @@ import unittest
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = REPO_ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
+from analyze_pae import (
+    FLEXIBILITY_HIGHLY_FLEXIBLE,
+    FLEXIBILITY_MODERATELY_FLEXIBLE,
+    FLEXIBILITY_RIGID,
+)
 from generate_dashboard import build_downstream_recommendation, extract_secondary_structure, generate_dashboard
 
 
@@ -138,6 +143,35 @@ class TestGenerateDashboard(unittest.TestCase):
         missing_pae = {"domain_count": 0, "overall_pae_status": "PAE Data Unavailable"}
         rec_missing = build_downstream_recommendation({"classification": "Well-Folded / Highly Structured"}, missing_pae)
         self.assertIn("PAE matrix is unavailable", rec_missing)
+
+    def test_downstream_recommendation_rigid_vs_flexible_multidomain(self):
+        well_folded = {"classification": "Well-Folded / Highly Structured"}
+
+        for flex_status in (FLEXIBILITY_HIGHLY_FLEXIBLE, FLEXIBILITY_MODERATELY_FLEXIBLE):
+            with self.subTest(flex_status=flex_status):
+                flexible_pae = {
+                    "domain_count": 2,
+                    "inter_domain_flexibility": [{"flexibility_status": flex_status}],
+                    "overall_pae_status": "Multi-Domain Architecture (2 Domains) with Flexible Inter-Domain Linkers",
+                }
+                rec = build_downstream_recommendation(well_folded, flexible_pae)
+                self.assertIn("individual domains independently", rec)
+
+        fallback_flexible_pae = {
+            "domain_count": 2,
+            "inter_domain_flexibility": [],
+            "overall_pae_status": "Multi-Domain Architecture (2 Domains) with Flexible Inter-Domain Linkers",
+        }
+        self.assertIn("individual domains independently", build_downstream_recommendation(well_folded, fallback_flexible_pae))
+
+        rigid_pae = {
+            "domain_count": 2,
+            "inter_domain_flexibility": [{"flexibility_status": FLEXIBILITY_RIGID}],
+            "overall_pae_status": "Rigid Multi-Domain Assembly (2 Domains)",
+        }
+        rec_rigid = build_downstream_recommendation(well_folded, rigid_pae)
+        self.assertIn("Suitable for full-length Foldseek homolog searches", rec_rigid)
+        self.assertNotIn("individual domains independently", rec_rigid)
 
     def test_cli_optional_pae_and_fail_closed_flags(self):
         script = str(SCRIPTS_DIR / "generate_dashboard.py")

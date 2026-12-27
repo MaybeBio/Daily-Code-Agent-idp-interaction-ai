@@ -1,5 +1,7 @@
 ---
-license: apache-2.0
+license: other
+license_name: opendna-community-1.0
+license_link: https://github.com/dyber-pqc/OpenDNA/blob/main/LICENSE-MODELS.md
 library_name: opendna
 tags:
   - protein
@@ -40,7 +42,7 @@ opendna predict --task stability -i candidates.fasta \
 
 The output carries the head version, the embedding model, the device and the limitations below as `#` comments, and a `stability.manifest.json` beside it records the digests of what went in and what came out. The first run downloads the embedding model; after that `opendna stage` makes a directory that works with no network at all.
 
-`opendna models` checks that the file is the one it claims to be. `opendna selftest` goes further and re-runs the heads over a known sequence to check they reproduce recorded values — worth doing, and it needs all four heads installed.
+`opendna models` checks that the file is the one it claims to be. `opendna selftest` goes further and re-runs the heads over a known sequence to check they reproduce recorded values — worth doing, and it tests whichever heads are installed, so this one on its own is enough. It reports the checks it could not make and why.
 
 ## Inputs and outputs
 
@@ -62,6 +64,10 @@ A — in the baseline column means the metric is undefined for that baseline, no
 Baseline: The language model's masked log-odds used directly, with no trained head.
 
 Validation chose the epoch that was kept (epoch 1 of 11 run). The test split was evaluated once, afterwards. Splits come from the dataset builder, which clusters by sequence identity so near-identical proteins cannot appear on both sides.
+
+Train 314,716 rows from 123 proteins; validation 37,983 rows from 18; test 36,369 rows from 24.
+
+**The row count is not the sample size.** The 36,369 test rows are substitutions drawn from 24 distinct proteins, and the 314,716 training rows from 123. For any statement about a protein the head has not seen, the protein count is what governs, and it is small. This is the likeliest reason the out-of-domain Spearman below is a third lower than the held-out figure.
 
 ### Against published benchmarks
 
@@ -97,7 +103,13 @@ Validation chose the epoch that was kept (epoch 1 of 11 run). The test split was
 
 ### Licence of these weights
 
-The training data is CC BY 4.0, which asks for attribution and places no condition on the licence of derived work, so the weights are Apache-2.0. Cite the dataset.
+The training data is CC BY 4.0 (Tsuboyama et al. 2023), which asks for attribution and places no condition on the licence of derived work. **So the data did not decide this, and the licence below is a choice rather than an inheritance.**
+
+These weights are under the [OpenDNA Community Model Licence 1.0](https://github.com/dyber-pqc/OpenDNA/blob/main/LICENSE-MODELS.md): research, evaluation and internal use are free and need no permission; shipping them to a third party in a product, or serving predictions from them over a network to anyone outside your own organisation, needs a commercial agreement. The earlier releases of this head were Apache-2.0 and that grant cannot be withdrawn from the files it was given with.
+
+Worth knowing what the restriction does not buy. This head is under 1 MB and trains in minutes on Tsuboyama et al. 2023, which anybody can download, with the recipe in [training/README.md](https://github.com/dyber-pqc/OpenDNA/blob/main/training/README.md) and a fixed seed. Anyone determined to have these numbers can retrain them without this file. The licence asks the people who would rather not to talk to us first; it is not a moat, and the dataset work and the measurements beside it are the part that is actually hard to reproduce.
+
+Cite the dataset. That is the dataset licence's requirement and is not ours to waive.
 
 ### Reproducing this run
 

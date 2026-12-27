@@ -94,6 +94,15 @@ def load_results_tab(ridao_dir):
         return None
 
 
+def consensus_score(six):
+    """Per-residue consensus disorder score: arithmetic mean of the six predictor scores, to four decimals.
+
+    The MDP column that the server writes is not used. For part of the proteins it holds the sum of five
+    predictors (without PONDR VL3) divided by six, which understates the consensus.
+    """
+    return np.round(np.asarray(six, dtype=float).mean(axis=1) + 1e-9, 4)
+
+
 def parse_protein_dat_file(filepath, protein_id):
     """
     Parse individual protein .dat file with per-residue predictions
@@ -101,7 +110,8 @@ def parse_protein_dat_file(filepath, protein_id):
     Format (space-separated):
     #RESNUM RES VL-XT VSL2B VL3 IUPred-S IUPred-L PONDRFIT FITERROR MDP MDPERROR ANCHOR2
     
-    MDP (column 8) is the Meta Disorder Predictor - the consensus score!
+    The consensus score is computed here as the mean of the six predictor columns (see consensus_score);
+    the MDP column of the file is read only for comparison.
     
     Returns:
         dict with detailed metrics or None if failed
@@ -121,7 +131,9 @@ def parse_protein_dat_file(filepath, protein_id):
         if df.empty:
             return None
         
-        # Use MDP (Meta Disorder Predictor) as the consensus score
+        # Consensus score: the mean of the six predictors, computed here (see consensus_score)
+        server_mdp = df['mdp'].values
+        df['mdp'] = consensus_score(df[['vlxt', 'vsl2b', 'vl3', 'iupred_short', 'iupred_long', 'pondrfit']].values)
         mdp_scores = df['mdp'].values
         
         # Also get individual predictor scores for comparison
@@ -137,6 +149,9 @@ def parse_protein_dat_file(filepath, protein_id):
             df
         )
         
+        # the server's own MDP column, kept for comparison only
+        metrics['Percent_Disordered_server_MDP'] = float((server_mdp >= 0.5).mean() * 100)
+        metrics['Server_MDP_is_six_predictor_mean'] = bool(np.abs(server_mdp - mdp_scores).max() < 6e-4)
         return metrics
         
     except Exception as e:

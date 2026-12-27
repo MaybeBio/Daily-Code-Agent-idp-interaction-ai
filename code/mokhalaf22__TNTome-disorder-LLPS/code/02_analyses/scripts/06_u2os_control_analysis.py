@@ -229,9 +229,9 @@ qp = (q / q.sum() * 100).round(1)
 chi = stats.chi2_contingency(q.values)
 say(f'\nCH-CDF quadrants (unmatched), chi-square = {chi[0]:.1f}, p = {chi[1]:.2e}:')
 say(pd.concat([q, qp.add_suffix('_pct')], axis=1).to_string())
-d = allp.assign(Q1=allp.CH_CDF_Quadrant == 'Q1_Disordered', Q3=allp.CH_CDF_Quadrant == 'Q3_Ordered', IDR30=allp.Longest_IDR_Length >= 30, IDR50=allp.Longest_IDR_Length >= 50)
+d = allp.assign(Q3=allp.CH_CDF_Quadrant == 'Q3_Disordered', Q1=allp.CH_CDF_Quadrant == 'Q1_Ordered', IDR30=allp.Longest_IDR_Length >= 30, IDR50=allp.Longest_IDR_Length >= 50)
 qrows = []
-for f, lab in [('Q1', 'CH-CDF disordered quadrant'), ('Q3', 'CH-CDF ordered quadrant'), ('IDR30', 'disordered region of 30 residues or more'), ('IDR50', 'disordered region of 50 residues or more')]:
+for f, lab in [('Q3', 'CH-CDF disordered quadrant'), ('Q1', 'CH-CDF ordered quadrant'), ('IDR30', 'disordered region of 30 residues or more'), ('IDR50', 'disordered region of 50 residues or more')]:
     o, x2, p = cmh(d, f, 'stratum')
     a_, c_ = d[d.set == 'TNTome'][f].mean() * 100, d[d.set == 'control'][f].mean() * 100
     qrows.append(dict(feature=lab, pct_TNTome=a_, pct_control_unmatched=c_, abundance_stratified_odds_ratio=o, CMH_p=p))

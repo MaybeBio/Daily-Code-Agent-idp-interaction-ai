@@ -23,7 +23,7 @@ DIS, ORD = PART1 / 'alphafold_structures', PART1 / 'alphafold_ordered'
 FIGURES = {
     'alphafold_disordered': [('PTMA', DIS / 'P06454_alphafold.pdb'), ('MARCKSL1', DIS / 'P49006_alphafold.pdb'),
                                       ('AKAP12', DIS / 'Q02952_alphafold.pdb'), ('HMGB2', DIS / 'P26583_alphafold.pdb')],
-    'alphafold_ordered': [('CD81', ORD / 'P60033_ordered_alphafold.pdb'), ('ACAT1', ORD / 'P24752_ordered_alphafold.pdb'),
+    'alphafold_ordered': [('CD81', ORD / 'P60033_ordered_alphafold.pdb'), ('NPC2', ORD / 'P61916_ordered_alphafold.pdb'),
                                    ('PRDX5', ORD / 'P30044_ordered_alphafold.pdb'), ('GGH', ORD / 'Q92820_ordered_alphafold.pdb')],
 }
 # AlphaFold Database confidence bands

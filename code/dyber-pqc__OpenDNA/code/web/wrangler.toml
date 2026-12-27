@@ -1,0 +1,31 @@
+# The opendna.app site: static assets on Cloudflare Workers, nothing else.
+#
+# There is no `main`, because there is no server-side code to run. Workers
+# serves `public/` directly; `main` is documented as optional for an
+# assets-only Worker. If a wrangler version rejects that, the fix is to add a
+# one-line entrypoint, not to invent a reason for one here.
+#
+# This Worker answers on opendna.app and nowhere else. `workers_dev = false`
+# keeps it off the *.workers.dev subdomain, which would otherwise publish the
+# same site at a second address nobody asked for.
+
+name = "opendna-app"
+compatibility_date = "2026-12-21"
+workers_dev = false
+
+[assets]
+directory = "./public"
+# A real 404 page rather than the single-page-application rewrite: this is a
+# site of documents, and answering 200 with the home page for a mistyped URL
+# would tell a reader the page exists.
+not_found_handling = "404-page"
+
+[[routes]]
+pattern = "opendna.app"
+custom_domain = true
+
+# www is deliberately not here. The user asked for opendna.app only, and
+# Cloudflare Custom Domains match the hostname exactly -- a Worker on
+# opendna.app does not receive www.opendna.app. To serve both, add a second
+# [[routes]] entry for "www.opendna.app", or point www at the apex with a
+# Cloudflare redirect rule, which is the cheaper of the two.

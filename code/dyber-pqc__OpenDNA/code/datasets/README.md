@@ -30,7 +30,12 @@ prevalence; a score computed from it is an exact count, not a prediction, so
 there is nothing to hold out. Both cards explain this where a reader meets the
 numbers, and the antibody module records the measurements behind it.
 
-## Published builds
+## Builds, once they are published
+
+**None of these is public yet** — the links are destinations, not downloads,
+and an anonymous fetch of any of them fails today. `scripts/publish_hf.py`
+sends them; see the first item in [the roadmap](https://github.com/dyber-pqc/OpenDNA/blob/HEAD/docs/ROADMAP.md). The
+committed cards under `cards/` are the part you can read right now.
 
 | Dataset | On Hugging Face |
 |---|---|
@@ -41,8 +46,8 @@ numbers, and the antibody module records the measurements behind it.
 | `burial` | [`dyber-pqc/opendna-burial`](https://huggingface.co/datasets/dyber-pqc/opendna-burial) |
 
 `cards/<dataset>/manifest.json` records the SHA-256 of every Parquet file in
-the published build, so what is on the Hub can be checked against what is in
-git without rebuilding anything.
+the build it describes, so once these are on the Hub, what is there can be
+checked against what is in git without rebuilding anything.
 
 Each built dataset gets a Hugging Face dataset card (`README.md`) with sources,
 licenses, construction steps, schema, split sizes, cleaning statistics, known

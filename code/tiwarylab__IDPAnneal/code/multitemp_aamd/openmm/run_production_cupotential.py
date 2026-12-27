@@ -66,6 +66,11 @@ if __name__ == '__main__':
         check_lj(fileroot)
         raise SystemExit
 
+    if os.environ.get('CUPOT_SELFCHECK', '1') == '1':
+        rel = check_lj(fileroot)
+        if rel > 1e-4:
+            raise SystemExit(f'cuPotential LJ rebuild rel={rel:.2e} > 1e-4; set engine: stock')
+
     print('Loading Gromacs files ...')
     gro = app.GromacsGroFile('%s.gro' % fileroot)
     top = app.GromacsTopFile('%s.top' % fileroot,
@@ -150,8 +155,10 @@ if __name__ == '__main__':
     target_steps = int(round(runTime * freq_save))
     if not os.path.isfile('production.started'):
         sim.currentStep = 0
+        sim.context.setTime(0.0)                 # production-relative clock, not equil-offset
+        sim.saveCheckpoint('state_latest.chk')   # persist 0-based state NOW, before any step runs
         open('production.started', 'w').close()
-        print('First production start: step counter reset to 0.')
+        print('First production start: counter + clock reset to 0 and checkpointed.')
     done_steps = sim.currentStep
     remaining = target_steps - done_steps
     print(f'Target {target_steps} steps ({runTime} ns); already {done_steps} done; '
@@ -164,5 +171,9 @@ if __name__ == '__main__':
     sim.saveCheckpoint('state_latest.chk')
     if save_xml:
         sim.saveState('state_latest.xml')
-    os.system(f"touch {args.finished_marker}")
-    print('Done!')
+    if sim.currentStep >= target_steps:
+        os.system(f"touch {args.finished_marker}")
+        print('Done!')
+    else:
+        print(f'WARNING: only {sim.currentStep}/{target_steps} steps reached; '
+              f'NOT marking finished (short run -- will be resumed).')

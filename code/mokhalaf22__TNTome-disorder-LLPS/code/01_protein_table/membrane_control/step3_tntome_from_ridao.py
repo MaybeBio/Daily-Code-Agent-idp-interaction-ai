@@ -33,6 +33,8 @@ for f in dat_files:
         continue
     uni=mapping.get(f.stem, f.stem)
     L=len(d)
+    # consensus = mean of the six predictors, to four decimals (the server's MDP column is not used; see 03_parse_ridao.py)
+    d['mdp']=np.round(d[['vlxt','vsl2b','vl3','iupred_s','iupred_l','pondrfit']].values.mean(axis=1)+1e-9,4)
     rows.append({'UniProt_ID':uni,'Length':L,
         'PPIDR_MDP':   (d['mdp']>=THRESH).sum()/L*100,
         'PPIDR_VSL2B': (d['vsl2b']>=THRESH).sum()/L*100,
@@ -50,6 +52,6 @@ print(f"{'class':24s} {'MDP':>12s} {'VSL2B':>12s} {'IUPred-L':>12s}")
 for i,c in enumerate(order):
     print(f"{c:24s} {dist('Class_MDP')[i]:12d} {dist('Class_VSL2B')[i]:12d} {dist('Class_IUPL')[i]:12d}")
 print(f"{'TOTAL':24s} {sum(dist('Class_MDP')):12d} {sum(dist('Class_VSL2B')):12d} {sum(dist('Class_IUPL')):12d}")
-print("\nANCHOR CHECK — published MDP is 443/304/174/255 (N=1176). Recomputed MDP:", dist('Class_MDP'))
+print("\nANCHOR CHECK — the consensus classes of the paper are 358/364/194/260 (N=1176). Computed here:", dist('Class_MDP'))
 t.to_csv('membrane_control/tntome_ppidr_by_predictor.tsv', sep='\t', index=False)
 print("wrote membrane_control/tntome_ppidr_by_predictor.tsv")

@@ -458,12 +458,13 @@ def attach_structural_batch(batch_dict, refeaturise, *,
 
   def p_ref(cls, all_token_atoms_layout, ccd, padding_shapes, chemical_components_data,
             random_state, ref_max_modified_date, conformer_max_iterations,
-            ligand_ligand_bonds=None):
+            ligand_ligand_bonds=None, augment_ref_pos=True):
     cap['ccd'], cap['ccd_data'] = ccd, chemical_components_data
     cap['refmax'], cap['confiter'] = ref_max_modified_date, conformer_max_iterations
     return o_ref(cls, all_token_atoms_layout, ccd, padding_shapes,
                  chemical_components_data, random_state, ref_max_modified_date,
-                 conformer_max_iterations, ligand_ligand_bonds)
+                 conformer_max_iterations, ligand_ligand_bonds,
+                 augment_ref_pos=augment_ref_pos)
 
   MF.tokenizer = p_tok
   MF.AtomCrossAtt.compute_features = classmethod(p_aca)
@@ -496,6 +497,10 @@ def attach_structural_batch(batch_dict, refeaturise, *,
   out = dict(batch_dict)
   for k, v in structural.as_data_dict().items():
     out['struct/' + k] = v
+  if 'model_residue_index' in batch_dict:
+    out['struct/model_residue_index'] = np.where(
+        out['struct/seq_mask'],
+        batch_dict['model_residue_index'][book['parent_residue_idx']], 0)
   for k in ('parent_residue_idx', 'subtoken_role_id', 'twin_token_idx',
             'prev_parent_residue_idx', 'next_parent_residue_idx'):
     out['structbook/' + k] = book[k]

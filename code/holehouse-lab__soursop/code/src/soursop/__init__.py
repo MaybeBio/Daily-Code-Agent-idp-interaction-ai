@@ -15,16 +15,22 @@ import os
 # code that allows access to the data directory
 _ROOT = os.path.abspath(os.path.dirname(__file__))
 
-# Generate _version.py if missing and in the Read the Docs environment. The
-# path is resolved relative to this file (it used to depend on the current
-# working directory), and a source checkout without _version.py falls back to
-# the version recorded by soursop.soursop rather than failing to import.
+# In a source checkout the package sits in <repository>/src/soursop, so the
+# repository root (the directory that holds pyproject.toml) is two levels above
+# this file. Only meaningful in a checkout; an installed copy never uses it.
+_REPO_ROOT = os.path.dirname(os.path.dirname(_ROOT))
+
+# Work the version out from git if _version.py is missing and we're in the Read
+# the Docs environment, which builds from a fresh clone and never installs the
+# package. The path is resolved relative to this file (it used to depend on the
+# current working directory), and a source checkout without _version.py falls
+# back to the version recorded by soursop.soursop rather than failing to import.
 if os.getenv("READTHEDOCS") == "True" and not os.path.isfile(
     os.path.join(_ROOT, "_version.py")
 ):
     import versioningit
 
-    __version__ = versioningit.get_version(os.path.dirname(_ROOT))
+    __version__ = versioningit.get_version(_REPO_ROOT)
 else:
     try:
         from soursop._version import __version__

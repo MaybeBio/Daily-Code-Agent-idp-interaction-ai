@@ -43,20 +43,20 @@ def kappa(x, y):
 
 c = t[t.PPIDR_MDP.notna() & t.dCDF.notna()]
 cdf_dis, q = c.dCDF < 0, c.CH_CDF_Quadrant
-assert (cdf_dis == q.isin(['Q1_Disordered', 'Q2_Mixed'])).all() and len(c) == ct.values.sum()
+assert (cdf_dis == q.isin(['Q3_Disordered', 'Q2_Mixed'])).all() and len(c) == ct.values.sum()
 say('agreement of binary divisions (share of proteins classified alike, Cohen kappa):')
-for lab, x, y in [('disordered by CDF (Q1 or Q2) versus PPIDR >= 30%', cdf_dis, c.PPIDR_MDP >= 30), ('disordered by CDF (Q1 or Q2) versus PPIDR >= 50%', cdf_dis, c.PPIDR_MDP >= 50),
-                  ('disordered by CDF (Q1 or Q2) versus PPIDR >= 10%', cdf_dis, c.PPIDR_MDP >= 10), ('Q1 versus highly disordered', q == 'Q1_Disordered', c.PPIDR_MDP >= 50),
-                  ('Q3 versus PPIDR < 30%', q == 'Q3_Ordered', c.PPIDR_MDP < 30)]:
+for lab, x, y in [('disordered by CDF (Q2 or Q3) versus PPIDR >= 30%', cdf_dis, c.PPIDR_MDP >= 30), ('disordered by CDF (Q2 or Q3) versus PPIDR >= 50%', cdf_dis, c.PPIDR_MDP >= 50),
+                  ('disordered by CDF (Q2 or Q3) versus PPIDR >= 10%', cdf_dis, c.PPIDR_MDP >= 10), ('Q3 versus highly disordered', q == 'Q3_Disordered', c.PPIDR_MDP >= 50),
+                  ('Q1 versus PPIDR < 30%', q == 'Q1_Ordered', c.PPIDR_MDP < 30)]:
     po, k = kappa(x, y)
     say(f'   {lab}: n = {int(np.sum(x))} and {int(np.sum(y))}; agreement {po * 100:.1f}%, kappa = {k:.2f}')
-say(f'highly disordered proteins in Q1 or Q2: {int((cdf_dis & (c.PPIDR_MDP >= 50)).sum())} of {int((c.PPIDR_MDP >= 50).sum())}; Q3 proteins with PPIDR < 30%: {int(((q == "Q3_Ordered") & (c.PPIDR_MDP < 30)).sum())} of {int((q == "Q3_Ordered").sum())}')
+say(f'highly disordered proteins in Q2 or Q3: {int((cdf_dis & (c.PPIDR_MDP >= 50)).sum())} of {int((c.PPIDR_MDP >= 50).sum())}; Q1 proteins with PPIDR < 30%: {int(((q == "Q1_Ordered") & (c.PPIDR_MDP < 30)).sum())} of {int((q == "Q1_Ordered").sum())}')
 say('median PPIDR by quadrant: ' + str(c.groupby('CH_CDF_Quadrant').PPIDR_MDP.median().round(1).to_dict()) + f'; Kruskal-Wallis p = {stats.kruskal(*[g.PPIDR_MDP for _, g in c.groupby("CH_CDF_Quadrant")]).pvalue:.1e}')
 sp1, sp2 = stats.spearmanr(c.PPIDR_MDP, c.dCDF), stats.spearmanr(c.PPIDR_MDP, c.dCH)
 say(f'PPIDR vs dCDF: rho = {sp1[0]:.2f}, p = {sp1[1]:.1e}; PPIDR vs dCH: rho = {sp2[0]:.2f}, p = {sp2[1]:.1e}')
 # the cross-tabulation with totals and row percentages, for the manuscript table and Supplementary Data 1
-QN = {'Q1_Disordered': 'Q1_disordered_by_both', 'Q2_Mixed': 'Q2_mixed', 'Q3_Ordered': 'Q3_ordered_by_both', 'Q4_Unusual': 'Q4_unusual'}
-x = ct.rename(columns=QN).copy()
+QN = {'Q1_Ordered': 'Q1_ordered_by_both', 'Q2_Mixed': 'Q2_mixed', 'Q3_Disordered': 'Q3_disordered_by_both', 'Q4_Unusual': 'Q4_unusual'}
+x = ct[list(QN)].rename(columns=QN).copy()
 x.loc['All proteins'] = x.sum()
 x['Total'] = x.sum(axis=1)
 for col in QN.values():

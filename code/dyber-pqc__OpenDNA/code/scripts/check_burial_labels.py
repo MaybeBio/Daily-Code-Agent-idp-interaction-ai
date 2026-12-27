@@ -10,12 +10,14 @@ enriched in hydrophobic residues and depleted in charged ones. Checking that
 tests the alignment end to end, which no unit test on the parser can.
 """
 
+import sys
+
 import pyarrow.parquet as pq
 
-BURIAL = (
-    r"H:\opendna\.claude\worktrees\relaxed-feistel-a92667\datasets\out"
-    r"\burial\data\train.parquet"
-)
+# The path in the docstring, or a build in the usual place. It used to be a
+# hard-coded absolute path into a worktree that no longer exists, which meant
+# the documented argument was ignored and the script only ran on one machine.
+BURIAL = sys.argv[1] if len(sys.argv) > 1 else "datasets/out/burial/data/train.parquet"
 
 # Kyte-Doolittle sign: these are the unambiguous cases either way.
 HYDROPHOBIC = set("VILFMCWA")

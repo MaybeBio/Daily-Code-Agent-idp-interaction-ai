@@ -13,9 +13,11 @@ against the Python service that has since been removed. Specifically:
   TMHMM, SignalP, TANGO and Camsol as hydropathy arithmetic, and `docking.py`
   returned an affinity in kcal/mol from a pocket estimator — which is the
   specific practice the rewrite exists to remove.
-- They state the licence as "Apache 2.0 with Commons Clause". The project is
-  Apache-2.0; that grant appears in no `LICENSE` file and in no crate's
-  metadata. See the [licence section of the README](https://github.com/dyber-pqc/OpenDNA/blob/HEAD/README.md#licence).
+- They state the licence as "Apache 2.0 with Commons Clause". That grant
+  appeared in no `LICENSE` file and in no crate's metadata at any point. The
+  project was Apache-2.0 when those drafts were written and is AGPL-3.0-only
+  from `v0.7.0`. See the [licence section of the
+  README](../README.md#licence).
 - `preprint_v050.md` leads on post-quantum cryptography, which is not a
   property of the current application.
 - The benchmarking claims rest on a TM-score *proxy* computed from RMSD.

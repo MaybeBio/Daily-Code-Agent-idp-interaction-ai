@@ -1,5 +1,5 @@
 Optional CSSS-guided LDRS
-========================
+=========================
 
 The standard X-EISD install uses the public IDPConformerGenerator release
 pinned in its package metadata. This directory provides the optional LDRS
@@ -39,6 +39,12 @@ Run the integration tests with the patched environment after installing
 ``pytest``::
 
     python -m pytest /path/to/X-EISDv2.2/integrations/test_cli_ldrs_csss.py
+
+The conformer-generation and local disordered-region sampling methods are the
+work of the original IDPConformerGenerator and LDRS authors; cite their
+`2022 IDPConformerGenerator paper <https://doi.org/10.1021/acs.jpca.2c03726>`__
+and `2023 LDRS paper <https://doi.org/10.1093/bioinformatics/btad739>`__ when
+using this integration. See `full attribution <../docs/AUTHORS.rst>`__.
 
 The optional patch modifies upstream IDPConformerGenerator code under its
 Apache 2.0 terms. See `the upstream license copy <LICENSE-IDPConformerGenerator>`__.

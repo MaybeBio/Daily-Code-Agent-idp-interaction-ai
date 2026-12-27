@@ -4,13 +4,62 @@ Unit and regression test for the soursop package.
 
 # Import package, test suite, and other packages as needed
 import hashlib
-import numpy as np
+import os
 import sys
+from typing import Optional
+
+import numpy as np
+import pytest
+
+import soursop
 
 
 def test_soursop_imported():
     """Sample test, will always pass so long as import statement worked"""
     assert "soursop" in sys.modules
+
+
+def _find_git_checkout_root(start_directory: str) -> Optional[str]:
+    """Walk up from a directory to the root of the git checkout it is in.
+
+    Parameters
+    ----------
+    start_directory : str
+        Absolute path of the directory to start from.
+
+    Returns
+    -------
+    str or None
+        The first directory, going upwards, that holds a ``.git`` entry (a
+        directory in a normal clone, a file in a worktree), or None if the
+        filesystem root is reached without finding one.
+    """
+    directory = start_directory
+    while True:
+        if os.path.exists(os.path.join(directory, ".git")):
+            return directory
+        parent_directory = os.path.dirname(directory)
+        if parent_directory == directory:
+            return None
+        directory = parent_directory
+
+
+def test_repo_root_is_the_checkout_root():
+    """``soursop._REPO_ROOT`` must be the directory that holds pyproject.toml.
+
+    On Read the Docs the package is imported straight from a fresh clone and
+    works its version out by running versioningit on ``_REPO_ROOT``. When the
+    package moved into ``src/`` (2.0.8) that path was left pointing one level
+    too low, at ``src/``, so the import failed there and every autodoc
+    directive on the documentation site came out empty.
+    """
+    package_directory = os.path.dirname(os.path.abspath(soursop.__file__))
+    checkout_root = _find_git_checkout_root(package_directory)
+    if checkout_root is None:
+        pytest.skip("soursop is not being run from a git checkout")
+
+    assert soursop._REPO_ROOT == checkout_root
+    assert os.path.isfile(os.path.join(soursop._REPO_ROOT, "pyproject.toml"))
 
 
 def test_validate_tests(GS6_CO, NTL9_CO):

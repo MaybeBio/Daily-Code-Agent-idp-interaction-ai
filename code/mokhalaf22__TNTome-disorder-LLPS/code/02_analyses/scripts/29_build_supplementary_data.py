@@ -34,14 +34,14 @@ S1_DEF = {
     'Gene': 'Primary gene name',
     'Protein_Name': 'UniProt protein name',
     'Length': 'Sequence length (residues)',
-    'PPIDR_MDP': 'Percentage of predicted intrinsically disordered residues: residues with a mean disorder profile (MDP) score of at least 0.5. The MDP is the per-residue mean of the six predictors run by RIDAO. Empty for TXNRD1 (Q16881), which RIDAO does not score',
+    'PPIDR_MDP': 'Percentage of predicted intrinsically disordered residues: residues with a consensus (mean disorder profile, MDP) score of at least 0.5. The consensus score is the per-residue arithmetic mean of the six predictors run by RIDAO, computed here from the six predictor columns of the RIDAO output and rounded to four decimals. Empty for TXNRD1 (Q16881), which RIDAO does not score',
     'Disorder_Classification': 'Class by PPIDR_MDP: Mostly Ordered (< 10%), Partially Disordered (10 to < 30%), Moderately Disordered (30 to < 50%), Highly Disordered (>= 50%)',
     'pLLPS': 'FuzDrop probability of liquid-liquid phase separation. Empty for the three proteins without a score (TMSB4X, TMSB10, TXNRD1)',
     'LLPS_driver': 'TRUE if pLLPS >= 0.60',
     'pLLPS_source': 'FuzDrop submission in which the score was obtained',
     'dCDF': 'Distance from the boundary of the cumulative distribution function (CDF) analysis (RIDAO)',
     'dCH': 'Distance from the boundary of the charge-hydropathy (CH) plot (RIDAO)',
-    'CH_CDF_Quadrant': 'Quadrant of the CH-CDF plot: Q1, disordered by both criteria; Q2, disordered by CDF and compact by CH (mixed); Q3, ordered by both; Q4, disordered by CH and ordered by CDF (unusual)',
+    'CH_CDF_Quadrant': 'Quadrant of the CH-CDF plot, numbered as by Uversky and co-workers: Q1, ordered by both criteria; Q2, disordered by CDF and compact by CH (mixed); Q3, disordered by both; Q4, disordered by CH and ordered by CDF (unusual)',
     'Localization_primary': 'One location per protein, derived from the curated UniProt subcellular location (column UniProt_subcellular_location): the first-listed location decides, and proteins annotated in both nucleus and cytoplasm form their own class',
     'Role_class': 'One functional role class per protein, assigned in this order: structural machinery (location cell membrane / junction or cytoskeleton, and not RNA-binding); translation machinery (ribosomal protein, or annotated with translation); RNA-binding / RNA processing (GO molecular function RNA binding, or a biological process of mRNA splicing, mRNA processing or RNA processing); organelle (location mitochondrion or ER / Golgi / endo-lysosomal); other cytosolic and nuclear. The classes describe function; the source data do not identify cargo',
     'RNA_binding_UniProt_keyword': 'TRUE if the UniProt entry carries the keyword "RNA-binding" (accessed 14 December 2026); used for the comparison with the U2OS control (sheet S19_TNTome_membership)',
@@ -52,7 +52,7 @@ S1_DEF = {
     'N_IDRs': 'Number of predicted intrinsically disordered regions (runs of residues with MDP >= 0.5)',
     'Longest_IDR_Length': 'Length of the longest predicted disordered region (residues)',
     'D2P2_Disorder_Pct': 'Percentage of residues in the D2P2 consensus disorder regions; empty if the protein was not submitted to or not found in D2P2',
-    'STRING_Degree': 'Number of interaction partners in the STRING network of the 219 highly disordered predicted LLPS drivers (STRING v12.0, combined score >= 0.4); empty for proteins outside that network',
+    'STRING_Degree': 'Number of interaction partners in the STRING network of the 220 highly disordered predicted LLPS drivers (STRING v12.0, combined score >= 0.4); empty for proteins outside that network',
     'STRING_Is_Hub': 'TRUE for the 21 hub proteins of that network (top decile by degree)',
     'Is_Membrane': 'Compartment flag used in Section 3.7: keyword match on the Gene Ontology cellular-component annotation of the source dataset (GO_CC_src)',
     'Is_Nuclear': 'As Is_Membrane, for the nucleus',
@@ -90,29 +90,26 @@ S1_DEF = {
     'U2OS_RNA_percentile_among_cell_lines': 'Percentage of the 1,206 cell lines in which the gene is less expressed than in U2OS',
     'log2_U2OS_over_median_cell_line': 'log2(nTPM + 1) in U2OS minus the median of log2(nTPM + 1) over all cell lines',
     'log2_other_osteosarcoma_over_median_cell_line': 'Mean of log2(nTPM + 1) over the six other osteosarcoma lines (SaOS-2, MG-63, HOS, 143B, SJSA-1, G-292 clone A141B1) minus the median over all cell lines',
-    'ELM_motif_matches': 'Number of ELM motif instances; scanned only for the 15 most disordered proteins',
+    'ELM_motif_matches': 'Number of ELM motif instances; searched only for the 16 most disordered proteins (PPIDR > 97%)',
     'Is_TrEMBL_entry': 'TRUE if the accession is an unreviewed UniProt (TrEMBL) entry',
 }
-assert list(S1_DEF) == list(s1.columns), [c for c in s1.columns if c not in S1_DEF]
+S1_DEF['PPIDR_server_MDP_column'] = 'For reference only, not used in any analysis: PPIDR computed from the MDP column printed by the RIDAO server. For some proteins that column is not the mean of the six predictors (see Server_MDP_is_six_predictor_mean), so the consensus was recomputed (PPIDR_MDP)'
+S1_DEF['Server_MDP_is_six_predictor_mean'] = 'TRUE if the MDP column printed by the RIDAO server equals the mean of the six predictors for this protein; FALSE if it equals the sum of five predictors (all but PONDR VL3) divided by six'
+assert set(S1_DEF) == set(s1.columns), ([c for c in s1.columns if c not in S1_DEF], [c for c in S1_DEF if c not in s1.columns])
+S1_DEF = {c: S1_DEF[c] for c in s1.columns}
 
 # ------------------------------------------------------------------ S2: disorder extremes (Table 4)
-ex = pd.read_csv(PART1 / 'extremes_annotated.csv')
-assert len(ex) == 30
-ex['Group'] = ['15 most disordered'] * 15 + ['15 most ordered'] * 15
-ties = rd(RES / 'ordered_ties.tsv')                                 # the 26 proteins with PPIDR = 0% (23_ordered_ties.py)
-assert set(ties[ties.Group == '15 most ordered'].UniProt_ID) == set(ex.UniProt_ID.iloc[15:]) and len(ties) == 26
-ex = pd.concat([ex[['Group', 'UniProt_ID']], ties[ties.Group != '15 most ordered'][['Group', 'UniProt_ID']]], ignore_index=True)
-assert len(ex) == 41 and ex.UniProt_ID.is_unique
+ex = rd(RES / 'extreme_lists.tsv')                                  # the two lists of Table 4 (23_extreme_lists.py)
 s2 = ex[['Group', 'UniProt_ID']].merge(s1[['UniProt_ID', 'Gene', 'Protein_Name', 'Length', 'PPIDR_MDP', 'Disorder_Classification', 'dCDF', 'dCH',
                                              'CH_CDF_Quadrant', 'pLLPS', 'LLPS_driver', 'ELM_motif_matches']], on='UniProt_ID', how='left')
-top15 = set(s1.sort_values('PPIDR_MDP', ascending=False).head(15).UniProt_ID)
-assert s2.Gene.notna().all() and set(s2[s2.Group == '15 most disordered'].UniProt_ID) == top15 and s1.PPIDR_MDP.nlargest(16).iloc[-1] < s1.PPIDR_MDP.nlargest(15).iloc[-1]
-n_zero = int((s1.PPIDR_MDP == 0).sum())
-assert (s2[s2.Group != '15 most disordered'].PPIDR_MDP == 0).all() and n_zero == 26 == int((s2.Group != '15 most disordered').sum())
-S2_DEF = {'Group': 'The 15 proteins with the highest PPIDR_MDP (97.3 to 100%); the 15 proteins with PPIDR_MDP = 0% that were analyzed in detail (Table 4 of the manuscript); and the other 11 proteins with PPIDR_MDP = 0%',
+dis, ordd = s2[s2.Group.str.contains('most disordered')], s2[s2.Group.str.contains('most ordered')]
+assert s2.Gene.notna().all() and s2.UniProt_ID.is_unique and len(dis) == 16 and len(ordd) == 17
+assert set(dis.UniProt_ID) == set(s1[s1.PPIDR_MDP > 97].UniProt_ID) and set(ordd.UniProt_ID) == set(s1[s1.PPIDR_MDP < 0.5].UniProt_ID)
+assert int((s1.PPIDR_MDP == 0).sum()) == 9 and dis.ELM_motif_matches.notna().all()
+S2_DEF = {'Group': 'The 16 proteins with PPIDR_MDP above 97% and the 17 proteins with PPIDR_MDP below 0.5% (Table 4 of the manuscript). Nine proteins have PPIDR_MDP = 0%; all are listed',
           **{c: 'As in sheet S1_TNTome_proteins' for c in s2.columns if c != 'Group'}}
 
-# ------------------------------------------------------------------ S3, S4: ELM motifs of the 15 most disordered proteins
+# ------------------------------------------------------------------ S3, S4: ELM motifs of the 16 most disordered proteins
 gene = dict(zip(s1.UniProt_ID, s1.Gene))
 el = rd(PART1 / 'elm_results' / 'elm_detailed_motifs.tsv')
 el.insert(0, 'Gene', el.UniProt_ID.map(gene))
@@ -123,12 +120,12 @@ S3_DEF = {'UniProt_ID': 'UniProt accession', 'Gene': 'Primary gene name', 'elm_i
           'is_filtered': 'ELM output field: TRUE if any ELM filter flags the instance', 'phiblast': 'ELM output field (PHI-BLAST)',
           'topodomfilter': 'ELM output field: flagged by the topology and domain filter', 'taxonfilter': 'ELM output field: flagged by the taxonomic filter',
           'structure': 'ELM output field: flagged by the structure filter'}
-md = rd(RES / 'motif_density_15_proteins.tsv')
-sh = rd(RES / 'motif_shuffled_control_15_proteins.tsv')
+md = rd(RES / 'motif_density_most_disordered.tsv')
+sh = rd(RES / 'motif_shuffled_control_most_disordered.tsv')
 s4 = md.merge(sh[['Gene', 'regex_matches', 'shuffled_mean', 'shuffled_sd', 'observed_over_shuffled', 'z', 'empirical_p']], on='Gene', how='left')
-assert len(s4) == 15 and int(s4.motif_instances.sum()) == len(s3) == 1647
+assert len(s4) == 16 and int(s4.motif_instances.sum()) == len(s3) == 1679
 S4_DEF = {'UniProt_ID': 'UniProt accession', 'Gene': 'Primary gene name', 'Length': 'Sequence length (residues)', 'PPIDR': 'PPIDR_MDP (%)',
-          'motif_instances': 'ELM motif instances returned by the ELM server', 'instances_after_taxon_filter': 'Instances not flagged by any ELM filter',
+          'motif_instances': 'ELM motif instances returned by the ELM server', 'instances_after_taxon_filter': 'Instances not flagged by the ELM taxonomic filter (column taxonfilter of sheet S3_ELM_instances)',
           'distinct_classes': 'Number of distinct ELM classes among the instances', 'instances_per_100_residues': 'motif_instances per 100 residues',
           'classes_per_100_residues': 'distinct_classes per 100 residues',
           'n_CLV': 'Instances of cleavage-site classes', 'n_DEG': 'Instances of degradation classes', 'n_DOC': 'Instances of docking classes',
@@ -139,33 +136,41 @@ S4_DEF = {'UniProt_ID': 'UniProt accession', 'Gene': 'Primary gene name', 'Lengt
           'regex_matches': 'Matches of the ELM class patterns found by our own scan of the native sequence (used for the shuffled-sequence control)',
           'shuffled_mean': 'Mean number of matches in 200 shuffled copies of the sequence', 'shuffled_sd': 'Standard deviation over the 200 shuffled copies',
           'observed_over_shuffled': 'regex_matches divided by shuffled_mean', 'z': '(regex_matches - shuffled_mean) / shuffled_sd',
-          'empirical_p': 'Fraction of shuffled copies with at least as many matches as the native sequence'}
+          'empirical_p': '(k + 1) / (200 + 1), where k is the number of the 200 shuffled copies with at least as many matches as the native sequence'}
 
-# ------------------------------------------------------------------ S5, S6: STRING network of the 219 highly disordered predicted drivers
+# ------------------------------------------------------------------ S5, S6: STRING network of the 220 highly disordered predicted drivers
 nm = rd(PART1 / 'string_results' / 'string_network_metrics.tsv')
 s5 = nm.rename(columns={'query_id': 'UniProt_ID', 'gene_name': 'Gene', 'network_degree': 'Degree', 'is_hub': 'Is_Hub', 'string_id': 'STRING_ID'})
 s5 = s5[['UniProt_ID', 'Gene', 'STRING_ID', 'Degree', 'Is_Hub']].merge(s1[['UniProt_ID', 'PPIDR_MDP', 'pLLPS', 'Localization_primary']], on='UniProt_ID', how='left')
 dcm = rd(RES / 'network_driver_communities_per_protein_v12_0.tsv')
 s5 = s5.merge(dcm[['stringId', 'Community_driver_network']].rename(columns={'stringId': 'STRING_ID'}), on='STRING_ID', how='left', validate='one_to_one')
-s5 = s5[['UniProt_ID', 'Gene', 'STRING_ID', 'Degree', 'Is_Hub', 'Community_driver_network', 'PPIDR_MDP', 'pLLPS', 'Localization_primary']]
-assert s5.Community_driver_network.value_counts().sort_index().tolist() == [63, 56, 48, 32, 7] and s5[s5.Is_Hub == True].Community_driver_network.value_counts().to_dict() == {'D1': 17, 'D3': 2, 'D4': 2}
+s5['STRING_name'] = s5.Gene
+s5['Gene'] = s5.UniProt_ID.map(gene)
+assert s5.Gene.notna().all()
+s5 = s5[['UniProt_ID', 'Gene', 'STRING_ID', 'STRING_name', 'Degree', 'Is_Hub', 'Community_driver_network', 'PPIDR_MDP', 'pLLPS', 'Localization_primary']]
+assert s5.Community_driver_network.value_counts().sort_index().tolist() == [64, 57, 45, 34, 7] and s5[s5.Is_Hub == True].Community_driver_network.value_counts().to_dict() == {'D1': 17, 'D3': 2, 'D4': 2}
 s5 = s5.sort_values(['Degree', 'Gene'], ascending=[False, True])
-S5_DEF = {'UniProt_ID': 'UniProt accession', 'Gene': 'Primary gene name', 'STRING_ID': 'STRING protein identifier', 'Degree': 'Number of interaction partners in the network',
-          'Is_Hub': 'TRUE for the 21 hub proteins (top decile by degree; Table 8)', 'Community_driver_network': 'Community of the driver network (D1 to D5; Louvain algorithm on the largest connected component of 206 proteins; empty for the three proteins outside it; sheet S17_Network_communities)', 'PPIDR_MDP': 'As in sheet S1_TNTome_proteins', 'pLLPS': 'As in sheet S1_TNTome_proteins',
+S5_DEF = {'UniProt_ID': 'UniProt accession; where two TNTome entries map to the same STRING protein, one represents it (TPM1: P09493 also for H7BYY1; EEF1D: E9PL71 also for P29692)', 'Gene': 'Primary gene name (UniProt), as in sheet S1_TNTome_proteins', 'STRING_ID': 'STRING protein identifier', 'STRING_name': 'Preferred name of the protein in STRING v12.0, where it differs from the UniProt gene name', 'Degree': 'Number of interaction partners in the network',
+          'Is_Hub': 'TRUE for the 21 hub proteins (top decile by degree; Table 8)', 'Community_driver_network': 'Community of the driver network (D1 to D5; Louvain algorithm on the largest connected component of 207 proteins; empty for the three proteins outside it; sheet S17_Network_communities)', 'PPIDR_MDP': 'As in sheet S1_TNTome_proteins', 'pLLPS': 'As in sheet S1_TNTome_proteins',
           'Localization_primary': 'As in sheet S1_TNTome_proteins'}
 s6 = rd(RES / 'S_edges_driver_network_v12_0.tsv')
-assert len(s5) == 209 and int(s5.Is_Hub.sum()) == 21 and len(s6) == 2200 and int(s5.Degree.sum()) == 2 * len(s6)
-S6_DEF = {'UniProt_A': 'UniProt accession of the first protein', 'UniProt_B': 'UniProt accession of the second protein', 'Gene_A': 'Gene name of the first protein',
-          'Gene_B': 'Gene name of the second protein', 'combined_score': 'STRING combined confidence score (0 to 1); the network keeps edges with a score >= 0.4',
+rep = {a: s5.UniProt_ID[s5.STRING_name == g].item() for a, g in pd.concat([s6[['UniProt_A', 'Gene_A']].set_axis(['a', 'g'], axis=1), s6[['UniProt_B', 'Gene_B']].set_axis(['a', 'g'], axis=1)]).drop_duplicates().itertuples(index=False) if a not in set(s5.UniProt_ID)}
+assert rep == {'H7BYY1': 'P09493', 'P29692': 'E9PL71'}, rep
+s6[['UniProt_A', 'UniProt_B']] = s6[['UniProt_A', 'UniProt_B']].replace(rep)
+s6['Gene_A'], s6['Gene_B'] = s6.UniProt_A.map(gene), s6.UniProt_B.map(gene)
+assert set(s6.UniProt_A) | set(s6.UniProt_B) <= set(s5.UniProt_ID) and s6[['Gene_A', 'Gene_B']].notna().all().all()
+assert len(s5) == 210 and int(s5.Is_Hub.sum()) == 21 and len(s6) == 2221 and int(s5.Degree.sum()) == 2 * len(s6)
+S6_DEF = {'UniProt_A': 'UniProt accession of the first protein', 'UniProt_B': 'UniProt accession of the second protein', 'Gene_A': 'Primary gene name (UniProt) of the first protein',
+          'Gene_B': 'Primary gene name (UniProt) of the second protein', 'combined_score': 'STRING combined confidence score (0 to 1); the network keeps edges with a score >= 0.4',
           'experimental': 'STRING score of the experimental evidence channel', 'database': 'STRING score of the curated-database channel', 'textmining': 'STRING score of the text-mining channel',
           'coexpression': 'STRING score of the co-expression channel', 'neighborhood': 'STRING score of the gene-neighborhood channel', 'fusion': 'STRING score of the gene-fusion channel',
           'cooccurrence': 'STRING score of the phylogenetic co-occurrence channel'}
 
-# ------------------------------------------------------------------ S7, S8: functional enrichment of the same 219 proteins
+# ------------------------------------------------------------------ S7, S8: functional enrichment of the same 220 proteins
 ECOLS = ['category', 'term', 'description', 'number_of_genes', 'number_of_genes_in_background', 'p_value', 'fdr', 'preferredNames']
 s7 = rd(PART1 / 'string_results' / 'string_enrichment_all.tsv')[ECOLS].sort_values(['category', 'fdr'])
 s8 = rd(RES / 'string_enrichment_drivers_vs_tntome_v12_0.tsv')[ECOLS].sort_values(['category', 'fdr'])
-assert len(s7) == 701
+assert len(s7) == 706
 E_DEF = {'category': 'Annotation source as named by STRING (Process, Function and Component are Gene Ontology; RCTM is Reactome)', 'term': 'Term identifier', 'description': 'Term name',
          'number_of_genes': 'Proteins of the set annotated with the term', 'number_of_genes_in_background': 'Proteins of the background annotated with the term',
          'p_value': 'Enrichment p value (STRING)', 'fdr': 'False discovery rate (Benjamini-Hochberg, STRING); terms with FDR < 0.05 are listed',
@@ -174,7 +179,7 @@ E_DEF = {'category': 'Annotation source as named by STRING (Process, Function an
 # ------------------------------------------------------------------ S9, S10: compartment tables and network thresholds
 c1 = rd(RES / 'compartment_contingency_tables.tsv')
 c2 = rd(RES / 'alldrivers_compartments.tsv')
-c2 = c2[~c2.comparison.str.startswith('D219')]                      # the 219-versus-958 comparison is already in the first table
+c2 = c2[~c2.comparison.str.startswith('DHD')]                       # the comparison of the 220 drivers with the other 957 proteins is already in the first table
 s9 = pd.concat([c1, c2], ignore_index=True)
 assert len(s9) == 30
 S9_DEF = {'comparison': 'The two groups compared', 'compartment': 'Compartment flag of sheet S1_TNTome_proteins (Is_ columns)', 'group_in': 'Proteins of the first group in the compartment',
@@ -280,6 +285,9 @@ s15['Hub_of_driver_network'] = s15.STRING_ID.isin(set(s5.STRING_ID[s5.Is_Hub == 
 s15 = s15[['UniProt_ID', 'Gene', 'STRING_ID', 'Degree_full_network', 'Community_full_network', 'Hub_of_driver_network', 'PPIDR_MDP', 'Disorder_Classification', 'pLLPS', 'LLPS_driver', 'Localization_primary']]
 s15 = s15.sort_values(['Degree_full_network', 'Gene'], ascending=[False, True])
 s16 = rd(RES / 'S_edges_full_tntome_network_v12_0.tsv')
+assert set(s16.UniProt_A) | set(s16.UniProt_B) <= set(s15.UniProt_ID)
+s16['Gene_A'], s16['Gene_B'] = s16.UniProt_A.map(gene), s16.UniProt_B.map(gene)
+assert s16[['Gene_A', 'Gene_B']].notna().all().all()
 assert len(s15) == 1167 and int((s15.Degree_full_network > 0).sum()) == 1160 and len(s16) == 43731 and int(s15.Degree_full_network.sum()) == 2 * len(s16) and int(s15.Hub_of_driver_network.sum()) == 21
 assert s15.Community_full_network.value_counts().sort_index().tolist() == [384, 235, 170, 153, 116, 102]
 S15_DEF = {'UniProt_ID': 'UniProt accession; where several TNTome entries map to the same STRING protein, the most abundant entry represents it', 'Gene': 'Primary gene name', 'STRING_ID': 'STRING protein identifier',
@@ -290,8 +298,8 @@ S15_DEF = {'UniProt_ID': 'UniProt accession; where several TNTome entries map to
 cd_, cf_ = rd(RES / 'network_communities_drivers_v12_0.tsv'), rd(RES / 'network_communities_full_v12_0.tsv')
 cd_ = cd_.assign(network='LLPS-driver network', pct_highly_disordered=100.0, n_drivers=cd_['size'])      # every protein of this network is a highly disordered predicted driver by construction
 s17 = pd.concat([cd_, cf_.assign(network='Whole-TNTome network')], ignore_index=True)[['network', 'community', 'size', 'pct_highly_disordered', 'n_drivers', 'n_driver_hubs', 'top_localization', 'enriched_GO_terms', 'members']]
-assert len(s17) == 11 and s17.groupby('network')['size'].sum().to_dict() == {'LLPS-driver network': 206, 'Whole-TNTome network': 1160} and s17.groupby('network').n_driver_hubs.sum().tolist() == [21, 21]
-S17_DEF = {'network': 'LLPS-driver network (largest connected component, 206 proteins) or network of the whole TNTome (1,160 connected proteins)', 'community': 'Community (Table S2 of the Supplementary Materials)',
+assert len(s17) == 11 and s17.groupby('network')['size'].sum().to_dict() == {'LLPS-driver network': 207, 'Whole-TNTome network': 1160} and s17.groupby('network').n_driver_hubs.sum().tolist() == [21, 21]
+S17_DEF = {'network': 'LLPS-driver network (largest connected component, 207 proteins) or network of the whole TNTome (1,160 connected proteins)', 'community': 'Community (Table S2 of the Supplementary Materials)',
            'size': 'Number of proteins', 'pct_highly_disordered': 'Share of proteins with PPIDR >= 50%, in percent (100 in the driver network by construction)',
            'n_drivers': 'Number of highly disordered predicted LLPS drivers', 'n_driver_hubs': 'Number of the 21 hubs of the driver network', 'top_localization': 'Most frequent curated location (Localization_primary); tied locations are all listed',
            'enriched_GO_terms': 'The four most over-represented GO terms of the source annotation relative to all proteins of the same network: term (proteins of the community with the term/size of the community, Benjamini-Hochberg FDR of a one-sided Fisher test)',
@@ -318,22 +326,22 @@ S19_DEF = {'grouping': 'Whole-cell abundance stratum, cellular location, or RNA-
 # ------------------------------------------------------------------ S21: disorder classes against CH-CDF quadrants
 s21 = rd(RES / 'concordance_class_by_quadrant_table.tsv')
 s21['Disorder_class'] = s21.Disorder_class.str.capitalize()
-assert len(s21) == 5 and int(s21.Total.iloc[-1]) == 1176 == int(s21.Total.iloc[:4].sum()) and list(s21.iloc[-1, 1:5].astype(int)) == [241, 253, 651, 31]
-assert (s1.groupby('CH_CDF_Quadrant').size().reindex(['Q1_Disordered', 'Q2_Mixed', 'Q3_Ordered', 'Q4_Unusual']).values == s21.iloc[-1, 1:5].astype(int).values).all()
+assert len(s21) == 5 and int(s21.Total.iloc[-1]) == 1176 == int(s21.Total.iloc[:4].sum()) and list(s21.iloc[-1, 1:5].astype(int)) == [651, 253, 241, 31]
+assert (s1.groupby('CH_CDF_Quadrant').size().reindex(['Q1_Ordered', 'Q2_Mixed', 'Q3_Disordered', 'Q4_Unusual']).values == s21.iloc[-1, 1:5].astype(int).values).all()
 S21_DEF = {'Disorder_class': 'Disorder class by PPIDR_MDP (Table 1 of the manuscript); the last row is the whole TNTome',
-           'Q1_disordered_by_both': 'Number of proteins in quadrant Q1 of the CH-CDF analysis (dCDF < 0 and dCH >= 0)', 'Q2_mixed': 'Number in Q2 (dCDF < 0 and dCH < 0)',
-           'Q3_ordered_by_both': 'Number in Q3 (dCDF >= 0 and dCH < 0)', 'Q4_unusual': 'Number in Q4 (dCDF >= 0 and dCH >= 0)', 'Total': 'Number of proteins of the class',
-           'pct_Q1_disordered_by_both': 'Percentage of the class in Q1', 'pct_Q2_mixed': 'Percentage of the class in Q2', 'pct_Q3_ordered_by_both': 'Percentage of the class in Q3',
+           'Q1_ordered_by_both': 'Number of proteins in quadrant Q1 of the CH-CDF analysis (dCDF >= 0 and dCH <= 0)', 'Q2_mixed': 'Number in Q2 (dCDF < 0 and dCH <= 0)',
+           'Q3_disordered_by_both': 'Number in Q3 (dCDF < 0 and dCH > 0)', 'Q4_unusual': 'Number in Q4 (dCDF >= 0 and dCH > 0)', 'Total': 'Number of proteins of the class',
+           'pct_Q1_ordered_by_both': 'Percentage of the class in Q1', 'pct_Q2_mixed': 'Percentage of the class in Q2', 'pct_Q3_disordered_by_both': 'Percentage of the class in Q3',
            'pct_Q4_unusual': 'Percentage of the class in Q4'}
 SHEETS = [
     ('S1_TNTome_proteins', s1, S1_DEF, 'All 1,177 TNTome proteins with every score used in the manuscript'),
-    ('S2_Disorder_extremes', s2, S2_DEF, 'The 15 most disordered and 15 most ordered proteins (Table 4), and the other 11 proteins with PPIDR = 0%'),
-    ('S3_ELM_instances', s3, S3_DEF, 'ELM motif instances in the 15 most disordered proteins, as returned by the ELM server (Table 7)'),
-    ('S4_ELM_summary', s4, S4_DEF, 'Motif counts, density, overlap and shuffled-sequence control for the same 15 proteins (Table S1)'),
-    ('S5_Network_proteins', s5, S5_DEF, 'Proteins of the STRING network of the 219 highly disordered predicted LLPS drivers, with degree, hub status and community (Table 8)'),
+    ('S2_Disorder_extremes', s2, S2_DEF, 'The 16 most disordered (PPIDR > 97%) and the 17 most ordered (PPIDR < 0.5%) proteins (Table 4)'),
+    ('S3_ELM_instances', s3, S3_DEF, 'ELM motif instances in the 16 most disordered proteins, as returned by the ELM server (Table 7)'),
+    ('S4_ELM_summary', s4, S4_DEF, 'Motif counts, density, overlap and shuffled-sequence control for the same 16 proteins (Table S1)'),
+    ('S5_Network_proteins', s5, S5_DEF, 'Proteins of the STRING network of the 220 highly disordered predicted LLPS drivers, with degree, hub status and community (Table 8)'),
     ('S6_Network_edges', s6, S6_DEF, 'Edges of that network with the STRING evidence channels (STRING v12.0)'),
-    ('S7_Enrichment_genome', s7, E_DEF, 'Functional enrichment of the 219 proteins against the human genome (complete STRING output; Table 9)'),
-    ('S8_Enrichment_TNTome', s8, E_DEF, 'Functional enrichment of the 219 proteins against the mapped TNTome proteins as background (complete STRING output; Table S3)'),
+    ('S7_Enrichment_genome', s7, E_DEF, 'Functional enrichment of the 220 proteins against the human genome (complete STRING output; Table 9)'),
+    ('S8_Enrichment_TNTome', s8, E_DEF, 'Functional enrichment of the 220 proteins against the mapped TNTome proteins as background (complete STRING output; Table S3)'),
     ('S9_Compartments', s9, S9_DEF, 'The 2 x 2 tables behind the compartment comparisons (Section 3.7)'),
     ('S10_Network_thresholds', s10, S10_DEF, 'The driver network at stricter confidence thresholds and by evidence channel'),
     ('S11_U2OS_control', s11, S11_DEF, 'Control: U2OS proteins outside the TNTome, with disorder predictions and, for a stratified sample, FuzDrop scores'),

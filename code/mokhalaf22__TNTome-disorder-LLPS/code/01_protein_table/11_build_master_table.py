@@ -69,7 +69,8 @@ def load_all_data(proj):
     print(f"  D2P2: {len(data['d2p2'])}")
 
     # FuzDrop
-    data['fuzdrop'] = pd.read_csv(os.path.join(proj, 'fuzdrop_drivers.csv'))
+    # scores of the highly disordered set, collected by 09_extract_drivers.py from the stored FuzDrop runs
+    data['fuzdrop'] = pd.read_csv(os.path.join(proj, 'fuzdrop_highly_disordered.csv'))
     print(f"  FuzDrop: {len(data['fuzdrop'])}")
 
     # FuzDrop errors
@@ -190,7 +191,7 @@ def build_master(data):
         (valid['dCDF'] >= 0) & (valid['dCH'] <= 0),
         (valid['dCDF'] >= 0) & (valid['dCH'] > 0),
     ]
-    labels = ['Q1_Disordered', 'Q2_Mixed', 'Q3_Ordered', 'Q4_Unusual']
+    labels = ['Q3_Disordered', 'Q2_Mixed', 'Q1_Ordered', 'Q4_Unusual']   # numbering of Uversky and co-workers: Q1 ordered by both, Q3 disordered by both
     valid['CH_CDF_Quadrant'] = np.select(conditions, labels, default='Unclassified')
     master = master.merge(valid[['UniProt_ID', 'CH_CDF_Quadrant']], on='UniProt_ID', how='left')
 
@@ -355,7 +356,7 @@ def run_statistics(master, data, out_dir):
     # ---- 8. CH-CDF quadrant ----
     L("\n8. CH-CDF QUADRANT DISTRIBUTION")
     L("-" * 40)
-    for q in ['Q1_Disordered', 'Q2_Mixed', 'Q3_Ordered', 'Q4_Unusual']:
+    for q in ['Q1_Ordered', 'Q2_Mixed', 'Q3_Disordered', 'Q4_Unusual']:
         n = (master['CH_CDF_Quadrant'] == q).sum()
         pct = n / master['CH_CDF_Quadrant'].notna().sum() * 100
         L(f"  {q:20s}  {n:5d}  ({pct:5.1f}%)")

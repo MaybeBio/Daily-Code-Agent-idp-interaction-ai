@@ -12,7 +12,7 @@ import requests
 import time
 
 def main():
-    input_csv = 'tnt_15_extremes.csv'
+    input_csv = 'tnt_disorder_extremes.csv'
     output_dir = 'alphafold_ordered'
     
     if not os.path.exists(input_csv):
@@ -22,11 +22,11 @@ def main():
     os.makedirs(output_dir, exist_ok=True)
     df = pd.read_csv(input_csv)
     
-    # Extract ONLY the Top 15 ORDERED proteins
+    # the most ordered proteins (PPIDR < 0.5%)
     if 'Category' in df.columns:
-        ordered_df = df[df['Category'] == 'Top_15_Ordered']
+        ordered_df = df[df['Category'] == 'Most_Ordered']
     else:
-        ordered_df = df.sort_values(by='Percent_Disordered', ascending=True).head(15)
+        sys.exit('tnt_disorder_extremes.csv has no Category column; run 05_extract_extremes.py again')
 
     id_col = 'Protein_ID' if 'Protein_ID' in ordered_df.columns else 'UniProt_ID'
     target_ids = ordered_df[id_col].tolist()
@@ -38,6 +38,10 @@ def main():
     
     for uid in target_ids:
         output_file = os.path.join(output_dir, f"{uid}_ordered_alphafold.pdb")
+        if os.path.exists(output_file) and os.path.getsize(output_file) > 0:
+            print(f"{uid}: model already stored, not downloaded again")
+            success_count += 1
+            continue
         print(f"Fetching {uid}...")
         
         api_url = f"https://alphafold.ebi.ac.uk/api/prediction/{uid}"

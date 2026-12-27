@@ -1,28 +1,28 @@
 # 代码快照清单
 
 - 上游仓库: https://github.com/tiwarylab/IDPAnneal
-- 快照日期: 2026-12-20
-- 快照 commit: [`c42f7cbf075e`](https://github.com/tiwarylab/IDPAnneal/commit/c42f7cbf075eed91b3f4bcc0ccc0d1e3f8d54867)
+- 快照日期: 2026-12-27
+- 快照 commit: [`b3b49e8a1709`](https://github.com/tiwarylab/IDPAnneal/commit/b3b49e8a1709d6986ee82a96573eea566da670f3)
 - 归档策略: `repo_copy=code` — **代码摘录,不是完整仓库**。保留源码、构建/配置文件、README、文档;数据、二进制、图片、权重不保留。
 
-## 保留 (118 个文件, 1016.0 KB)
+## 保留 (125 个文件, 1.1 MB)
 
 | 类别 | 文件数 | 大小 |
 |---|---:|---:|
-| 源码 | 77 | 908.8 KB |
-| README | 13 | 58.1 KB |
+| 源码 | 82 | 970.1 KB |
+| README | 14 | 65.0 KB |
 | 文档 | 4 | 28.2 KB |
-| 构建/配置 | 24 | 20.9 KB |
+| 构建/配置 | 25 | 22.5 KB |
 
-按后缀: `.py` 46 (569.4 KB)、`.ipynb` 5 (251.6 KB)、`.sh` 25 (85.7 KB)、`.md` 15 (75.2 KB)、`.yaml` 13 (16.9 KB)、`.bib` 1 (10.0 KB)、`.yml` 10 (3.2 KB)、`.sbatch` 1 (2.1 KB)、`无后缀` 1 (1.0 KB)、`setup.py` 1 (847 B)
+按后缀: `.py` 50 (626.1 KB)、`.ipynb` 5 (251.6 KB)、`.sh` 26 (90.4 KB)、`.md` 16 (82.0 KB)、`.yaml` 14 (18.5 KB)、`.bib` 1 (10.0 KB)、`.yml` 10 (3.2 KB)、`.sbatch` 1 (2.1 KB)、`无后缀` 1 (1.0 KB)、`setup.py` 1 (847 B)
 
 > README / 文档中的相对图片与链接已改写为 GitHub 绝对地址。
 
-## 省略 (204 个文件, 16.0 MB)
+## 省略 (206 个文件, 16.0 MB)
 
 | 原因 | 文件数 | 大小 |
 |---|---:|---:|
-| 后缀不在白名单 | 204 | 16.0 MB |
+| 后缀不在白名单 | 206 | 16.0 MB |
 
 体积最大的省略文件:
 

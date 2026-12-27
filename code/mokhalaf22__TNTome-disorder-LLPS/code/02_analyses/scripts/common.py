@@ -25,6 +25,13 @@ def need(path, what, how=RAW_NOTE):
 CLASS_ORDER = ['Mostly Ordered', 'Partially Disordered', 'Moderately Disordered', 'Highly Disordered']
 
 
+def consensus(six):
+    """Per-residue consensus disorder score: arithmetic mean of the six predictor scores returned by RIDAO
+    (PONDR VL-XT, VSL2B, VL3, IUPred-short, IUPred-long, PONDR-FIT), to four decimals. The MDP column of the server
+    output is not used: for part of the proteins it is the sum of five predictors (without VL3) divided by six."""
+    return np.round(np.asarray(six, dtype=float).mean(axis=1) + 1e-9, 4)
+
+
 def classify(ppidr):
     """Four disorder classes used in the manuscript (<10, 10-30, 30-50, >=50 %)."""
     if pd.isna(ppidr):

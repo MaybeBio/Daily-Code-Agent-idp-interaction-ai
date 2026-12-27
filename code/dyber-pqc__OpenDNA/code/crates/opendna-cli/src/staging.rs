@@ -79,16 +79,19 @@ pub fn open_embedder(
             dir.display()
         );
     }
-    // The Hugging Face cache is not safe to read from two processes at once.
-    // On Windows the second one is refused the weights file outright, with an
-    // operating-system error that says nothing about why, so the reason is
-    // attached here. Measured: three staged runs side by side all succeed,
-    // while two runs through the cache leave one of them failing.
+    // Reading a cached repository is now a plain file read -- `weights::fetch`
+    // resolves the cache itself rather than asking the client for a file it
+    // already has -- so parallel runs over a cached model are fine. What is
+    // still not safe is two processes *downloading* it at once, which only
+    // happens before anything has cached it. The message says that narrower
+    // thing, because the old one sent people to `stage` for a problem they no
+    // longer had.
     Esm2::from_pretrained(size, device).map_err(anyhow::Error::from).context(
-        "loading the embedding model through the Hugging Face cache. If another OpenDNA run is \
-         going at the same time, that is the likely cause: the cache is not safe for two \
-         processes to read at once. Run `opendna stage --to <dir>` once and point --models at \
-         that directory; several runs can share a staged bundle.",
+        "loading the embedding model. A repository already in the Hugging Face cache is read \
+         directly, so parallel runs over a cached model do not collide; this failed before it \
+         got that far. If this machine has never fetched the model and several runs started at \
+         once, they are downloading over each other: let one finish first, or run \
+         `opendna stage --to <dir>` once and point --models at that directory.",
     )
 }
 
@@ -118,7 +121,7 @@ fn licences(dir: &Path, installed: &[crate::inventory::Installed]) -> String {
     for head in installed {
         let files = HeadFiles::in_dir(dir, head.task);
         let (label, link, sa) = match files.license() {
-            Some(l) => (l.label().to_owned(), l.link.clone(), l.share_alike()),
+            Some(l) => (l.label().to_owned(), l.link.clone(), l.carries_obligations()),
             None => ("unstated".to_owned(), None, true),
         };
         by_licence.entry(label.clone()).or_default().push(head.task);
@@ -164,14 +167,24 @@ fn licences(dir: &Path, installed: &[crate::inventory::Installed]) -> String {
 /// Nothing here hashes the weights. At 568 MB that costs about as long as a
 /// small run, so a staged bundle's recorded digest is used when there is one
 /// and the absence is stated plainly when there is not.
+///
+/// The path and size are recorded either way. For a cached repository that is
+/// new: until `weights::fetch` resolved the cache itself there was no path to
+/// write down, so a run through the cache recorded neither, and a truncated
+/// copy had nothing in the manifest to contradict it. The size is free and
+/// catches exactly that.
 pub fn describe_embedder(dir: &Path, size: ModelSize) -> crate::manifest::Embedder {
     let staged = staged_embedder(dir).map(|(_, weights)| weights);
-    let bytes = staged.as_ref().and_then(|p| std::fs::metadata(p).ok()).map(|m| m.len());
-    let digest = staged.as_ref().and_then(|_| recorded_digest(dir, "embedder/model.safetensors"));
+    let from_staged = staged.is_some();
+    // Falls back to the cache, which is where the model is when nothing is
+    // staged -- the same resolution `fetch` does, and as cheap.
+    let weights = staged.or_else(|| opendna_ml::weights::cached(size.repo()).map(|found| found.weights));
+    let bytes = weights.as_ref().and_then(|p| std::fs::metadata(p).ok()).map(|m| m.len());
+    let digest = from_staged.then(|| recorded_digest(dir, "embedder/model.safetensors")).flatten();
     crate::manifest::Embedder {
         repo: size.repo(),
-        source: if staged.is_some() { "staged bundle" } else { "Hugging Face cache" },
-        weights: staged,
+        source: if from_staged { "staged bundle" } else { "Hugging Face cache" },
+        weights,
         bytes,
         digest_source: if digest.is_some() {
             "recorded in the staged bundle's sha256sums.txt"

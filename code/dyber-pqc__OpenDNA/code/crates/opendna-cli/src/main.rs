@@ -21,11 +21,14 @@
 
 mod caid;
 mod checkpoint;
+mod design;
+mod dock;
 mod exit;
 mod fold;
 mod humanness;
 mod inventory;
 mod manifest;
+mod md;
 mod merge;
 mod provenance;
 mod selftest;
@@ -174,6 +177,23 @@ struct Cli {
     /// and what makes it possible to check that the two devices agree.
     #[arg(long, global = true, value_enum, default_value_t = Which::Auto)]
     device: Which,
+    /// How many threads the CPU maths may use. Unset leaves it to the
+    /// machine, which takes one per core.
+    ///
+    /// This sets `RAYON_NUM_THREADS`, which is what the tensor library's CPU
+    /// backend reads, before any of it starts. It is a ceiling on that pool
+    /// and not on the process: a BLAS underneath may keep its own threads,
+    /// and reading `nproc` inside a container shows the host's cores rather
+    /// than the share a scheduler granted. Where a limit is enforced from
+    /// outside -- a cgroup, a queue, CAID's 24-thread rule -- say the number
+    /// here rather than trusting the default to notice it.
+    ///
+    /// It changes the speed and not the answer. The same six 400-residue
+    /// sequences at 1, 2 and 8 threads took 13.9 s, 8.8 s and 4.6 s on the
+    /// machine this was written on and produced byte-identical output, so a
+    /// result is comparable across machines that granted different shares.
+    #[arg(long, global = true, value_name = "N")]
+    threads: Option<usize>,
     #[command(subcommand)]
     command: Command,
 }
@@ -229,6 +249,38 @@ struct PredictArgs {
     /// and the chosen one is reported against that.
     #[arg(long)]
     min_confidence: Option<f64>,
+    /// For `--format caid` only: write one file per target into this
+    /// directory, in the layout CAID's harness expects.
+    ///
+    /// CAID runs a container over a FASTA of many targets and reads back one
+    /// file per protein, under a directory named for the predictor's flavour:
+    /// `<dir>/disorder/<accession>.caid`. `--output` writes every target into
+    /// one stream instead, which is the right shape for scoring a reference
+    /// set yourself and the wrong shape for a submission. This writes the
+    /// submission shape.
+    ///
+    /// The provenance that cannot go inside these files -- their parser reads
+    /// a leading comment as an accession -- is written once to
+    /// `<dir>/provenance.txt`, outside the flavour directory so their reader
+    /// never sees it.
+    #[arg(long)]
+    caid_dir: Option<PathBuf>,
+
+    /// Write CAID's `timings.csv` here, one row of milliseconds per target.
+    ///
+    /// A CAID submission has to produce this file: their guidelines put the
+    /// obligation on the software, not on their harness. Needs `--format
+    /// caid`.
+    ///
+    /// Asking for it **turns batching off**. The fast path embeds many
+    /// sequences in one pass, which is why a 319-target run takes minutes
+    /// rather than hours, but it also means the time a batch took belongs to
+    /// no single sequence in it. Rather than divide shared work and call the
+    /// quotient a measurement, each target is embedded and scored on its own
+    /// when this is given, and the number recorded is the wall clock around
+    /// that target's own work. The run is slower and every row is true.
+    #[arg(long, value_name = "FILE")]
+    timings: Option<PathBuf>,
 }
 
 /// Settings that apply to every subcommand.
@@ -295,12 +347,64 @@ enum Command {
         /// invented would be a flag that quietly means something else after
         /// the engine's next release. The full command line is recorded in
         /// every manifest the run writes.
-        #[arg(long = "engine-arg", value_name = "ARG")]
+        // `allow_hyphen_values`, or an engine flag is read as one of ours:
+        // without it `--engine-arg --num-recycles` exits 2 with opendna's own
+        // usage, because clap refuses a value that starts with a dash. Every
+        // argument worth passing through starts with one.
+        #[arg(long = "engine-arg", value_name = "ARG", allow_hyphen_values = true)]
         engine_args: Vec<String>,
         /// Fail unless the installed engines match this lockfile.
         #[arg(long)]
         check: Option<PathBuf>,
     },
+    /// Dock a prepared ligand into a prepared receptor by driving an
+    /// installed AutoDock Vina.
+    ///
+    /// OpenDNA does not dock. Vina does, and this runs it, checks that the
+    /// poses it wrote are poses of the ligand that was sent, and records the
+    /// engine, the box and the seed. With no Vina installed this exits 3.
+    ///
+    /// Both inputs must already be PDBQT. Preparing them -- assigning
+    /// AutoDock atom types and partial charges -- is real chemistry with a
+    /// published procedure, so it is left to the tools that implement it:
+    /// `prepare_receptor` from the ADFR suite for the receptor, Meeko's
+    /// `mk_prepare_ligand.py` for the ligand. A file that was not prepared is
+    /// refused with the name of the tool that prepares it.
+    ///
+    /// There is no default search box. The box decides which pocket is being
+    /// asked about, which is a scientific choice and not a default; with none
+    /// given this exits 2.
+    ///
+    /// The global --models, --offline, --device and --batch-tokens options
+    /// have no effect here. No head is loaded and nothing is embedded.
+    Dock(DockArgs),
+    /// Minimise and run molecular dynamics by driving an installed OpenMM.
+    ///
+    /// OpenMM is a library rather than a program, so unlike every other
+    /// engine here it has no command line and makes no choices of its own.
+    /// The program that runs is OpenDNA's: a Python script embedded in this
+    /// binary, written out beside every result and recorded in the manifest
+    /// by digest, so a number from this command can be traced to the exact
+    /// method that produced it. With no interpreter that can `import openmm`
+    /// this exits 3.
+    ///
+    /// There is no default force field. A force field decides what every
+    /// energy means, which is a scientific choice and not a default; with
+    /// none named this exits 2. So does a timestep longer than the chosen
+    /// constraints support, because that run finishes and is wrong.
+    ///
+    /// The structure must already be prepared. Hydrogens, missing atoms,
+    /// protonation states, solvent and counter-ions are decisions taken
+    /// before this command, by PDBFixer or an equivalent; a structure with no
+    /// hydrogens in it is refused with the command that adds them.
+    ///
+    /// What comes out is a trajectory and some energies. It is not a
+    /// measurement of stability, affinity or free energy: those are analyses
+    /// that sit on top of dynamics and none of them is here.
+    ///
+    /// The global --models, --offline, --device and --batch-tokens options
+    /// have no effect here. No head is loaded and nothing is embedded.
+    Md(MdArgs),
     /// Score how often each 9-residue peptide of an antibody occurs in human
     /// repertoires.
     ///
@@ -336,6 +440,89 @@ enum Command {
         /// How many of the rarest windows to list per sequence.
         #[arg(long, default_value_t = 10, conflicts_with = "all_windows")]
         worst: usize,
+        /// How to render the result.
+        ///
+        /// `text` is the report for a person. `json` is the same measurement
+        /// with the caveats carried as a field, for a notebook or a pipeline
+        /// — the text report is not parseable and widening a column would
+        /// break anything that tried.
+        #[arg(long, value_enum, default_value_t = humanness::Shape::Text)]
+        format: humanness::Shape,
+        /// Where to write the JSON. Omit for standard output.
+        ///
+        /// With `--format json` and a path, a `.manifest.json` is written
+        /// beside it recording the table's digest, which is what pins what
+        /// every number in the file means.
+        #[arg(long, short = 'o')]
+        output: Option<PathBuf>,
+    },
+    /// Design sequences for a backbone with ProteinMPNN.
+    ///
+    /// The other commands take a sequence and say something about it. This
+    /// takes coordinates and says what sequence would fold into them, which is
+    /// the question protein engineering actually asks.
+    ///
+    /// The weights are not redistributed by OpenDNA. Fetch v_48_020.pt from
+    /// the ProteinMPNN repository at github.com/dauparas/ProteinMPNN (MIT) and
+    /// convert it once with scripts/convert_proteinmpnn.py. Without it this
+    /// exits 3 naming the file it looked for; there is no fallback, because a
+    /// sequence from something that is not the model would read exactly like
+    /// one from the model.
+    ///
+    /// Nothing here says whether a design folds. Sequence recovery against the
+    /// deposited sequence is reported because it is the only check available
+    /// without a lab, and it is not a success rate.
+    ///
+    /// The global --models option says where to look for the checkpoint. The
+    /// global --offline, --device and --batch-tokens options have no effect:
+    /// nothing is downloaded, nothing is embedded, and the model runs on the
+    /// CPU.
+    Design {
+        /// Structure to design against -- PDB or mmCIF.
+        #[arg(long, short = 'i')]
+        input: PathBuf,
+        /// Which chain. Structures here usually have one, but designing the
+        /// wrong one silently is worse than asking.
+        #[arg(long, default_value = "A")]
+        chain: String,
+        /// The converted checkpoint. Defaults to
+        /// `<models>/proteinmpnn/v_48_020.safetensors`.
+        #[arg(long)]
+        weights: Option<PathBuf>,
+        /// How many sequences to produce.
+        #[arg(long, default_value_t = 8)]
+        designs: usize,
+        /// Sampling temperature. 0 takes the most likely residue at every
+        /// step instead of drawing one.
+        ///
+        /// That does not collapse the designs into one sequence. The decoding
+        /// order is still randomised per design, and the order decides what
+        /// each position gets to see, so greedy designs of the same backbone
+        /// still differ from each other -- reproducibly, for a given seed.
+        ///
+        /// The reference's own default is 0.1, which is low enough that the
+        /// designs resemble each other and high enough that they differ.
+        #[arg(long, default_value_t = 0.1)]
+        temperature: f64,
+        /// Seed for the decoding orders and the draws.
+        ///
+        /// The same seed, checkpoint, structure and chain give the same
+        /// designs. The decoding order is randomised per design because the
+        /// order decides what each position gets to see, so a fixed order
+        /// would make every design agree for reasons unrelated to the
+        /// backbone.
+        #[arg(long, default_value_t = 0)]
+        seed: u64,
+        /// Where to write. Omit for standard output.
+        #[arg(long, short = 'o')]
+        output: Option<PathBuf>,
+        /// How to render the designs.
+        ///
+        /// `fasta` is the file a synthesis order is built from. `json` carries
+        /// the per-position log-probabilities as well, which is what says
+        /// where the model was confident.
+        #[arg(long, value_enum, default_value_t = design::Shape::Fasta)]
+        format: design::Shape,
     },
     /// Report which external engines are installed, and optionally pin them.
     ///
@@ -441,6 +628,198 @@ impl From<Threshold> for opendna_analysis::humanness::Stringency {
     }
 }
 
+/// What to dock, into what, in which box.
+#[derive(clap::Args)]
+struct DockArgs {
+    /// Receptor, PDBQT, from `prepare_receptor`.
+    #[arg(short, long)]
+    receptor: PathBuf,
+    /// Ligand, PDBQT, from `mk_prepare_ligand.py`.
+    #[arg(short, long)]
+    ligand: PathBuf,
+    /// Directory to write poses into. Created if it is not there.
+    #[arg(short, long)]
+    out_dir: PathBuf,
+    /// Centre of the search box, Angstrom, in the receptor's frame.
+    #[arg(long, num_args = 3, value_names = ["X", "Y", "Z"], allow_negative_numbers = true)]
+    center: Option<Vec<f64>>,
+    /// Edge lengths of the search box, Angstrom.
+    #[arg(long, num_args = 3, value_names = ["X", "Y", "Z"])]
+    size: Option<Vec<f64>>,
+    /// Build the box around the atoms of this file instead (PDBQT or PDB).
+    ///
+    /// Useful when a known ligand or a set of site residues has already
+    /// been pulled out of a structure. It is arithmetic on coordinates,
+    /// not a pocket-finder: whoever chose the file chose the site.
+    #[arg(long, value_name = "FILE", conflicts_with_all = ["center", "size"])]
+    box_from: Option<PathBuf>,
+    /// How far past those atoms the box reaches, Angstrom.
+    #[arg(long, default_value_t = 4.0, requires = "box_from")]
+    padding: f64,
+    /// Vina's random seed, passed explicitly so the run can be repeated.
+    #[arg(long, default_value_t = 0, allow_negative_numbers = true)]
+    seed: i32,
+    /// How hard Vina searches. Its own default is 8.
+    #[arg(long, default_value_t = 8)]
+    exhaustiveness: u32,
+    /// How many poses to ask for. Vina's own default is 9.
+    #[arg(long, default_value_t = 9)]
+    num_modes: u32,
+    /// Which scoring function.
+    #[arg(long, value_enum, default_value_t = DockScoring::Vina)]
+    scoring: DockScoring,
+    /// An argument passed to Vina verbatim, after the ones OpenDNA sets.
+    ///
+    /// Not translated: a flag whose meaning OpenDNA invented would be a
+    /// flag that quietly means something else after the engine's next
+    /// release. The full command line is recorded in the manifest.
+    // `allow_hyphen_values` for the reason `fold` gives: clap refuses a value
+    // that starts with a dash, and every argument worth passing to Vina does.
+    #[arg(long = "engine-arg", value_name = "ARG", allow_hyphen_values = true)]
+    engine_args: Vec<String>,
+    /// Fail unless the installed engines match this lockfile.
+    #[arg(long)]
+    check: Option<PathBuf>,
+}
+
+impl From<DockArgs> for dock::Request {
+    fn from(args: DockArgs) -> Self {
+        Self {
+            receptor: args.receptor,
+            ligand: args.ligand,
+            out_dir: args.out_dir,
+            centre: args.center,
+            size: args.size,
+            box_from: args.box_from,
+            padding: args.padding,
+            seed: args.seed,
+            exhaustiveness: args.exhaustiveness,
+            num_modes: args.num_modes,
+            scoring: args.scoring.into(),
+            engine_args: args.engine_args,
+            check: args.check,
+            manifest: false,
+        }
+    }
+}
+
+/// Options for `md`, in their own struct for the reason `PredictArgs` is:
+/// seventeen of them inline makes `run` too long to read.
+#[derive(clap::Args)]
+struct MdArgs {
+    /// A prepared PDB: hydrogens present, solvated if it is to be solvated.
+    #[arg(short, long)]
+    input: PathBuf,
+    /// Directory to write the run into. Created if it is not there.
+    #[arg(short, long)]
+    out_dir: PathBuf,
+    /// A force field XML name, repeatable, in the order OpenMM loads them.
+    ///
+    /// No default, because this decides what every energy means.
+    /// `amber14-all.xml` parameterises a protein; a solvated system also
+    /// needs its water model, such as `amber14/tip3pfb.xml`.
+    #[arg(short, long = "forcefield", value_name = "XML")]
+    forcefields: Vec<String>,
+    /// Dynamics steps after minimisation. Zero minimises and stops.
+    #[arg(long, default_value_t = 0)]
+    steps: u64,
+    /// How often to sample energies and write a frame, in steps.
+    #[arg(long, default_value_t = 1000)]
+    report_every: u64,
+    /// Thermostat target, kelvin.
+    #[arg(long, default_value_t = 300.0)]
+    temperature: f64,
+    /// Integration timestep, femtoseconds.
+    ///
+    /// Refused if the constraints do not support it: 2 fs needs bonds to
+    /// hydrogen held rigid, and 2 fs without them produces a trajectory that
+    /// runs to the end and is wrong.
+    #[arg(long, default_value_t = 2.0)]
+    timestep: f64,
+    /// Langevin friction coefficient, per picosecond.
+    #[arg(long, default_value_t = 1.0)]
+    friction: f64,
+    /// Which bonds are held rigid.
+    #[arg(long, value_enum, default_value_t = MdConstraints::Hbonds)]
+    constraints: MdConstraints,
+    /// Let water molecules flex instead of holding them rigid.
+    #[arg(long)]
+    flexible_water: bool,
+    /// Non-bonded cutoff in nm. Used only for a periodic system.
+    #[arg(long, default_value_t = 1.0)]
+    cutoff: f64,
+    /// Minimiser iteration cap. Zero runs until it converges.
+    #[arg(long, default_value_t = 0)]
+    minimise_iterations: u64,
+    /// Demand a particular OpenMM platform, such as CPU, CUDA or OpenCL.
+    ///
+    /// Left unset, OpenMM chooses and the manifest records which it chose.
+    #[arg(long)]
+    platform: Option<String>,
+    /// Seed for the integrator and the starting velocities.
+    ///
+    /// Recorded, but it does not make a run repeatable on its own: OpenMM's
+    /// results depend on the platform and the hardware, and on a GPU are not
+    /// bitwise reproducible even on the same machine.
+    #[arg(long, default_value_t = 0, allow_negative_numbers = true)]
+    seed: i32,
+    /// Run a structure that contains no hydrogen atoms at all.
+    ///
+    /// For a united-atom or coarse-grained force field, where that is
+    /// correct. For an all-atom one it is not, which is why it is refused
+    /// by default.
+    #[arg(long)]
+    allow_no_hydrogens: bool,
+    /// Fail unless the installed engines match this lockfile.
+    #[arg(long)]
+    check: Option<PathBuf>,
+}
+
+impl From<MdArgs> for md::Request {
+    fn from(args: MdArgs) -> Self {
+        Self {
+            input: args.input,
+            out_dir: args.out_dir,
+            forcefields: args.forcefields,
+            steps: args.steps,
+            report_every: args.report_every,
+            temperature: args.temperature,
+            timestep: args.timestep,
+            friction: args.friction,
+            constraints: args.constraints.into(),
+            flexible_water: args.flexible_water,
+            cutoff: args.cutoff,
+            minimise_iterations: args.minimise_iterations,
+            platform: args.platform,
+            seed: args.seed,
+            allow_no_hydrogens: args.allow_no_hydrogens,
+            check: args.check,
+            manifest: false,
+        }
+    }
+}
+
+/// Which bonds a dynamics run holds rigid.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, ValueEnum)]
+enum MdConstraints {
+    /// Nothing constrained; needs a timestep of 1 fs or less.
+    None,
+    /// Bonds involving hydrogen, which is what makes 2 fs defensible.
+    Hbonds,
+    /// Every bond.
+    Allbonds,
+}
+
+impl From<MdConstraints> for opendna_engine::md::Constraints {
+    fn from(value: MdConstraints) -> Self {
+        match value {
+            MdConstraints::None => Self::None,
+            MdConstraints::Hbonds => Self::HBonds,
+            MdConstraints::Allbonds => Self::AllBonds,
+        }
+    }
+}
+
 /// Which folding engine to drive.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, ValueEnum)]
 enum FoldEngine {
@@ -455,6 +834,28 @@ impl From<FoldEngine> for opendna_engine::Folder {
         match choice {
             FoldEngine::Esmfold => Self::EsmFold,
             FoldEngine::Colabfold => Self::ColabFold,
+        }
+    }
+}
+
+/// Which of Vina's scoring functions to ask for.
+///
+/// `ad4` is deliberately absent: it scores against affinity maps that
+/// `autogrid4` has to compute first, which is a second integration rather
+/// than another value for this flag.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, ValueEnum)]
+enum DockScoring {
+    /// The Vina function, which is the engine's own default.
+    Vina,
+    /// Vinardo, a re-parameterised variant published separately.
+    Vinardo,
+}
+
+impl From<DockScoring> for opendna_engine::dock::Scoring {
+    fn from(choice: DockScoring) -> Self {
+        match choice {
+            DockScoring::Vina => Self::Vina,
+            DockScoring::Vinardo => Self::Vinardo,
         }
     }
 }
@@ -677,6 +1078,17 @@ fn main() -> std::process::ExitCode {
 
 fn run() -> Result<(), Failure> {
     let cli = Cli::parse();
+    // Before anything builds a thread pool, which happens on first use and
+    // reads this once.
+    if let Some(threads) = cli.threads {
+        if threads == 0 {
+            return Err(Failure {
+                fault: Fault::Usage,
+                error: anyhow!("--threads must be at least 1; 0 would leave nothing to run the maths"),
+            });
+        }
+        std::env::set_var("RAYON_NUM_THREADS", threads.to_string());
+    }
     let dir = models_dir(cli.models);
     let global = Global {
         offline: cli.offline,
@@ -699,13 +1111,18 @@ fn run() -> Result<(), Failure> {
             check,
             manifest: global.manifest,
         }),
-        Command::Humanness { input, table, stringency, all_windows, worst } => {
+        Command::Dock(args) => dock::run(&dock::Request { manifest: global.manifest, ..args.into() }),
+        Command::Md(args) => md::run(&md::Request { manifest: global.manifest, ..args.into() }),
+        Command::Humanness { input, table, stringency, all_windows, worst, format, output } => {
             humanness::run(&humanness::Request {
                 input,
                 table,
                 stringency: stringency.into(),
                 all_windows,
                 worst,
+                shape: format,
+                output,
+                manifest: global.manifest,
             })
         }
         Command::Merge { inputs, output, allow_unverified } => {
@@ -725,6 +1142,20 @@ fn run() -> Result<(), Failure> {
                 }
             };
             split::run(&input, &out_dir, cut).blame(Fault::Input).map(|_| ())
+        }
+        Command::Design { input, chain, weights, designs, temperature, seed, output, format } => {
+            design::run(&design::Request {
+                input,
+                chain,
+                weights,
+                models: dir.clone(),
+                designs,
+                temperature,
+                seed,
+                output,
+                shape: format,
+                manifest: global.manifest,
+            })
         }
         Command::Stage { to } => staging::stage(&dir, &to, EMBEDDER).blame(Fault::Install),
         Command::Selftest => {
@@ -758,8 +1189,54 @@ fn read_request(input: &Path) -> Result<Request, Failure> {
     let proteins = opendna_io::fasta::read_raw(&text)
         .with_context(|| format!("parsing {} as FASTA", input.display()))
         .blame(Fault::Input)?;
+    no_gaps(&proteins, input)?;
     eprintln!("{} sequences from {}", proteins.len(), input.display());
     Ok(Request { proteins, text })
+}
+
+/// Refuse a sequence containing `-`, rather than scoring the dashes.
+///
+/// `opendna_io::fasta::read_raw` strips whitespace and digits and validates
+/// nothing else, deliberately: the library stays permissive because ESM-2 has
+/// real tokens for `U`, `O`, `B` and `Z` and collapsing them would feed the
+/// model something the file does not say. `-` is different. It is not a
+/// residue in any alphabet, and a file that has one is one of two things:
+///
+///   * an **aligned** FASTA, where the dashes are gaps. Scoring them produces
+///     a value for a position the protein does not have, and shifts every
+///     later position away from the residue it belongs to.
+///   * **CAID's reference file**, which is three lines per record -- header,
+///     sequence, then a per-residue label line of `0`, `1` and `-` for "not
+///     assessed". The digits of that line are stripped, so the dashes alone
+///     survive and are appended to the sequence. On the CAID3 Disorder-PDB
+///     set that is 239 of 319 targets and 61,183 phantom residues.
+///
+/// Both are silent. `scripts/validate_caid.py` happens to catch the second,
+/// because it refuses a prediction whose length or residue column disagrees
+/// with the reference -- which is why no published number came from a
+/// corrupted run -- but a person scoring their own way gets nonsense that
+/// looks like a result. Stripping the dashes instead would be worse: for an
+/// alignment it silently renumbers every residue, and position is exactly
+/// what CAID joins on.
+fn no_gaps(proteins: &[(String, String)], input: &Path) -> Result<(), Failure> {
+    for (header, sequence) in proteins {
+        let Some(at) = sequence.find('-') else { continue };
+        return Err(Failure {
+            fault: Fault::Input,
+            error: anyhow!(
+                "{}: {} has `-` at position {} of its sequence, and `-` is not a residue. If \
+                 this is an aligned FASTA, remove the gaps -- scoring them would give a value \
+                 for a position the protein does not have. If it is a CAID reference file, it \
+                 holds a label line of `0`, `1` and `-` after each sequence; pass the sequences \
+                 alone. Nothing here strips the dashes, because that would renumber every \
+                 residue after them and position is what a submission is joined on.",
+                input.display(),
+                caid::accession(header),
+                at + 1
+            ),
+        });
+    }
+    Ok(())
 }
 
 /// The models, loaded and verified.
@@ -1077,17 +1554,24 @@ fn scorable(task: Task, proteins: &[(String, String)], model: &Esm2) -> Result<(
     Ok(())
 }
 
-/// Run one prediction and record what produced it.
+/// Refuse the flag combinations nothing installed could make meaningful.
+///
+/// Separated from [`predict`] because all of it happens before the input is
+/// read and before six hundred megabytes of model are loaded: a typo in an
+/// argument should be reported in milliseconds, not after a minute of
+/// loading for a run that cannot start.
 ///
 /// # Errors
-/// If the input cannot be parsed, if the head is missing or corrupt, if the
-/// embedding model cannot be loaded, or if anything cannot be written. The
-/// [`Fault`] on the failure distinguishes the install's problems from the
-/// data's, because a caller can only act on the difference.
-fn predict(dir: &Path, global: Global, args: PredictArgs) -> Result<(), Failure> {
-    let PredictArgs { task, input, output, format, mutations, min_confidence, checkpoint, chunk } = args;
-    let started_utc = chrono::Utc::now();
-    let started = std::time::Instant::now();
+/// [`Fault::Usage`] for each, because each is the command line being wrong
+/// rather than the data or the machine.
+fn refuse_impossible_requests(
+    task: Task,
+    format: Format,
+    checkpoint: Option<&Path>,
+    caid_dir: Option<&Path>,
+    timings: Option<&Path>,
+    chunk: usize,
+) -> Result<(), Failure> {
     // Nothing installed can make this combination meaningful, so it is
     // refused before the input is even read.
     if format == Format::Caid && task != Task::Disorder {
@@ -1112,12 +1596,67 @@ fn predict(dir: &Path, global: Global, args: PredictArgs) -> Result<(), Failure>
             ),
         });
     }
+    // Both of the next two describe a submission, and a submission is written
+    // in one format. The layout is defined by CAID's harness and the timing
+    // file names its rows by accession, so neither means anything for a
+    // format that harness does not read.
+    if timings.is_some() && format != Format::Caid {
+        return Err(Failure {
+            fault: Fault::Usage,
+            error: anyhow!(
+                "--timings writes the timings.csv a CAID submission has to carry, so it needs \
+                 --format caid."
+            ),
+        });
+    }
+    if caid_dir.is_some() && format != Format::Caid {
+        return Err(Failure {
+            fault: Fault::Usage,
+            error: anyhow!(
+                "--caid-dir writes the per-target layout CAID's harness reads, so it needs \
+                 --format caid. Use --output for any other format."
+            ),
+        });
+    }
     // Checked here rather than where the chunks are counted, so that a typo in
     // an argument is reported before six hundred megabytes of model have
     // loaded for a run that cannot start.
     if chunk == 0 {
         return Err(Failure { fault: Fault::Usage, error: anyhow!("--chunk must be at least 1") });
     }
+    Ok(())
+}
+
+/// Run one prediction and record what produced it.
+///
+/// # Errors
+/// If the input cannot be parsed, if the head is missing or corrupt, if the
+/// embedding model cannot be loaded, or if anything cannot be written. The
+/// [`Fault`] on the failure distinguishes the install's problems from the
+/// data's, because a caller can only act on the difference.
+fn predict(dir: &Path, global: Global, args: PredictArgs) -> Result<(), Failure> {
+    let PredictArgs {
+        task,
+        input,
+        output,
+        format,
+        mutations,
+        min_confidence,
+        checkpoint,
+        chunk,
+        caid_dir,
+        timings,
+    } = args;
+    let started_utc = chrono::Utc::now();
+    let started = std::time::Instant::now();
+    refuse_impossible_requests(
+        task,
+        format,
+        checkpoint.as_deref(),
+        caid_dir.as_deref(),
+        timings.as_deref(),
+        chunk,
+    )?;
 
     let Request { proteins, text } = read_request(&input)?;
 
@@ -1173,7 +1712,15 @@ fn predict(dir: &Path, global: Global, args: PredictArgs) -> Result<(), Failure>
     };
 
     if format == Format::Caid {
-        let (rendered, rows) = write_caid(&ready, &proteins, budget, output.as_deref())?;
+        let (rendered, rows) = write_caid(
+            &ready,
+            &proteins,
+            budget,
+            output.as_deref(),
+            caid_dir.as_deref(),
+            timings.as_deref(),
+            started_utc,
+        )?;
         if let Some(path) = output.as_deref() {
             record(path, &rendered, rows, None)?;
         }
@@ -1310,16 +1857,80 @@ fn write_caid(
     proteins: &[(String, String)],
     budget: usize,
     output: Option<&Path>,
+    caid_dir: Option<&Path>,
+    timings: Option<&Path>,
+    started_utc: chrono::DateTime<chrono::Utc>,
 ) -> Result<(String, usize), Failure> {
     let Prepared { heads, model, device, prov, metadata, .. } = ready;
     let threshold = disorder_threshold(metadata);
-    let predictions = disorder(proteins, heads, model, device, budget, threshold).blame(Fault::Input)?;
+    // With timings asked for, each target is embedded and scored alone so the
+    // milliseconds recorded against it are its own. See `PredictArgs::timings`.
+    let (predictions, measured) = if timings.is_some() {
+        let mut predictions = Vec::with_capacity(proteins.len());
+        let mut measured = Vec::with_capacity(proteins.len());
+        for (index, protein) in proteins.iter().enumerate() {
+            eprintln!("Timing {} ({} of {})", protein.0, index + 1, proteins.len());
+            let clock = std::time::Instant::now();
+            let one = disorder(std::slice::from_ref(protein), heads, model, device, budget, threshold)
+                .blame(Fault::Input)?;
+            let elapsed = clock.elapsed().as_millis();
+            for (header, residues) in one {
+                measured.push(caid::Timing {
+                    accession: caid::accession(&header).to_string(),
+                    milliseconds: elapsed,
+                });
+                predictions.push((header, residues));
+            }
+        }
+        (predictions, measured)
+    } else {
+        (disorder(proteins, heads, model, device, budget, threshold).blame(Fault::Input)?, Vec::new())
+    };
     let targets: Vec<(String, Vec<caid::Residue>)> = predictions
         .into_iter()
         .map(|(header, residues)| (caid::accession(&header).to_string(), residues))
         .collect();
     let rendered = caid::render(&targets, threshold)?;
-    write_output(output, &rendered)?;
+    // The submission layout and the single document are both written when
+    // both are asked for: the one-file form is what you score a reference set
+    // with, the directory is what the harness reads, and wanting to keep the
+    // first while producing the second is ordinary.
+    if let Some(dir) = caid_dir {
+        // Not written by default: measuring per target costs the batching, so
+        // it is asked for rather than assumed. Forgetting it is a real way to
+        // lose a submission, so the layout that is only ever produced for a
+        // submission says so.
+        if timings.is_none() {
+            eprintln!(
+                "Note: no {} was written. A CAID submission has to carry one -- their \
+                 guidelines put that file on the software, not on their harness. Add \
+                 --timings {}/{} to produce it.",
+                caid::TIMINGS,
+                dir.display(),
+                caid::TIMINGS
+            );
+        }
+        let flavour = caid::write_targets(dir, &targets, threshold)?;
+        eprintln!("Wrote {} target file(s) to {}", targets.len(), flavour.display());
+        let sidecar = dir.join("provenance.txt");
+        std::fs::write(&sidecar, ready.prov.comment_block())
+            .with_context(|| format!("writing {}", sidecar.display()))?;
+        eprintln!("Wrote {}", sidecar.display());
+    }
+    if let Some(path) = timings {
+        let tool = format!(
+            "OpenDNA {} (disorder head {}, {})",
+            env!("CARGO_PKG_VERSION"),
+            prov.head_version,
+            prov.embedding_model
+        );
+        let when = started_utc.format("%a %b %e %H:%M:%S UTC %Y").to_string();
+        caid::write_timings(path, &tool, &when, &measured)?;
+        eprintln!("Wrote {} ({} target(s) timed)", path.display(), measured.len());
+    }
+    if output.is_some() || caid_dir.is_none() {
+        write_output(output, &rendered)?;
+    }
     // The format cannot carry comments, so the provenance that every other
     // output embeds goes beside the file instead.
     eprint!("{}", prov.comment_block());

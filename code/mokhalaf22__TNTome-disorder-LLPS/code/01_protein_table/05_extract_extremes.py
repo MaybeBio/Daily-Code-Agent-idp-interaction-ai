@@ -1,26 +1,31 @@
 #!/usr/bin/env python3
-"""List the 15 most disordered and the 15 most ordered TNTome proteins by percent of disordered residues.
+"""List the proteins at the two ends of the disorder range of the TNTome (Table 4 of the paper).
+
+  most disordered: every protein with more than 97% of its residues predicted to be disordered (16 proteins)
+  most ordered:    every protein with less than 0.5% of its residues predicted to be disordered (17 proteins)
+
+The two lists are defined by a threshold and not by a fixed number of proteins, so that no choice has to be made
+between proteins with the same value (nine proteins have no residue predicted to be disordered).
 
 Run from inside 01_protein_table/:   python3 05_extract_extremes.py
 Reads:   ridao_summary.tsv (written by 03_parse_ridao.py)
-Writes:  tnt_15_extremes.csv
+Writes:  tnt_disorder_extremes.csv
 """
 import pandas as pd
 
-# Load your RIDAO summary
+MOST_DISORDERED_ABOVE = 97.0   # percent of disordered residues
+MOST_ORDERED_BELOW = 0.5
+
 df = pd.read_csv('ridao_summary.tsv', sep='\t')
+df_sorted = df.sort_values(by=['Percent_Disordered', 'Mean_Disorder_MDP'], ascending=False)
 
-# Sort by Percent_Disordered
-df_sorted = df.sort_values(by='Percent_Disordered', ascending=False)
+top = df_sorted[df_sorted['Percent_Disordered'] > MOST_DISORDERED_ABOVE].copy()
+top['Category'] = 'Most_Disordered'
 
-# Get Top 15 (Highly Disordered) and Bottom 15 (Highly Ordered)
-top_15 = df_sorted.head(15).copy()
-top_15['Category'] = 'Top_15_Disordered'
+bottom = df_sorted[df_sorted['Percent_Disordered'] < MOST_ORDERED_BELOW].copy()
+bottom['Category'] = 'Most_Ordered'
 
-bottom_15 = df_sorted.tail(15).copy()
-bottom_15['Category'] = 'Top_15_Ordered'
-
-# Combine and save
-extremes_df = pd.concat([top_15, bottom_15])
-extremes_df.to_csv('tnt_15_extremes.csv', index=False)
-print("✓ Saved top 15 and bottom 15 to tnt_15_extremes.csv")
+extremes_df = pd.concat([top, bottom])
+extremes_df.to_csv('tnt_disorder_extremes.csv', index=False)
+print(f"✓ Saved the {len(top)} most disordered (PPIDR > {MOST_DISORDERED_ABOVE}%) and the {len(bottom)} most ordered "
+      f"(PPIDR < {MOST_ORDERED_BELOW}%) proteins to tnt_disorder_extremes.csv")

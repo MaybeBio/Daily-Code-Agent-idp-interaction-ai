@@ -11,70 +11,70 @@ import argparse
 import concurrent.futures
 import datetime
 import email.utils
-import gzip
 import http.client
 import json
 import math
 import os
 import pathlib
 import re
+import ssl
+import string
 import sys
-import tempfile
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import zlib
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, FrozenSet, List, NamedTuple, Optional, Tuple
+
+if __package__:
+    from ._common import (
+        VALID_FORMATS as VALID_FORMATS,
+        atomic_write_bytes,
+        atomic_write_text,
+        configure_stdio,
+        is_finite_number,
+        is_int,
+        non_empty_path,
+        positive_int,
+        validate_fetch_options,
+        validate_positive_timeout,
+    )
+else:
+    _script_dir = str(pathlib.Path(__file__).resolve().parent)
+    if _script_dir not in sys.path:
+        sys.path.insert(0, _script_dir)
+    from _common import (
+        VALID_FORMATS as VALID_FORMATS,
+        atomic_write_bytes,
+        atomic_write_text,
+        configure_stdio,
+        is_finite_number,
+        is_int,
+        non_empty_path,
+        positive_int,
+        validate_fetch_options,
+        validate_positive_timeout,
+    )
 
 AFDB_API_BASE = "https://alphafold.ebi.ac.uk/api/prediction"
+ALLOWED_AFDB_HOSTS = frozenset({"alphafold.ebi.ac.uk"})
+MAX_RESPONSE_BYTES = 128 * 1024 * 1024
+_READ_CHUNK_BYTES = 64 * 1024
 USER_AGENT = "AlphaFoldDatabaseVisualizeSkill/1.0 (Biological Agent Workflow; standard-python)"
 UNIPROT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{4,20}$")
 SAFE_ENTRY_ID_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
-VALID_FORMATS = frozenset({"cif", "pdb", "both"})
 RETRYABLE_HTTP_STATUSES = frozenset({429, 500, 502, 503, 504})
 RETRY_AFTER_STATUSES = frozenset({429, 503})
 
 
-def _configure_stdio() -> None:
-    """Avoid UnicodeEncodeError on ASCII or legacy Windows console encodings."""
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
-            try:
-                stream.reconfigure(errors="replace")
-            except Exception:
-                pass
-
-
-def _is_int(val: Any) -> bool:
-    return isinstance(val, int) and not isinstance(val, bool)
-
-
-def _validate_timeout(timeout: Any) -> float:
-    if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not math.isfinite(timeout) or timeout <= 0:
-        raise ValueError(f"timeout must be a finite positive number, got {timeout!r}")
-    return float(timeout)
-
-
-def _atomic_write_bytes(dest: pathlib.Path, data: bytes) -> None:
-    """Write bytes atomically via temp file + os.replace (safe on POSIX and Windows)."""
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(prefix=f".{dest.name}.", suffix=".tmp", dir=str(dest.parent))
-    tmp_path = pathlib.Path(tmp_name)
-    try:
-        with os.fdopen(fd, "wb") as f:
-            f.write(data)
-        os.replace(str(tmp_path), str(dest))
-    except BaseException:
-        try:
-            tmp_path.unlink(missing_ok=True)
-        except OSError:
-            pass
-        raise
-
-
-def _atomic_write_text(dest: pathlib.Path, text: str) -> None:
-    _atomic_write_bytes(dest, text.encode("utf-8"))
+class _ArtifactSpec(NamedTuple):
+    key: str
+    filename: str
+    url: Any
+    allowed_formats: Tuple[str, ...]
+    missing_mock_warn: Optional[str]
+    missing_live_warn: Optional[str]
 
 
 def _validate_uniprot_id(uniprot_id: str) -> str:
@@ -130,29 +130,197 @@ def _parse_retry_after(err: urllib.error.HTTPError, default_delay: float) -> flo
         return default_delay
 
 
-def make_request(url: str, timeout: int = 30, max_retries: int = 3) -> bytes:
-    """Execute HTTPS GET request with exponential backoff and rate-limit handling."""
+def _validate_afdb_url(url: str, allowed_hosts: FrozenSet[str] = ALLOWED_AFDB_HOSTS) -> str:
+    """Ensure a URL is HTTPS on an allowlisted host with no userinfo, control chars, or custom port."""
+    if not isinstance(url, str) or not url or any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in url):
+        raise ValueError(f"Unsupported or unsafe URL (HTTPS on allowlisted host required): {url!r}")
     parsed = urllib.parse.urlparse(url)
-    if parsed.scheme != "https" or not parsed.netloc:
-        raise ValueError(f"Unsupported or unsafe URL (HTTPS required): {url!r}")
-    timeout = _validate_timeout(timeout)
-    if not _is_int(max_retries) or max_retries < 1:
-        raise ValueError(f"max_retries must be >= 1, got {max_retries!r}")
+    try:
+        port = parsed.port
+    except ValueError as err:
+        raise ValueError(f"Unsupported or unsafe URL (invalid port): {url!r}") from err
+    hostname = (parsed.hostname or "").lower()
+    if (
+        parsed.scheme != "https"
+        or not parsed.netloc
+        or parsed.username is not None
+        or parsed.password is not None
+        or port not in (None, 443)
+        or hostname not in allowed_hosts
+    ):
+        raise ValueError(f"Unsupported or unsafe URL (HTTPS on allowlisted host required): {url!r}")
+    return url
 
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": USER_AGENT, "Accept": "*/*", "Accept-Encoding": "gzip"},
-    )
+
+class _SafeAfdbRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Re-validate every HTTP redirect target and avoid unbounded body reads on 3xx responses."""
+
+    def __init__(self, allowed_hosts: FrozenSet[str] = ALLOWED_AFDB_HOSTS) -> None:
+        super().__init__()
+        self._allowed_hosts = allowed_hosts
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        try:
+            _validate_afdb_url(newurl, allowed_hosts=self._allowed_hosts)
+        except ValueError:
+            if fp is not None:
+                try:
+                    fp.close()
+                except OSError:
+                    pass
+            raise
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+    def http_error_302(self, req, fp, code, msg, headers):
+        if "location" in headers:
+            newurl = headers["location"]
+        elif "uri" in headers:
+            newurl = headers["uri"]
+        else:
+            return None
+
+        urlparts = urllib.parse.urlparse(newurl)
+        if urlparts.scheme not in ("http", "https", "ftp", ""):
+            raise urllib.error.HTTPError(
+                newurl,
+                code,
+                f"{msg} - Redirection to url {newurl!r} is not allowed",
+                headers,
+                fp,
+            )
+
+        if not urlparts.path and urlparts.netloc:
+            urlparts = urlparts._replace(path="/")
+        newurl = urllib.parse.urlunparse(urlparts)
+        newurl = urllib.parse.quote(newurl, encoding="iso-8859-1", safe=string.punctuation)
+        newurl = urllib.parse.urljoin(req.full_url, newurl)
+
+        new = self.redirect_request(req, fp, code, msg, headers, newurl)
+        if new is None:
+            return None
+
+        if hasattr(req, "redirect_dict"):
+            visited = new.redirect_dict = req.redirect_dict
+            if visited.get(newurl, 0) >= self.max_repeats or len(visited) >= self.max_redirections:
+                raise urllib.error.HTTPError(req.full_url, code, self.inf_msg + msg, headers, fp)
+        else:
+            visited = new.redirect_dict = req.redirect_dict = {}
+        visited[newurl] = visited.get(newurl, 0) + 1
+
+        # Close redirect responses directly instead of draining unbounded 3xx bodies.
+        if fp is not None:
+            fp.close()
+        return self.parent.open(new, timeout=req.timeout)
+
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
+
+
+def _build_afdb_opener(allowed_hosts: FrozenSet[str] = ALLOWED_AFDB_HOSTS) -> urllib.request.OpenerDirector:
+    """Build an HTTPS-only OpenerDirector with explicit TLS 1.2+ verification and safe redirects."""
+    tls_context = ssl.create_default_context()
+    tls_context.minimum_version = ssl.TLSVersion.TLSv1_2
+    tls_context.verify_mode = ssl.CERT_REQUIRED
+    tls_context.check_hostname = True
+    opener = urllib.request.OpenerDirector()
+    for handler in (
+        urllib.request.ProxyHandler(),
+        urllib.request.UnknownHandler(),
+        urllib.request.HTTPSHandler(context=tls_context),
+        urllib.request.HTTPDefaultErrorHandler(),
+        _SafeAfdbRedirectHandler(allowed_hosts),
+        urllib.request.HTTPErrorProcessor(),
+    ):
+        opener.add_handler(handler)
+    return opener
+
+
+def _read_bounded_response(response: Any, max_bytes: int) -> bytes:
+    """Read an HTTP response in bounded chunks, capping both raw and gzip-decompressed sizes."""
+    headers = getattr(response, "headers", None)
+    encoding = headers.get("Content-Encoding", "") if headers else ""
+    is_gzip = "gzip" in encoding.lower()
+
+    if not is_gzip:
+        chunks: List[bytes] = []
+        total = 0
+        while True:
+            to_read = min(_READ_CHUNK_BYTES, max_bytes - total + 1)
+            chunk = response.read(to_read)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > max_bytes:
+                raise ValueError(f"HTTP response exceeded maximum allowed size of {max_bytes} bytes.")
+            chunks.append(chunk)
+        return b"".join(chunks)
+
+    raw_total = 0
+    out_total = 0
+    out_chunks: List[bytes] = []
+    decomp = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    saw_any = False
+
+    while True:
+        to_read = min(_READ_CHUNK_BYTES, max_bytes - raw_total + 1)
+        chunk = response.read(to_read)
+        if not chunk:
+            break
+        saw_any = True
+        raw_total += len(chunk)
+        if raw_total > max_bytes:
+            raise ValueError(f"HTTP response exceeded maximum allowed size of {max_bytes} bytes.")
+
+        buf = chunk
+        while buf:
+            # max_length is always >= 1 because zlib treats 0 as unlimited.
+            part = decomp.decompress(buf, max_bytes - out_total + 1)
+            if part:
+                out_total += len(part)
+                if out_total > max_bytes:
+                    raise ValueError(
+                        f"Decompressed HTTP response exceeded maximum allowed size of {max_bytes} bytes."
+                    )
+                out_chunks.append(part)
+            if decomp.unconsumed_tail:
+                raise ValueError(
+                    f"Decompressed HTTP response exceeded maximum allowed size of {max_bytes} bytes."
+                )
+            if decomp.eof:
+                buf = decomp.unused_data
+                if buf:
+                    decomp = zlib.decompressobj(16 + zlib.MAX_WBITS)
+            else:
+                break
+
+    if not saw_any or not decomp.eof:
+        raise EOFError("Truncated gzip HTTP response.")
+    return b"".join(out_chunks)
+
+
+def make_request(
+    url: str,
+    timeout: float = 30,
+    max_retries: int = 3,
+    max_bytes: int = MAX_RESPONSE_BYTES,
+) -> bytes:
+    """Execute HTTPS GET request with host allowlist, bounded reads, and exponential backoff."""
+    _validate_afdb_url(url)
+    timeout = validate_positive_timeout(timeout)
+    if not is_int(max_retries) or max_retries < 1:
+        raise ValueError(f"max_retries must be >= 1, got {max_retries!r}")
+    if not is_int(max_bytes) or max_bytes < 1:
+        raise ValueError(f"max_bytes must be >= 1, got {max_bytes!r}")
+
+    opener = _build_afdb_opener()
     delay = 1.0
     for attempt in range(max_retries):
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": USER_AGENT, "Accept": "*/*", "Accept-Encoding": "gzip"},
+        )
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as response:
-                payload = response.read()
-                headers = getattr(response, "headers", None)
-                encoding = headers.get("Content-Encoding", "") if headers else ""
-                if "gzip" in encoding.lower():
-                    return gzip.decompress(payload)
-                return payload
+            with opener.open(req, timeout=timeout) as response:
+                return _read_bounded_response(response, max_bytes)
         except urllib.error.HTTPError as err:
             try:
                 if err.code == 404:
@@ -221,7 +389,7 @@ def _fetch_metadata_list(
     clean_id: str,
     *,
     is_mock: bool,
-    timeout: int,
+    timeout: float,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, bytes]]:
     if is_mock:
         return load_mock_prediction(clean_id)
@@ -241,10 +409,37 @@ def _fetch_metadata_list(
 def _resolve_sequence_length(primary_entry: Dict[str, Any]) -> int:
     seq_start = primary_entry.get("uniprotStart")
     seq_end = primary_entry.get("uniprotEnd")
-    if _is_int(seq_start) and _is_int(seq_end) and seq_end >= seq_start:
+    if is_int(seq_start) and is_int(seq_end) and seq_end >= seq_start:
         return seq_end - seq_start + 1
     seq_raw = primary_entry.get("uniprotSequence")
     return len(seq_raw) if isinstance(seq_raw, str) else 0
+
+
+def _download_live_artifacts(
+    live_targets: List[Tuple[str, pathlib.Path, str]],
+    timeout: float,
+) -> List[Tuple[str, pathlib.Path, bytes]]:
+    """Fetch all live artifacts (in parallel when > 1), returning payloads only after all succeed."""
+    if not live_targets:
+        return []
+    if len(live_targets) == 1:
+        key, dest, url = live_targets[0]
+        return [(key, dest, make_request(url, timeout=timeout))]
+
+    downloaded_payloads: List[Tuple[str, pathlib.Path, bytes]] = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(live_targets)) as pool:
+        futures = [
+            (key, dest, pool.submit(make_request, url, timeout=timeout))
+            for key, dest, url in live_targets
+        ]
+        try:
+            for key, dest, future in futures:
+                downloaded_payloads.append((key, dest, future.result()))
+        except BaseException:
+            for _, _, fut in futures:
+                fut.cancel()
+            raise
+    return downloaded_payloads
 
 
 def fetch_alphafold_data(
@@ -252,19 +447,13 @@ def fetch_alphafold_data(
     output_dir: pathlib.Path,
     file_format: str = "both",
     mock: bool = False,
-    timeout: int = 30
+    timeout: float = 30
 ) -> Dict[str, Any]:
     """
     Fetch metadata, structure file, and PAE matrix for a given UniProt ID.
     """
     clean_id = _validate_uniprot_id(uniprot_id)
-    if not str(output_dir).strip():
-        raise ValueError("output_dir must be a non-empty directory path.")
-    if file_format not in VALID_FORMATS:
-        raise ValueError(f"Unsupported file_format {file_format!r}. Expected one of: {', '.join(sorted(VALID_FORMATS))}.")
-    timeout = _validate_timeout(timeout)
-
-    output_dir = pathlib.Path(output_dir)
+    output_dir, timeout = validate_fetch_options(output_dir, file_format, timeout)
     output_dir.mkdir(parents=True, exist_ok=True)
 
     warnings_list: List[str] = []
@@ -302,13 +491,10 @@ def fetch_alphafold_data(
         )
 
     metadata_path = _safe_output_path(output_dir, f"{entry_id}-metadata.json")
-    _atomic_write_text(metadata_path, json.dumps(metadata_list, indent=2))
-
-    downloaded_files: Dict[str, str] = {"metadata": str(metadata_path)}
-    artifact_specs = [
-        ("cif", f"{entry_id}-model.cif", primary_entry.get("cifUrl"), ("cif", "both"), None, None),
-        ("pdb", f"{entry_id}-model.pdb", primary_entry.get("pdbUrl"), ("pdb", "both"), None, None),
-        (
+    artifact_specs = (
+        _ArtifactSpec("cif", f"{entry_id}-model.cif", primary_entry.get("cifUrl"), ("cif", "both"), None, None),
+        _ArtifactSpec("pdb", f"{entry_id}-model.pdb", primary_entry.get("pdbUrl"), ("pdb", "both"), None, None),
+        _ArtifactSpec(
             "pae",
             f"{entry_id}-predicted_aligned_error.json",
             primary_entry.get("paeDocUrl"),
@@ -316,49 +502,30 @@ def fetch_alphafold_data(
             "[!] WARNING: No mock PAE file available for this entry.",
             "[!] WARNING: No PAE document URL provided in AlphaFold metadata.",
         ),
-    ]
+    )
+    selected_specs = [spec for spec in artifact_specs if file_format in spec.allowed_formats]
 
+    payloads_to_write: List[Tuple[str, pathlib.Path, bytes]] = []
     if is_mock:
-        for key, filename, _url, allowed_formats, missing_mock_warn, _missing_live_warn in artifact_specs:
-            if file_format not in allowed_formats:
-                continue
-            if key in mock_files:
-                dest = _safe_output_path(output_dir, filename)
-                _atomic_write_bytes(dest, mock_files[key])
-                downloaded_files[key] = str(dest)
-            elif missing_mock_warn:
-                warnings_list.append(missing_mock_warn)
+        for spec in selected_specs:
+            if spec.key in mock_files:
+                payloads_to_write.append((spec.key, _safe_output_path(output_dir, spec.filename), mock_files[spec.key]))
+            elif spec.missing_mock_warn:
+                warnings_list.append(spec.missing_mock_warn)
     else:
         live_targets: List[Tuple[str, pathlib.Path, str]] = []
-        for key, filename, url, allowed_formats, _missing_mock_warn, missing_live_warn in artifact_specs:
-            if file_format not in allowed_formats:
-                continue
-            if isinstance(url, str) and url:
-                live_targets.append((key, _safe_output_path(output_dir, filename), url))
-            elif missing_live_warn:
-                warnings_list.append(missing_live_warn)
+        for spec in selected_specs:
+            if isinstance(spec.url, str) and spec.url:
+                live_targets.append((spec.key, _safe_output_path(output_dir, spec.filename), _validate_afdb_url(spec.url)))
+            elif spec.missing_live_warn:
+                warnings_list.append(spec.missing_live_warn)
+        payloads_to_write = _download_live_artifacts(live_targets, timeout=timeout)
 
-        if len(live_targets) == 1:
-            key, dest, url = live_targets[0]
-            _atomic_write_bytes(dest, make_request(url, timeout=timeout))
-            downloaded_files[key] = str(dest)
-        elif len(live_targets) > 1:
-            downloaded_payloads: List[Tuple[str, pathlib.Path, bytes]] = []
-            with concurrent.futures.ThreadPoolExecutor(max_workers=len(live_targets)) as pool:
-                futures = [
-                    (key, dest, pool.submit(make_request, url, timeout=timeout))
-                    for key, dest, url in live_targets
-                ]
-                try:
-                    for key, dest, future in futures:
-                        downloaded_payloads.append((key, dest, future.result()))
-                except BaseException:
-                    for _, _, fut in futures:
-                        fut.cancel()
-                    raise
-            for key, dest, payload in downloaded_payloads:
-                _atomic_write_bytes(dest, payload)
-                downloaded_files[key] = str(dest)
+    atomic_write_text(metadata_path, json.dumps(metadata_list, indent=2))
+    downloaded_files: Dict[str, str] = {"metadata": str(metadata_path)}
+    for key, dest, payload in payloads_to_write:
+        atomic_write_bytes(dest, payload)
+        downloaded_files[key] = str(dest)
 
     return {
         "entry_id": entry_id,
@@ -384,7 +551,7 @@ def _print_fetch_summary(summary: Dict[str, Any]) -> None:
     print(f"Organism:           {summary['organism']}")
     print(f"Sequence Length:    {summary['sequence_length']} residues")
     global_metric = summary["global_metric_value"]
-    if isinstance(global_metric, (int, float)) and not isinstance(global_metric, bool) and math.isfinite(global_metric):
+    if is_finite_number(global_metric):
         print(f"Global Mean pLDDT:  {global_metric:.2f}")
     print("-" * 72)
     print("Downloaded Files:")
@@ -400,30 +567,23 @@ def _print_fetch_summary(summary: Dict[str, Any]) -> None:
 
 
 def main():
-    _configure_stdio()
+    configure_stdio()
     parser = argparse.ArgumentParser(
         description="Download AlphaFold structure models, PAE matrices, and metadata for a UniProt ID."
     )
     parser.add_argument("uniprot_id", type=str, help="UniProt Accession ID (e.g. P00520, P04637, SYNTH01)")
-    parser.add_argument("-o", "--output-dir", type=str, required=True, help="Output directory for downloaded files")
+    parser.add_argument("-o", "--output-dir", type=non_empty_path, required=True, help="Output directory for downloaded files")
     parser.add_argument("--format", choices=["cif", "pdb", "both"], default="both", help="Structure format")
     parser.add_argument("--mock", action="store_true", help="Use local synthetic mock data instead of live network")
-    parser.add_argument("--timeout", type=int, default=30, help="Network timeout in seconds")
-    parser.add_argument("--json-out", type=str, default=None, help="Optional path to write execution summary JSON")
+    parser.add_argument("--timeout", type=positive_int, default=30, help="Network timeout in seconds")
+    parser.add_argument("--json-out", type=non_empty_path, default=None, help="Optional path to write execution summary JSON")
 
     args = parser.parse_args()
-
-    if not args.output_dir.strip():
-        parser.error("--output-dir must be a non-empty directory path.")
-    if args.timeout <= 0:
-        parser.error("--timeout must be a positive integer.")
-    if args.json_out is not None and not args.json_out.strip():
-        parser.error("--json-out must be a non-empty file path when specified.")
 
     try:
         summary = fetch_alphafold_data(
             uniprot_id=args.uniprot_id,
-            output_dir=pathlib.Path(args.output_dir),
+            output_dir=args.output_dir,
             file_format=args.format,
             mock=args.mock,
             timeout=args.timeout
@@ -431,7 +591,7 @@ def main():
         _print_fetch_summary(summary)
 
         if args.json_out is not None:
-            _atomic_write_text(pathlib.Path(args.json_out), json.dumps(summary, indent=2, allow_nan=False))
+            atomic_write_text(args.json_out, json.dumps(summary, indent=2, allow_nan=False))
 
     except Exception as err:
         print(f"Error: {err}", file=sys.stderr)
