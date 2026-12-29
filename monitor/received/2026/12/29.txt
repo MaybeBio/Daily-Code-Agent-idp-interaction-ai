@@ -1,0 +1,46 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-12-29 11:25:15 | 🔹 codrut3 performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-29 11:23:23 | 🔹 codrut3 performed PullRequestReviewEvent on google-deepmind/formal-conjectures
+2026-12-29 11:09:02 | ⭐️ tslcarmack starred google-deepmind/mujoco_menagerie
+2026-12-29 11:04:27 | 🔀 aarav-shah2010 opened PR in google-deepmind/formal-conjectures
+2026-12-29 11:04:25 | 🔀 aarav-shah2010 opened PR in google-deepmind/formal-conjectures
+2026-12-29 11:04:21 | 💬 aarav-shah2010 created issue 'feat(Kourovka/1_31): formalize Problem 1.31' in google-deepmind/formal-conjectures
+2026-12-29 11:04:19 | 💬 aarav-shah2010 created issue 'feat(Kourovka/1_5): formalize Problem 1.5' in google-deepmind/formal-conjectures
+2026-12-29 11:03:53 | 🔀 aarav-shah2010 closed PR in google-deepmind/formal-conjectures
+2026-12-29 11:03:40 | 💬 staccDOTsol created issue 'feat(Arxiv/2612.37543): formalize the sharp Lubell bound for a forbidden triple' in google-deepmind/formal-conjectures
+2026-12-29 10:58:15 | 🐛 Tejas7007 opened issue in google-deepmind/optax: 'power_iteration fails with a float32 matrix and a float16 starting vector'
+2026-12-29 10:53:57 | 🔀 zyz758 opened PR in google-deepmind/formal-papers-2021
+2026-12-29 10:44:19 | ⭐️ zadrian9 starred google-deepmind/mujoco
+2026-12-29 10:36:02 | 🍴 zyz758 forked google-deepmind/formal-papers-2021
+2026-12-29 10:35:54 | 💬 Alan-LanFeng created issue 'Add Cosmos3-Super + FlowRDM (V2V) to the Physics-IQ Verified leaderboard' in google-deepmind/physics-IQ-benchmark
+2026-12-29 10:32:27 | ⭐️ zadrian9 starred google-deepmind/robotics-antigravity-plugin
+2026-12-29 10:31:06 | ⭐️ AlphaJr1 starred google-deepmind/gemini-robotics-sdk
+2026-12-29 10:18:28 | ⭐️ 2606360985 starred google-deepmind/mujoco
+2026-12-29 10:17:48 | 💬 DeepNeuron created issue 'Checkers Observation Tensor should include player to move' in google-deepmind/open_spiel
+2026-12-29 10:14:41 | 💬 MelQiao created issue 'feat(Arxiv/2612.40025): formalize wild-matching Ramsey growth' in google-deepmind/formal-conjectures
+2026-12-29 10:13:18 | ⭐️ ifeeljoy starred google-deepmind/gemma
+2026-12-29 10:12:49 | 💬 MelQiao created issue 'feat(Arxiv/2612.29788): formalize polynomial numerators for Rajchgot series' in google-deepmind/formal-conjectures
+2026-12-29 10:12:01 | ⭐️ tomydng starred google-deepmind/alphageometry
+2026-12-29 10:10:53 | 💬 MelQiao created issue 'feat(Arxiv/2612.38967): formalize the rainbow independent-set threshold' in google-deepmind/formal-conjectures
+2026-12-29 10:08:31 | 💬 MelQiao created issue 'feat(Arxiv/2612.37543): formalize the sharp Lubell bound for a forbidden triple' in google-deepmind/formal-conjectures
+2026-12-29 10:06:53 | ⭐️ tannal starred google-deepmind/mujoco
+2026-12-29 10:06:00 | 💬 MelQiao created issue 'feat(OEIS/402716): formalize the minimum support of a reduced edge polynomial' in google-deepmind/formal-conjectures
+2026-12-29 10:05:47 | ⭐️ jsonetech starred google-deepmind/alphafold
+2026-12-29 10:04:32 | 💬 MelQiao created issue 'feat(OEIS/403062): formalize the consecutive-prime square-offset ratio' in google-deepmind/formal-conjectures
+2026-12-29 08:46:38 | 🏷️  kennethreitz published release v0.2.1 in kennethreitz/onyx
+2026-12-29 07:14:00 | 🔀 aarav-shah2010 closed PR in google-deepmind/formal-conjectures
+2026-12-28 16:08:28 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [5c49ebc] (expanded) Report program corrections, common-document checks and failed performance criteria
+2026-12-28 08:10:45 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [5874e0c] (expanded) Index clinical interview training, Kampo simulation, surveys and patent publications
+2026-12-28 07:59:11 | 🚀 Trinkle23897 pushed to sail-sg/envpool
+    - [6709c79] (expanded) Let the SDK supply the game state type
+2026-12-28 01:49:27 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [36d6daa] (expanded) Trace 41 patent families and 39 university profiles with bilingual research guides
+2026-12-28 01:45:06 | 🚀 alexholehouse pushed to idptools/starling
+    - [cdbd9be] (expanded) Major update ahead of starling update paper
+2026-12-28 01:41:55 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [79e0fae] (expanded) Report how single decisions and fixed preferences affect the historical replay
+2026-12-28 00:26:51 | 🚀 kennethreitz pushed to kennethreitz/kennethreitz.org
+    - [0092921] (expanded) Add "Soul Food" essay

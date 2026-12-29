@@ -1,0 +1,24 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-12-29 05:59:08 | 🔀 alexholehouse opened PR in idptools/dodo
+2026-12-29 05:55:41 | 🚀 alexholehouse pushed to idptools/dodo
+    - [ed84fee] (expanded) Update to proline_rama to make xtclib a hard requirement (along with incrementing minium version to 0.1.4 which is now live on PyPI as well
+2026-12-29 03:58:05 | 🚀 alexholehouse pushed to alexholehouse/geeneus
+    - [86d8e3c] (expanded) Fix the docs build on Sphinx 9
+2026-12-29 03:14:54 | 🐛 alexholehouse closed issue in alexholehouse/geeneus: 'Get Raw XML returns different data types'
+2026-12-29 03:14:17 | 🐛 alexholehouse closed issue in alexholehouse/geeneus: 'Get Chromosomal Locus Information'
+2026-12-29 03:14:16 | 💬 alexholehouse created issue 'Get Chromosomal Locus Information' in alexholehouse/geeneus
+2026-12-29 02:51:13 | 🐛 alexholehouse closed issue in alexholehouse/geeneus: 'Improved XML sideloading'
+2026-12-29 02:51:12 | 💬 alexholehouse created issue 'Improved XML sideloading' in alexholehouse/geeneus
+2026-12-29 02:42:36 | ⭐️ Zuricho starred hehehai/VoxtMini
+2026-12-29 02:10:06 | 🐛 alexholehouse closed issue in alexholehouse/geeneus: 'Batch for ID translation'
+2026-12-29 02:10:05 | 💬 alexholehouse created issue 'Batch for ID translation' in alexholehouse/geeneus
+2026-12-29 02:09:19 | 🚀 alexholehouse pushed to alexholehouse/geeneus
+    - [c3b7820] (expanded) Fix for for github issue 9 (https://github.com/alexholehouse/Geeneus/issues/9)
+2026-12-28 22:41:40 | 🚀 alexholehouse pushed to Pappulab/localCIDER
+    - [0f08aca] (expanded) Updated again to make sure all is well
+2026-12-28 22:03:29 | 🔀 alexholehouse merged PR in idptools/sparrow
+2026-12-28 21:33:53 | 🚀 alexholehouse pushed to Pappulab/localCIDER
+    - [276b409] (expanded) Update to localCIDER 0.2.0
+2026-12-28 01:45:06 | 🚀 alexholehouse pushed to idptools/starling
+    - [cdbd9be] (expanded) Major update ahead of starling update paper

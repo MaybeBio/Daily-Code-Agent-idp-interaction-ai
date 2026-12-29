@@ -1,0 +1,36 @@
+Fetching events for target(s): holehouse-lab, Pappulab, BioComputingUP, THGLab, idptools...
+
+2026-12-29 07:15:34 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [0c4489f] (expanded) monitor data 2026-12-28
+2026-12-29 06:56:10 | 🚀 github-actions pushed to BioComputingUP/dome-tracking
+    - [8562be8] (expanded) tracker data 2026-12-28
+2026-12-29 06:15:35 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [0f0a00a] (expanded) monitor data 2026-12-28
+2026-12-29 05:59:08 | 🔀 alexholehouse opened PR in idptools/dodo
+2026-12-29 05:55:41 | 🚀 alexholehouse pushed to idptools/dodo
+    - [ed84fee] (expanded) Update to proline_rama to make xtclib a hard requirement (along with incrementing minium version to 0.1.4 which is now live on PyPI as well
+2026-12-29 02:55:56 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [50275df] (expanded) monitor data 2026-12-28
+2026-12-29 01:15:38 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [2f8992e] (expanded) monitor data 2026-12-28
+2026-12-28 22:41:40 | 🚀 alexholehouse pushed to Pappulab/localCIDER
+    - [0f08aca] (expanded) Updated again to make sure all is well
+2026-12-28 22:03:29 | 🔀 alexholehouse merged PR in idptools/sparrow
+2026-12-28 21:33:53 | 🚀 alexholehouse pushed to Pappulab/localCIDER
+    - [276b409] (expanded) Update to localCIDER 0.2.0
+2026-12-28 16:15:37 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [c93ae6c] (expanded) monitor data 2026-12-28
+2026-12-28 08:35:36 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [4aa01bb] (expanded) monitor data 2026-12-28
+2026-12-28 07:55:42 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [c09bfee] (expanded) monitor data 2026-12-27
+2026-12-28 07:35:34 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [729f422] (expanded) monitor data 2026-12-27
+2026-12-28 06:59:22 | 🚀 github-actions pushed to BioComputingUP/dome-tracking
+    - [483de58] (expanded) tracker data 2026-12-27
+2026-12-28 03:35:33 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [0924a6f] (expanded) monitor data 2026-12-27
+2026-12-28 01:45:06 | 🚀 alexholehouse pushed to idptools/starling
+    - [cdbd9be] (expanded) Major update ahead of starling update paper
+2026-12-28 01:15:36 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [58afb45] (expanded) monitor data 2026-12-27

@@ -1,0 +1,282 @@
+[
+  {
+    "full_name": "google-deepmind/mujoco",
+    "who": [
+      "2606360985",
+      "tannal",
+      "zadrian9"
+    ],
+    "event": "star",
+    "stars": 19371,
+    "language": "C++",
+    "description": "Multi-Joint dynamics with Contact. A general purpose physics simulator.",
+    "url": "https://github.com/google-deepmind/mujoco"
+  },
+  {
+    "full_name": "google-deepmind/alphafold",
+    "who": [
+      "jsonetech"
+    ],
+    "event": "star",
+    "stars": 15002,
+    "language": "Python",
+    "description": "Open source code for AlphaFold 2.",
+    "url": "https://github.com/google-deepmind/alphafold"
+  },
+  {
+    "full_name": "google-deepmind/gemma",
+    "who": [
+      "ifeeljoy"
+    ],
+    "event": "star",
+    "stars": 5975,
+    "language": "Python",
+    "description": "Gemma open-weight LLM library, from Google DeepMind",
+    "url": "https://github.com/google-deepmind/gemma"
+  },
+  {
+    "full_name": "google-deepmind/open_spiel",
+    "who": [
+      "DeepNeuron"
+    ],
+    "event": "issue",
+    "stars": 5696,
+    "language": "Python",
+    "description": "OpenSpiel is a collection of environments and algorithms for research in general reinforcement learning and search/planning in games.",
+    "url": "https://github.com/google-deepmind/open_spiel"
+  },
+  {
+    "full_name": "google-deepmind/alphageometry",
+    "who": [
+      "tomydng"
+    ],
+    "event": "star",
+    "stars": 4922,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/google-deepmind/alphageometry"
+  },
+  {
+    "full_name": "google-deepmind/mujoco_menagerie",
+    "who": [
+      "tslcarmack"
+    ],
+    "event": "star",
+    "stars": 4729,
+    "language": "Python",
+    "description": "A collection of high-quality models for the MuJoCo physics engine, curated by Google DeepMind.",
+    "url": "https://github.com/google-deepmind/mujoco_menagerie"
+  },
+  {
+    "full_name": "google-deepmind/optax",
+    "who": [
+      "Tejas7007"
+    ],
+    "event": "issue",
+    "stars": 2391,
+    "language": "Python",
+    "description": "Optax is a gradient processing and optimization library for JAX.",
+    "url": "https://github.com/google-deepmind/optax"
+  },
+  {
+    "full_name": "google-deepmind/formal-conjectures",
+    "who": [
+      "MelQiao",
+      "aarav-shah2010",
+      "codrut3",
+      "staccDOTsol"
+    ],
+    "event": "mixed",
+    "stars": 1585,
+    "language": "Lean",
+    "description": "A collection of formalized statements of conjectures in Lean.",
+    "url": "https://github.com/google-deepmind/formal-conjectures"
+  },
+  {
+    "full_name": "sail-sg/envpool",
+    "who": [
+      "Trinkle23897"
+    ],
+    "event": "push",
+    "stars": 1569,
+    "language": "C++",
+    "description": "C++-based high-performance parallel environment execution engine (vectorized env) for general RL environments.",
+    "url": "https://github.com/sail-sg/envpool"
+  },
+  {
+    "full_name": "hehehai/VoxtMini",
+    "who": [
+      "Zuricho"
+    ],
+    "event": "star",
+    "stars": 971,
+    "language": "Go",
+    "description": "Voice input for macOS on local models: transcribe, translate and rewrite in any app. The successor of Voxt.",
+    "url": "https://github.com/hehehai/VoxtMini"
+  },
+  {
+    "full_name": "google-deepmind/gemini-robotics-sdk",
+    "who": [
+      "AlphaJr1"
+    ],
+    "event": "star",
+    "stars": 662,
+    "language": "Python",
+    "description": "",
+    "url": "https://github.com/google-deepmind/gemini-robotics-sdk"
+  },
+  {
+    "full_name": "google-deepmind/robotics-antigravity-plugin",
+    "who": [
+      "zadrian9"
+    ],
+    "event": "star",
+    "stars": 644,
+    "language": "Python",
+    "description": "GDM Robotics Skills for agentic robotics workflows across simulation and real robots.",
+    "url": "https://github.com/google-deepmind/robotics-antigravity-plugin"
+  },
+  {
+    "full_name": "google-deepmind/physics-IQ-benchmark",
+    "who": [
+      "Alan-LanFeng"
+    ],
+    "event": "issue",
+    "stars": 406,
+    "language": "Python",
+    "description": "Benchmarking physical understanding in generative video models",
+    "url": "https://github.com/google-deepmind/physics-IQ-benchmark"
+  },
+  {
+    "full_name": "ai4protein/VenusFactory2",
+    "who": [
+      "tyang816"
+    ],
+    "event": "push",
+    "stars": 257,
+    "language": "Python",
+    "description": "🏭 AI agent platform with skills for protein engineering, the noob-friendly AI tutorial tool for life science professionals. (ACL Demo2025, arXiv 2026)",
+    "url": "https://github.com/ai4protein/VenusFactory2"
+  },
+  {
+    "full_name": "tyang816/Awesome-TCM-LLM",
+    "who": [
+      "tyang816"
+    ],
+    "event": "push",
+    "stars": 163,
+    "language": "Python",
+    "description": "开源AI中医大模型、数据、新闻、专利、导师、学习资料合集 (Open-source Traditional Chinese Medical Large Language Models, Datasets, News and Patents hub.)",
+    "url": "https://github.com/tyang816/Awesome-TCM-LLM"
+  },
+  {
+    "full_name": "idptools/starling",
+    "who": [
+      "alexholehouse"
+    ],
+    "event": "push",
+    "stars": 83,
+    "language": "Jupyter Notebook",
+    "description": "STARLING - conSTruction of intrinsicAlly disoRdered proteins ensembles efficientLy vIa multi-dimeNsional Generative models",
+    "url": "https://github.com/idptools/starling"
+  },
+  {
+    "full_name": "kennethreitz/onyx",
+    "who": [
+      "kennethreitz"
+    ],
+    "event": "other",
+    "stars": 47,
+    "language": "Swift",
+    "description": "A native macOS notes app for plain Markdown. Obsidian-compatible, quiet, and fast. Your vault stays yours.",
+    "url": "https://github.com/kennethreitz/onyx"
+  },
+  {
+    "full_name": "idptools/sparrow",
+    "who": [
+      "alexholehouse"
+    ],
+    "event": "pr",
+    "stars": 46,
+    "language": "Python",
+    "description": "Next generation sequence parameter library for proteins",
+    "url": "https://github.com/idptools/sparrow"
+  },
+  {
+    "full_name": "Pappulab/localCIDER",
+    "who": [
+      "alexholehouse"
+    ],
+    "event": "push",
+    "stars": 28,
+    "language": "Python",
+    "description": "localCIDER - sequence analysis tool for disordered protein sequences",
+    "url": "https://github.com/Pappulab/localCIDER"
+  },
+  {
+    "full_name": "kennethreitz/kennethreitz.org",
+    "who": [
+      "kennethreitz"
+    ],
+    "event": "push",
+    "stars": 16,
+    "language": "Python",
+    "description": "The source code of kennethreitz.org.",
+    "url": "https://github.com/kennethreitz/kennethreitz.org"
+  },
+  {
+    "full_name": "idptools/dodo",
+    "who": [
+      "alexholehouse"
+    ],
+    "event": "mixed",
+    "stars": 9,
+    "language": "Python",
+    "description": "DODO is a Python package for taking an AF2 structure and redesigning the IDRs to look more 'IDR like'.",
+    "url": "https://github.com/idptools/dodo"
+  },
+  {
+    "full_name": "google-deepmind/formal-papers-2021",
+    "who": [
+      "zyz758"
+    ],
+    "event": "mixed",
+    "stars": 7,
+    "language": "Lean",
+    "description": "Standalone Lean 4 formalizations of mathematical and computer science works from 2021, built on PaperLib",
+    "url": "https://github.com/google-deepmind/formal-papers-2021"
+  },
+  {
+    "full_name": "alexholehouse/geeneus",
+    "who": [
+      "alexholehouse"
+    ],
+    "event": "mixed",
+    "stars": 3,
+    "language": "Python",
+    "description": "Simple base-type based API for the NCBI databases",
+    "url": "https://github.com/alexholehouse/geeneus"
+  },
+  {
+    "full_name": "BioComputingUP/BioComp_resource_monitor",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 1,
+    "language": "Python",
+    "description": "Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions",
+    "url": "https://github.com/BioComputingUP/BioComp_resource_monitor"
+  },
+  {
+    "full_name": "BioComputingUP/dome-tracking",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and code-activity tracking for the DOME ecosystem: DOME Registry, DOME-ML, DOME Copilot, OSAI, DOME Observatory",
+    "url": "https://github.com/BioComputingUP/dome-tracking"
+  }
+]
