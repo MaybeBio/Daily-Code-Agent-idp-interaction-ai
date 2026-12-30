@@ -1,0 +1,257 @@
+[
+  {
+    "full_name": "google-deepmind/mujoco",
+    "who": [
+      "windhyk"
+    ],
+    "event": "star",
+    "stars": 19424,
+    "language": "C++",
+    "description": "Multi-Joint dynamics with Contact. A general purpose physics simulator.",
+    "url": "https://github.com/google-deepmind/mujoco"
+  },
+  {
+    "full_name": "google-deepmind/mujoco_menagerie",
+    "who": [
+      "satyamdas03",
+      "windhyk"
+    ],
+    "event": "mixed",
+    "stars": 4746,
+    "language": "Python",
+    "description": "A collection of high-quality models for the MuJoCo physics engine, curated by Google DeepMind.",
+    "url": "https://github.com/google-deepmind/mujoco_menagerie"
+  },
+  {
+    "full_name": "google-deepmind/mujoco_warp",
+    "who": [
+      "windhyk"
+    ],
+    "event": "star",
+    "stars": 1767,
+    "language": "Python",
+    "description": "GPU-optimized version of the MuJoCo physics simulator, designed for NVIDIA hardware.",
+    "url": "https://github.com/google-deepmind/mujoco_warp"
+  },
+  {
+    "full_name": "google-deepmind/formal-conjectures",
+    "who": [
+      "MelQiao",
+      "codrut3"
+    ],
+    "event": "mixed",
+    "stars": 1588,
+    "language": "Lean",
+    "description": "A collection of formalized statements of conjectures in Lean.",
+    "url": "https://github.com/google-deepmind/formal-conjectures"
+  },
+  {
+    "full_name": "hehehai/VoxtMini",
+    "who": [
+      "Zuricho"
+    ],
+    "event": "star",
+    "stars": 977,
+    "language": "Go",
+    "description": "Voice input for macOS on local models: transcribe, translate and rewrite in any app. The successor of Voxt.",
+    "url": "https://github.com/hehehai/VoxtMini"
+  },
+  {
+    "full_name": "google-deepmind/robotics-antigravity-plugin",
+    "who": [
+      "anenbergb"
+    ],
+    "event": "star",
+    "stars": 653,
+    "language": "Python",
+    "description": "GDM Robotics Skills for agentic robotics workflows across simulation and real robots.",
+    "url": "https://github.com/google-deepmind/robotics-antigravity-plugin"
+  },
+  {
+    "full_name": "google-deepmind/gbench",
+    "who": [
+      "siddhant-rajhans"
+    ],
+    "event": "pr",
+    "stars": 364,
+    "language": "Python",
+    "description": "Evaluation, serving performance, and release-readiness benchmark harness for Gemma and open-weights LLMs.",
+    "url": "https://github.com/google-deepmind/gbench"
+  },
+  {
+    "full_name": "ai4protein/VenusFactory2",
+    "who": [
+      "tyang816"
+    ],
+    "event": "push",
+    "stars": 258,
+    "language": "Python",
+    "description": "🏭 AI agent platform with skills for protein engineering, the noob-friendly AI tutorial tool for life science professionals. (ACL Demo2025, arXiv 2026) venusfactory.bio/",
+    "url": "https://github.com/ai4protein/VenusFactory2"
+  },
+  {
+    "full_name": "google-deepmind/MultiVerse",
+    "who": [
+      "dependabot"
+    ],
+    "event": "pr",
+    "stars": 52,
+    "language": "Python",
+    "description": "MultiVerse: A Trustworthy Tool-Use Benchmark for Real-World Task Delegation under Harnesses",
+    "url": "https://github.com/google-deepmind/MultiVerse"
+  },
+  {
+    "full_name": "BioComputingUP/BioComp_resource_monitor",
+    "who": [
+      "github-actions"
+    ],
+    "event": "mixed",
+    "stars": 1,
+    "language": "Python",
+    "description": "Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions",
+    "url": "https://github.com/BioComputingUP/BioComp_resource_monitor"
+  },
+  {
+    "full_name": "Zuricho/Zuricho.github.io",
+    "who": [
+      "Zuricho"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "CSS",
+    "description": "Here's my blog & homepage, it's under construction now!",
+    "url": "https://github.com/Zuricho/Zuricho.github.io"
+  },
+  {
+    "full_name": "holehouse-lab/xtclib",
+    "who": [
+      "alexholehouse"
+    ],
+    "event": "other",
+    "stars": 0,
+    "language": "Python",
+    "description": "Lightweight, fast, and standalone implementation of XTC coordinate compression/decompression based on the original GROMACS specification",
+    "url": "https://github.com/holehouse-lab/xtclib"
+  },
+  {
+    "full_name": "BioComputingUP/dome-tracking",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 0,
+    "language": "Python",
+    "description": "Uptime and code-activity tracking for the DOME ecosystem: DOME Registry, DOME-ML, DOME Copilot, OSAI, DOME Observatory",
+    "url": "https://github.com/BioComputingUP/dome-tracking"
+  },
+  {
+    "full_name": "425/6498",
+    "who": [
+      "shaivsaga"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": ""
+  },
+  {
+    "full_name": "Arxiv/2612.38967",
+    "who": [
+      "mo271"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": ""
+  },
+  {
+    "full_name": "Arxiv/2612.29990",
+    "who": [
+      "mo271"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": ""
+  },
+  {
+    "full_name": "Mathoverflow/111505",
+    "who": [
+      "mo271"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": ""
+  },
+  {
+    "full_name": "Arxiv/2612.35806",
+    "who": [
+      "mo271"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": ""
+  },
+  {
+    "full_name": "Mathoverflow/519774",
+    "who": [
+      "mo271"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": ""
+  },
+  {
+    "full_name": "Mathoverflow/519995",
+    "who": [
+      "mo271"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": ""
+  },
+  {
+    "full_name": "Mathoverflow/510795",
+    "who": [
+      "mo271"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": ""
+  },
+  {
+    "full_name": "Mathoverflow/516465",
+    "who": [
+      "mo271"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": ""
+  },
+  {
+    "full_name": "Mathoverflow/518055",
+    "who": [
+      "mo271"
+    ],
+    "event": "issue",
+    "stars": 0,
+    "language": "",
+    "description": "",
+    "url": ""
+  }
+]
