@@ -1,0 +1,66 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2026-12-31 09:26:34 | 🔀 cdzdd opened PR in google-deepmind/physics-IQ-benchmark
+2026-12-31 08:20:42 | 💬 hadley created issue 'Tolerance support for `expect_gte()` and `expect_lte()`' in r-lib/testthat
+2026-12-31 08:20:42 | 🐛 hadley closed issue in r-lib/testthat: 'Tolerance support for `expect_gte()` and `expect_lte()`'
+2026-12-31 08:17:14 | 🔹 hadley performed PullRequestReviewEvent on r-lib/httr2
+2026-12-31 08:17:12 | 🔹 hadley performed PullRequestReviewCommentEvent on r-lib/httr2
+2026-12-31 07:37:06 | ⭐️ meneshail starred llm4bio/BioSkills
+2026-12-31 06:08:44 | 💬 hadley created issue 'Histograms of narrow integer ranges put the two smallest values in one bin' in tidyverse/data-dict
+2026-12-31 05:54:33 | 💬 hadley created issue 'Respect `SOURCE_DATE_EPOCH` when writing files' in tidyverse/haven
+2026-12-31 00:35:42 | 🚀 kennethreitz pushed to kennethreitz/onyx
+    - [d661de3] (expanded) Show an insertion indicator when dragging tabs to reorder
+2026-12-30 22:47:40 | 🚀 hadley pushed to r-lib/httr2
+    - [d9695ae] (expanded) docs: fix typos in R/req-mock.R (#939)
+2026-12-30 22:47:40 | 💬 hadley created issue 'docs: fix typos in R/req-mock.R' in r-lib/httr2
+2026-12-30 22:47:16 | 🔹 hadley performed PullRequestReviewEvent on r-lib/httr2
+2026-12-30 22:47:14 | 🔹 hadley performed PullRequestReviewCommentEvent on r-lib/httr2
+2026-12-30 22:43:31 | 🔹 hadley performed PullRequestReviewEvent on tidyverse/haven
+2026-12-30 22:43:31 | 🔹 hadley performed PullRequestReviewEvent on tidyverse/haven
+2026-12-30 22:43:19 | 🔹 hadley performed PullRequestReviewCommentEvent on tidyverse/haven
+2026-12-30 22:42:14 | 🔹 hadley performed PullRequestReviewCommentEvent on tidyverse/haven
+2026-12-30 22:28:51 | ⭐️ Zuricho starred zhoubay/hack-af
+2026-12-30 22:15:51 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [902396d] (expanded) Find installed guides from bilingual requests when keyword matching returns nothing
+2026-12-30 18:01:38 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [071083c] (expanded) Validate citation downloads and honor summary preferences across preprint versions
+2026-12-30 17:49:10 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [7f11144] (expanded) Merge pull request #176 for Transformers 5 tokenizer compatibility
+2026-12-30 17:49:10 | 🔀 tyang816 merged PR in ai4protein/VenusFactory2
+2026-12-30 17:49:10 | 🐛 tyang816 closed issue in ai4protein/VenusFactory2: 'AttributeError with pinned transformers==5.10.4 due to removed batch_encode_plus calls'
+2026-12-30 17:46:32 | 🔀 tyang816 merged PR in ai4protein/VenusFactory2
+2026-12-30 17:19:10 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [6591566] (expanded) Reject failed KEGG downloads, preserve binary responses and restore legacy imports
+2026-12-30 16:08:20 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [3e6c725] (expanded) Rank bilingual skill queries, pace arXiv and verify chat and report workers
+2026-12-30 15:08:37 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [22310c6] (expanded) Preserve Agent failures across reloads and pause throttled free models before charging new chats
+2026-12-30 15:07:58 | ⭐️ CharlesWangCW123 starred Junjie-Zhu/IDPFold2
+2026-12-30 13:52:11 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [d318c8c] (expanded) Organize Model Plaza by biological task and simplify chat navigation and settings
+2026-12-30 13:45:37 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [d4312ab] (expanded) Index 211 teaching resources in both languages and qualify course dates
+2026-12-30 13:20:58 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [5d8b73d] (expanded) List supported model variants above the homepage database directory
+2026-12-30 12:20:32 | 🚀 tyang816 pushed to tyang816/tyang816.github.io
+    - [58fd089] (expanded) Recognize the immediate metrics bot refresh when verifying a Pages deployment
+2026-12-30 12:14:58 | 🚀 tyang816 pushed to tyang816/tyang816.github.io
+    - [e676ba3] (expanded) Track the shared profile counter and report missing Hugging Face releases
+2026-12-30 12:10:46 | 🚀 tyang816 pushed to tyang816/tyang816
+    - [8af58ac] (expanded) Complete research repository lists and restore profile badges and monthly downloads
+2026-12-30 11:45:07 | 🚀 kennethreitz pushed to kennethreitz/onyx
+    - [11dcc47] (expanded) Release 0.2.2
+2026-12-30 11:23:26 | 🚀 tyang816 pushed to ai4protein/VenusFactory2
+    - [2d79998] (expanded) Group retrieval contracts and check exact repository entry names
+2026-12-30 09:16:39 | 🚀 torvalds pushed to torvalds/linux
+    - [f69035c] (expanded) Merge tag 'kgdb-7.5-rc1' of git://git.kernel.org/pub/scm/linux/kernel/git/danielt/linux
+2026-12-30 08:29:04 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [a3107c1] (expanded) Link 127 Chinese medicine registrations to 41 verified journal articles
+2026-12-30 06:17:48 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [d8cfa68] (expanded) Verify 127 bilingual entries, link study versions and document registration status
+2026-12-30 05:04:25 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [bef0a38] (expanded) Correct twelve researcher profiles and add six supervision sources
+2026-12-30 02:21:59 | 🚀 tyang816 pushed to tyang816/Awesome-TCM-LLM
+    - [8160e0a] (expanded) Trace four examinations and herbal sensing across 142 new records and 46 revisions
+2026-12-30 00:00:40 | 🚀 tyang816 pushed to tyang816/tyang816.github.io
+    - [4398863] (expanded) Refresh verified Google Scholar citations for 2026-12-30
