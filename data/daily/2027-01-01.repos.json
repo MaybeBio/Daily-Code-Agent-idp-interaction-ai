@@ -1,0 +1,113 @@
+[
+  {
+    "full_name": "torvalds/linux",
+    "who": [
+      "torvalds"
+    ],
+    "event": "push",
+    "stars": 258576,
+    "language": "C",
+    "description": "Linux kernel source tree",
+    "url": "https://github.com/torvalds/linux"
+  },
+  {
+    "full_name": "google-deepmind/gbench",
+    "who": [
+      "lucianommartins",
+      "siddhant-rajhans"
+    ],
+    "event": "mixed",
+    "stars": 366,
+    "language": "Python",
+    "description": "Evaluation, serving performance, and release-readiness benchmark harness for Gemma and open-weights LLMs.",
+    "url": "https://github.com/google-deepmind/gbench"
+  },
+  {
+    "full_name": "tidyverse/tidyverse.org",
+    "who": [
+      "hadley"
+    ],
+    "event": "pr",
+    "stars": 213,
+    "language": "HTML",
+    "description": "Source of tidyverse.org",
+    "url": "https://github.com/tidyverse/tidyverse.org"
+  },
+  {
+    "full_name": "google-deepmind/alphaevolve",
+    "who": [
+      "rholleman-ctrl"
+    ],
+    "event": "star",
+    "stars": 149,
+    "language": "Jupyter Notebook",
+    "description": "",
+    "url": "https://github.com/google-deepmind/alphaevolve"
+  },
+  {
+    "full_name": "r-lib/evaluate",
+    "who": [
+      "hadley"
+    ],
+    "event": "mixed",
+    "stars": 139,
+    "language": "R",
+    "description": "A version of eval for R that returns more information about what happened",
+    "url": "https://github.com/r-lib/evaluate"
+  },
+  {
+    "full_name": "posit-dev/open-source-website",
+    "who": [
+      "hadley"
+    ],
+    "event": "mixed",
+    "stars": 78,
+    "language": "HTML",
+    "description": "Posit Open Source Website",
+    "url": "https://github.com/posit-dev/open-source-website"
+  },
+  {
+    "full_name": "kennethreitz/onyx",
+    "who": [
+      "kennethreitz"
+    ],
+    "event": "mixed",
+    "stars": 48,
+    "language": "Swift",
+    "description": "A native macOS notes app for plain Markdown. Obsidian-compatible, quiet, and fast. Your vault stays yours.",
+    "url": "https://github.com/kennethreitz/onyx"
+  },
+  {
+    "full_name": "sthamann/makera-pcb",
+    "who": [
+      "torvalds"
+    ],
+    "event": "pr",
+    "stars": 14,
+    "language": "JavaScript",
+    "description": "Turn KiCad Gerber + drill files into ready-to-mill G-code for the Makera Carvera Air. Isolation milling, drilling & outline cutting with 2D/3D preview, tool library, AI config check, guided workflow & direct machine control — no FlatCAM needed.",
+    "url": "https://github.com/sthamann/makera-pcb"
+  },
+  {
+    "full_name": "holymollyhao/talkfold",
+    "who": [
+      "Zuricho"
+    ],
+    "event": "star",
+    "stars": 5,
+    "language": "Python",
+    "description": "Steering Pretrained Co-folding Models with Frontier Language Models",
+    "url": "https://github.com/holymollyhao/talkfold"
+  },
+  {
+    "full_name": "BioComputingUP/BioComp_resource_monitor",
+    "who": [
+      "github-actions"
+    ],
+    "event": "push",
+    "stars": 1,
+    "language": "Python",
+    "description": "Uptime and backend-API monitoring of the BioComputing UP resources (DisProt, MobiDB, RepeatsDB, PED, RING, APICURON…), every 20 minutes on GitHub Actions",
+    "url": "https://github.com/BioComputingUP/BioComp_resource_monitor"
+  }
+]

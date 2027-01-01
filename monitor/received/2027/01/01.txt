@@ -1,0 +1,28 @@
+Fetching events for target(s): alexholehouse, Junjie-Zhu, Zuricho...
+
+2027-01-01 09:38:55 | ⭐️ rholleman-ctrl starred google-deepmind/alphaevolve
+2027-01-01 09:38:02 | 🔹 lucianommartins performed PullRequestReviewEvent on google-deepmind/gbench
+2027-01-01 09:38:00 | 🔹 lucianommartins performed PullRequestReviewEvent on google-deepmind/gbench
+2027-01-01 09:38:00 | 🔹 lucianommartins performed PullRequestReviewEvent on google-deepmind/gbench
+2027-01-01 09:37:55 | 🔹 lucianommartins performed PullRequestReviewEvent on google-deepmind/gbench
+2027-01-01 09:37:51 | 🔹 lucianommartins performed PullRequestReviewEvent on google-deepmind/gbench
+2027-01-01 09:37:47 | 🔹 lucianommartins performed PullRequestReviewEvent on google-deepmind/gbench
+2027-01-01 09:35:40 | 💬 siddhant-rajhans created issue 'feat(evals): add covost2 (CoVoST 2 speech translation)' in google-deepmind/gbench
+2027-01-01 09:31:45 | 💬 siddhant-rajhans created issue 'feat(evals): add loft_retrieval (LOFT text retrieval)' in google-deepmind/gbench
+2027-01-01 07:38:04 | 🚀 torvalds pushed to torvalds/linux
+    - [4282ca8] (expanded) Merge tag 'drm-fixes-2027-01-01-1' of https://gitlab.freedesktop.org/drm/kernel
+2027-01-01 05:11:09 | 🔀 hadley opened PR in r-lib/evaluate
+2027-01-01 04:52:08 | 🔀 hadley opened PR in r-lib/evaluate
+2027-01-01 04:33:35 | 🏷️  kennethreitz published release v0.2.5 in kennethreitz/onyx
+2027-01-01 03:57:51 | 🚀 kennethreitz pushed to kennethreitz/onyx
+    - [a1ba6f3] (expanded) Restyle only changed attributes when typing in the editor
+2027-01-01 03:04:07 | 🐛 hadley closed issue in r-lib/evaluate: '`on.exit()` not captured inside of a function'
+2027-01-01 03:04:06 | 💬 hadley created issue 'Capture on.exit() output and plots after errors' in r-lib/evaluate
+2027-01-01 01:41:08 | 🔀 hadley merged PR in r-lib/evaluate
+2027-01-01 00:07:04 | 🏷️  kennethreitz published release v0.2.4 in kennethreitz/onyx
+2026-12-31 23:45:08 | 🏷️  kennethreitz published release v0.2.3 in kennethreitz/onyx
+2026-12-31 22:09:10 | 💬 hadley created issue 'Restore photo credits on migrated Tidyverse posts' in posit-dev/open-source-website
+2026-12-31 22:08:24 | 🔀 hadley opened PR in posit-dev/open-source-website
+2026-12-31 22:07:32 | 🔀 hadley opened PR in tidyverse/tidyverse.org
+2026-12-31 22:00:41 | 🐛 hadley opened issue in posit-dev/open-source-website: 'Restore photo credits on migrated Tidyverse posts'
+2026-12-31 20:59:03 | 🔀 torvalds merged PR in sthamann/makera-pcb
