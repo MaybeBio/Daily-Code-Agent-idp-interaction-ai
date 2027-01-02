@@ -1,0 +1,30 @@
+Fetching events for target(s): holehouse-lab, Pappulab, BioComputingUP, THGLab, idptools...
+
+2027-01-02 04:16:17 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [344a8a3] (expanded) monitor data 2027-01-01
+2027-01-02 03:56:09 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [80473bf] (expanded) monitor data 2027-01-01
+2027-01-02 02:55:29 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [b531884] (expanded) monitor data 2027-01-01
+2027-01-02 02:44:31 | 🚀 alexholehouse pushed to idptools/starling
+    - [6d64bf8] (expanded) Mayve final update ahead of 3.0.0 merge? guess we'll see...
+2027-01-02 01:15:36 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [2f4ea6c] (expanded) monitor data 2027-01-01
+2027-01-01 07:55:24 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [81dc0bc] (expanded) monitor data 2026-12-31
+2027-01-01 07:35:26 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [a34b1ff] (expanded) monitor data 2026-12-31
+2027-01-01 06:54:56 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [9453697] (expanded) monitor data 2026-12-31
+2027-01-01 06:08:51 | 🚀 github-actions pushed to BioComputingUP/dome-tracking
+    - [fb35d9f] (expanded) tracker data 2026-12-31
+2027-01-01 05:55:27 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [a19080c] (expanded) monitor data 2026-12-31
+2027-01-01 04:35:31 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [d5967ce] (expanded) monitor data 2026-12-31
+2027-01-01 02:55:31 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [550abb4] (expanded) monitor data 2026-12-31
+2027-01-01 01:42:29 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [557a4fd] (expanded) monitor data 2026-12-31
+2027-01-01 00:15:34 | 🚀 github-actions pushed to BioComputingUP/BioComp_resource_monitor
+    - [a1ac0f6] (expanded) monitor data 2026-12-31
